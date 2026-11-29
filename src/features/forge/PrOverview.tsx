@@ -3,6 +3,7 @@ import { errText, type PrDetail, type PrMeta } from "../../lib/api";
 import { timeAgo } from "../../lib/time";
 import { t } from "../../i18n";
 import { CiPill } from "./ForgePills";
+import { jobsState } from "./forgeChecks";
 import { useRepoAvatars } from "./useRepoAvatars";
 import type { PrBackend } from "./prApi";
 import PrLabels from "./PrLabels";
@@ -27,7 +28,7 @@ export default function PrOverview({ back, detail, meta, login, onChanged }: { b
   const [source, setSource] = useState(false);
   const [failed, setFailed] = useState("");
   const photo = useRepoAvatars(back.forge, [meta?.author_avatar ?? ""])(meta?.author_avatar ?? "");
-  const state = detail.jobs.some((j) => j.state === "failure") ? "failure" : detail.jobs.some((j) => j.state === "running") ? "running" : detail.jobs.length ? "success" : "none";
+  const state = jobsState(detail.jobs);
   const approved = detail.reviewers.filter((r) => r.state === "approved").length;
   const changes = detail.reviewers.some((r) => r.state === "changes");
   const body = meta?.body ?? detail.body;

@@ -60,7 +60,7 @@ export default function PrLabels({ back, labels, onChanged }: { back: PrBackend;
         </button>
       </div>
       {open && (
-        <div role="group" aria-label={t("forge.pr.labels")} className="absolute right-0 z-20 mt-1 w-60 space-y-1 rounded-xl border border-edge bg-panel p-1.5 shadow-2xl">
+        <div role="group" aria-label={t("forge.pr.labels")} onKeyDown={(e) => e.key === "Escape" && (e.stopPropagation(), setOpen(false))} className="absolute right-0 z-20 mt-1 w-60 space-y-1 rounded-xl border border-edge bg-panel p-1.5 shadow-2xl">
           <input value={q} onChange={(e) => setQ(e.target.value)} aria-label={t("forge.pr.labelsFilter")} placeholder={t("forge.pr.labelsFilter")} className="canto-field w-full px-2 py-1 text-xs" />
           <ul className="m-0 max-h-48 list-none overflow-y-auto p-0">
             {all === null && <li className="px-2 py-1 text-[11px] text-faint">{t("forge.pr.labelsLoading")}</li>}
