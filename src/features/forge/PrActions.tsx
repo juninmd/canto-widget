@@ -51,7 +51,7 @@ export default function PrActions({ back, meta, checks, onDone }: { back: PrBack
               </button>
             ) : (
               <>
-                <ConfirmButton ask={t("forge.pr.mergeAsk", { kind, method: t(`forge.pr.method.${chosen}` as MessageKey) })} yes={t("forge.pr.mergeYes")} disabled={busy || blocked !== ""} ariaLabel={blocked || t("forge.pr.merge")} onConfirm={() => void run({ kind: "merge", method: chosen, auto: back.autoMerge && auto }, "forge.pr.did.merge")} className={`${BTN} border-accent bg-accent font-semibold text-on-accent hover:bg-accent hover:text-on-accent`}>
+                <ConfirmButton ask={t("forge.pr.mergeAsk", { kind, method: t(`forge.pr.method.${chosen}` as MessageKey) })} yes={t("forge.pr.mergeYes")} disabled={busy || blocked !== ""} ariaLabel={blocked || t("forge.pr.merge")} onConfirm={() => void run({ kind: "merge", method: chosen, auto: back.autoMerge && auto && checks === "running" }, "forge.pr.did.merge")} className={`${BTN} border-accent bg-accent font-semibold text-on-accent hover:bg-accent hover:text-on-accent`}>
                   {t("forge.pr.merge")}
                 </ConfirmButton>
                 {methods.length > 1 && (

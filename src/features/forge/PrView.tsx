@@ -5,6 +5,7 @@ import type { Forge } from "./forge";
 import { prBackend } from "./prApi";
 import { usePrLoad } from "./usePrLoad";
 import { CiPill } from "./ForgePills";
+import { jobsState } from "./forgeChecks";
 import Skeleton from "../../components/Skeleton";
 import PrOverview from "./PrOverview";
 import PrConversation from "./PrConversation";
@@ -12,7 +13,7 @@ import PrPipeline from "./PrPipeline";
 import PrFiles from "./PrFiles";
 import PrReviewers from "./PrReviewers";
 import PrActions from "./PrActions";
-import { PrTabBar, PrTabRail, type PrTabDef } from "./PrTabs";
+import { PANEL_ID, PrTabBar, PrTabRail, tabId, type PrTabDef } from "./PrTabs";
 import { Avatar } from "./PrOverview";
 import { Pill } from "./ForgePills";
 import { useRepoAvatars } from "./useRepoAvatars";
@@ -50,7 +51,11 @@ export default function PrView({ forge, item, login, onClose }: Props) {
   const refresh = () => (detail.reload(), meta.reload());
 
   // Keyboard and screen-reader users land inside the view, not on the list it covers.
-  useEffect(() => backBtn.current?.focus(), []);
+  useEffect(() => {
+    const opener = document.activeElement as HTMLElement | null;
+    backBtn.current?.focus();
+    return () => opener?.focus?.();
+  }, []);
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
       if (e.key === "Escape" && !/INPUT|TEXTAREA|SELECT/.test((e.target as HTMLElement).tagName)) onClose();
@@ -62,7 +67,7 @@ export default function PrView({ forge, item, login, onClose }: Props) {
   const d = detail.data;
   const m = meta.data;
   const photo = useRepoAvatars(forge, [m?.author_avatar ?? ""])(m?.author_avatar ?? "");
-  const state = d ? (d.jobs.some((j) => j.state === "failure") ? "failure" : d.jobs.some((j) => j.state === "running") ? "running" : d.jobs.length ? "success" : "none") : null;
+  const state = d ? jobsState(d.jobs) : null;
   const count = (k: PrTab) =>
     k === "conversation" ? conv.data?.length : k === "pipeline" ? d?.jobs.length : k === "files" ? (files.data?.length ?? d?.changed_files) : k === "reviewers" ? d?.reviewers.length : undefined;
   const tabs: PrTabDef[] = TABS.map((x) => ({ ...x, count: count(x.key) }));
@@ -71,7 +76,7 @@ export default function PrView({ forge, item, login, onClose }: Props) {
   const author = m?.author || item.author;
 
   const panel = (
-    <div role="tabpanel" className="min-h-0 min-w-0 flex-1 space-y-2.5 overflow-y-auto px-3 py-3">
+    <div role="tabpanel" id={PANEL_ID} aria-labelledby={tabId(tab)} className="min-h-0 min-w-0 flex-1 space-y-2.5 overflow-y-auto px-3 py-3">
       {detail.error && (
         <p role="alert" className="m-0 text-[11px] text-danger">
           {detail.error}

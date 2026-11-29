@@ -39,8 +39,9 @@ export default function ForgeSection({ title, section, forge, list, login, filte
   const [seen, setSeen] = useState(loadSeen);
   useEffect(() => setSeen(rememberItems(list.items)), [list.items]);
   const ordered = radar ? oldestFirst(list.items) : list.items;
-  const hidden = radar ? ordered.filter((i) => snoozed[i.url] > Date.now()) : [];
-  const shown = radar && !showSnoozed ? ordered.filter((i) => !hidden.includes(i)) : ordered;
+  const now = Date.now();
+  const hidden = radar ? ordered.filter((i) => snoozed[i.url] > now) : [];
+  const shown = radar && !showSnoozed ? ordered.filter((i) => !(snoozed[i.url] > now)) : ordered;
   const kept = needs ? shown.filter(needs) : shown;
   const rows = hideDrafts ? kept.filter((it) => !it.draft) : kept;
   const photo = useRepoAvatars(forge, rows.map((it) => it.author_avatar ?? "").filter(Boolean));
