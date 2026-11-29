@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useRef, type ReactNode } from "react";
 import { BellIcon, ChevronIcon, ClipboardIcon, ImageIcon, LockIcon, WindowIcon } from "../../components/Icons";
 
 /** Each group wears a color, so the long list reads as a few places, not one wall of text. */
@@ -10,11 +10,13 @@ const LOOK: Record<string, { icon: ReactNode; tint: string }> = {
   app: { icon: <WindowIcon />, tint: "var(--color-accent)" },
 };
 
-type Props = { id: string; title: string; open: boolean; onToggle: () => void; children: ReactNode };
+type Props = { id: string; title: string; open: boolean; onToggle: () => void; onHover?: () => void; children: ReactNode };
 
 /** The body stays mounted when collapsed: sections load their state once, not on every open. */
-export default function SettingsGroup({ id, title, open, onToggle, children }: Props) {
+export default function SettingsGroup({ id, title, open, onToggle, onHover, children }: Props) {
   const look = LOOK[id];
+  // The click that follows a hover-open would shut what the hover just opened.
+  const hovered = useRef(0);
   return (
     <section className="overflow-hidden rounded-2xl border border-edge bg-ink/40 shadow-sm">
       <h2>
@@ -23,7 +25,8 @@ export default function SettingsGroup({ id, title, open, onToggle, children }: P
           id={`settings-group-${id}`}
           aria-expanded={open}
           aria-controls={`settings-panel-${id}`}
-          onClick={onToggle}
+          onClick={() => (Date.now() - hovered.current < 800 ? undefined : onToggle())}
+          onPointerEnter={(e) => e.pointerType === "mouse" && !open && ((hovered.current = Date.now()), onHover?.())}
           className="canto-hit flex min-h-[44px] w-full items-center gap-2.5 px-3 py-2 text-left text-sm font-semibold text-fg hover:bg-hover"
         >
           {look && (

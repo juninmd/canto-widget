@@ -364,6 +364,25 @@ as mini cards, and with more than one waiting its **close** button grows a chevr
 once — the same split the snooze button uses. In that pop-up, what the alert says renders **markdown** (a mention or a
 service writes markdown), with its links opening in the browser.
 
+🧩 **One card per PR:** events of the same PR (CI failed, changes requested, CI passed, review requested) share
+one card with a timeline, and what a newer event settles is struck out. Tabs are grouped by origin like Chrome and
+Firefox tab groups (a colored chip with the logo, name and count that folds the group), so GitHub, GitLab and the
+calendar never mix. The card shows who opened or mentioned the PR, its description as markdown (images, scrolling),
+its checks and the origin's logo behind it, with floating **quick actions**: accept, maybe or decline an invite;
+approve, request changes, merge, convert to draft, close, comment or react. In Settings > Notifications, **Alert
+appearance** switches to a capped **stack** (3 cards, a tray for plain news, settled alerts leave on their own),
+picks horizontal or vertical tabs and turns on **auto close** (5 s to 5 min, paused while the pointer is on the card).
+
+<p align="center">
+  <img src="docs/prints/app/170-alerta-cartao-por-pr.png" alt="Alert pop-up with one card per PR: GitHub tab group, timeline, description and checks" width="320">
+  <img src="docs/prints/app/172-alerta-pilha-com-limite.png" alt="Capped stack of alert cards with quick actions" width="320">
+</p>
+<p align="center">
+  <img src="docs/prints/app/171-alerta-acoes-rapidas.png" alt="Floating quick actions asking to confirm a merge" width="320">
+  <img src="docs/prints/app/173-alerta-disposicao-vertical.png" alt="Vertical tab layout of the alert pop-up" width="320">
+  <img src="docs/prints/app/174-ajustes-aparencia-avisos.png" alt="Settings: alert appearance, layout and auto close" width="320">
+</p>
+
 ⌨️ **Everything by keyboard:** `Alt+1`…`Alt+9` switch tabs, `N` creates, `/` searches, `F11` fullscreen, `Alt+L`
 locks and `?` lists the shortcuts. `Ctrl+Shift+P` (`Cmd+Shift+P` on macOS) opens a **command palette** with every
 action by name: go to a tab, new task or note, join the next meeting, copy the day's summary, switch skin, lock.
