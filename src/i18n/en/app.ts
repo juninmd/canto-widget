@@ -162,7 +162,7 @@ export const app: Record<keyof typeof source, string> = {
     "A pop-up or a notification over a full-screen game can minimize it. With this on, alerts wait and show when you leave. Windows only.",
   "settings.reviewAlerts.title": "GitHub reviews",
   "settings.reviewAlerts.label": "notify me when my review is requested",
-  "settings.reviewAlerts.hint": "OS notification for each new request, checked every 5 min while the vault is open.",
+  "settings.reviewAlerts.hint": "Pop-up for each new request (a burst becomes one OS notification), checked every 5 min while the vault is open.",
 
   "settings.digest.title": "Day summary",
   "settings.digest.enabled": "tell me the day summary",

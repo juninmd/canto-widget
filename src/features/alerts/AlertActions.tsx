@@ -1,4 +1,4 @@
-import { forwardRef, useState } from "react";
+import { forwardRef, useState, type ReactNode } from "react";
 import { emit } from "@tauri-apps/api/event";
 import { api, errText, type AgendaItem, type AlertOutcome, type RsvpAnswer } from "../../lib/api";
 import { INVITE_PREFIX, kindOf, STATUS_PREFIX, SYSTEM_PREFIX, WEATHER_PREFIX } from "./alerts";
@@ -21,6 +21,10 @@ type Props = {
   hideClose?: boolean;
   onCompleted?: () => void;
   onOpenModels?: () => void;
+  /** More buttons for the row, after the kind's own (quick actions, "dispensar PR"). */
+  extra?: ReactNode;
+  /** A narrow card lets the row break onto a second line instead of cutting its last button. */
+  wrap?: boolean;
 };
 
 const PRIMARY =
@@ -30,7 +34,7 @@ const SECONDARY =
 
 /** Buttons change with the kind of alert: only calendar events and tasks can be snoozed, only services muted. */
 const AlertActions = forwardRef<HTMLButtonElement, Props>(function AlertActions(
-  { event, onDismiss, onHide, onCloseAll, count, hideClose, onCompleted, onOpenModels },
+  { event, onDismiss, onHide, onCloseAll, count, hideClose, onCompleted, onOpenModels, extra, wrap },
   primary,
 ) {
   const kind = kindOf(event);
@@ -67,7 +71,7 @@ const AlertActions = forwardRef<HTMLButtonElement, Props>(function AlertActions(
   };
 
   return (
-    <div className="@container flex flex-nowrap items-center gap-1">
+    <div className={`@container flex items-center gap-1 ${wrap ? "flex-wrap" : "flex-nowrap"}`}>
       {kind === "task" && (
         <button
           ref={primary}
@@ -205,6 +209,7 @@ const AlertActions = forwardRef<HTMLButtonElement, Props>(function AlertActions(
         </button>
       )}
       {(kind === "meeting" || kind === "task") && <SnoozeButton onSnooze={snooze} />}
+      {extra}
       {onCloseAll && (
         <button
           type="button"

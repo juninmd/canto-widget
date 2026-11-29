@@ -18,6 +18,7 @@ import RemindersSection from "../alerts/RemindersSection";
 import FocusSection from "../tasks/FocusSection";
 import ActivitySection from "../activity/ActivitySection";
 import DoNotDisturbSection from "../alerts/DoNotDisturbSection";
+import AlertDisplaySection from "../alerts/AlertDisplaySection";
 import FocusRulesSection from "../alerts/FocusRulesSection";
 import DigestSection from "./DigestSection";
 import MyPrAlertsSection from "../forge/MyPrAlertsSection";
@@ -61,6 +62,7 @@ export default function SettingsTab({ onError, hiddenTabs, onHiddenTabs, layout,
     reminders: <RemindersSection lead={reminderLead} onChange={onReminderLead} />,
     digest: <DigestSection onError={onError} />,
     dnd: <DoNotDisturbSection onError={onError} />,
+    alertDisplay: <AlertDisplaySection />,
     focusRules: <FocusRulesSection onError={onError} />,
     fullscreen: <FullscreenHoldSection onError={onError} />,
     reviewAlerts: <ReviewAlertsSection onError={onError} />,

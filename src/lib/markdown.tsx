@@ -45,6 +45,8 @@ export type Render = {
   link?: (href: string, children: ReactNode, key: string) => ReactNode;
   /** A picture; without one it is left out, which is what an alert or a note preview wants. */
   image?: (src: string, alt: string, key: string) => ReactNode;
+  /** A fenced block with a language the caller knows how to draw (a diagram); null falls back to plain code. */
+  code?: (lang: string, text: string, key: string) => ReactNode;
 };
 
 export function inline(tokens: Token[] | undefined, render: Render, key: string): ReactNode[] {
@@ -122,12 +124,15 @@ export function block(tok: Token, render: Render, key: string): ReactNode {
         </ul>
       );
     }
-    case "code":
+    case "code": {
+      const drawn = render.code?.((tok as Tokens.Code).lang ?? "", (tok as Tokens.Code).text, key);
+      if (drawn) return drawn;
       return (
         <pre key={key} className="overflow-x-auto rounded bg-edge px-1 font-mono text-[11px]">
           {render.text((tok as Tokens.Code).text)}
         </pre>
       );
+    }
     case "table": {
       const table = tok as Tokens.Table;
       return (
