@@ -346,3 +346,41 @@ test("a GitLab MR merges through its own command, offers no rebase, waits for th
   fireEvent.click(within(view).getByRole("button", { name: "reagir" }));
   expect(within(view).getAllByRole("menuitem").length).toBe(10);
 });
+
+test("the arrows, Home and End move between the tabs, and only the chosen tab sits in the tab order", async () => {
+  const view = await mount();
+  const list = within(view).getByRole("tablist");
+  const tabs = () => within(view).getAllByRole("tab");
+  expect(tabs().map((x) => x.getAttribute("tabindex"))).toEqual(["0", "-1", "-1", "-1", "-1"]);
+  await act(async () => {
+    fireEvent.keyDown(list, { key: "ArrowRight" });
+  });
+  expect(tabs()[1].getAttribute("aria-selected")).toBe("true");
+  expect(document.activeElement).toBe(tabs()[1]);
+  await act(async () => {
+    fireEvent.keyDown(list, { key: "End" });
+  });
+  expect(tabs()[4].getAttribute("aria-selected")).toBe("true");
+  await act(async () => {
+    fireEvent.keyDown(list, { key: "ArrowRight" });
+  });
+  expect(tabs()[0].getAttribute("aria-selected")).toBe("true");
+  expect(within(view).getByRole("tabpanel").getAttribute("aria-labelledby")).toBe(tabs()[0].id);
+});
+
+test("auto-merge ticked while the checks ran is not sent once they finished", async () => {
+  const { default: PrActions } = await import("./PrActions");
+  const { prBackend } = await import("./prApi");
+  responses.github_pr_act = () => Promise.resolve(null);
+  const back = { ...prBackend("github", item), autoMerge: true };
+  const ui = (checks: "running" | "success") => <PrActions back={back} meta={meta as never} checks={checks} onDone={() => {}} />;
+  const { rerender } = render(ui("running"));
+  fireEvent.click(screen.getByRole("checkbox"));
+  rerender(ui("success"));
+  expect(screen.queryByRole("checkbox")).toBeNull();
+  fireEvent.click(screen.getByRole("button", { name: "mesclar" }));
+  await act(async () => {
+    fireEvent.click(screen.getByRole("button", { name: "confirmar mesclagem" }));
+  });
+  expect((calls.find((c) => c.cmd === "github_pr_act")?.args.action as { auto: boolean }).auto).toBe(false);
+});
