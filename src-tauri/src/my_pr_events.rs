@@ -45,6 +45,18 @@ pub fn newly_failing(prev: Option<&HashMap<String, ChecksStatus>>, now: &HashMap
     out
 }
 
+/// PRs whose CI is green now after being red on the last reading; one that was never red doesn't ring.
+pub fn newly_passing(prev: Option<&HashMap<String, ChecksStatus>>, now: &HashMap<String, ChecksStatus>) -> Vec<String> {
+    let Some(prev) = prev else { return Vec::new() };
+    let mut out: Vec<String> = now
+        .iter()
+        .filter(|(k, s)| **s == ChecksStatus::Success && prev.get(*k) == Some(&ChecksStatus::Failure))
+        .map(|(k, _)| k.clone())
+        .collect();
+    out.sort();
+    out
+}
+
 /// What a PR whose check failed to answer this time was last known as, so a blip doesn't read as a new failure.
 pub fn remember(
     prev: Option<&HashMap<String, ChecksStatus>>,
@@ -87,6 +99,24 @@ pub fn ci_event(item: &ForgeItem, jobs: &[FailedJob], en: bool) -> AgendaItem {
     let attachments =
         jobs.iter().map(|j| Attachment { title: job_label(j), url: j.url.clone(), mime: String::new() }).collect();
     AgendaItem { description: text, attachments, ..base(item, "ci", "ci") }
+}
+
+/// The red CI of this PR is fixed: the pop-up settles the older "CI falhou" instead of leaving it up.
+pub fn ci_pass_event(item: &ForgeItem, en: bool) -> AgendaItem {
+    let text =
+        if en { "All checks passed on this pull request." } else { "Todos os checks passaram neste pull request." };
+    AgendaItem { description: text.into(), ..base(item, "ci-pass", "ci-pass") }
+}
+
+/// Someone asked for the user's review: the same pop-up as every other PR event, so it joins the PR's card.
+pub fn review_event(item: &ForgeItem, en: bool) -> AgendaItem {
+    let text = match (item.author.is_empty(), en) {
+        (true, true) => "Your review was requested.".to_string(),
+        (true, false) => "Pediram a sua revisão.".to_string(),
+        (false, true) => format!("{} asked for your review.", item.author),
+        (false, false) => format!("{} pediu a sua revisão.", item.author),
+    };
+    AgendaItem { start: item.created_at.clone(), description: text, ..base(item, "review", "review") }
 }
 
 /// One alert per PR, or a single summary when many are stalled at once.

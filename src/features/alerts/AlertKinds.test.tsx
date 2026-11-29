@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, expect, mock, test } from "bun:test";
 import { act } from "react";
-import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import type { AgendaItem } from "../../lib/api";
 
 const calls: string[] = [];
@@ -65,7 +65,7 @@ async function show(events: AgendaItem[], handlers: Handlers = {}) {
   return view;
 }
 
-const cards = () => within(screen.getByRole("group", { name: "avisos pendentes" })).getAllByRole("button");
+const cards = () => [...screen.getByRole("group", { name: "avisos pendentes" }).querySelectorAll<HTMLButtonElement>("button[data-id]")];
 
 beforeEach(() => {
   calls.length = 0;
@@ -117,19 +117,19 @@ test("everything pending is listed with the worst first, and a click picks which
   const list = cards();
   expect(list.map((c) => c.textContent)).toEqual([
     expect.stringContaining("GitHub"),
-    expect.stringContaining("Daily"),
     expect.stringContaining("Acme-7"),
+    expect.stringContaining("Daily"),
   ]);
   expect(list[0].getAttribute("aria-pressed")).toBe("true");
   expect(screen.getByRole("button", { name: "abrir página de status" })).toBeTruthy();
 
   await act(async () => {
-    list[1].focus(); // a real click focuses the button; fireEvent alone doesn't
-    fireEvent.click(list[1]);
+    list[2].focus(); // a real click focuses the button; fireEvent alone doesn't
+    fireEvent.click(list[2]);
   });
   expect(screen.getByRole("button", { name: "entrar no Meet" })).toBeTruthy();
   expect(screen.queryByRole("button", { name: "abrir página de status" })).toBeNull();
-  expect(document.activeElement === cards()[1], "picking from the strip must not pull focus away from it").toBe(true);
+  expect(document.activeElement === cards()[2], "picking from the strip must not pull focus away from it").toBe(true);
 });
 
 test("a worse alert arriving does not swap the card someone is acting on", async () => {
@@ -176,7 +176,8 @@ const failingCi: AgendaItem = {
 
 const waiting: AgendaItem = {
   ...failingCi,
-  id: "pr:stalled:acme/atlas#12",
+  id: "pr:stalled:acme/atlas#14",
+  link: "https://github.com/acme/atlas/pull/14",
   start: new Date(Date.now() - 50 * 3_600_000).toISOString(),
   description: "Sem revisão há 50 h.",
   tag: "stalled",
@@ -252,11 +253,11 @@ test("a mention says where it happened, shows what was said and opens the thread
 });
 
 test("a GitHub mention is tagged GitHub in the strip and the summary has no open button", async () => {
-  const gh: AgendaItem = { ...mentionedOnGitlab, id: "mention:github:acme/atlas#3", tag: "github" };
+  const gh: AgendaItem = { ...mentionedOnGitlab, id: "mention:github:acme/atlas#3", tag: "github", link: "https://github.com/acme/atlas/pull/3" };
   const summary: AgendaItem = { ...mentionedOnGitlab, id: "mention:github:summary", link: "", title: "5 menções novas" };
   await show([gh, summary]);
   expect(screen.getAllByText("mencionou você").length).toBe(2);
-  expect(screen.getByText("GitHub")).toBeTruthy();
+  expect(document.querySelector("[data-reason]")?.textContent).toBe("GitHub");
   await act(async () => {
     fireEvent.click(cards()[1]);
   });
@@ -266,13 +267,13 @@ test("a GitHub mention is tagged GitHub in the strip and the summary has no open
 const ana = { name: "Ana Pires", login: "ana", avatar: "data:image/png;base64,AA==" };
 
 test("a mention shows who wrote it: photo, name and login in the pop-up and the name in the strip", async () => {
-  const gh: AgendaItem = { ...mentionedOnGitlab, id: "mention:github:acme/atlas#3", tag: "github", sender: ana };
+  const gh: AgendaItem = { ...mentionedOnGitlab, id: "mention:github:acme/atlas#3", tag: "github", sender: ana, link: "https://github.com/acme/atlas/pull/3" };
   await show([mentionedOnGitlab, gh]);
   expect(screen.getAllByText("você foi mencionado").length).toBeGreaterThan(0);
   expect(screen.getByText("Ana Pires mencionou você")).toBeTruthy();
   expect(screen.getByText("mencionou você")).toBeTruthy();
   await act(async () => {
-    fireEvent.click(cards()[1]);
+    fireEvent.click(cards()[0]);
   });
   const who = document.querySelector("[data-sender]")!;
   expect(who.textContent).toContain("Ana Pires");
@@ -333,8 +334,8 @@ test("an approval names who approved, with their photo, and still opens the PR",
 });
 
 test("a conflict outranks an approval in the pending list", async () => {
-  await show([approved, { ...failingCi, id: "pr:conflict:acme/atlas#13", tag: "conflict", title: "Outro PR" }]);
-  expect(cards()[0].textContent).toContain("Outro PR");
+  await show([approved, { ...failingCi, id: "pr:conflict:acme/atlas#13", link: "https://github.com/acme/atlas/pull/13", tag: "conflict", title: "Outro PR" }]);
+  expect(cards()[0].textContent).toContain("atlas#13");
 });
 
 test("the day summary lists what is waiting, has no action but closing and says what it is", async () => {

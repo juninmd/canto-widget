@@ -146,3 +146,26 @@ fn an_absurd_wait_is_clamped_and_a_file_missing_fields_keeps_the_defaults() {
     assert_eq!(MyPrAlerts::load(&dir).get(), Config { ci: false, ..Config::default() });
     let _ = std::fs::remove_dir_all(&dir);
 }
+
+#[test]
+fn a_pr_that_turns_green_after_being_red_rings_once() {
+    let before =
+        states(&[("o/r#1", ChecksStatus::Failure), ("o/r#2", ChecksStatus::Running), ("o/r#3", ChecksStatus::Success)]);
+    let after =
+        states(&[("o/r#1", ChecksStatus::Success), ("o/r#2", ChecksStatus::Success), ("o/r#3", ChecksStatus::Success)]);
+    assert!(newly_passing(None, &after).is_empty(), "the first reading only seeds");
+    assert_eq!(newly_passing(Some(&before), &after), ["o/r#1"], "only a red one that got fixed counts");
+    assert!(newly_passing(Some(&after), &after).is_empty());
+}
+
+#[test]
+fn the_green_alert_and_the_review_request_carry_the_tags_the_pop_up_groups_by() {
+    let item = pr(7, "2026-09-16T00:00:00Z", false);
+    let ok = ci_pass_event(&item, true);
+    assert_eq!(
+        (ok.id.as_str(), ok.tag.as_str(), ok.link.as_str()),
+        ("pr:ci-pass:o/r#7", "ci-pass", "https://github.com/o/r/issues/7")
+    );
+    let ask = crate::my_pr_events::review_event(&item, false);
+    assert_eq!((ask.id.as_str(), ask.tag.as_str()), ("pr:review:o/r#7", "review"));
+}

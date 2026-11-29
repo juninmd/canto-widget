@@ -1,8 +1,8 @@
 import { expect, test, type Page } from "@playwright/test";
-import { calls, mockTauri } from "./mock";
+import { calls, goTab, mockTauri } from "./mock";
 
 // Docs screenshots are taken at 2x so the README shows crisp text; the assertions don't care.
-test.use({ deviceScaleFactor: 2 });
+test.use({ deviceScaleFactor: 2, viewport: { width: 520, height: 720 } });
 
 /** Fictitious alerts only (public repository): an outage, a meeting about to start and a model launch. */
 export function fakeAlerts(now = Date.now()) {
@@ -53,14 +53,14 @@ test("pending alerts show as mini cards, worst first, and a click details anothe
   await ring(page);
 
   const dialog = page.getByRole("alertdialog");
-  const cards = dialog.getByRole("group", { name: "avisos pendentes" }).getByRole("button");
+  const cards = dialog.getByRole("group", { name: "avisos pendentes" }).locator("button[data-id]");
   await expect(cards).toHaveCount(3);
   await expect(cards.nth(0)).toContainText("Serviço Exemplo");
-  await expect(cards.nth(1)).toContainText("Daily do time");
-  await expect(cards.nth(2)).toContainText("Aurora 4");
+  await expect(cards.nth(1)).toContainText("Aurora 4");
+  await expect(cards.nth(2)).toContainText("Daily do time");
   await expect(dialog.getByRole("button", { name: "abrir página de status" })).toBeVisible();
 
-  await cards.nth(2).click();
+  await cards.nth(1).click();
   await expect(dialog.getByRole("button", { name: "abrir aba Modelos" })).toBeVisible();
   await expect(dialog.getByRole("button", { name: /adiar/ })).toHaveCount(0);
 });
@@ -71,7 +71,7 @@ test("dismissing one alert leaves the others and tells Rust which one", async ({
 
   const dialog = page.getByRole("alertdialog");
   await dialog.getByRole("button", { name: "fechar", exact: true }).click();
-  await expect(dialog.getByRole("group", { name: "avisos pendentes" }).getByRole("button")).toHaveCount(2);
+  await expect(dialog.getByRole("group", { name: "avisos pendentes" }).locator("button[data-id]")).toHaveCount(2);
   const close = (await calls(page)).find((c) => c.cmd === "alert_close");
   expect(close?.args).toEqual({ id: "status:exemplo" });
 });
@@ -81,7 +81,7 @@ test("fechar todos fecha a fila inteira de uma vez", async ({ page }) => {
   await ring(page);
 
   const dialog = page.getByRole("alertdialog");
-  await expect(dialog.getByRole("group", { name: "avisos pendentes" }).getByRole("button")).toHaveCount(3);
+  await expect(dialog.getByRole("group", { name: "avisos pendentes" }).locator("button[data-id]")).toHaveCount(3);
   // "fechar todos" fica sempre à vista ao lado das ações.
   await dialog.getByRole("button", { name: "fechar todos" }).click();
   await expect(page.getByRole("alertdialog")).toHaveCount(0);
@@ -190,7 +190,7 @@ test("an approved PR names who approved it, with their photo, and a conflict ran
 
   const alert = page.getByRole("alertdialog");
   await expect(alert.getByRole("heading", { level: 1 })).toHaveText("Cache de relatórios por período");
-  await alert.getByRole("button", { name: /Corrige o parser/ }).click();
+  await alert.getByRole("button", { name: /atlas#128/ }).click();
   await expect(alert.locator("[data-sender]")).toContainText("Marina Souza");
   await expect(alert).toContainText("Boa, o teste de aspas cobre o caso do lote.");
   if (process.env.SHOT) await page.screenshot({ path: process.env.SHOT });
@@ -271,4 +271,99 @@ test("the morning summary lists what is waiting and only offers to close", async
   await expect(alert.getByRole("button", { name: "fechar" })).toBeVisible();
   await expect(alert.getByRole("button", { name: /adiar/ })).toHaveCount(0);
   if (process.env.SHOT) await page.screenshot({ path: process.env.SHOT });
+});
+
+/** Fictitious PR timeline for the docs screenshots: one PR with several events, another one, a mention and a meeting. */
+export function fakePrAlerts(now = Date.now()) {
+  const base = { end: "", all_day: false, location: "", meet: "" };
+  const pr = (tag: string, n: number, title: string, ago: number, extra: object = {}) => ({
+    ...base,
+    id: `pr:${tag}:acme/atlas#${n}`,
+    title,
+    start: new Date(now - ago * 60_000).toISOString(),
+    link: `https://github.com/acme/atlas/pull/${n}`,
+    organizer: `acme/atlas#${n}`,
+    tag,
+    ...extra,
+  });
+  return [
+    pr("ci", 171, "feat(alerts): agrupar notificações por PR", 9, { description: "2 de 5 checks falharam: test (windows), lint." }),
+    pr("changes", 171, "feat(alerts): agrupar notificações por PR", 6, { sender: { name: "Rafael Lima", login: "rafaellima", avatar: "" }, description: "Falta ajustar 2 arquivos." }),
+    pr("assigned", 133, "feat(gmail): ações rápidas", 40, { sender: { name: "Mariana Rocha", login: "mrocha", avatar: "" } }),
+    { ...base, id: "e-retro", title: "Retrospectiva da sprint", start: new Date(now + 4 * 60_000).toISOString(), link: "https://calendar.example.com/e/retro", meet: "https://meet.example.com/x", organizer: "Ana Exemplo", guests: 4 },
+  ];
+}
+
+const prInfo = {
+  github_pr_meta: { title: "t", state: "open", draft: false, conflict: false, author: "a", author_avatar: "", created_at: "", body: "## Contexto\n\nHoje o mesmo PR gera **vários alertas** seguidos (CI, revisão, merge) e a fila cresce sem controle.\n\n- [x] agrupa por `repo#número`\n- [ ] limita a pilha", labels: [], assignees: [], milestone: "", merge_methods: ["squash", "merge"], reactions: [] },
+  github_pr_detail: { body: "", head_branch: "feat/group-alerts", base_branch: "main", changed_files: 23, reviewers: [], jobs: [{ name: "test (windows)", state: "failure", url: "", stage: "", seconds: 134, label: "" }, { name: "lint", state: "failure", url: "", stage: "", seconds: 38, label: "" }, { name: "build", state: "success", url: "", stage: "", seconds: 62, label: "" }] },
+};
+
+test("one card per PR: the events of the same PR form a timeline under the origin's tab group", async ({ page }) => {
+  await mockTauri(page, { fixed: { alert_payload: fakePrAlerts(), ...prInfo } });
+  await ring(page);
+  const dialog = page.getByRole("alertdialog");
+  await expect(dialog.locator("button[data-id]")).toHaveCount(3);
+  await expect(dialog.locator("[data-timeline] li")).toHaveCount(2);
+  await expect(dialog.locator("[data-group]")).toHaveCount(2);
+  await expect(dialog.locator("[data-desc-box] strong")).toHaveText("vários alertas");
+  await expect(dialog.locator("[data-checks]")).toContainText("2 de 3 falharam");
+  if (process.env.SHOT) await page.screenshot({ path: process.env.SHOT });
+});
+
+test("quick actions float over the card and confirm before a merge", async ({ page }) => {
+  await mockTauri(page, { fixed: { alert_payload: fakePrAlerts().slice(2, 3).map((e) => ({ ...e, tag: "ready" })), ...prInfo } });
+  await ring(page);
+  const dialog = page.getByRole("alertdialog");
+  await dialog.getByRole("button", { name: "ações rápidas" }).click();
+  await expect(dialog.locator("[data-quick-actions]")).toBeVisible();
+  await dialog.getByRole("button", { name: "mergear" }).click();
+  await expect(dialog.getByRole("button", { name: "confirmar: mergear" })).toBeVisible();
+  if (process.env.SHOT_QA) await page.screenshot({ path: process.env.SHOT_QA });
+});
+
+test("the capped stack, chosen in the settings storage, keeps three cards and a tray", async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem("canto.alerts.display", JSON.stringify({ mode: "stack", layout: "h", autoClose: true, seconds: 30 })));
+  await mockTauri(page, { fixed: { alert_payload: fakePrAlerts(), ...prInfo } });
+  await ring(page);
+  const dialog = page.getByRole("alertdialog");
+  await expect(dialog.locator("[data-mini]")).toHaveCount(3);
+  if (process.env.SHOT_STACK) await page.screenshot({ path: process.env.SHOT_STACK });
+});
+
+test("the vertical layout puts the tabs in a column", async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem("canto.alerts.display", JSON.stringify({ mode: "card", layout: "v", autoClose: false, seconds: 15 })));
+  await mockTauri(page, { fixed: { alert_payload: fakePrAlerts(), ...prInfo } });
+  await ring(page);
+  await expect(page.getByRole("alertdialog").locator('[data-alert-strip][data-vertical]')).toBeVisible();
+  if (process.env.SHOT_V) await page.screenshot({ path: process.env.SHOT_V });
+});
+
+test("Settings choose how piled-up alerts look and the choice reaches the pop-up", async ({ page }) => {
+  await mockTauri(page, { hiddenTabs: [], knownTabs: ["tasks", "notes", "settings"] });
+  await page.setViewportSize({ width: 440, height: 900 });
+  await page.goto("/");
+  await goTab(page, "Ajustes");
+  await page.getByRole("button", { name: "Notificações" }).click();
+  const section = page.locator('[data-settings-section="alertDisplay"]');
+  await section.scrollIntoViewIfNeeded();
+  await expect(section.getByRole("radio", { name: /Um cartão por PR/ })).toHaveAttribute("aria-checked", "true");
+  await section.getByRole("radio", { name: /Pilha com limite/ }).click();
+  await section.getByRole("radio", { name: "Vertical" }).click();
+  await section.getByLabel("Fechar avisos sozinhos").check();
+  await section.getByRole("radio", { name: "30s" }).click();
+  const saved = await page.evaluate(() => JSON.parse(localStorage.getItem("canto.alerts.display") ?? "{}"));
+  expect(saved).toEqual({ mode: "stack", layout: "v", autoClose: true, seconds: 30 });
+  if (process.env.SHOT_SET) await section.screenshot({ path: process.env.SHOT_SET });
+});
+
+test("a mermaid flowchart in the PR description is drawn, with the expanded description scrolling", async ({ page }) => {
+  const body = "## Fluxo\n\n```mermaid\nflowchart LR\n  A[Evento] --> B{Mesmo PR?}\n  B -->|sim| C[Linha do tempo]\n  B -->|não| D[Novo cartão]\n```\n\n" + "linha\n\n".repeat(30);
+  await mockTauri(page, { fixed: { alert_payload: fakePrAlerts().slice(0, 1), ...prInfo, github_pr_meta: { ...prInfo.github_pr_meta, body } } });
+  await ring(page);
+  const dialog = page.getByRole("alertdialog");
+  await dialog.getByRole("button", { name: "expandir descrição" }).click();
+  await expect(dialog.locator('[data-desc-box] svg[role="img"] text', { hasText: "Mesmo PR?" })).toBeVisible();
+  const box = dialog.locator("[data-desc-box]");
+  expect(await box.evaluate((el) => el.scrollHeight > el.clientHeight)).toBe(true);
 });
