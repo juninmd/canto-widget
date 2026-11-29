@@ -18,7 +18,9 @@ use crate::github::checks::{self, GithubChecks, PrRef};
 use crate::github::cmd::{valid_token, GithubState};
 use crate::github::cmd_lists::Github;
 use crate::model::now_ms;
-use crate::my_pr_events::{advance_stalled, ci_event, newly_failing, remember, stalled, stalled_events};
+use crate::my_pr_events::{
+    advance_stalled, ci_event, ci_pass_event, newly_failing, newly_passing, remember, stalled, stalled_events,
+};
 use crate::vault::AppState;
 
 const FILE: &str = "meus_prs_alertas.json";
@@ -145,9 +147,13 @@ fn check_ci(app: &AppHandle, state: &AppState, cred: &Zeroizing<String>, mem: &m
     let now: HashMap<String, ChecksStatus> =
         found.into_iter().map(|c| (format!("{}#{}", c.repo, c.number), c.status)).collect();
     let failing = newly_failing(mem.ci.as_ref(), &now);
+    let fixed = newly_passing(mem.ci.as_ref(), &now);
     for item in list.items.iter().filter(|i| failing.contains(&i.reference)) {
         let jobs = github::failures::fetch(cred, &item.repo, item.number).unwrap_or_default();
         let _ = crate::window::open_alert(app, ci_event(item, &jobs, crate::lang::english()));
+    }
+    for item in list.items.iter().filter(|i| fixed.contains(&i.reference)) {
+        let _ = crate::window::open_alert(app, ci_pass_event(item, crate::lang::english()));
     }
     let listed: HashSet<&str> = list.items.iter().map(|i| i.reference.as_str()).collect();
     mem.ci = Some(remember(mem.ci.as_ref(), now, &listed));

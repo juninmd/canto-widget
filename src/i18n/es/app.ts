@@ -162,7 +162,7 @@ export const app: Record<keyof typeof source, string> = {
     "Una ventana emergente o una notificación sobre un juego a pantalla completa puede minimizarlo. Con esto activado, los avisos esperan y aparecen cuando sales. Solo Windows.",
   "settings.reviewAlerts.title": "Revisiones de GitHub",
   "settings.reviewAlerts.label": "avisarme cuando me pidan una revisión",
-  "settings.reviewAlerts.hint": "Notificación del sistema por cada solicitud nueva, revisada cada 5 min mientras la bóveda está abierta.",
+  "settings.reviewAlerts.hint": "Ventana emergente por cada solicitud nueva (varias a la vez se agrupan en una notificación del sistema), revisada cada 5 min mientras la bóveda está abierta.",
 
   "settings.digest.title": "Resumen del día",
   "settings.digest.enabled": "avisarme con el resumen del día",

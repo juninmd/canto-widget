@@ -287,7 +287,7 @@ pub fn settle_alert(app: &tauri::AppHandle) -> Vec<AgendaItem> {
 }
 
 /// The pop-up's width in `tauri.conf.json`; only its height follows the card.
-const ALERT_WIDTH: f64 = 420.0;
+const ALERT_WIDTH: f64 = 520.0;
 /// A one-line alert still fits; a meeting with its agenda and guests can grow until here, then its boxes scroll.
 pub const ALERT_HEIGHT: (f64, f64) = (96.0, 640.0);
 

@@ -157,7 +157,7 @@ export const app = {
     "Um pop-up ou uma notificação sobre um jogo em tela cheia pode minimizá-lo. Com isto ligado, os avisos esperam e aparecem quando você sair. Só no Windows.",
   "settings.reviewAlerts.title": "Revisões no GitHub",
   "settings.reviewAlerts.label": "avisar quando pedirem minha revisão",
-  "settings.reviewAlerts.hint": "Notificação do sistema para cada pedido novo, conferido a cada 5 min enquanto o cofre está aberto.",
+  "settings.reviewAlerts.hint": "Pop-up para cada pedido novo (vários de uma vez viram uma notificação do sistema), conferido a cada 5 min enquanto o cofre está aberto.",
 
   "settings.digest.title": "Resumo do dia",
   "settings.digest.enabled": "avisar com o resumo do dia",

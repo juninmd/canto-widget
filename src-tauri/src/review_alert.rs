@@ -16,6 +16,7 @@ use crate::github::cmd::{valid_token, GithubState};
 use crate::github::cmd_lists::Github;
 use crate::lang::tr;
 use crate::model::now_ms;
+use crate::my_pr_events::review_event;
 use crate::vault::AppState;
 
 const FILE: &str = "revisao_alertas.json";
@@ -136,8 +137,15 @@ pub fn watch(app: AppHandle) {
                 continue;
             };
             let (fresh, urls) = advance(seen.as_ref().map(|s| &s.urls), &list);
-            for (title, body) in messages(&fresh) {
-                crate::notification::notify_os(&app, title, &body);
+            if fresh.len() > MAX_EACH {
+                for (title, body) in messages(&fresh) {
+                    crate::notification::notify_os(&app, title, &body);
+                }
+            } else {
+                // A single request joins its PR's card in the pop-up, next to the CI and the verdicts.
+                for item in &fresh {
+                    let _ = crate::window::open_alert(&app, review_event(item, crate::lang::english()));
+                }
             }
             seen = Some(Seen { login, urls });
         }
