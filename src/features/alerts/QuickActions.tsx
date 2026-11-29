@@ -93,7 +93,7 @@ export default function QuickActions({ event, back, info, onDone, onClose, align
       role="dialog"
       aria-label={t("alert.qa")}
       data-quick-actions
-      className={`absolute bottom-full ${align === "right" ? "right-0" : "left-0"} z-30 mb-1.5 grid w-60 gap-0.5 rounded-xl border border-line/60 bg-panel p-1.5 shadow-2xl`}
+      className={`absolute bottom-full ${align === "right" ? "right-0" : "left-0"} z-30 mb-1.5 before:absolute before:inset-x-0 before:-bottom-2 before:h-2 before:content-[''] grid w-60 gap-0.5 rounded-xl border border-line/60 bg-panel p-1.5 shadow-2xl`}
     >
       <p className="px-2 pb-0.5 text-[10px] font-semibold uppercase tracking-widest text-faint">{t("alert.qa")}</p>
       {ids.map((id) => (

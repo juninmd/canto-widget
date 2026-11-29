@@ -187,3 +187,26 @@ test("without the option nothing closes by itself", async () => {
   await show([pr("1", 5, "ci")]);
   expect(document.querySelector("[data-autoclose]")).toBeNull();
 });
+
+test("pointing at the quick actions opens the panel and leaving closes it, unless a click pinned it", async () => {
+  await show([pr("1", 5, "assigned")]);
+  const wrap = screen.getByRole("button", { name: "ações rápidas" }).parentElement!;
+  await act(async () => {
+    fireEvent.pointerEnter(wrap, { pointerType: "mouse" });
+  });
+  expect(document.querySelector("[data-quick-actions]")).toBeTruthy();
+  await act(async () => {
+    fireEvent.pointerLeave(wrap, { pointerType: "mouse" });
+  });
+  expect(document.querySelector("[data-quick-actions]")).toBeNull();
+  await act(async () => {
+    fireEvent.pointerEnter(wrap, { pointerType: "mouse" });
+  });
+  await act(async () => {
+    fireEvent.click(screen.getByRole("button", { name: "ações rápidas" }));
+  });
+  await act(async () => {
+    fireEvent.pointerLeave(wrap, { pointerType: "mouse" });
+  });
+  expect(document.querySelector("[data-quick-actions]")).toBeTruthy();
+});
