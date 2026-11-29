@@ -8,17 +8,27 @@ import { t } from "../../i18n";
 /** The "ações rápidas" button and its floating panel; nothing renders for an alert that has no quick action. */
 export default function QuickMenu({ card, info, onDone, compact }: { card: AlertCardData; info: PrInfo; onDone: () => void; compact?: boolean }) {
   const [open, setOpen] = useState(false);
+  // A click pins the panel open, so moving off it while typing a reply never closes it.
+  const [pinned, setPinned] = useState(false);
   const back = backendOf(card);
   if (quickActionsOf(card.head, back !== null).length === 0) return null;
   return (
-    <span className="relative inline-flex">
+    <span
+      className="relative inline-flex"
+      onPointerEnter={(e) => e.pointerType === "mouse" && setOpen(true)}
+      onPointerLeave={(e) => e.pointerType === "mouse" && !pinned && setOpen(false)}
+    >
       <button
         type="button"
         aria-expanded={open}
         aria-haspopup="dialog"
         title={t("alert.qa")}
         aria-label={t("alert.qa")}
-        onClick={() => setOpen(!open)}
+        onClick={() => {
+          const close = open && pinned;
+          setPinned(!close);
+          setOpen(!close);
+        }}
         className={`inline-flex h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border border-line/60 bg-edge text-[13px] text-fg transition hover:brightness-125 ${compact ? "w-8 justify-center" : "px-3"}`}
       >
         <span aria-hidden="true">⚡</span>
@@ -30,7 +40,10 @@ export default function QuickMenu({ card, info, onDone, compact }: { card: Alert
           back={back}
           info={info}
           align={compact ? "right" : "left"}
-          onClose={() => setOpen(false)}
+          onClose={() => {
+            setOpen(false);
+            setPinned(false);
+          }}
           onDone={() => {
             setOpen(false);
             onDone();
