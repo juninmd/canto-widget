@@ -1,4 +1,9 @@
-import type { ChecksStatus, ForgeLists, ForgeSection, PrChecks, PrRef } from "../../lib/api";
+import type { ChecksStatus, ForgeLists, ForgeSection, PrChecks, PrJob, PrRef } from "../../lib/api";
+
+/** One verdict for a PR's jobs: any failure wins, then anything still running, then success; no jobs is "none". */
+export function jobsState(jobs: PrJob[]): ChecksStatus {
+  return jobs.some((j) => j.state === "failure") ? "failure" : jobs.some((j) => j.state === "running") ? "running" : jobs.length ? "success" : "none";
+}
 
 /** Same bound as `MAX_PRS` in `github_checks.rs`: each uncached PR costs four GitHub calls. */
 export const MAX_CHECKED = 20;

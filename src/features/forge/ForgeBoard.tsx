@@ -194,7 +194,7 @@ export default function ForgeBoard({ forge, login, host, lists: gh, ci, conflict
                         grid
                         login={login}
                         forge={forge}
-                        waiting={it === lists.review_requested.items.find((x) => x.url === it.url)}
+                        waiting={lists.review_requested.items.some((x) => x.url === it.url)}
                         ci={ci?.[checkKey(it.repo, it.number)]}
                         conflict={it.conflict === true || conflicts?.[checkKey(it.repo, it.number)] === true}
                         review={reviews?.[checkKey(it.repo, it.number)]}

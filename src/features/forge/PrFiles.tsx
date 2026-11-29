@@ -10,8 +10,7 @@ import PrImageDiff from "./PrImageDiff";
 
 const SEG = "canto-hit grid min-h-[26px] place-items-center rounded-md px-2 text-xs text-muted aria-pressed:bg-panel aria-pressed:text-accent-text";
 
-function FileCard({ file, label, open, back, conv, base, head, onToggle, onThreads }: { file: PrFile; label: string; open: boolean; back: PrBackend; conv: PrConvEntry[] | null; base: string; head: string; onToggle: () => void; onThreads: () => void }) {
-  const talk = conv?.filter((c) => c.path === file.name && !c.reply).length ?? 0;
+function FileCard({ file, label, open, back, conv, talk, base, head, onToggle, onThreads }: { file: PrFile; label: string; open: boolean; back: PrBackend; conv: PrConvEntry[] | null; talk: number; base: string; head: string; onToggle: () => void; onThreads: () => void }) {
   return (
     <section aria-label={t("forge.pr.diffOf", { name: file.name })} className="overflow-hidden rounded-xl border border-edge bg-panel">
       <button type="button" aria-expanded={open} onClick={onToggle} className="canto-hit flex w-full items-center gap-2 px-2.5 py-1.5 text-left text-xs hover:bg-hover">
@@ -42,12 +41,14 @@ export default function PrFiles({ back, files, conv, base, head, onThreads }: { 
   if (!files.data) return <Skeleton label={t("forge.pr.filesLoading")} rows={3} />;
   if (files.data.length === 0) return <p className="m-0 text-[11px] text-faint">{t("forge.pr.filesEmpty")}</p>;
   const all = files.data;
+  const threads = new Map<string, number>();
+  for (const c of conv ?? []) if (!c.reply) threads.set(c.path, (threads.get(c.path) ?? 0) + 1);
   const needle = q.trim().toLowerCase();
   const shown = all.filter((f) => f.name.toLowerCase().includes(needle));
   const flip = (name: string) => setOpen((s) => (s.has(name) ? new Set([...s].filter((n) => n !== name)) : new Set(s).add(name)));
   const adds = all.reduce((n, f) => n + f.additions, 0);
   const dels = all.reduce((n, f) => n + f.deletions, 0);
-  const card = (f: PrFile, label: string) => <FileCard key={f.name} file={f} label={label} open={open.has(f.name)} back={back} conv={conv} base={base} head={head} onToggle={() => flip(f.name)} onThreads={onThreads} />;
+  const card = (f: PrFile, label: string) => <FileCard key={f.name} file={f} label={label} open={open.has(f.name)} back={back} conv={conv} talk={threads.get(f.name) ?? 0} base={base} head={head} onToggle={() => flip(f.name)} onThreads={onThreads} />;
   return (
     <div className="space-y-2">
       <div className="flex items-center gap-1.5">
