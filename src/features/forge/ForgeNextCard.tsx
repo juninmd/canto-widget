@@ -8,7 +8,7 @@ type Props = { next: NextAction; onOpen: () => void };
 export default function ForgeNextCard({ next, onOpen }: Props) {
   const { item, reason, hours } = next;
   return (
-    <div className={`flex items-center gap-2.5 rounded-xl border p-2.5 ${reason === "mine" ? "border-danger/40 bg-danger/10" : "border-accent/40 bg-accent/10"}`}>
+    <div data-surface="action" data-tone={reason === "mine" ? "danger" : "accent"} className={`flex items-center gap-2.5 rounded-xl border p-2.5 ${reason === "mine" ? "border-danger/40 bg-danger/10" : "border-accent/40 bg-accent/10"}`}>
       <span className="min-w-0 flex-1">
         <span className="block text-[10.5px] font-medium text-muted">{t("forge.next.title")}</span>
         <span className="line-clamp-1 block text-xs font-semibold text-fg">{item.title}</span>

@@ -1,5 +1,5 @@
 import { afterEach, expect, test } from "bun:test";
-import { applySkin, loadSkin, resolveSkin } from "./theme";
+import { SKINS, applySkin, loadSkin, resolveSkin } from "./theme";
 
 const original = window.matchMedia;
 function system(light: boolean) {
@@ -33,6 +33,13 @@ test("explicit glass skin is applied to the document and persisted", () => {
   applySkin("glass");
   expect(document.documentElement.dataset.skin).toBe("glass");
   expect(loadSkin()).toBe("glass");
+});
+
+test("the graphite skin is offered, applied and persisted", () => {
+  expect(SKINS.some((s) => s.id === "grafite")).toBe(true);
+  applySkin("grafite");
+  expect(document.documentElement.dataset.skin).toBe("grafite");
+  expect(loadSkin()).toBe("grafite");
 });
 
 test("an unknown saved value falls back to the default", () => {
