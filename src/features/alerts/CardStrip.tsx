@@ -52,7 +52,7 @@ export default function CardStrip({ cards, selected, onSelect, vertical, collaps
   };
 
   return (
-    <div data-alert-strip data-vertical={vertical || undefined} className={vertical ? "flex min-h-0 w-36 shrink-0 flex-col gap-1" : "-mx-1 -mt-1 mr-7 flex min-w-0 items-center gap-0.5"}>
+    <div data-alert-strip data-vertical={vertical || undefined} className={vertical ? "flex min-h-0 w-36 shrink-0 flex-col gap-1 self-start max-h-full" : "-mx-1 -mt-1 mr-7 flex min-w-0 items-center gap-0.5"}>
       {!vertical && (
         <button type="button" onClick={() => step(-1)} aria-label={t("alert.prev")} className={ARROW}>
           <ChevronIcon dir="left" />
@@ -66,7 +66,7 @@ export default function CardStrip({ cards, selected, onSelect, vertical, collaps
       onWheel={onWheel}
       className={
         vertical
-          ? "flex min-h-0 flex-col gap-2 overflow-y-auto pr-1 [scrollbar-width:thin]"
+          ? "flex max-h-72 min-h-0 flex-col gap-2 overflow-y-auto overscroll-contain pr-1 [scrollbar-width:thin]"
           : "flex min-w-0 flex-1 items-stretch gap-2 overflow-x-auto p-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       }
     >
