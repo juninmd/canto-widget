@@ -8,7 +8,7 @@ fn state(name: &str) -> AppState {
     let dir = std::env::temp_dir().join(format!("canto-note-images-{name}-{}-{}", std::process::id(), now_ms()));
     let _ = std::fs::remove_dir_all(&dir);
     let st = AppState::new(dir);
-    st.create("senha").unwrap();
+    st.create("senha-forte-123").unwrap();
     st
 }
 
@@ -117,7 +117,7 @@ fn unlock_collects_images_orphaned_more_than_a_day_ago() {
     file.set_modified(two_days_ago).unwrap();
     drop(file);
     st.lock();
-    st.unlock("senha").unwrap();
+    st.unlock("senha-forte-123").unwrap();
     assert!(!image_path(&st.dir, &old).unwrap().exists());
     assert!(image_path(&st.dir, &fresh).unwrap().exists());
     cleanup(&st);

@@ -11,7 +11,7 @@ fn state(name: &str) -> AppState {
     let dir = std::env::temp_dir().join(format!("canto-backup-{name}-{}-{}", std::process::id(), now_ms()));
     let _ = std::fs::remove_dir_all(&dir);
     let st = AppState::new(dir);
-    st.create("1234").unwrap();
+    st.create("1234-senha-forte").unwrap();
     st
 }
 

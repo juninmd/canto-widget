@@ -73,9 +73,9 @@ fn finishing_without_a_started_login_fails_immediately() {
 fn changing_the_password_keeps_the_github_account() {
     let st = state("troca");
     st.save_github(&cfg(0, "")).unwrap();
-    st.change_password("senha-mestra", "senha-nova").unwrap();
+    st.change_password("senha-mestra", "senha-nova-forte").unwrap();
     st.lock();
-    st.unlock("senha-nova").unwrap();
+    st.unlock("senha-nova-forte").unwrap();
     assert_eq!(st.github_config().unwrap().unwrap().login, "octocat");
     let _ = std::fs::remove_dir_all(&st.dir);
 }
