@@ -393,6 +393,7 @@ export const app: Record<keyof typeof source, string> = {
   "theme.skin.dracula": "Dracula",
   "theme.skin.glass": "Glass",
   "theme.skin.aurora": "Aurora",
+  "theme.skin.graphite": "Grafito",
   "theme.skin.light": "Claro",
   "theme.skin.system": "Seguir al sistema",
 

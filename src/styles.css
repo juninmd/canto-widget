@@ -3,6 +3,7 @@
 @import "./features/weather/weather.css";
 @import "./features/map/map.css";
 @import "./motion.css";
+@import "./skins.css";
 @import "./features/steam/steam.css";
 
 /* Without source(none) Tailwind scans ~1.8 MB of translated READMEs and the CHANGELOG for classes only in src/. */
@@ -60,17 +61,17 @@
 /* Drácula: paleta oficial dracula-theme.com */
 :root[data-skin="claro"] {
   color-scheme: light;
-  --color-ink: #f1f5f9;
-  --color-panel: #ffffff;
-  --color-edge: #e2e8f0;
+  --color-ink: #eef0f4;
+  --color-panel: #fbfbfd;
+  --color-edge: #e4e7ee;
   --color-accent: #15803d;
   --color-accent-text: #166534;
   --color-on-accent: #ffffff;
-  --color-fg: #0f172a;
-  --color-muted: #475569;
-  --color-faint: #556173;
-  --color-line: #7b8595;
-  --color-danger: #9f1239;
+  --color-fg: #0b0f19;
+  --color-muted: #4a5364;
+  --color-faint: #5b6577;
+  --color-line: #7d8799;
+  --color-danger: #b4123b;
   --color-ok: #166534;
   --color-warn: #92400e;
   --color-cat-games: #e11d48;
@@ -79,6 +80,29 @@
   --color-cat-chat: #6d28d9;
   --color-cat-web: #0f766e;
   --color-cat-other: #7b8595;
+}
+
+/* Grafite: preto neutro e denso (estilo Linear/Raycast). Verde só em estado, cantos curtos. */
+:root[data-skin="grafite"] {
+  --color-ink: #08080a;
+  --color-panel: #0e0e11;
+  --color-edge: #222227;
+  --color-accent: #4ade80;
+  --color-accent-text: #5eea92;
+  --color-on-accent: #04140a;
+  --color-fg: #ededf0;
+  --color-muted: #a0a0a9;
+  --color-faint: #8e8e99;
+  --color-line: #6a6a74;
+  --color-danger: #ff7a8a;
+  --color-ok: #4ade80;
+  --color-warn: #f5b84a;
+  --color-cat-games: #fb7185;
+  --color-cat-meet: #5ab0ff;
+  --color-cat-docs: #fcd34d;
+  --color-cat-chat: #b09cff;
+  --color-cat-web: #2dd4bf;
+  --color-cat-other: #7c7c87;
 }
 :root[data-skin="dracula"] {
   --color-ink: #21222c;
@@ -102,23 +126,23 @@
   --color-cat-other: #6272a4;
 }
 :root[data-skin="glass"] {
-  --color-ink: #0c1017;
-  --color-panel: #161b26;
-  --color-edge: #273142;
-  --color-accent: #0a84ff;
-  --color-accent-text: #409cff;
-  --color-on-accent: #001026;
-  --color-fg: #f5f5f7;
-  --color-muted: #a1abbc;
-  --color-faint: #8894a8;
-  --color-line: #586987;
-  --color-danger: #ff453a;
-  --color-ok: #32d74b;
+  --color-ink: #0a0f1a;
+  --color-panel: #131a2a;
+  --color-edge: #27324a;
+  --color-accent: #38a6ff;
+  --color-accent-text: #8fd0ff;
+  --color-on-accent: #04101f;
+  --color-fg: #f7f8fb;
+  --color-muted: #bcc6d8;
+  --color-faint: #9eaac2;
+  --color-line: #6d80a6;
+  --color-danger: #ff8a82;
+  --color-ok: #4ade80;
   --color-warn: #ffd60a;
   --color-cat-games: #ff375f;
   --color-cat-meet: #64d2ff;
   --color-cat-docs: #ffd60a;
-  --color-cat-chat: #bf5af2;
+  --color-cat-chat: #d08bff;
   --color-cat-web: #30d158;
   --color-cat-other: #98989d;
 }
@@ -143,38 +167,6 @@
   --color-cat-chat: #ff7ad9;
   --color-cat-web: #8b7bff;
   --color-cat-other: #9b94c4;
-}
-
-/* Aurora: dark violet with soft color glows behind the panel */
-:root[data-skin="aurora"] .bg-panel\/95 {
-  background-image:
-    radial-gradient(60% 45% at 8% 0%, rgb(255 122 217 / 0.16), transparent 70%),
-    radial-gradient(55% 45% at 100% 40%, rgb(139 123 255 / 0.16), transparent 70%),
-    radial-gradient(60% 40% at 30% 100%, rgb(94 234 212 / 0.12), transparent 70%);
-}
-
-/* Glass: translucidez acentuada, reflexo da borda superior e superfícies vítreas */
-:root[data-skin="glass"] .bg-panel\/95 {
-  background-color: color-mix(in srgb, var(--color-panel) 75%, transparent);
-  backdrop-filter: blur(28px) saturate(190%);
-  -webkit-backdrop-filter: blur(28px) saturate(190%);
-}
-:root[data-skin="glass"] .shadow-2xl {
-  box-shadow:
-    inset 0 1px 0 0 rgb(255 255 255 / 0.15),
-    inset 0 0 0 1px rgb(255 255 255 / 0.05),
-    0 24px 48px rgb(0 0 0 / 0.5);
-}
-:root[data-skin="glass"] .canto-field {
-  background: color-mix(in srgb, var(--color-ink) 72%, transparent);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border-color: color-mix(in srgb, var(--color-edge) 85%, white 15%);
-}
-:root[data-skin="glass"] .bg-panel {
-  background-color: color-mix(in srgb, var(--color-panel) 80%, transparent);
-  backdrop-filter: blur(24px) saturate(180%);
-  -webkit-backdrop-filter: blur(24px) saturate(180%);
 }
 
 /* Tailwind's spacing and text sizes are all rem: scaling the root font-size zooms everything at once. */
