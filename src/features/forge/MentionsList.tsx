@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { api, type MentionRow } from "../../lib/api";
 import type { Forge } from "./forge";
 import { ALL_MENTIONS, countMuted, countUnread, filterMentions, type MentionView } from "./mentions";
@@ -87,6 +87,12 @@ const LONG = 160;
 
 function Row({ row, mentions }: { row: MentionRow; mentions: MentionsState }) {
   const [open, setOpen] = useState(false);
+  const [why, setWhy] = useState(false);
+  const tip = useRef<HTMLDivElement>(null);
+  // The list scrolls: bring the explanation into view when it opens under the fold.
+  useEffect(() => {
+    if (why) tip.current?.scrollIntoView?.({ block: "nearest" });
+  }, [why]);
   const who = row.sender && (row.sender.name || row.sender.login);
   const long = row.preview.length > LONG || row.preview.includes("\n");
   const login = row.sender?.login ?? "";
@@ -140,6 +146,13 @@ function Row({ row, mentions }: { row: MentionRow; mentions: MentionsState }) {
         </span>
       </button>
       <div className="flex flex-wrap items-center gap-x-1 border-t border-edge/60 px-1.5 py-0.5">
+        {!row.sender && (
+          <span onKeyDown={(e) => e.key === "Escape" && setWhy(false)}>
+            <button type="button" aria-expanded={why} aria-describedby={why ? `why-${row.id}` : undefined} aria-label={t("forge.mentions.whyLabel")} onClick={() => setWhy(!why)} className={`${LINK} text-accent-text`}>
+              ⓘ {t("forge.mentions.why")}
+            </button>
+          </span>
+        )}
         {long && (
           <button type="button" aria-expanded={open} onClick={() => setOpen(!open)} className={LINK}>
             {t(open ? "forge.mentions.less" : "forge.mentions.more")}
@@ -174,6 +187,13 @@ function Row({ row, mentions }: { row: MentionRow; mentions: MentionsState }) {
           </>
         )}
       </div>
+      {why && (
+        <div ref={tip} id={`why-${row.id}`} role="tooltip" className="mx-1.5 mb-1.5 space-y-1 rounded-lg border border-line bg-hover p-2 text-[11px]">
+          <p className="font-semibold text-fg">{t("forge.mentions.whyLabel")}</p>
+          <p className="text-muted">{t("forge.mentions.whyBody")}</p>
+          <p className="text-faint">{t("forge.mentions.whyHint")}</p>
+        </div>
+      )}
     </li>
   );
 }

@@ -453,6 +453,11 @@ test("a mention whose comment was not found still lists, saying so, and an empty
   await openMentions([{ ...mention, sender: null, preview: "" }]);
   expect(screen.getByText("o comentário com a menção não foi encontrado; abra o link para ler")).toBeTruthy();
   expect(screen.getByText("Revisar o cofre")).toBeTruthy();
+  expect(screen.queryByRole("tooltip") === null).toBe(true);
+  await act(async () => {
+    fireEvent.click(screen.getByLabelText("Por que o comentário não aparece?", { selector: "button" }));
+  });
+  expect(screen.getByRole("tooltip").textContent).toContain("spam que marca vários usuários");
   cleanup();
   await openMentions([]);
   expect(screen.getByText("ninguém mencionou você em threads abertos")).toBeTruthy();
