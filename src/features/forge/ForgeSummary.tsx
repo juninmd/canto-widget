@@ -26,7 +26,7 @@ export default function ForgeSummary({ forge, lists, ci, focus, onFocus, need = 
   const total = s.reviews + s.others + s.mine + s.issues;
   const share = total > 0 ? Math.min(1, need / total) : 0;
   return (
-    <div className="flex items-center gap-3 rounded-2xl border border-edge bg-gradient-to-br from-accent/10 to-cat-meet/10 p-2.5">
+    <div data-surface="summary" className="flex items-center gap-3 rounded-2xl border border-edge bg-gradient-to-br from-accent/10 to-cat-meet/10 p-2.5">
       <div role="img" aria-label={t("forge.radar.label", { n: need, total })} className="relative size-[88px] shrink-0">
         <svg viewBox="0 0 92 92" className="size-full -rotate-90" aria-hidden="true">
           <circle cx="46" cy="46" r="36" fill="none" strokeWidth="9" className="stroke-edge" />
