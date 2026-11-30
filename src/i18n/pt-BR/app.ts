@@ -388,6 +388,7 @@ export const app = {
   "theme.skin.dracula": "Drácula",
   "theme.skin.glass": "Glass",
   "theme.skin.aurora": "Aurora",
+  "theme.skin.graphite": "Grafite",
   "theme.skin.light": "Claro",
   "theme.skin.system": "Seguir o sistema",
 

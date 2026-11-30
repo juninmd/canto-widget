@@ -10,6 +10,7 @@ const SONIDO_THEME: Record<SkinReal, string> = {
   glass: "glass",
   aurora: "aurora",
   claro: "light",
+  grafite: "dark",
 };
 
 export function applySonidoTheme(skin: SkinReal): void {
