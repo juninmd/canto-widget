@@ -36,7 +36,7 @@ const AlertCardView = forwardRef<HTMLButtonElement, Props>(function AlertCardVie
     });
 
   const detail = (
-    <div className="grid min-w-0 flex-1 gap-2">
+    <div data-detail className="grid min-w-0 flex-1 grid-rows-[1fr_auto] gap-2">
       <CardBody card={card} info={info} onOpenNotes={onOpenNotes} />
       <AlertActions
         ref={primary}
@@ -46,12 +46,11 @@ const AlertCardView = forwardRef<HTMLButtonElement, Props>(function AlertCardVie
         onCloseAll={onCloseAll}
         count={cards.length}
         hideClose
-        wrap={vertical}
         onCompleted={onCompleted}
         onOpenModels={onOpenModels}
         extra={
           <>
-            <QuickMenu card={card} info={info} onDone={() => onClose(card, "done")} />
+            <QuickMenu card={card} info={info} compact={vertical} onDone={() => onClose(card, "done")} />
             {card.ref && (
               <button
                 type="button"
@@ -70,7 +69,7 @@ const AlertCardView = forwardRef<HTMLButtonElement, Props>(function AlertCardVie
   if (cards.length < 2) return detail;
   const strip = <CardStrip cards={cards} selected={card.id} onSelect={onSelect} vertical={vertical} collapsed={collapsed} onToggle={toggle} />;
   return vertical ? (
-    <div className="flex min-h-0 min-w-0 gap-3 pr-0">
+    <div className="flex min-h-0 min-w-0 flex-1 gap-3 pr-0">
       {strip}
       {detail}
     </div>

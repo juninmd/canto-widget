@@ -24,7 +24,6 @@ type Props = {
   /** More buttons for the row, after the kind's own (quick actions, "dispensar PR"). */
   extra?: ReactNode;
   /** A narrow card lets the row break onto a second line instead of cutting its last button. */
-  wrap?: boolean;
 };
 
 const PRIMARY =
@@ -34,7 +33,7 @@ const SECONDARY =
 
 /** Buttons change with the kind of alert: only calendar events and tasks can be snoozed, only services muted. */
 const AlertActions = forwardRef<HTMLButtonElement, Props>(function AlertActions(
-  { event, onDismiss, onHide, onCloseAll, count, hideClose, onCompleted, onOpenModels, extra, wrap },
+  { event, onDismiss, onHide, onCloseAll, count, hideClose, onCompleted, onOpenModels, extra },
   primary,
 ) {
   const kind = kindOf(event);
@@ -71,7 +70,7 @@ const AlertActions = forwardRef<HTMLButtonElement, Props>(function AlertActions(
   };
 
   return (
-    <div className={`@container flex items-center gap-1 ${wrap ? "flex-wrap" : "flex-nowrap"}`}>
+    <div data-actions className="@container flex flex-nowrap items-center gap-1">
       {kind === "task" && (
         <button
           ref={primary}
