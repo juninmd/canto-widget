@@ -45,8 +45,10 @@ test("the actions sit at the bottom of the card, whatever the card shows", async
   for (const pick of ["Café da manhã", "atlas#2", "borealis!1"]) {
     await dialog.locator("button[data-id]", { hasText: pick }).first().click();
     const frame = (await dialog.boundingBox())!;
-    const actions = (await dialog.locator("[data-detail] button").last().boundingBox())!;
+    const actions = (await dialog.locator("[data-actions] button").last().boundingBox())!;
     // 12px of padding and the 2px progress line leave at most ~24px under the last row of buttons.
+    const tops = await dialog.locator("[data-actions] button:visible").evaluateAll((els) => new Set(els.map((el) => Math.round(el.getBoundingClientRect().top))).size);
+    expect(tops, "the action buttons share one row").toBe(1);
     expect(frame.y + frame.height - (actions.y + actions.height)).toBeLessThan(28);
   }
   await expect(dialog.locator("[data-detail]")).toBeVisible();

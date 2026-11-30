@@ -46,12 +46,11 @@ const AlertCardView = forwardRef<HTMLButtonElement, Props>(function AlertCardVie
         onCloseAll={onCloseAll}
         count={cards.length}
         hideClose
-        wrap={vertical}
         onCompleted={onCompleted}
         onOpenModels={onOpenModels}
         extra={
           <>
-            <QuickMenu card={card} info={info} onDone={() => onClose(card, "done")} />
+            <QuickMenu card={card} info={info} compact={vertical} onDone={() => onClose(card, "done")} />
             {card.ref && (
               <button
                 type="button"
