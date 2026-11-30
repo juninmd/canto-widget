@@ -90,6 +90,13 @@ export async function mockTauri(page: Page, opts: MockOptions = {}) {
           if (gone) resolved.unshift({ item: gone, outcome: String(args.outcome ?? "closed"), at: Date.now() });
           return null;
         }
+        // A snooze takes the alert out of the queue until it rings again, like in Rust.
+        if (cmd === "alert_snooze" && pending) {
+          const gone = pending.find((e) => e.id === args.id);
+          pending = pending.filter((e) => e.id !== args.id);
+          if (gone) resolved.unshift({ item: gone, outcome: "snoozed", at: Date.now() });
+          return null;
+        }
         if (cmd === "alert_close_all" && pending) {
           // Rust drains the whole queue and logs each one; the mock has to do the same, or the closed
           // alerts would come back on the next read and the e2e would prove nothing.
