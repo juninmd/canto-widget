@@ -54,6 +54,12 @@ test("the mentions subtab shows who mentioned me, a preview of the text and the 
   await page.getByLabel("Filtrar menções").blur();
   if (process.env.SHOT) await page.screenshot({ path: process.env.SHOT });
 
+  await list.getByRole("button", { name: "Por que o comentário não aparece?" }).click();
+  await expect(list.getByRole("tooltip")).toContainText("foi apagado");
+  if (process.env.SHOT2) await page.screenshot({ path: process.env.SHOT2 });
+  await list.getByRole("button", { name: "Por que o comentário não aparece?" }).click();
+  await expect(list.getByRole("tooltip")).toHaveCount(0);
+
   await list.getByRole("button", { name: "abrir Corrige o parser de CSV com aspas" }).click();
   const sent = await calls(page);
   expect(sent.find((c) => c.cmd === "open_link")?.args).toEqual({ url: mentions[0].url });
