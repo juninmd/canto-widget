@@ -119,7 +119,7 @@ export default function Alert({ events, onDismiss, onCompleted, onOpenModels, on
   const severe = fx.intense && toneOf(event) === "danger";
 
   return (
-    <div className="absolute inset-x-0 bottom-0 z-50 flex">
+    <div className="absolute inset-x-0 bottom-0 z-50 flex max-h-[640px]">
       <div
         ref={frame}
         role="alertdialog"
