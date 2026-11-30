@@ -36,7 +36,7 @@ const AlertCardView = forwardRef<HTMLButtonElement, Props>(function AlertCardVie
     });
 
   const detail = (
-    <div data-detail className="grid min-w-0 flex-1 content-start gap-2">
+    <div data-detail className="grid min-w-0 flex-1 grid-rows-[1fr_auto] gap-2">
       <CardBody card={card} info={info} onOpenNotes={onOpenNotes} />
       <AlertActions
         ref={primary}

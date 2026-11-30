@@ -52,7 +52,9 @@ export default function CardStrip({ cards, selected, onSelect, vertical, collaps
   };
 
   return (
-    <div data-alert-strip data-vertical={vertical || undefined} className={vertical ? "flex min-h-0 w-36 shrink-0 flex-col gap-1 self-start max-h-full" : "-mx-1 -mt-1 mr-7 flex min-w-0 items-center gap-0.5"}>
+    // Vertical: the list is laid out on top of a box as tall as the card, so twelve tabs scroll instead of stretching it.
+    <div data-alert-strip data-vertical={vertical || undefined} className={vertical ? "relative min-h-44 w-36 shrink-0" : "-mx-1 -mt-1 mr-7 flex min-w-0 items-center gap-0.5"}>
+      <div className={vertical ? "absolute inset-0 flex flex-col gap-1" : "contents"}>
       {!vertical && (
         <button type="button" onClick={() => step(-1)} aria-label={t("alert.prev")} className={ARROW}>
           <ChevronIcon dir="left" />
@@ -66,7 +68,7 @@ export default function CardStrip({ cards, selected, onSelect, vertical, collaps
       onWheel={onWheel}
       className={
         vertical
-          ? "flex max-h-72 min-h-0 flex-col gap-2 overflow-y-auto overscroll-contain pr-1 [scrollbar-width:thin]"
+          ? "flex min-h-0 flex-col gap-2 overflow-y-auto overscroll-contain pr-1 [scrollbar-width:thin]"
           : "flex min-w-0 flex-1 items-stretch gap-2 overflow-x-auto p-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       }
     >
@@ -138,6 +140,7 @@ export default function CardStrip({ cards, selected, onSelect, vertical, collaps
       <span aria-live="polite" className="shrink-0 px-1 font-mono text-[10.5px] tabular-nums text-faint">
         {t("alert.position", { n: index + 1, total: cards.length })}
       </span>
+      </div>
     </div>
   );
 }

@@ -40,12 +40,14 @@ test("with many alerts the vertical tab list scrolls inside the card, which stay
   await expect(last).toBeInViewport();
 });
 
-test("the calendar card keeps its actions right under the details when the tab list is long", async ({ page }) => {
+test("the actions sit at the bottom of the card, whatever the card shows", async ({ page }) => {
   const dialog = await ring(page, "Café da manhã");
-  const detail = dialog.locator("[data-detail]");
-  const actions = detail.getByRole("button", { name: "adiar 10 min" });
-  const heading = detail.getByRole("heading", { name: "Café da manhã" });
-  const gap = (await actions.boundingBox())!.y - (await heading.boundingBox())!.y;
-  expect(gap).toBeLessThan(220);
-  await page.screenshot({ path: test.info().outputPath("agenda.png") });
+  for (const pick of ["Café da manhã", "atlas#2", "borealis!1"]) {
+    await dialog.locator("button[data-id]", { hasText: pick }).first().click();
+    const frame = (await dialog.boundingBox())!;
+    const actions = (await dialog.locator("[data-detail] button").last().boundingBox())!;
+    // 12px of padding and the 2px progress line leave at most ~24px under the last row of buttons.
+    expect(frame.y + frame.height - (actions.y + actions.height)).toBeLessThan(28);
+  }
+  await expect(dialog.locator("[data-detail]")).toBeVisible();
 });
