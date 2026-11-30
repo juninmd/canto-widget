@@ -32,9 +32,9 @@ const label = (c: AlertCardData) => (c.ref ? c.ref.short : c.head.title);
 const MINI_PRIMARY = "inline-flex h-8 shrink-0 items-center whitespace-nowrap rounded-lg bg-accent px-2.5 text-[12.5px] font-semibold text-on-accent transition hover:brightness-110";
 
 /** The one button that matters on a small card: open the PR, join the Meet, or accept the invite. */
-function MiniPrimary({ event, onClose }: { event: AgendaItem; onClose: (o?: AlertOutcome) => void }) {
+function MiniPrimary({ event, onClose, onFail }: { event: AgendaItem; onClose: (o?: AlertOutcome) => void; onFail: (msg: string) => void }) {
   const kind = kindOf(event);
-  const run = (go: () => Promise<unknown>) => () => void go().then(() => onClose("done"), () => {});
+  const run = (go: () => Promise<unknown>) => () => void go().then(() => onClose("done"), (e) => onFail(String(e)));
   if (kind === "invite") return <button type="button" className={MINI_PRIMARY} onClick={run(() => api.agendaRespond(event.id.slice(INVITE_PREFIX.length), "accepted"))}>{t("alert.invite.accept")}</button>;
   if (kind === "meeting" && event.meet) return <button type="button" className={MINI_PRIMARY} onClick={run(() => api.openLink(event.meet))}>{t("alert.joinMeet")}</button>;
   if ((kind === "pr" || kind === "mention") && event.link) return <button type="button" className={MINI_PRIMARY} onClick={run(() => api.openLink(event.link))}>{t(kind === "pr" ? "alert.openPr" : "alert.openMention")}</button>;
@@ -44,6 +44,7 @@ function MiniPrimary({ event, onClose }: { event: AgendaItem; onClose: (o?: Aler
 function Mini({ card, tiles, left, autoClose, open, onToggle, onClose }: { card: AlertCardData; tiles: boolean; left?: number; autoClose: boolean; open: boolean; onToggle: () => void; onClose: (o?: AlertOutcome) => void }) {
   const tone = TONE[card.tone];
   const info = usePrInfo(open ? card : null);
+  const [failed, setFailed] = useState("");
   const e = card.head;
   const kind = kindOf(e);
   return (
@@ -58,13 +59,14 @@ function Mini({ card, tiles, left, autoClose, open, onToggle, onClose }: { card:
           </span>
         </button>
         <div className="flex shrink-0 items-center gap-1">
-          <MiniPrimary event={e} onClose={onClose} />
+          <MiniPrimary event={e} onClose={onClose} onFail={setFailed} />
           <QuickMenu card={card} info={info} compact onDone={() => onClose("done")} />
           <button type="button" onClick={() => onClose()} aria-label={t("alert.close")} className="grid size-8 place-items-center rounded-lg text-faint hover:bg-edge hover:text-fg">
             <CrossIcon />
           </button>
         </div>
       </div>
+      {failed && <span role="alert" title={failed} className="truncate text-[11px] text-danger">{failed}</span>}
       {autoClose && <span aria-hidden="true" style={barStyle(left)} className="absolute inset-x-0 bottom-0 h-0.5 origin-left bg-accent transition-transform duration-200 ease-linear" />}
     </div>
   );
