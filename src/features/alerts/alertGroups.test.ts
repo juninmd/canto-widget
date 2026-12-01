@@ -39,6 +39,10 @@ describe("resolvedIds", () => {
 });
 
 describe("buildCards", () => {
+  test("GitLab MR events are not folded into one card, GitHub ones are", () => {
+    expect(buildCards([mr(1, "ci"), mr(2, "changes")]).map((c) => c.events.length)).toEqual([1, 1]);
+    expect(buildCards([pr(1, "o/r", 5, "ci"), pr(2, "o/r", 5, "changes")])).toHaveLength(1);
+  });
   test("events of one PR become one card with a timeline, newest first", () => {
     const cards = buildCards([pr(1, "o/r", 5, "ci"), pr(2, "o/r", 5, "changes"), pr(3, "o/r", 9, "assigned"), meeting("evt1")]);
     expect(cards).toHaveLength(3);
