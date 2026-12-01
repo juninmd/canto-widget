@@ -8,7 +8,7 @@ const TODAY: &str = "2026-09-09";
 fn vault(name: &str) -> AppState {
     let dir = std::env::temp_dir().join(format!("canto-contexto-{name}-{}-{}", std::process::id(), now_ms()));
     let st = AppState::new(dir);
-    st.create("1234").unwrap();
+    st.create("1234-senha-forte").unwrap();
     st
 }
 
@@ -37,14 +37,14 @@ fn a_context_survives_the_sealed_vault_and_rings_after_an_unlock() {
     st.mutate(|d| d.tasks.push(task("t1", TODAY))).unwrap();
     st.mutate(|d| set_context(d, "t1", app("  Slack "), now_ms())).unwrap().unwrap();
     st.lock();
-    st.unlock("1234").unwrap();
+    st.unlock("1234-senha-forte").unwrap();
 
     let mut rung = Rung::default();
     let in_slack = || Some("slack".to_string());
     assert_eq!(ids(tick(&st, &mut rung, TODAY, in_slack, || None)), ["t1"]);
     assert!(tick(&st, &mut rung, TODAY, in_slack, || None).is_empty(), "once a day, even across ticks");
     st.lock();
-    st.unlock("1234").unwrap();
+    st.unlock("1234-senha-forte").unwrap();
     assert!(tick(&st, &mut rung, TODAY, in_slack, || None).is_empty(), "a lock in the same place is not a new visit");
 }
 

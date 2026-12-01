@@ -47,9 +47,9 @@ fn without_an_account_the_day_summary_skips_gitlab() {
 fn changing_the_password_keeps_the_gitlab_account() {
     let st = state("troca");
     st.save_gitlab(&cfg()).unwrap();
-    st.change_password("senha-mestra", "senha-nova").unwrap();
+    st.change_password("senha-mestra", "senha-nova-forte").unwrap();
     st.lock();
-    st.unlock("senha-nova").unwrap();
+    st.unlock("senha-nova-forte").unwrap();
     assert_eq!(st.gitlab_config().unwrap().unwrap().username, "ana");
     let _ = std::fs::remove_dir_all(&st.dir);
 }

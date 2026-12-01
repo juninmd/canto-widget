@@ -34,7 +34,7 @@ fn clip(id: &str, text: &str, copied_at: i64) -> ClipItem {
 fn vault(name: &str) -> AppState {
     let dir = std::env::temp_dir().join(format!("canto-lixeira-{name}-{}-{}", std::process::id(), now_ms()));
     let st = AppState::new(dir);
-    st.create("1234").unwrap();
+    st.create("1234-senha-forte").unwrap();
     st
 }
 
@@ -94,7 +94,7 @@ fn locking_clears_the_trash() {
     let st = vault("tranca");
     let key = st.trash.store(Removed::Note(note("n1")));
     st.lock();
-    st.unlock("1234").unwrap();
+    st.unlock("1234-senha-forte").unwrap();
     assert!(!undo(&st, &key).unwrap(), "plaintext content survived the locked vault");
 }
 
@@ -113,7 +113,7 @@ fn a_removal_arriving_after_lock_does_not_stay_in_ram_as_plaintext() {
     let st = vault("depois-tranca");
     st.lock();
     assert!(st.store_in_trash(Removed::Note(note("n1"))).is_none());
-    st.unlock("1234").unwrap();
+    st.unlock("1234-senha-forte").unwrap();
     assert!(st.trash.take("qualquer").is_none());
 }
 

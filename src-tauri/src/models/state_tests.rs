@@ -137,15 +137,15 @@ fn a_new_index_version_reseeds_without_alerts() {
 fn the_ranking_is_sealed_on_disk_and_survives_a_password_change() {
     let dir = std::env::temp_dir().join(format!("canto-models-{}-{}", std::process::id(), now_ms()));
     let st = AppState::new(dir);
-    st.create("senha-velha").unwrap();
+    st.create("senha-velha-forte").unwrap();
     let mut cfg = ModelsConfig::default();
     refresh(&mut cfg, T0, false, || Ok(vec![m("Aurora", 70.0)]));
     st.save_models(&cfg).unwrap();
     let raw = std::fs::read_to_string(store::models_path(&st.dir)).unwrap();
     assert!(!raw.contains("Aurora"), "nothing in clear on disk");
-    st.change_password("senha-velha", "senha-nova").unwrap();
+    st.change_password("senha-velha-forte", "senha-nova-forte").unwrap();
     st.lock();
-    st.unlock("senha-nova").unwrap();
+    st.unlock("senha-nova-forte").unwrap();
     let back = st.models_config().unwrap().unwrap();
     assert_eq!(back.models.len(), 1);
     let _ = std::fs::remove_dir_all(&st.dir);

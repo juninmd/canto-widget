@@ -92,13 +92,13 @@ fn the_cache_drops_the_oldest_entry_instead_of_growing_forever() {
 fn the_connection_is_sealed_on_disk_and_survives_a_password_change() {
     let dir = std::env::temp_dir().join(format!("canto-steam-{}-{}", std::process::id(), now_ms()));
     let st = AppState::new(dir);
-    st.create("senha-velha").unwrap();
+    st.create("senha-velha-forte").unwrap();
     st.save_steam(&cfg("76561190000000000", "chave-ficticia", "Ana")).unwrap();
     let raw = std::fs::read_to_string(store::steam_path(&st.dir)).unwrap();
     assert!(!raw.contains("76561190000000000") && !raw.contains("chave-ficticia"), "nothing in clear on disk");
-    st.change_password("senha-velha", "senha-nova").unwrap();
+    st.change_password("senha-velha-forte", "senha-nova-forte").unwrap();
     st.lock();
-    st.unlock("senha-nova").unwrap();
+    st.unlock("senha-nova-forte").unwrap();
     let back = st.steam_config().unwrap().unwrap();
     assert_eq!(back.steamid, "76561190000000000");
     assert_eq!(back.api_key, "chave-ficticia");

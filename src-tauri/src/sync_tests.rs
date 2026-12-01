@@ -31,14 +31,14 @@ fn folder_dir(name: &str) -> PathBuf {
 
 #[test]
 fn without_a_folder_nothing_happens() {
-    let st = machine("sem-pasta", "1234");
+    let st = machine("sem-pasta", "1234-senha-forte");
     export_now(&st.dir).unwrap();
     assert_eq!(poll_and_merge(&st).unwrap(), None);
 }
 
 #[test]
 fn every_save_exports_to_the_folder_once_configured() {
-    let st = machine("auto-exporta", "1234");
+    let st = machine("auto-exporta", "1234-senha-forte");
     let pasta = folder_dir("auto-exporta");
     set_folder(&st, pasta.clone()).unwrap();
     assert!(pasta.join("canto.canto").exists(), "set_folder should seed the file right away");
@@ -53,11 +53,11 @@ fn every_save_exports_to_the_folder_once_configured() {
 #[test]
 fn a_change_from_another_machine_merges_in_on_poll() {
     let pasta = folder_dir("compartilhada");
-    let a = machine("origem-a", "1234");
+    let a = machine("origem-a", "1234-senha-forte");
     set_folder(&a, pasta.clone()).unwrap();
     with_task(&a, "da-a");
 
-    let b = machine("origem-b", "1234");
+    let b = machine("origem-b", "1234-senha-forte");
     set_folder(&b, pasta).unwrap();
 
     assert!(b.read(|d| d.tasks.iter().any(|t| t.id == "da-a")).unwrap(), "b did not pick up a's task on set_folder");
@@ -66,9 +66,9 @@ fn a_change_from_another_machine_merges_in_on_poll() {
 #[test]
 fn polling_twice_in_a_row_without_a_new_change_merges_only_once() {
     let pasta = folder_dir("sem-novidade");
-    let a = machine("parado-a", "1234");
+    let a = machine("parado-a", "1234-senha-forte");
     set_folder(&a, pasta.clone()).unwrap();
-    let b = machine("parado-b", "1234");
+    let b = machine("parado-b", "1234-senha-forte");
     set_folder(&b, pasta).unwrap();
     with_task(&a, "t1");
 
@@ -79,7 +79,7 @@ fn polling_twice_in_a_row_without_a_new_change_merges_only_once() {
 #[test]
 fn a_locked_vault_never_reads_or_merges_the_folder() {
     let pasta = folder_dir("trancada");
-    let st = machine("trancada-a", "1234");
+    let st = machine("trancada-a", "1234-senha-forte");
     set_folder(&st, pasta).unwrap();
     st.lock();
     assert_eq!(poll_and_merge(&st).unwrap(), None);
@@ -91,7 +91,7 @@ fn a_locked_vault_never_reads_or_merges_the_folder() {
 #[test]
 fn concurrent_mutates_do_not_drop_a_write_or_corrupt_the_synced_hash() {
     let pasta = folder_dir("concorrente");
-    let st = std::sync::Arc::new(machine("concorrente", "1234"));
+    let st = std::sync::Arc::new(machine("concorrente", "1234-senha-forte"));
     set_folder(&st, pasta.clone()).unwrap();
 
     let a = {
@@ -116,7 +116,7 @@ fn concurrent_mutates_do_not_drop_a_write_or_corrupt_the_synced_hash() {
 
 #[test]
 fn clearing_the_folder_stops_future_exports() {
-    let st = machine("limpa", "1234");
+    let st = machine("limpa", "1234-senha-forte");
     let pasta = folder_dir("limpa");
     set_folder(&st, pasta.clone()).unwrap();
     clear_folder(&st.dir).unwrap();
@@ -131,8 +131,8 @@ fn clearing_the_folder_stops_future_exports() {
 #[test]
 fn fifteen_remote_merges_in_a_row_keep_the_earlier_daily_copies() {
     let pasta = folder_dir("quinze");
-    let a = machine("quinze-a", "1234");
-    let b = machine("quinze-b", "1234");
+    let a = machine("quinze-a", "1234-senha-forte");
+    let b = machine("quinze-b", "1234-senha-forte");
     for d in 1..=3 {
         backup::daily(&b.dir, &format!("2026-10-{d:02}")).unwrap();
     }
@@ -149,7 +149,7 @@ fn fifteen_remote_merges_in_a_row_keep_the_earlier_daily_copies() {
 #[test]
 fn an_oversized_synced_file_is_refused_without_being_read_whole() {
     let pasta = folder_dir("grande");
-    let st = machine("grande", "1234");
+    let st = machine("grande", "1234-senha-forte");
     set_folder(&st, pasta.clone()).unwrap();
     let file = std::fs::File::create(pasta.join("canto.canto")).unwrap();
     file.set_len(backup::MAX_BYTES + 1024 * 1024).unwrap();
@@ -160,8 +160,8 @@ fn an_oversized_synced_file_is_refused_without_being_read_whole() {
 #[test]
 fn the_exported_hash_is_of_the_bytes_written_even_if_the_file_is_swapped_after() {
     let pasta = folder_dir("troca");
-    let a = machine("troca-a", "1234");
-    let b = machine("troca-b", "1234");
+    let a = machine("troca-a", "1234-senha-forte");
+    let b = machine("troca-b", "1234-senha-forte");
     set_folder(&a, pasta.clone()).unwrap();
     with_task(&a, "minha");
     let mine = std::fs::read(pasta.join("canto.canto")).unwrap();
@@ -176,7 +176,7 @@ fn the_exported_hash_is_of_the_bytes_written_even_if_the_file_is_swapped_after()
 
 #[test]
 fn exporting_to_a_deleted_folder_records_the_error_and_keeps_saving() {
-    let st = machine("pasta-apagada", "1234");
+    let st = machine("pasta-apagada", "1234-senha-forte");
     let pasta = folder_dir("pasta-apagada");
     set_folder(&st, pasta.clone()).unwrap();
     assert!(st.sync.status().last_export_ok_at.is_some());
@@ -194,9 +194,9 @@ fn exporting_to_a_deleted_folder_records_the_error_and_keeps_saving() {
 #[test]
 fn a_file_from_another_master_password_is_not_derived_twice() {
     let pasta = folder_dir("outra-senha");
-    let a = machine("senha-a", "1234");
+    let a = machine("senha-a", "1234-senha-forte");
     set_folder(&a, pasta.clone()).unwrap();
-    let b = machine("senha-b", "9999");
+    let b = machine("senha-b", "9999-senha-forte");
     // b points at a folder holding a's file: the first poll fails, the second skips the derivation.
     store::write_json_atomic(&path(&b.dir), &Prefs { pasta: Some(pasta.display().to_string()), ultimo_hash: None })
         .unwrap();
