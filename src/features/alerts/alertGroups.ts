@@ -81,13 +81,14 @@ export type AlertCardData = {
 
 const TONES: Tone[] = ["danger", "warn", "accent", "muted"];
 
-/** One card per PR for forge alerts (mentions of the same PR join its timeline); every other alert is its own card. */
+/** One card per GitHub PR (mentions of the same PR join its timeline); every other alert is its own card. */
 export function buildCards(items: AgendaItem[]): AlertCardData[] {
   const buckets = new Map<string, AgendaItem[]>();
   items.forEach((e) => {
     const kind = kindOf(e);
     const ref = kind === "pr" || kind === "mention" ? prRefOf(e.link) : null;
-    const key = ref ? ref.key : `alert:${e.id}`;
+    // GitLab alerts are not folded into a per-MR timeline: each one stays its own card.
+    const key = ref && ref.provider === "github" ? ref.key : `alert:${e.id}`;
     buckets.set(key, [...(buckets.get(key) ?? []), e]);
   });
   const cards = [...buckets.entries()].map(([key, oldestFirst]): AlertCardData => {
