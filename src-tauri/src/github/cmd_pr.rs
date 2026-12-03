@@ -2,7 +2,7 @@
 use crate::blocking::run;
 use crate::error::Result;
 use crate::forge::pr_meta::{PrAction, PrLabel, PrMeta};
-use crate::github::cmd_lists::token;
+use crate::github::cmd_lists::{quiet_token, token};
 use crate::github::conversation::{self, ConvEntry};
 use crate::github::detail::{self, PrDetail};
 use crate::github::files::{self, PrFile};
@@ -13,6 +13,11 @@ use crate::github::profile::{self, Profile};
 pub async fn github_pr_detail(app: tauri::AppHandle, repo: String, number: u64) -> Result<PrDetail> {
     detail::check_target(&repo, number)?;
     run(move || detail::fetch(&token(&app)?, &repo, number)).await
+}
+
+pub(crate) async fn github_pr_detail_quiet(app: tauri::AppHandle, repo: String, number: u64) -> Result<PrDetail> {
+    detail::check_target(&repo, number)?;
+    run(move || detail::fetch(&quiet_token(&app)?, &repo, number)).await
 }
 
 /// The comments of one PR (general and inline), read only when the user opens the conversation in the peek panel.

@@ -63,18 +63,18 @@ pub fn call(app: &AppHandle, name: &str, args: &Value) -> Option<Result<Value, S
             .map(|v| trim(v, "models", limit(args, 25, 100))),
         "get_api_status" => json_of(block(crate::status::cmd::api_status(app.clone(), false))),
         "get_market" => json_of(block(crate::market::cmd::market_get(app.clone(), false))),
-        "list_mentions" => block(crate::mentions::cmd::github_mentions(app.clone(), Some(false)))
+        "list_mentions" => block(crate::mentions::cmd::github_mentions_quiet(app.clone(), Some(false)))
             .map_err(|e| e.to_string())
             .and_then(json_of),
-        "list_repositories" => block(crate::repos::cmd::github_repos_page(app.clone(), 1, Some(false)))
+        "list_repositories" => block(crate::repos::cmd::github_repos_page_quiet(app.clone(), 1, Some(false)))
             .map_err(|e| e.to_string())
             .and_then(json_of),
-        "list_steam_deals" => {
-            block(crate::steam::cmd::steam_deals(app.clone(), 0, false)).map_err(|e| e.to_string()).and_then(json_of)
-        }
-        "list_steam_trending" => {
-            block(crate::steam::cmd::steam_trending(app.clone(), false)).map_err(|e| e.to_string()).and_then(json_of)
-        }
+        "list_steam_deals" => block(crate::steam::cmd::steam_deals_quiet(app.clone(), 0, false))
+            .map_err(|e| e.to_string())
+            .and_then(json_of),
+        "list_steam_trending" => block(crate::steam::cmd::steam_trending_quiet(app.clone(), false))
+            .map_err(|e| e.to_string())
+            .and_then(json_of),
         "list_health" => {
             crate::health::cmd::health_list(state, app.state()).map_err(|e| e.to_string()).and_then(json_of)
         }
@@ -105,7 +105,7 @@ pub fn call(app: &AppHandle, name: &str, args: &Value) -> Option<Result<Value, S
             .map(|v| filter_contacts(v, text(args, "query"), limit(args, 20, 100))),
         "get_pull_request" => {
             let number = args.get("number").and_then(Value::as_u64).unwrap_or(0);
-            block(crate::github::cmd_pr::github_pr_detail(app.clone(), text(args, "repo").into(), number))
+            block(crate::github::cmd_pr::github_pr_detail_quiet(app.clone(), text(args, "repo").into(), number))
                 .map_err(|e| e.to_string())
                 .and_then(json_of)
         }

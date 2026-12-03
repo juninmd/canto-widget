@@ -114,6 +114,14 @@ pub fn steam_region_set(app: AppHandle, region: String) -> Result<SteamStatus> {
 
 #[tauri::command]
 pub async fn steam_deals(app: AppHandle, page: usize, force: bool) -> Result<SteamList> {
+    steam_deals_inner(app, page, force, true).await
+}
+
+pub(crate) async fn steam_deals_quiet(app: AppHandle, page: usize, force: bool) -> Result<SteamList> {
+    steam_deals_inner(app, page, force, false).await
+}
+
+async fn steam_deals_inner(app: AppHandle, page: usize, force: bool, touch: bool) -> Result<SteamList> {
     if page > 500 {
         return Err(AppError::Config("busca inválida".into()));
     }
@@ -121,7 +129,9 @@ pub async fn steam_deals(app: AppHandle, page: usize, force: bool) -> Result<Ste
         let state = app.state::<AppState>();
         let cfg = connected(&state)?;
         let region = steam::region_of(&cfg);
-        state.touch();
+        if touch {
+            state.touch();
+        }
         let lock = app.state::<SteamLock>();
         let _guard = lock.0.lock_safe();
         let key = format!("deals:{}:{}", cfg.steamid, region.code);
@@ -135,10 +145,20 @@ pub async fn steam_deals(app: AppHandle, page: usize, force: bool) -> Result<Ste
 
 #[tauri::command]
 pub async fn steam_trending(app: AppHandle, force: bool) -> Result<SteamList> {
+    steam_trending_inner(app, force, true).await
+}
+
+pub(crate) async fn steam_trending_quiet(app: AppHandle, force: bool) -> Result<SteamList> {
+    steam_trending_inner(app, force, false).await
+}
+
+async fn steam_trending_inner(app: AppHandle, force: bool, touch: bool) -> Result<SteamList> {
     crate::blocking::run(move || {
         let state = app.state::<AppState>();
         let region = steam::region_of(&connected(&state)?);
-        state.touch();
+        if touch {
+            state.touch();
+        }
         let lock = app.state::<SteamLock>();
         let _guard = lock.0.lock_safe();
         let key = format!("trending:{}", region.code);

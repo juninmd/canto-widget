@@ -44,6 +44,8 @@ pub struct SyncTracker {
     /// Hash of a folder file that could not be opened (another master password, bad format):
     /// not tried again until the file changes, so the Argon2id derivation isn't repeated for nothing.
     failed_hash: Mutex<Option<String>>,
+    /// Hash of a remote folder file already merged or found unchanged: avoids re-running Argon2id every 5 min.
+    seen_hash: Mutex<Option<String>>,
 }
 
 impl SyncTracker {
@@ -82,6 +84,7 @@ impl SyncTracker {
     pub fn reset_backoff(&self) {
         self.status.lock_safe().consecutive_failures = 0;
         *self.failed_hash.lock_safe() = None;
+        *self.seen_hash.lock_safe() = None;
     }
 }
 
@@ -184,7 +187,9 @@ pub fn poll_and_merge(state: &AppState) -> Result<Option<ImportSummary>> {
         Err(_) => return Ok(None),
     };
     let h = hash(&bytes);
-    if prefs.ultimo_hash.as_deref() == Some(h.as_str()) {
+    if prefs.ultimo_hash.as_deref() == Some(h.as_str())
+        || state.sync.seen_hash.lock_safe().as_deref() == Some(h.as_str())
+    {
         state.sync.record(false, None);
         return Ok(None);
     }
@@ -196,6 +201,7 @@ pub fn poll_and_merge(state: &AppState) -> Result<Option<ImportSummary>> {
     match &result {
         Ok(_) => {
             *state.sync.failed_hash.lock_safe() = None;
+            *state.sync.seen_hash.lock_safe() = Some(h);
             state.sync.record(false, None);
         }
         Err(e) => {

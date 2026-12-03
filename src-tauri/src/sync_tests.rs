@@ -227,3 +227,32 @@ fn backoff_goes_5_15_30_60_and_resets_after_a_success() {
     assert_eq!(min(t.status().consecutive_failures), 5);
     assert!(t.status().last_export_error.is_none());
 }
+
+#[test]
+fn background_sync_does_not_postpone_auto_lock_nor_rederive_unchanged_file() {
+    let pasta = folder_dir("autolock-sync");
+    let a = machine("auto-a", "1234-senha-forte");
+    set_folder(&a, pasta.clone()).unwrap();
+    let b = machine("auto-b", "1234-senha-forte");
+    set_folder(&b, pasta.clone()).unwrap();
+
+    // Case 1: remote file has a new task -> merging in background must NOT reset auto-lock idle time.
+    with_task(&a, "t-remote");
+    b.backdate_active(120_000);
+    assert!(poll_and_merge(&b).unwrap().is_some());
+    assert!(b.idle_ms() >= 100_000, "background sync merge reset last_active and defeated auto-lock");
+
+    // Case 2: another machine exports a different ciphertext with nothing new for b -> no touch, no repeat Argon2id.
+    export_now(&a.dir).unwrap();
+    b.backdate_active(120_000);
+    let _ = poll_and_merge(&b).unwrap();
+    assert!(b.idle_ms() >= 100_000, "no-op background sync poll reset last_active");
+    let derived_after_first = b.derives.load(std::sync::atomic::Ordering::SeqCst);
+    assert_eq!(poll_and_merge(&b).unwrap(), None);
+    assert_eq!(
+        b.derives.load(std::sync::atomic::Ordering::SeqCst),
+        derived_after_first,
+        "unchanged remote file must not trigger Argon2id again on the next poll"
+    );
+    assert!(b.lock_if_idle(60_000), "vault must still auto-lock after background sync polls");
+}

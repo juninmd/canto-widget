@@ -109,6 +109,11 @@ impl AppState {
         now_ms().saturating_sub(*self.last_active.lock_safe()).max(0)
     }
 
+    #[cfg(test)]
+    pub fn backdate_active(&self, ms_ago: i64) {
+        *self.last_active.lock_safe() = now_ms().saturating_sub(ms_ago);
+    }
+
     /// Returns `true` only on the lock transition, so the watchdog notifies the UI once per lock.
     pub fn lock_if_idle(&self, limit_ms: i64) -> bool {
         if !self.is_unlocked() || self.idle_ms() < limit_ms {
