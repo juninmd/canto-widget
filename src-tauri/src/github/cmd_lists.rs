@@ -129,15 +129,37 @@ pub(crate) fn review_requested(app: &tauri::AppHandle) -> Option<Result<u64>> {
         Ok(Some(_)) => {}
     }
     let fetch = || {
-        let cred = token(app)?;
+        let cred = quiet_token(app)?;
         let cache = &app.state::<AppState>().forges;
         forge::review_requested::<Github>(cache, &cred)
     };
     Some(fetch())
 }
 
+pub(crate) fn quiet_token(app: &tauri::AppHandle) -> Result<Zeroizing<String>> {
+    let state = app.state::<AppState>();
+    valid_token(&state, &app.state::<GithubState>(), now_ms())
+}
+
 pub(crate) fn token(app: &tauri::AppHandle) -> Result<Zeroizing<String>> {
     let state = app.state::<AppState>();
     state.touch();
     valid_token(&state, &app.state::<GithubState>(), now_ms())
+}
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn background_review_requested_and_mcp_reads_do_not_touch_last_active() {
+        let cmd_lists = include_str!("cmd_lists.rs");
+        let body = cmd_lists.split("pub(crate) fn review_requested").nth(1).unwrap().split("\n}\n").next().unwrap();
+        assert!(!body.contains("= token(app)"), "review_requested (90s tray poll) must not call touching token(app)");
+
+        let mcp_more = include_str!("../mcp/more.rs");
+        for touching in
+            ["github_mentions(", "github_repos_page(", "steam_deals(", "steam_trending(", "github_pr_detail("]
+        {
+            assert!(!mcp_more.contains(touching), "mcp/more.rs must call quiet helper instead of touching {touching}");
+        }
+    }
 }

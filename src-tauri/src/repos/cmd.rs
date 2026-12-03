@@ -48,9 +48,24 @@ fn persist_due(page: &RepoPage, changed: bool) -> bool {
 /// One page (100) of the repositories the GitHub account reaches; the UI builds the tree from all the pages.
 #[tauri::command]
 pub async fn github_repos_page(app: tauri::AppHandle, page: u32, force: Option<bool>) -> Result<RepoPage> {
+    github_repos_page_inner(app, page, force, true).await
+}
+
+pub(crate) async fn github_repos_page_quiet(app: tauri::AppHandle, page: u32, force: Option<bool>) -> Result<RepoPage> {
+    github_repos_page_inner(app, page, force, false).await
+}
+
+async fn github_repos_page_inner(
+    app: tauri::AppHandle,
+    page: u32,
+    force: Option<bool>,
+    touch: bool,
+) -> Result<RepoPage> {
     run(move || {
         let state = app.state::<AppState>();
-        state.touch();
+        if touch {
+            state.touch();
+        }
         let login = github_owner(&state)?;
         check_page(page)?;
         persist::hydrate(&state);

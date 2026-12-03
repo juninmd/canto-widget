@@ -30,9 +30,19 @@ pub struct MentionsReply {
 /// Open threads that mention the user's @login directly (and their teams, when asked), newest first.
 #[tauri::command]
 pub async fn github_mentions(app: tauri::AppHandle, force: Option<bool>) -> Result<MentionsReply> {
+    github_mentions_inner(app, force, true).await
+}
+
+pub(crate) async fn github_mentions_quiet(app: tauri::AppHandle, force: Option<bool>) -> Result<MentionsReply> {
+    github_mentions_inner(app, force, false).await
+}
+
+async fn github_mentions_inner(app: tauri::AppHandle, force: Option<bool>, touch: bool) -> Result<MentionsReply> {
     run(move || {
         let state = app.state::<AppState>();
-        state.touch();
+        if touch {
+            state.touch();
+        }
         let login = state.github_config()?.map(|c| c.login).filter(|l| !l.is_empty());
         let login = login.ok_or_else(|| AppError::Github("conecte sua conta do GitHub".into()))?;
         let cred = valid_token(&state, &app.state::<GithubState>(), now_ms())?;

@@ -53,18 +53,22 @@ pub fn import_bytes(state: &AppState, bytes: &[u8], automatic: bool) -> Result<I
         |local: &crate::model::VaultData| ImportSummary { tasks: local.tasks.len(), notes: local.notes.len() };
     if automatic {
         // Merging is idempotent: when the folder holds nothing new there is nothing to protect nor to write.
+        // Background sync must never call `read`/`mutate`, which reset the auto-lock idle timer.
         let (unchanged, current) =
-            state.read(|local| (local.clone().merge(incoming.clone()) == *local, summary(local)))?;
+            state.in_background(|local| ((local.clone().merge(incoming.clone()) == *local, summary(local)), false))?;
         if unchanged {
             return Ok(current);
         }
         if !recent_import_copy(&state.dir, now) {
             save(&state.dir, &import_name(now))?;
         }
-    } else {
-        // Only after opening: a wrong password leaves no useless copy behind.
-        save(&state.dir, &import_name(now))?;
+        return state.in_background(|local| {
+            *local = std::mem::take(local).merge(incoming);
+            (summary(local), true)
+        });
     }
+    // Only after opening: a wrong password leaves no useless copy behind.
+    save(&state.dir, &import_name(now))?;
     state.mutate(|local| {
         *local = std::mem::take(local).merge(incoming);
         summary(local)
