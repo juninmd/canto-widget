@@ -8,8 +8,8 @@ use crate::error::{AppError, Result};
 use crate::model::{now_ms, VaultData};
 use crate::store::{self, SealedBlob, VAULT_AAD};
 
-/// The envelope leaves the machine in backups and is attacked offline with no attempt limit, so a short password is the weak link. 12 characters is the floor; a passphrase is the target.
-pub const MIN_PASSWORD_LEN: usize = 12;
+/// Kept short deliberately so short passwords remain allowed while passphrases up to 128 characters fit.
+pub const MIN_PASSWORD_LEN: usize = 4;
 /// Upper bound for a *new* master password; unlocking never checks it, so vaults made earlier keep opening.
 pub const MAX_PASSWORD_LEN: usize = 128;
 
