@@ -18,5 +18,9 @@ export function loadDensity(): DensityId {
  * whole widget (text and spacing together) without touching a single class. */
 export function applyDensity(density: DensityId): void {
   document.documentElement.dataset.density = density;
-  localStorage.setItem(KEY, density);
+  try {
+    localStorage.setItem(KEY, density);
+  } catch {
+    // Blocked or full storage: the choice applies now and is just not remembered.
+  }
 }
