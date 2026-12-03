@@ -207,7 +207,8 @@ mod tests {
     fn a_chosen_shortcut_needs_a_modifier_and_must_not_steal_another_action() {
         assert!(validate("Ctrl+Shift+Space").is_ok());
         assert!(validate("Space").is_err(), "a bare key would be swallowed system-wide");
-        assert!(validate("Ctrl+Alt+N").is_err(), "quick capture already owns it");
+        let capture = if cfg!(target_os = "macos") { "Ctrl+Super+N" } else { "Ctrl+Alt+N" };
+        assert!(validate(capture).is_err(), "quick capture already owns it");
         assert!(validate("nonsense+++").is_err());
     }
 
