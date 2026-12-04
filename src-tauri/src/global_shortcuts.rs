@@ -96,16 +96,16 @@ pub fn toggle_shortcut_set(
     Ok(info(&state))
 }
 
+// Win+F, Cmd+F and Super+F belong to the system, so the default sits on the Ctrl+Alt (Ctrl+Cmd on macOS) family.
 fn toggle_shortcut() -> Shortcut {
     #[cfg(target_os = "macos")]
-    let mods = Modifiers::SUPER | Modifiers::SHIFT;
+    let mods = Modifiers::SUPER | Modifiers::CONTROL;
     #[cfg(not(target_os = "macos"))]
     let mods = Modifiers::CONTROL | Modifiers::ALT;
-    Shortcut::new(Some(mods), Code::Space)
+    Shortcut::new(Some(mods), Code::KeyC)
 }
 
-pub const TOGGLE_SHORTCUT_LABEL: &str =
-    if cfg!(target_os = "macos") { "Cmd+Shift+Espaço" } else { "Ctrl+Alt+Espaço" };
+pub const TOGGLE_SHORTCUT_LABEL: &str = if cfg!(target_os = "macos") { "Ctrl+Cmd+C" } else { "Ctrl+Alt+C" };
 
 fn join_shortcut() -> Shortcut {
     #[cfg(target_os = "macos")]
@@ -227,6 +227,9 @@ mod tests {
     fn capture_shortcut_does_not_clash_with_the_others() {
         let all = [toggle_shortcut(), join_shortcut(), join_fallback_shortcut(), paste_plain_shortcut()];
         assert!(all.iter().all(|s| *s != capture_shortcut()));
+        let others = [join_shortcut(), join_fallback_shortcut(), paste_plain_shortcut(), capture_shortcut()];
+        assert!(others.iter().all(|s| *s != toggle_shortcut()), "the default show/hide shortcut is free");
+        assert!(validate(TOGGLE_SHORTCUT_LABEL.replace("Cmd", "Super").as_str()).is_ok());
     }
 
     #[test]

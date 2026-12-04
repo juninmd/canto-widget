@@ -7,6 +7,8 @@ versões em [SemVer](https://semver.org/lang/pt-BR/).
 
 ### Adicionado
 
+- **Novo atalho padrão de mostrar/esconder: `Ctrl+Alt+C`** (`Ctrl+Cmd+C` no macOS), no lugar de `Ctrl+Alt+Espaço` / `Cmd+Shift+Espaço`; Win+F, Cmd+F e Super+F são do sistema. Quem já escolheu outro atalho em Ajustes > Atalhos mantém o seu.
+- **Teclas 1–9 trocam de aba**: fora de campos de texto, apertar `1`…`9` abre a aba da posição correspondente na barra (`Alt+1`…`Alt+9` continuam valendo e funcionam até digitando). Ajustes > Atalhos avisa que Win+F (Windows), Cmd+F (Mac) e Super+F (Linux) são reservados pelo sistema e podem ser recusados; nesse caso o atalho atual é mantido.
 - **Agenda de hoje no menu da bandeja**: clicar com o botão direito no ícone da bandeja agora lista no topo os eventos de hoje que ainda não acabaram (horário, título e "Meet" quando há link; o que está em andamento vem com ▸, dia inteiro primeiro, até 8 e "+N"). Clicar num evento entra no Meet ou, sem link, abre o evento no Google Agenda. Some com o cofre trancado.
 - **Atalho de mostrar/esconder configurável**: em Ajustes > Atalhos, "trocar o atalho de mostrar/esconder" grava a combinação que você teclar (exige modificador, recusa as de outras ações do Canto e as já usadas por outro app e mantém a anterior) e "voltar ao padrão" restaura. A dica da barra e o item da bandeja passam a mostrar o atalho escolhido.
 - **Temas mais ousados**: nova skin **Grafite** (preto neutro e denso, cantos curtos, verde só em estado) e visual renovado para **Glass** (vidro líquido com reflexo na borda e degradê ciano-azul-violeta), **Claro** (blocos de cor chapada: verde para "Agora" na agenda, coral para "Comece por aqui", preto para o resumo do GitHub) e **Aurora** (bordas em degradê rosa-lilás-turquesa e brilho nos botões). As cores seguem checadas por contraste; os efeitos ficam em `src/skins.css`.
@@ -14,6 +16,10 @@ versões em [SemVer](https://semver.org/lang/pt-BR/).
 - **Preview de PR/MR completo**: a tela cheia agora dispensa abrir o GitHub ou o GitLab. Descrição em markdown com imagens, reações com emoji, mesclar (merge, squash, rebase; no GitLab, também ao passar o pipeline), fechar, reabrir, rascunho ⇄ pronto, labels, responsáveis, milestone, avatar e @autor. Conversa e Comentar viraram uma aba, Arquivos e Diff viraram uma aba (árvore ou lista, filtro, imagens com lado a lado, antes, depois e mistura). Abas com ícone seguem o layout horizontal ou vertical do app; na vertical a barra se oculta sozinha e tem alfinete.
 
 - **Menção sem comentário agora explica o motivo**: na aba GitHub > menções, quando o comentário não é encontrado, o botão **ⓘ por quê?** abre uma dica com as causas prováveis (comentário apagado, comum em spam que marca vários usuários; repositório removido ou privado; conta suspensa) e sugere marcar como lida ou silenciar a thread.
+
+### Desempenho
+
+- **Abas abrem mais rápido**: os pedaços de cada aba passam a ser baixados em segundo plano quando a janela fica ociosa, e uma aba já carregada abre direto, sem esperar o ~300 ms que o React segura atrás do esqueleto (medido com 80 ms de latência por arquivo: primeira abertura de 730 ms para 440 ms e 0 pedidos de arquivo em vez de 2–6).
 
 ### Alterado
 
@@ -94,6 +100,7 @@ versões em [SemVer](https://semver.org/lang/pt-BR/).
 
 ### Desempenho
 
+- **Novo atalho padrão de mostrar/esconder: `Ctrl+Alt+C`** (`Ctrl+Cmd+C` no macOS), no lugar de `Ctrl+Alt+Espaço` / `Cmd+Shift+Espaço`; Win+F, Cmd+F e Super+F são do sistema. Quem já escolheu outro atalho em Ajustes > Atalhos mantém o seu.
 - **Listas mais leves**: avatares, miniaturas, capas e ícones de listas (Agenda, Contatos, Repositórios, Leituras, Steam, Notas) decodificam fora da thread principal e as miniaturas carregam só perto da tela; a lista da Área de transferência não refaz o filtro por tipo a cada ciclo de atualização.
 
 ### Corrigido
@@ -184,6 +191,7 @@ versões em [SemVer](https://semver.org/lang/pt-BR/).
 
 ### Desempenho
 
+- **Novo atalho padrão de mostrar/esconder: `Ctrl+Alt+C`** (`Ctrl+Cmd+C` no macOS), no lugar de `Ctrl+Alt+Espaço` / `Cmd+Shift+Espaço`; Win+F, Cmd+F e Super+F são do sistema. Quem já escolheu outro atalho em Ajustes > Atalhos mantém o seu.
 - **Abertura mais leve**: a paleta de comandos, a busca global, a ajuda de atalhos, o tour inicial, a tela de avisos e o interpretador de markdown saíram do código que roda antes da primeira tela; são buscados com a janela ociosa. No Chromium com CPU 4× mais lenta, o tempo de script até a janela aparecer caiu de 186 para 156 ms (−16%) e, no pop-up de aviso, de 232 para 163 ms (−30%). Medição e método em [docs/benchmark.md](docs/benchmark.md#inicialização-da-interface).
 
 - **Build do frontend ~10× mais rápido**: o Tailwind varria os ~1,8 MB de READMEs traduzidos e o CHANGELOG atrás

@@ -66,6 +66,7 @@
   "settings.autostart": "컴퓨터가 시작될 때 Canto 열기(트레이로 바로 이동)",
   "settings.autostart.title": "Startup",
   "settings.shortcuts.title": "Shortcuts",
+  "settings.shortcuts.reserved": "Win+F (Windows), Cmd+F (Mac) and Super+F (Linux) are reserved by the system and may be refused; if so, the current shortcut stays.",
   "settings.shortcuts.open": "see all shortcuts",
   "settings.shortcuts.change": "change the show/hide shortcut",
   "settings.shortcuts.press": "press the new combination… (Esc cancels)",

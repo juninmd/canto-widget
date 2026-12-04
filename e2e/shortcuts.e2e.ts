@@ -7,7 +7,7 @@ test("the show/hide shortcut is changed by pressing the new combination and can 
   await mockTauri(page, {
     hiddenTabs: [],
     knownTabs: ["tasks", "notes", "settings"],
-    fixed: { toggle_shortcut_get: { accelerator: "Ctrl+Alt+Espaço", default: "Ctrl+Alt+Espaço" } },
+    fixed: { toggle_shortcut_get: { accelerator: "Ctrl+Alt+C", default: "Ctrl+Alt+C" } },
   });
   await page.goto("/");
   await goTab(page, "Ajustes");

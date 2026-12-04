@@ -16,6 +16,7 @@
   "shortcuts.group.create": "Skab og beskyt",
   "shortcuts.group.global": "Globalt",
   "shortcuts.tabs": "skift faneblade i rækkefølgen på fanebjælken",
+  "shortcuts.tabsTyping": "switch tabs, even while typing",
   "shortcuts.search": "søg på den aktuelle fane",
   "shortcuts.globalSearch": "global søgning på tværs af dagens opgaver, noter og udklipsholder",
   "shortcuts.escape": "nærhjælp, detaljer, redigering, global søgning eller paletten",

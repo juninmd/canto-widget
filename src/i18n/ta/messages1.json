@@ -66,6 +66,7 @@
   "settings.autostart": "கணினி தொடங்கும் போது Canto ஐ திறக்கவும் (நேராக தட்டில்)",
   "settings.autostart.title": "Startup",
   "settings.shortcuts.title": "Shortcuts",
+  "settings.shortcuts.reserved": "Win+F (Windows), Cmd+F (Mac) and Super+F (Linux) are reserved by the system and may be refused; if so, the current shortcut stays.",
   "settings.shortcuts.open": "see all shortcuts",
   "settings.shortcuts.change": "change the show/hide shortcut",
   "settings.shortcuts.press": "press the new combination… (Esc cancels)",

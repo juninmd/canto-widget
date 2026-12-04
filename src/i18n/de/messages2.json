@@ -16,6 +16,7 @@
   "shortcuts.group.create": "Schaffen und schützen",
   "shortcuts.group.global": "Global",
   "shortcuts.tabs": "Wechseln Sie die Registerkarten in der Reihenfolge der Registerkartenleiste",
+  "shortcuts.tabsTyping": "switch tabs, even while typing",
   "shortcuts.search": "Durchsuchen Sie die aktuelle Registerkarte",
   "shortcuts.globalSearch": "Globale Suche in den heutigen Aufgaben, Notizen und der Zwischenablage",
   "shortcuts.escape": "Schließen Sie Hilfe, Details, Bearbeitung, globale Suche oder die Palette",
