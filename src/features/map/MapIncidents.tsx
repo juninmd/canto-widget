@@ -10,7 +10,9 @@ type Props = { incidents: TrafficIncident[]; focused: number | null; onFocus: (i
 export default function MapIncidents({ incidents, focused, onFocus }: Props) {
   const [kind, setKind] = useState<IncidentKind | "all">("all");
   const present = INCIDENT_KINDS.filter((k) => incidents.some((i) => i.kind === k));
-  const shown = filterIncidents(incidents, kind);
+  // A kind that cleared on refresh would hide every row with no chip left to reset it.
+  const active = kind === "all" || present.includes(kind) ? kind : "all";
+  const shown = filterIncidents(incidents, active);
   return (
     <section data-map-incidents aria-labelledby="map-inc-title" className="wx-glass wx-rise flex shrink-0 flex-col gap-1.5 p-3" style={{ "--i": 4 } as CSSProperties}>
       <h3 id="map-inc-title" className="flex items-center justify-between gap-2 text-[11px] font-medium text-faint">
@@ -25,7 +27,7 @@ export default function MapIncidents({ incidents, focused, onFocus }: Props) {
             <button
               key={k}
               type="button"
-              aria-pressed={kind === k}
+              aria-pressed={active === k}
               onClick={() => setKind(k)}
               className="canto-hit min-h-[26px] rounded-full border border-edge px-2.5 text-[11px] text-muted aria-pressed:border-accent/60 aria-pressed:bg-accent/15 aria-pressed:text-fg"
             >
