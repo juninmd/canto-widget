@@ -129,7 +129,8 @@ nunca mostra de novo.
   abrir ajustes, trocar de tema, modo privacidade, tela cheia, esconder o widget e trancar o cofre. A busca é
   aproximada e ignora acentos (`ntrf` acha "Nova tarefa"); `↑`/`↓` escolhem, `Enter` executa e `Esc` fecha.
   `Ctrl+K` continua sendo a busca de conteúdo; a paleta é para ações.
-- Atalho global **Ctrl+Alt+Espaço** (`Cmd+Shift+Espaço` no macOS) mostra/esconde o widget.
+- Atalho global **Ctrl+Alt+Espaço** (`Cmd+Shift+Espaço` no macOS) mostra/esconde o widget; troque a combinação em **Ajustes > Atalhos**.
+- Botão direito no ícone da bandeja: no topo do menu ficam os eventos de hoje; clique para entrar no Meet (ou abrir no Agenda).
 - **tarefas** — clique duplo no título renomeia a tarefa; `Enter` confirma, `Esc` cancela.
 - **notas** — no editor, `Ctrl+Enter` salva e `Esc` cancela.
 - A lista de tarefas vira sozinha à meia-noite, sem precisar reabrir o widget.
