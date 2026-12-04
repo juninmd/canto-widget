@@ -16,6 +16,7 @@
   "shortcuts.group.create": "Skap og beskytte",
   "shortcuts.group.global": "Globalt",
   "shortcuts.tabs": "bytt faner i rekkefølgen på fanelinjen",
+  "shortcuts.tabsTyping": "switch tabs, even while typing",
   "shortcuts.search": "søk i gjeldende fane",
   "shortcuts.globalSearch": "globalt søk på tvers av dagens oppgaver, notater og utklippstavle",
   "shortcuts.escape": "nærhjelp, detaljer, redigering, globalt søk eller paletten",

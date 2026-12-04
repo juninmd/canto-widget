@@ -62,12 +62,16 @@ fn tick(app: &AppHandle) {
     if !state.is_unlocked() {
         *state.next_meeting.lock_safe() = None;
         update_menu(app, None);
+        #[cfg(desktop)]
+        crate::tray_agenda::refresh(app, true);
         badge::apply(app, 0);
         return;
     }
 
     let meeting = cached_next_meeting(app);
     update_menu(app, meeting.as_ref());
+    #[cfg(desktop)]
+    crate::tray_agenda::refresh(app, false);
     *state.next_meeting.lock_safe() = meeting;
 
     let reviews = forge::cmd::review_requested_total(app);

@@ -16,6 +16,7 @@
   "shortcuts.group.create": "Créer et protéger",
   "shortcuts.group.global": "Mondial",
   "shortcuts.tabs": "changer d'onglet, dans l'ordre de la barre d'onglets",
+  "shortcuts.tabsTyping": "switch tabs, even while typing",
   "shortcuts.search": "rechercher l'onglet actuel",
   "shortcuts.globalSearch": "recherche globale parmi les tâches, les notes et le presse-papiers du jour",
   "shortcuts.escape": "fermer l'aide, les détails, l'édition, la recherche globale ou la palette",

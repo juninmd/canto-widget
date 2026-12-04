@@ -36,6 +36,7 @@ import TabContent from "./shell/TabContent";
 import { useAppEvents } from "./shell/useAppEvents";
 import MiniRail from "./shell/MiniRail";
 import FocusedAlert from "./features/alerts/FocusedAlert";
+import { preloadTabs } from "./shell/lazyTabs";
 import { CommandPalette, GlobalSearch, NotificationsPanel, Onboarding, ShortcutsHelp, preloadOverlays } from "./shell/lazyOverlays";
 import { ToastProvider, useToast } from "./lib/toast";
 import { useFocusSummary } from "./features/alerts/focusMode";
@@ -111,7 +112,13 @@ function Canto() {
   }, [status?.unlocked]);
   useFocusSummary(status?.unlocked === true, (message) => notify({ message }));
   useEffect(() => {
-    if (status?.unlocked) return preloadOverlays();
+    if (!status?.unlocked) return;
+    const stopOverlays = preloadOverlays();
+    const stopTabs = preloadTabs();
+    return () => {
+      stopOverlays();
+      stopTabs();
+    };
   }, [status?.unlocked]);
   // Set by a click on the dock: the normal window opens with that alert on top.
   const [focusId, setFocusId] = useState<string | null>(null);

@@ -153,8 +153,7 @@ fn others_prs(app: &AppHandle, state: &AppState, cred: &Zeroizing<String>, seen:
     else {
         return;
     };
-    let (fresh, next) = review_alert::advance(seen.others.as_ref(), &list);
-    let ready: Vec<&ForgeItem> = fresh.into_iter().filter(|i| !i.draft).collect();
+    let (ready, next) = review_alert::advance_ready(seen.others.as_ref(), &list);
     let mut events = work_events::others_pr_events(&ready, crate::lang::english());
     for s in events.iter_mut().filter_map(|e| e.sender.as_mut()).filter(|s| s.avatar.is_empty()) {
         s.avatar = format!("https://avatars.githubusercontent.com/{}?s=64", s.login);

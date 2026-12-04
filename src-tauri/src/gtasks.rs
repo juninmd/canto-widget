@@ -7,6 +7,8 @@ use crate::google::api::{check_id, client, send};
 const API: &str = "https://tasks.googleapis.com/tasks/v1/lists/@default/tasks";
 /// Google's own limit for a task title.
 const TITLE_MAX: usize = 1024;
+/// Pages of 100 followed in one read, so a runaway token chain cannot loop.
+const MAX_PAGES: usize = 5;
 
 #[derive(Debug, Clone, Default, Serialize, PartialEq)]
 pub struct GTask {
@@ -20,6 +22,8 @@ pub struct GTask {
 struct TaskList {
     #[serde(default)]
     items: Vec<RawTask>,
+    #[serde(default, rename = "nextPageToken")]
+    next_page_token: Option<String>,
 }
 
 #[derive(Deserialize)]
@@ -51,8 +55,21 @@ pub fn clean_title(title: &str) -> Result<String> {
 
 pub fn list(token: &str) -> Result<Vec<GTask>> {
     let query = [("showCompleted", "false"), ("showHidden", "false"), ("maxResults", "100")];
-    let list: TaskList = send("tasks", client()?.get(API).bearer_auth(token).query(&query))?;
-    Ok(open_tasks(list.items))
+    let mut raw = Vec::new();
+    let mut page: Option<String> = None;
+    for _ in 0..MAX_PAGES {
+        let mut req = client()?.get(API).bearer_auth(token).query(&query);
+        if let Some(t) = &page {
+            req = req.query(&[("pageToken", t.as_str())]);
+        }
+        let list: TaskList = send("tasks", req)?;
+        raw.extend(list.items);
+        page = list.next_page_token.filter(|t| !t.is_empty());
+        if page.is_none() {
+            break;
+        }
+    }
+    Ok(open_tasks(raw))
 }
 
 pub fn add(token: &str, title: &str) -> Result<GTask> {
@@ -72,6 +89,14 @@ pub fn complete(token: &str, id: &str) -> Result<()> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_page_carries_the_token_of_the_next_one() {
+        let list: TaskList = serde_json::from_str(r#"{"items": [], "nextPageToken": "abc"}"#).unwrap();
+        assert_eq!(list.next_page_token.as_deref(), Some("abc"));
+        let last: TaskList = serde_json::from_str(r#"{"items": []}"#).unwrap();
+        assert!(last.next_page_token.is_none());
+    }
 
     #[test]
     fn only_open_named_tasks_are_listed_with_the_due_day() {
