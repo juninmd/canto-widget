@@ -78,7 +78,7 @@ pub fn clean_subtitles(raw: &str) -> String {
     lines.join(" ")
 }
 
-/// Reads at most `cap` bytes and discards a possible UTF-8 character cut in half.
+/// Reads at most `cap` bytes. A character cut by the cap is dropped; other invalid bytes (e.g. Windows-1252) become U+FFFD.
 fn read_prefix(path: &Path, cap: u64) -> String {
     use std::io::Read;
     let Ok(f) = std::fs::File::open(path) else {
@@ -91,8 +91,14 @@ fn read_prefix(path: &Path, cap: u64) -> String {
     match String::from_utf8(buf) {
         Ok(s) => s,
         Err(e) => {
-            let ok = e.utf8_error().valid_up_to();
-            String::from_utf8_lossy(&e.into_bytes()[..ok]).into_owned()
+            let utf8_err = e.utf8_error();
+            if utf8_err.error_len().is_none() {
+                // Incomplete sequence at the end of the buffer: the cap cut a character.
+                let ok = utf8_err.valid_up_to();
+                String::from_utf8_lossy(&e.into_bytes()[..ok]).into_owned()
+            } else {
+                String::from_utf8_lossy(&e.into_bytes()).into_owned()
+            }
         }
     }
 }
@@ -193,6 +199,18 @@ mod tests {
         std::fs::write(&file, "ção").unwrap();
         // 3 bytes: whole "ç" (2 bytes), the half-cut "ã" is dropped.
         assert_eq!(read_prefix(&file, 3), "ç");
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn search_finds_text_after_a_non_utf8_byte() {
+        let dir = std::env::temp_dir().join(format!("canto-latin1-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        // Windows-1252 "ã" is the single byte 0xE3, invalid as UTF-8.
+        std::fs::write(dir.join("ata.txt"), b"Reuni\xe3o agulha").unwrap();
+        let found = list(&dir, "agulha").unwrap();
+        assert_eq!(found.len(), 1);
+        assert!(found[0].preview.contains("agulha"), "preview cut: {}", found[0].preview);
         let _ = std::fs::remove_dir_all(&dir);
     }
 
