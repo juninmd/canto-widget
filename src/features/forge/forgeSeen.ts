@@ -42,7 +42,11 @@ export function rememberItems(items: ForgeItem[]): Seen {
   return save({ ...seen, ...Object.fromEntries(fresh.map((it) => [it.url, it.comments])) });
 }
 
-export const markSeen = (item: ForgeItem): Seen => save({ ...loadSeen(), [item.url]: item.comments });
+// Drop the key first: re-assigning an existing key keeps its old position, so save() would evict it first.
+export const markSeen = (item: ForgeItem): Seen => {
+  const { [item.url]: _previous, ...rest } = loadSeen();
+  return save({ ...rest, [item.url]: item.comments });
+};
 
 /** Comments added since the user last opened the item; zero for an item never seen. */
 export const newComments = (seen: Seen, item: ForgeItem): number => Math.max(0, item.comments - (seen[item.url] ?? item.comments));
