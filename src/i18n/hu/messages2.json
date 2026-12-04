@@ -16,6 +16,7 @@
   "shortcuts.group.create": "Alkoss és védj",
   "shortcuts.group.global": "Globális",
   "shortcuts.tabs": "lapváltás, a tabulátorsor sorrendjében",
+  "shortcuts.tabsTyping": "switch tabs, even while typing",
   "shortcuts.search": "keressen az aktuális lapon",
   "shortcuts.globalSearch": "globális keresés a mai feladatok, jegyzetek és vágólap között",
   "shortcuts.escape": "súgó bezárása, részletek, szerkesztés, globális keresés vagy a paletta",

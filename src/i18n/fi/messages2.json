@@ -16,6 +16,7 @@
   "shortcuts.group.create": "Luo ja suojaa",
   "shortcuts.group.global": "Maailmanlaajuinen",
   "shortcuts.tabs": "vaihtaa välilehtiä välilehtipalkin järjestyksessä",
+  "shortcuts.tabsTyping": "switch tabs, even while typing",
   "shortcuts.search": "etsi nykyisestä välilehdestä",
   "shortcuts.globalSearch": "globaali haku tämän päivän tehtävistä, muistiinpanoista ja leikepöydästä",
   "shortcuts.escape": "sulje ohje, tiedot, muokkaus, yleinen haku tai paletti",

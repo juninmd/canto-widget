@@ -16,6 +16,7 @@
   "shortcuts.group.create": "Создавать и защищать",
   "shortcuts.group.global": "Глобальный",
   "shortcuts.tabs": "переключать вкладки в порядке панели вкладок",
+  "shortcuts.tabsTyping": "switch tabs, even while typing",
   "shortcuts.search": "поиск на текущей вкладке",
   "shortcuts.globalSearch": "глобальный поиск по сегодняшним задачам, заметкам и буферу обмена",
   "shortcuts.escape": "закрыть справку, детали, редактирование, глобальный поиск или палитру",

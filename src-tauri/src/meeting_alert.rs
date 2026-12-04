@@ -36,6 +36,10 @@ impl Alerted {
             return true;
         }
         let mut set = self.0.lock_safe();
+        if set.contains(&event.id) {
+            return false;
+        }
+        // Forgetting only for a new id keeps the event that just rang from ringing again.
         if set.len() >= MAX_REMEMBERED {
             set.clear();
         }
@@ -163,6 +167,16 @@ mod tests {
             event("other-offset", "2026-09-18T00:00:45-03:00", false),
         ];
         assert_eq!(due_ids(&items), ["in-30s", "started-1m", "other-offset"]);
+    }
+
+    #[test]
+    fn an_event_that_just_rang_does_not_ring_again_when_the_memory_is_full() {
+        let alerted = Alerted::default();
+        for n in 0..MAX_REMEMBERED {
+            alerted.mark(&format!("old-{n}"));
+        }
+        assert!(alerted.first(&event("now", "2026-09-18T03:00:30Z", false)));
+        assert!(!alerted.first(&event("now", "2026-09-18T03:00:30Z", false)));
     }
 
     #[test]

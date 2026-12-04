@@ -5,7 +5,7 @@ title: Atalhos
 
 # Atalhos de teclado
 
-No macOS, `Ctrl+Alt` vira `Ctrl+Cmd` (e o atalho de mostrar/esconder é `Cmd+Shift+Espaço`). Teclas soltas
+No macOS, `Ctrl+Alt` vira `Ctrl+Cmd` (e o atalho de mostrar/esconder é `Ctrl+Cmd+C`). Teclas soltas
 (`N`, `/`, `?`) não valem dentro de campos de texto. Aperte **`?`** no app para ver a lista.
 
 ![Lista de atalhos no app]({{ '/prints/readme/shortcuts.webp' | relative_url }})
@@ -14,7 +14,7 @@ No macOS, `Ctrl+Alt` vira `Ctrl+Cmd` (e o atalho de mostrar/esconder é `Cmd+Shi
 
 | Atalho | O que faz |
 |---|---|
-| `Ctrl+Alt+Espaço` (`Cmd+Shift+Espaço`) | mostra e esconde o widget |
+| `Ctrl+Alt+C` (`Ctrl+Cmd+C`) | mostra e esconde o widget |
 | `Ctrl+Alt+M` (`Ctrl+Cmd+M`) | entra na próxima reunião com Meet; se o atalho estiver ocupado, o Canto usa `Ctrl+Alt+Shift+M` (`Ctrl+Cmd+Shift+M`) |
 | `Ctrl+Alt+V` (`Ctrl+Cmd+V`) | tira a formatação do clipboard atual (nunca cola sozinho: depois é só `Ctrl+V`) |
 | `Ctrl+Alt+N` (`Ctrl+Cmd+N`) | abre a **captura rápida**, uma janelinha para criar tarefa ou nota |

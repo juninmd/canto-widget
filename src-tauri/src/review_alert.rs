@@ -84,6 +84,15 @@ pub fn advance<'a>(seen: Option<&HashSet<String>>, list: &'a ForgeList) -> (Vec<
     (fresh, next)
 }
 
+/// Like `advance`, but a draft is not remembered, so it rings once when it is marked ready for review.
+pub fn advance_ready<'a>(seen: Option<&HashSet<String>>, list: &'a ForgeList) -> (Vec<&'a ForgeItem>, HashSet<String>) {
+    let (fresh, mut next) = advance(seen, list);
+    for draft in list.items.iter().filter(|i| i.draft) {
+        next.remove(&draft.url);
+    }
+    (fresh.into_iter().filter(|i| !i.draft).collect(), next)
+}
+
 /// One banner per request, or a single summary when many arrive at once.
 pub fn messages(fresh: &[&ForgeItem]) -> Vec<(&'static str, String)> {
     let title = tr("Revisão pedida", "Review requested");

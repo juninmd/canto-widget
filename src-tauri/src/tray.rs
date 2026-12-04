@@ -26,7 +26,7 @@ pub fn on_window_event(win: &tauri::Window, event: &tauri::WindowEvent) {
 }
 
 pub fn build(app: &tauri::AppHandle) -> tauri::Result<()> {
-    let toggle = MenuItem::with_id(app, "toggle", lang::toggle_label(), true, None::<&str>)?;
+    let toggle = MenuItem::with_id(app, "toggle", lang::toggle_label(app), true, None::<&str>)?;
     let join = MenuItem::with_id(app, tray_live::JOIN_ITEM_ID, tray_live::no_meeting_label(), false, None::<&str>)?;
     let dnd_label = do_not_disturb::tray_label(do_not_disturb::current(app));
     let dnd = MenuItem::with_id(app, do_not_disturb::TRAY_ITEM_ID, dnd_label, true, None::<&str>)?;
@@ -37,6 +37,7 @@ pub fn build(app: &tauri::AppHandle) -> tauri::Result<()> {
     let menu = Menu::with_items(app, &[&toggle, &mini, &strip, &join, &dnd, &lock, &quit])?;
     app.manage(tray_live::JoinMenuItem(join));
     app.manage(do_not_disturb::DndMenuItem(dnd));
+    app.manage(tray_agenda::Shown::new(menu.clone()));
     app.manage(lang::TrayLabels { toggle, mini, lock, quit });
 
     TrayIconBuilder::with_id("canto-tray")
@@ -52,6 +53,7 @@ pub fn build(app: &tauri::AppHandle) -> tauri::Result<()> {
                 let _ = window::mode::toggle_mini(app);
             }
             "strip" => crate::strip::toggle(app),
+            id if id.starts_with(tray_agenda::ITEM_PREFIX) => tray_agenda::open(app, id),
             tray_live::JOIN_ITEM_ID => tray_live::join_next_meeting(app),
             do_not_disturb::TRAY_ITEM_ID => do_not_disturb::tray_toggle(app),
             "lock" => {

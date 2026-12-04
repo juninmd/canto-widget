@@ -16,6 +16,7 @@
   "shortcuts.group.create": "作成して保護する",
   "shortcuts.group.global": "グローバル",
   "shortcuts.tabs": "タブバーの順序でタブを切り替える",
+  "shortcuts.tabsTyping": "switch tabs, even while typing",
   "shortcuts.search": "現在のタブを検索する",
   "shortcuts.globalSearch": "今日のタスク、メモ、クリップボードにわたるグローバル検索",
   "shortcuts.escape": "ヘルプ、詳細、編集、グローバル検索、またはパレットを閉じる",
