@@ -96,7 +96,8 @@ test("process names turn into readable app names", () => {
 });
 
 test("hourly heat splits a span across the hours it touches", () => {
-  const h = hourlyHeat([{ app: "a", start: 9.5 * 3600, end: 10.25 * 3600 }], 0);
+  const day = new Date(2026, 0, 12).getTime() / 1000; // a local midnight, as the caller passes
+  const h = hourlyHeat([{ app: "a", start: day + 9.5 * 3600, end: day + 10.25 * 3600 }], day);
   expect(h[9]).toBe(1800);
   expect(h[10]).toBe(900);
   expect(h.reduce((a, b) => a + b, 0)).toBe(2700);
