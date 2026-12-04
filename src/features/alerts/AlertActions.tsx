@@ -72,20 +72,30 @@ const AlertActions = forwardRef<HTMLButtonElement, Props>(function AlertActions(
   return (
     <div data-actions className="@container flex flex-nowrap items-center gap-1">
       {kind === "task" && (
-        <button
-          ref={primary}
-          type="button"
-          onClick={() =>
-            void api
-              .taskComplete(event.id.slice(TASK_PREFIX.length))
-              .then(onCompleted)
-              .finally(() => onDismiss("done"))
-          }
-          className={PRIMARY}
-        >
-          <CheckIcon />
-          {t("alert.completeTask")}
-        </button>
+        <>
+          <button
+            ref={primary}
+            type="button"
+            onClick={() =>
+              void api.taskComplete(event.id.slice(TASK_PREFIX.length)).then(
+                () => {
+                  onCompleted?.();
+                  onDismiss("done");
+                },
+                (e) => setFailed(errText(e)),
+              )
+            }
+            className={PRIMARY}
+          >
+            <CheckIcon />
+            {t("alert.completeTask")}
+          </button>
+          {failed && (
+            <span role="alert" title={failed} className="min-w-0 truncate text-[11px] text-danger">
+              {failed}
+            </span>
+          )}
+        </>
       )}
       {(kind === "pr" || kind === "mention") && event.link && (
         <button
