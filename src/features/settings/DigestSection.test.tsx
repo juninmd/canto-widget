@@ -5,13 +5,24 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 let saved = { enabled: false, hour: 9, weekdays_only: true };
 const calls: { cmd: string; args: { config?: typeof saved } }[] = [];
 let fail = false;
+// When set, saves wait here until the test resolves them, in the order they were sent.
+let held: (() => void)[] | null = null;
 
 mock.module("@tauri-apps/api/core", () => ({
   invoke: (cmd: string, args: { config?: typeof saved }) => {
     calls.push({ cmd, args });
     if (cmd === "morning_digest_set") {
       if (fail) return Promise.reject("não consegui salvar");
-      saved = args.config as typeof saved;
+      const config = args.config as typeof saved;
+      const queue = held;
+      if (queue)
+        return new Promise((resolve) =>
+          queue.push(() => {
+            saved = config;
+            resolve(saved);
+          }),
+        );
+      saved = config;
     }
     return Promise.resolve(saved);
   },
@@ -23,6 +34,7 @@ beforeEach(() => {
   saved = { enabled: false, hour: 9, weekdays_only: true };
   calls.length = 0;
   fail = false;
+  held = null;
 });
 afterEach(cleanup);
 
@@ -56,6 +68,22 @@ test("switching it on, picking the hour and allowing weekends each send the whol
     { enabled: true, hour: 8, weekdays_only: true },
     { enabled: true, hour: 8, weekdays_only: false },
   ]);
+});
+
+test("a change made before the previous save replies keeps the earlier change in its payload", async () => {
+  saved = { enabled: true, hour: 9, weekdays_only: true };
+  const replies: (() => void)[] = [];
+  held = replies;
+  await show();
+  fireEvent.change(screen.getByLabelText("a partir das"), { target: { value: "10" } });
+  fireEvent.click(screen.getByLabelText("só em dias úteis"));
+  expect(sent()).toEqual([
+    { enabled: true, hour: 10, weekdays_only: true },
+    { enabled: true, hour: 10, weekdays_only: false },
+  ]);
+  await act(async () => {
+    for (const reply of replies) reply();
+  });
 });
 
 test("an hour outside the offered ones still shows, and a refusal is an alert with the saved value back", async () => {
