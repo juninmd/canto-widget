@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from "react";
 import { MOD_KEY } from "../../lib/platform";
 import { useCopied } from "../../lib/useCopied";
 import { api, errText, type AgendaItem, type ForgeOpened, type GeminiDoc, type Task } from "../../lib/api";
+import { periodBounds } from "./period";
 import { dayStart, daySummary } from "./summary";
 
 export default function DaySummary({
@@ -48,7 +49,7 @@ export default function DaySummary({
   useEffect(() => {
     let live = true;
     const start = new Date(dayStart(day));
-    const end = new Date(dayStart(day) + 24 * 60 * 60 * 1000);
+    const end = new Date(periodBounds("day", day).toMs);
     api
       .geminiDocs(start.toISOString(), end.toISOString())
       .then((d) => live && setGeminiDocs(d ?? []))
