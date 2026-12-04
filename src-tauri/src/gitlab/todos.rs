@@ -4,6 +4,10 @@ use serde::Deserialize;
 use crate::error::{AppError, Result};
 use crate::gitlab::{client, network, response, Account, User};
 
+const PER_PAGE: &str = "50";
+/// Pages followed per read: a mention behind 50 other to-dos was invisible, and the chain stays bounded.
+const MAX_PAGES: u32 = 4;
+
 /// A to-do GitLab raised because someone mentioned the user.
 #[derive(Debug, Clone, Default, PartialEq)]
 pub struct Mention {
@@ -60,15 +64,23 @@ struct TodoProject {
 /// Every to-do of one `state` (`pending` or `done`) on the configured instance, newest first; a link outside it is
 /// dropped like in the lists.
 fn fetch(acc: &Account, state: &str) -> Result<Vec<Mention>> {
-    let url = url::Url::parse_with_params(
-        &format!("{}/api/v4/todos", acc.base),
-        [("state", state), ("per_page", "50"), ("page", "1")],
-    )
-    .map_err(|e| AppError::Gitlab(e.to_string()))?;
-    let res = client()?.get(url).bearer_auth(acc.token.as_str()).send().map_err(network)?;
-    let mut todos = todos_in(response(res)?, &acc.base);
-    todos.iter_mut().for_each(|m| m.done = state == "done");
-    Ok(todos)
+    let mut all = Vec::new();
+    for page in 1..=MAX_PAGES {
+        let url = url::Url::parse_with_params(
+            &format!("{}/api/v4/todos", acc.base),
+            [("state", state), ("per_page", PER_PAGE), ("page", &page.to_string())],
+        )
+        .map_err(|e| AppError::Gitlab(e.to_string()))?;
+        let res = client()?.get(url).bearer_auth(acc.token.as_str()).send().map_err(network)?;
+        let more = res.headers().get("x-next-page").and_then(|v| v.to_str().ok()).is_some_and(|v| !v.trim().is_empty());
+        let mut todos = todos_in(response(res)?, &acc.base);
+        todos.iter_mut().for_each(|m| m.done = state == "done");
+        all.extend(todos);
+        if !more {
+            break;
+        }
+    }
+    Ok(all)
 }
 
 pub fn pending(acc: &Account) -> Result<Vec<Mention>> {

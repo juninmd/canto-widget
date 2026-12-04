@@ -87,7 +87,8 @@ fn decide(reviews: &[Review]) -> (Decision, Said) {
 pub fn state(token: &str, item: &ForgeItem) -> Option<(PrState, Said)> {
     let base = format!("/repos/{}/pulls/{}", item.repo, item.number);
     let pull: Pull = get(token, &base, &[])?;
-    let reviews: Vec<Review> = get(token, &format!("{base}/reviews"), &[("per_page", "100")]).unwrap_or_default();
+    // A failed read must not pass for "no reviews": that stored Pending and rang the approval again.
+    let reviews: Vec<Review> = get(token, &format!("{base}/reviews"), &[("per_page", "100")])?;
     let (decision, said) = decide(&reviews);
     let merge = merge_of(&pull.mergeable_state, pull.draft);
     Some((PrState { decision, merge, comments: pull.comments + pull.review_comments }, said))

@@ -16,6 +16,7 @@
   "shortcuts.group.create": "Творіть і захищайте",
   "shortcuts.group.global": "Глобальний",
   "shortcuts.tabs": "перемикати вкладки в порядку панелі вкладок",
+  "shortcuts.tabsTyping": "switch tabs, even while typing",
   "shortcuts.search": "пошук на поточній вкладці",
   "shortcuts.globalSearch": "глобальний пошук у поточних завданнях, нотатках і буфері обміну",
   "shortcuts.escape": "закрити довідку, деталі, редагування, глобальний пошук або палітру",

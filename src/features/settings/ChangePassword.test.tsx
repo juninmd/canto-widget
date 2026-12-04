@@ -78,7 +78,7 @@ test("a new password longer than 128 characters is refused before the round trip
 test("a new password shorter than the vault's floor is refused before the round trip", async () => {
   await fill("senha-atual-forte", "abc", "abc");
   expect(calls).toEqual([]);
-  expect(screen.getByText("a senha mestra precisa de ao menos 12 caracteres", { selector: "[role=alert]" })).toBeTruthy();
+  expect(screen.getByText("a senha mestra precisa de ao menos 4 caracteres", { selector: "[role=alert]" })).toBeTruthy();
   expect(screen.getByLabelText("nova senha").getAttribute("aria-invalid")).toBe("true");
   expect(document.activeElement === screen.getByLabelText("nova senha")).toBe(true);
 });

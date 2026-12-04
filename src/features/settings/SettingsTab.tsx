@@ -80,7 +80,7 @@ export default function SettingsTab({ onError, hiddenTabs, onHiddenTabs, layout,
     strip: <StripSection onError={onError} />,
     barAgenda: <BarAgendaSection onError={onError} />,
     autostart: <AutostartSection onError={onError} />,
-    shortcuts: <ShortcutsSection onOpen={onShowShortcuts} />,
+    shortcuts: <ShortcutsSection onOpen={onShowShortcuts} onError={onError} />,
     update: <UpdateSection />,
   };
 

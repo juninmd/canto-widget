@@ -16,6 +16,7 @@
   "shortcuts.group.create": "สร้างและปกป้อง",
   "shortcuts.group.global": "ทั่วโลก",
   "shortcuts.tabs": "สลับแท็บตามลำดับแถบแท็บ",
+  "shortcuts.tabsTyping": "switch tabs, even while typing",
   "shortcuts.search": "ค้นหาแท็บปัจจุบัน",
   "shortcuts.globalSearch": "ค้นหางาน บันทึกย่อ และคลิปบอร์ดทั่วโลกจากทั่วโลก",
   "shortcuts.escape": "ปิดวิธีใช้ รายละเอียด การแก้ไข การค้นหาทั่วโลก หรือจานสี",
