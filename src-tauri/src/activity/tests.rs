@@ -174,3 +174,16 @@ fn a_summary_adds_focus_per_task_inside_the_window_most_first_and_old_logs_have_
     let old: Log = serde_json::from_str(r#"{"spans":[],"idle":[]}"#).unwrap();
     assert!(old.focus.is_empty());
 }
+
+#[test]
+fn a_summary_over_many_apps_and_tasks_counts_each_once_and_keeps_the_ranking() {
+    let spans = (0..3_000i64).map(|i| Span { app: format!("app{}", i % 500), start: i * 10, end: i * 10 + 5 });
+    let focus = (0..3_000i64).map(|i| FocusSpan { task: format!("t{}", i % 50), start: i * 10, end: i * 10 + 5 });
+    let s = summarize(&Log { spans: spans.collect(), focus: focus.collect(), ..Default::default() }, 0, i64::MAX / 2);
+    assert_eq!(s.apps.len(), 500);
+    assert!(s.apps.iter().all(|t| t.secs == 30), "each app has six 5 s spans");
+    assert_eq!((s.apps[0].app.as_str(), s.apps[1].app.as_str()), ("app0", "app1"), "ties rank by name");
+    assert_eq!(s.total_secs, 15_000);
+    assert_eq!(s.focus.len(), 50);
+    assert!(s.focus.iter().all(|t| t.secs == 300), "each task has sixty 5 s flushes");
+}

@@ -3,6 +3,7 @@ use std::path::PathBuf;
 use std::sync::Mutex;
 use zeroize::Zeroizing;
 
+use crate::capped::Capped;
 use crate::crypto::VaultKey;
 use crate::error::{AppError, Result};
 use crate::model::{now_ms, VaultData};
@@ -59,6 +60,11 @@ pub struct AppState {
     pub contact_photos: crate::contacts::photos::ContactPhotos,
     /// Steam lists (wishlist deals, top sellers, catalog); dropped on lock with the rest.
     pub steam: crate::steam::SteamCache,
+    /// Article thumbnails and feed favicons as `data:` URLs; capped, and dropped on lock with the rest.
+    pub reads_thumbs: Capped<String, Option<String>>,
+    pub reads_icons: Capped<String, Option<String>>,
+    /// Market curves per (symbol, period); capped, and dropped on lock.
+    pub market_history: Capped<(String, String), crate::market::History>,
     pub traffic: crate::traffic::cache::TrafficCache,
     /// Soonest upcoming event with a Meet link, refreshed by `tray_live::watch`; read by the tray and the join shortcut.
     pub next_meeting: Mutex<Option<crate::calendar::AgendaItem>>,
@@ -90,6 +96,9 @@ impl AppState {
             guest_photos: Default::default(),
             contact_photos: Default::default(),
             steam: Default::default(),
+            reads_thumbs: Default::default(),
+            reads_icons: Default::default(),
+            market_history: Default::default(),
             traffic: Default::default(),
             next_meeting: Mutex::new(None),
             badge_tasks: Mutex::new(0),
@@ -201,6 +210,9 @@ impl AppState {
         self.guest_photos.clear();
         self.contact_photos.clear();
         self.steam.clear();
+        self.reads_thumbs.clear();
+        self.reads_icons.clear();
+        self.market_history.clear();
         self.traffic.clear();
         *self.next_meeting.lock_safe() = None;
         *self.badge_tasks.lock_safe() = 0;

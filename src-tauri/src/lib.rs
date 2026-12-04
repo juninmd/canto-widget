@@ -15,6 +15,7 @@ pub mod boot;
 pub mod calendar;
 pub mod calendar_event;
 pub mod calendar_rsvp;
+pub mod capped;
 #[cfg(desktop)]
 pub mod capture;
 pub mod checks_cache;
