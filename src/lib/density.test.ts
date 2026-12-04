@@ -17,3 +17,22 @@ test("defaults to 'padrao' with nothing saved or an unknown saved value", () => 
   localStorage.setItem("canto.densidade", "gigante");
   expect(loadDensity()).toBe("padrao");
 });
+
+test("still applies the density when storage refuses the write", () => {
+  const real = Object.getOwnPropertyDescriptor(globalThis, "localStorage")!;
+  Object.defineProperty(globalThis, "localStorage", {
+    configurable: true,
+    value: {
+      setItem: () => {
+        throw new Error("blocked");
+      },
+      getItem: () => null,
+    },
+  });
+  try {
+    applyDensity("compacta");
+  } finally {
+    Object.defineProperty(globalThis, "localStorage", real);
+  }
+  expect(document.documentElement.dataset.density).toBe("compacta");
+});

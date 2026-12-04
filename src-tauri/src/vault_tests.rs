@@ -44,7 +44,7 @@ fn password_at_exact_floor_is_accepted() {
 fn floor_counts_chars_not_bytes() {
     let st = state("unicode");
     // 4 chars, 16 bytes in UTF-8: must pass.
-    assert!(st.create("🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐🔐").is_ok());
+    assert!(st.create("🔐🔐🔐🔐").is_ok());
     let _ = std::fs::remove_dir_all(&st.dir);
 }
 

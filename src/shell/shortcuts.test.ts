@@ -16,6 +16,14 @@ test("Alt+number switches tabs by the physical code, even inside a field", () =>
   expect(interpret(key("0", { code: "Digit0", altKey: true }), false)).toBeNull();
 });
 
+test("a bare number switches tabs outside text fields only, and Shift+number is left alone", () => {
+  expect(interpret(key("3", { code: "Digit3" }), false)).toEqual({ type: "tab", index: 3 });
+  expect(interpret(key("3", { code: "Digit3" }), true)).toBeNull();
+  expect(interpret(key("#", { code: "Digit3", shiftKey: true }), false)).toBeNull();
+  expect(interpret(key("3", { code: "Digit3", ctrlKey: true }), false)).toBeNull();
+  expect(interpret(key("0", { code: "Digit0" }), false)).toBeNull();
+});
+
 test("a bare key doesn't steal typing", () => {
   expect(interpret(key("n"), true)).toBeNull();
   expect(interpret(key("/"), true)).toBeNull();

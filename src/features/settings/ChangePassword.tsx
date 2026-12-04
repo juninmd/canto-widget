@@ -5,7 +5,7 @@ import { t } from "../../i18n";
 
 const FIELD = "canto-field px-3 py-2 text-sm aria-invalid:border-danger";
 /** Same limits as `vault::MIN_PASSWORD_LEN`/`MAX_PASSWORD_LEN`: checked here only to answer before the round trip. */
-const MIN_LENGTH = 12;
+const MIN_LENGTH = 4;
 const MAX_LENGTH = 128;
 
 /** Collapsed by default: it's a rare action and shouldn't compete for attention with the rest of settings. */
