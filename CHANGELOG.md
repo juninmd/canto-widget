@@ -19,6 +19,7 @@ versões em [SemVer](https://semver.org/lang/pt-BR/).
 
 ### Desempenho
 
+- **Editor de notas carrega 40 kB a menos**: o editor usava uma segunda cópia do `marked` (17.x); agora compartilha a 18.x do app (chunk do editor 498 → 458 kB, 157 → 145 kB gzip).
 - **Abas abrem mais rápido**: os pedaços de cada aba passam a ser baixados em segundo plano quando a janela fica ociosa, e uma aba já carregada abre direto, sem esperar o ~300 ms que o React segura atrás do esqueleto (medido com 80 ms de latência por arquivo: primeira abertura de 730 ms para 440 ms e 0 pedidos de arquivo em vez de 2–6).
 
 ### Alterado
