@@ -48,6 +48,7 @@ export default function ShortcutsSection({ onOpen, onError }: { onOpen: () => vo
         {t("settings.shortcutHint.before")} <span className="text-fg">{label}</span> {t("settings.shortcutHint.middle")}{" "}
         <kbd className="rounded border border-line px-1 text-[11px]">?</kbd> {t("settings.shortcutHint.after")}
       </p>
+      <p className="text-xs text-muted">{t("settings.shortcuts.reserved")}</p>
       <div className="flex flex-wrap items-center gap-2">
         <button type="button" disabled={saving} onClick={() => setCapturing((on) => !on)} className={button}>
           {capturing ? t("settings.shortcuts.press") : t("settings.shortcuts.change")}

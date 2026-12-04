@@ -16,6 +16,7 @@
   "shortcuts.group.create": "Skapa och skydda",
   "shortcuts.group.global": "Global",
   "shortcuts.tabs": "växla flikar i flikradsordning",
+  "shortcuts.tabsTyping": "switch tabs, even while typing",
   "shortcuts.search": "sök på den aktuella fliken",
   "shortcuts.globalSearch": "global sökning över dagens uppgifter, anteckningar och urklipp",
   "shortcuts.escape": "nära hjälp, detaljer, redigering, global sökning eller paletten",

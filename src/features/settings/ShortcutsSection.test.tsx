@@ -8,9 +8,9 @@ let refuse = false;
 mock.module("@tauri-apps/api/core", () => ({
   invoke: (cmd: string, args: { accelerator?: string }) => {
     calls.push({ cmd, args });
-    if (cmd === "toggle_shortcut_get") return Promise.resolve({ accelerator: "Ctrl+Alt+Espaço", default: "Ctrl+Alt+Espaço" });
+    if (cmd === "toggle_shortcut_get") return Promise.resolve({ accelerator: "Ctrl+Alt+C", default: "Ctrl+Alt+C" });
     if (refuse) return Promise.reject("atalho indisponível");
-    return Promise.resolve({ accelerator: args.accelerator || "Ctrl+Alt+Espaço", default: "Ctrl+Alt+Espaço" });
+    return Promise.resolve({ accelerator: args.accelerator || "Ctrl+Alt+C", default: "Ctrl+Alt+C" });
   },
 }));
 

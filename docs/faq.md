@@ -39,7 +39,7 @@ descartado antes de rodar.
 
 **Onde estão as abas Gmail, Drive, Clima, Steam...?** Começam escondidas. Ligue em **Ajustes → Abas visíveis**.
 
-**O widget sumiu.** Fechar só esconde. Use `Ctrl+Alt+Espaço` (`Cmd+Shift+Espaço` no macOS) ou o ícone da bandeja.
+**O widget sumiu.** Fechar só esconde. Use `Ctrl+Alt+C` (`Ctrl+Cmd+C` no macOS) ou o ícone da bandeja.
 O modo **Escondido** também deixa o app só na bandeja.
 
 **O atalho global não funciona.** Outro programa pode estar usando a combinação. **Ajustes → Atalhos** lista os

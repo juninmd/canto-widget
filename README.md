@@ -29,7 +29,7 @@
 <br>
 
 > **Tasks with reminders, notes, clipboard history, an agenda with meeting alerts, transcripts and your GitHub PRs
-> in a small window pinned to the corner of the screen.** Pops up with `Ctrl+Alt+Space`, hides when you don't need
+> in a small window pinned to the corner of the screen.** Pops up with `Ctrl+Alt+C`, hides when you don't need
 > it and keeps everything encrypted on your machine, with no account and no server.
 
 ## 🌐 Languages
@@ -388,7 +388,7 @@ picks horizontal or vertical tabs and turns on **auto close** (5 s to 5 min, pau
   <img src="docs/prints/app/174-ajustes-aparencia-avisos.png" alt="Settings: alert appearance, layout and auto close" width="320">
 </p>
 
-⌨️ **Everything by keyboard:** `Alt+1`…`Alt+9` switch tabs, `N` creates, `/` searches, `F11` fullscreen, `Alt+L`
+⌨️ **Everything by keyboard:** `1`…`9` (or `Alt+1`…`Alt+9`, even while typing) switch tabs, `N` creates, `/` searches, `F11` fullscreen, `Alt+L`
 locks and `?` lists the shortcuts. `Ctrl+Shift+P` (`Cmd+Shift+P` on macOS) opens a **command palette** with every
 action by name: go to a tab, new task or note, join the next meeting, copy the day's summary, switch skin, lock.
 
@@ -723,6 +723,7 @@ front. Off by default, desktop-only.
 **Next event in the system bar** (Settings > App, off by default): shows `Daily 10:30 · in 12 min (+1)` where each OS can hold it. macOS puts it in the menu bar and Linux beside the tray icon (GNOME and KDE through AppIndicator). Windows has no tray text, so Canto adds a small child window to the taskbar itself, left of the notification area; with no horizontal taskbar the tray icon counts the minutes instead. Hovering the tray icon lists the next 1 to 3 events everywhere. It reuses the agenda the meeting watcher already fetched, skips all-day, declined and finished events, and clears while the vault is locked.
 
 <img src="docs/prints/app/atalho-capturando.png" alt="Settings: changing the show/hide shortcut by pressing the new combination" width="300">
+<img src="docs/prints/app/atalho-aviso-reservado.png" alt="Settings: note that Win+F, Cmd+F and Super+F are reserved by the system" width="300">
 <img src="docs/prints/app/159-agenda-na-barra.png" alt="Settings: switch to show the next event in the system bar, and how many events the tray tooltip lists" width="300">
 <img src="docs/prints/app/160-agenda-icone-contagem.png" alt="The tray icon counting down: 0, 5, 12 and 45 minutes, then 2h" width="340">
 
@@ -820,7 +821,7 @@ Download the installer for your platform from **[Releases](https://github.com/ju
 | 🐧 Linux | `.AppImage`, `.deb` or `.rpm` |
 
 1. On first run you create the **master password**. There's no recovery: lose the password, lose the data.
-2. `Ctrl+Alt+Space` (`Cmd+Shift+Space` on macOS) shows and hides the widget; **Settings → Shortcuts** lets you pick another combination.
+2. `Ctrl+Alt+C` (`Ctrl+Cmd+C` on macOS) shows and hides the widget; **Settings → Shortcuts** lets you pick another combination.
 3. Done. When a new version ships, Canto notifies you, and **Settings → Updates** updates with one click.
 
 > [!NOTE]
