@@ -143,6 +143,16 @@ fn found_key(i: &ForgeItem, names: &[String]) -> String {
     format!("{}|{}|{}", i.reference, i.updated_at, sorted.join(","))
 }
 
+/// Makes room for `incoming` new entries. A full cache is cleared, but the entries of the current list survive it.
+fn make_room(cache: &mut HashMap<String, Mentioned>, current: &[String], incoming: usize) {
+    if cache.len() + incoming > FOUND_MAX {
+        let kept: Vec<(String, Mentioned)> =
+            current.iter().filter_map(|k| Some((k.clone(), cache.get(k)?.clone()))).collect();
+        cache.clear();
+        cache.extend(kept);
+    }
+}
+
 /// The comment behind each thread, looked up in parallel; a thread unchanged since the last lookup costs nothing.
 pub fn github_found(token: &str, names: &[String], items: &[ForgeItem]) -> HashMap<String, Mentioned> {
     // The names are part of the key: switching team mentions or accounts must not reuse a lookup for other handles.
@@ -167,9 +177,8 @@ pub fn github_found(token: &str, names: &[String], items: &[ForgeItem]) -> HashM
         handles.into_iter().flat_map(|h| h.join().unwrap_or_default()).collect()
     });
     let mut cache = FOUND.lock_safe();
-    if cache.len() + looked.len() > FOUND_MAX {
-        cache.clear();
-    }
+    let current: Vec<String> = items.iter().map(key).collect();
+    make_room(&mut cache, &current, looked.len());
     cache.extend(looked);
     items.iter().filter_map(|i| Some((i.reference.clone(), cache.get(&key(i))?.clone()))).collect()
 }
