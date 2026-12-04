@@ -33,7 +33,7 @@ type Props = {
   onLinkPr: (url: string | null) => void;
   onPriority: (priority: Priority | null) => void;
   onEstimate: (minutes: number | null) => void;
-  onContext: (context: TaskContext | null) => void;
+  onContext: (context: TaskContext | null) => Promise<boolean>;
   onSubtasksChange: () => void;
   onError: (m: string) => void;
   dragging: boolean;
