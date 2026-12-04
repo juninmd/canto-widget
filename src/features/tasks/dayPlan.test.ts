@@ -91,3 +91,8 @@ test("overnight and multi-month events clip to the reference day boundaries", ()
     ["sprint", 22 * 60, 24 * 60],
   ]);
 });
+
+test("an event from another day is not drawn on the reference day", () => {
+  const yesterday = event("ontem", new Date(2026, 8, 29, 22, 0).toISOString(), new Date(2026, 8, 29, 23, 30).toISOString());
+  expect(dayBlocks([yesterday], [], new Date(2026, 8, 30, 0, 2))).toEqual([]);
+});

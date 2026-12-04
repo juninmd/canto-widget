@@ -92,3 +92,10 @@ test("overnight events starting the previous day clip from midnight on the curre
   expect(upcoming[0]).toMatchObject({ kind: "event", id: "night", start: 0, end: 120 });
   expect(heroOf([overnight], now(1, 0))).toMatchObject({ kind: "now", left: 60, pct: 0.5 });
 });
+
+test("yesterday's meeting neither sits on the rail nor becomes today's next hero", () => {
+  const yesterday = { ...ev("ontem", [22, 0], [23, 30]), start: new Date(2026, 8, 29, 22, 0).toISOString(), end: new Date(2026, 8, 29, 23, 30).toISOString() };
+  const { past, upcoming } = railEntries([yesterday], [], now(0, 2));
+  expect(past.concat(upcoming).filter((e) => e.kind === "event")).toEqual([]);
+  expect(heroOf([yesterday], now(0, 2)) === null).toBe(true);
+});

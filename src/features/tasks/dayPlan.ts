@@ -34,6 +34,8 @@ export function eventSpanOnDay(s: Date, f: Date, refDay?: Date): [number, number
       const end = f.getTime() >= dayEnd ? DAY_END : minuteOf(f);
       return end > start ? [start, end] : null;
     }
+    // Off the reference day: its clock span would land on the wrong day.
+    return null;
   }
   const end = sameDay(s, f) ? minuteOf(f) : DAY_END;
   return end > minuteOf(s) ? [minuteOf(s), end] : null;
