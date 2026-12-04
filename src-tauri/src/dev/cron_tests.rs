@@ -51,6 +51,18 @@ fn single_line_blocks_newlines_that_would_add_a_second_entry() {
 }
 
 #[test]
+fn split_line_accepts_runs_of_spaces_and_tabs_between_fields() {
+    let want = Some(("0 3 * * *".to_string(), "pg_dump canto".to_string()));
+    assert_eq!(split_line("0  3 * * * pg_dump canto"), want);
+    assert_eq!(split_line("0\t3\t*\t*\t*\tpg_dump canto"), want);
+    // The command keeps its own inner spacing; only the edges are trimmed.
+    assert_eq!(
+        split_line("0 \t 3  *\t* * pg_dump   canto  "),
+        Some(("0 3 * * *".to_string(), "pg_dump   canto".to_string()))
+    );
+}
+
+#[test]
 fn only_standard_cron_macros_and_single_line_expressions_are_accepted() {
     assert_eq!(split_line("@daily /bin/sync"), Some(("@daily".into(), "/bin/sync".into())));
     assert_eq!(split_line("@bogus /bin/sync"), None);
