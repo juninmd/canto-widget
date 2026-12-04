@@ -27,6 +27,12 @@ export default function HealthTab({ toolbar }: { toolbar?: HTMLElement | null })
   const { bump, isLatest } = useLatestRequest();
   const writes = useRef(0);
   const visible = useWindowVisible();
+  // Mirrors `views` synchronously: a second toggle must build on the first even before its save answers.
+  const latest = useRef<HealthView[] | null>(null);
+  const show = useCallback((list: HealthView[]) => {
+    latest.current = list;
+    setViews(list);
+  }, []);
 
   // Writes order among themselves; a poll never invalidates a write, and any write that starts or lands during
   // a poll voids it, since Rust may have read the list before the write reached it.
@@ -38,7 +44,7 @@ export default function HealthTab({ toolbar }: { toolbar?: HTMLElement | null })
       try {
         const list = await call();
         if (mounted.current && fresh()) {
-          if (Array.isArray(list)) setViews(list);
+          if (Array.isArray(list)) show(list);
           setError("");
         }
         return true;
@@ -50,7 +56,7 @@ export default function HealthTab({ toolbar }: { toolbar?: HTMLElement | null })
         if (!poll) writes.current += 1;
       }
     },
-    [bump, isLatest],
+    [bump, isLatest, show],
   );
 
   useEffect(() => {
@@ -69,6 +75,15 @@ export default function HealthTab({ toolbar }: { toolbar?: HTMLElement | null })
   }, [run, visible]);
 
   const save = (e: HealthEndpoint) => run(() => api.healthSave(e));
+  // Merges the patch into the latest local endpoint, not the one the open tile was rendered with.
+  const edit = (id: string, patch: Partial<HealthEndpoint>) => {
+    const list = latest.current ?? [];
+    const cur = list.find((v) => v.endpoint.id === id);
+    if (!cur) return;
+    const endpoint = { ...cur.endpoint, ...patch };
+    show(list.map((v) => (v.endpoint.id === id ? { ...v, endpoint } : v)));
+    void save(endpoint);
+  };
   const sum = views ? summarize(views) : null;
   const startAdding = () => {
     setAdding(true);
@@ -118,7 +133,7 @@ export default function HealthTab({ toolbar }: { toolbar?: HTMLElement | null })
                   view={v}
                   busy={busy}
                   onClose={() => setOpen(null)}
-                  onChange={(e) => void save(e)}
+                  onChange={(patch) => edit(v.endpoint.id, patch)}
                   onCheck={() => {
                     setBusy(true);
                     void run(() => api.healthCheckNow(v.endpoint.id)).finally(() => mounted.current && setBusy(false));
