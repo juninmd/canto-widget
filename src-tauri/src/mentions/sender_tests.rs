@@ -8,6 +8,7 @@ fn text(body: &str, login: &str) -> Text {
             login: login.into(),
             avatar_url: format!("https://avatars.githubusercontent.com/{login}"),
         }),
+        created_at: String::new(),
     }
 }
 
@@ -27,7 +28,11 @@ fn the_newest_text_that_mentions_the_user_names_the_sender() {
     let (author, body) = pick(texts, &["voce".to_string()]).expect("a sender");
     assert_eq!((author.login.as_str(), body.as_str()), ("caio", "de novo @voce"));
     assert!(pick(vec![text("nada", "ana")], &["voce".to_string()]).is_none());
-    assert!(pick(vec![Text { body: Some("@voce".into()), user: None }], &["voce".to_string()]).is_none());
+    assert!(pick(
+        vec![Text { body: Some("@voce".into()), user: None, created_at: String::new() }],
+        &["voce".to_string()]
+    )
+    .is_none());
 }
 
 #[test]
