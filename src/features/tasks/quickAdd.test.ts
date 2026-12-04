@@ -67,6 +67,9 @@ describe("parseQuickTask day tokens", () => {
     expect(parseQuickTask("Aniversário 03/02", now).day).toBe("2027-02-03");
     expect(parseQuickTask("Algo 31/02", now)).toEqual({ title: "Algo 31/02", time: null });
   });
+  test("29/02 waits for the next leap year instead of giving up on the first non-leap year", () => {
+    expect(parseQuickTask("Viagem 29/02", now)).toEqual({ title: "Viagem", time: null, day: "2028-02-29" });
+  });
   test("unknown tokens stay in the title and combine with priority", () => {
     expect(parseQuickTask("Comprar pão depois", now)).toEqual({ title: "Comprar pão depois", time: null });
     expect(parseQuickTask("Ligar amanhã !alta", now)).toEqual({ title: "Ligar", time: null, priority: "high", day: "2026-11-17" });
