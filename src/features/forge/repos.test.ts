@@ -93,6 +93,10 @@ test("a README loses comments, tags and badge-only lines but keeps its text", ()
   expect(cleanReadme(raw)).toBe("# Atlas\n\nMapas rápidos e [docs](https://d).");
 });
 
+test("a README keeps generic type names and autolinks, which are not HTML tags", () => {
+  expect(cleanReadme("`Vec<u8>` and <img src=x> Array<T> <https://x>")).toBe("`Vec<u8>` and  Array<T> <https://x>");
+});
+
 test("intensity runs 0-4 against the busiest day", () => {
   expect([0, 1, 5, 10].map((n) => level(n, 10))).toEqual([0, 1, 2, 4]);
   expect(level(3, 0)).toBe(0);
