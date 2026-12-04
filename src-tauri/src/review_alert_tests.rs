@@ -63,3 +63,18 @@ fn the_switch_defaults_on_and_survives_a_restart() {
     assert!(ReviewAlerts::load(&dir).enabled(), "missing key reads as on");
     std::fs::remove_dir_all(&dir).unwrap();
 }
+
+#[test]
+fn a_draft_rings_once_when_it_is_marked_ready() {
+    let mut draft = item(2, "", "", 0);
+    draft.draft = true;
+    let mut l = ForgeList { total: 2, items: vec![item(1, "", "", 0), draft], ..Default::default() };
+    let (_, seen) = advance_ready(None, &l);
+    let (fresh, seen) = advance_ready(Some(&seen), &l);
+    assert!(fresh.is_empty(), "a draft is no news yet");
+    l.items[1].draft = false;
+    let (fresh, seen) = advance_ready(Some(&seen), &l);
+    assert_eq!(fresh.iter().map(|i| i.number).collect::<Vec<_>>(), vec![2]);
+    let (fresh, _) = advance_ready(Some(&seen), &l);
+    assert!(fresh.is_empty(), "no repeat once announced");
+}

@@ -44,7 +44,11 @@ export function applySkin(skin: SkinId): void {
   }
   root.dataset.skin = next;
   applySonidoTheme(next);
-  localStorage.setItem(KEY, skin);
+  try {
+    localStorage.setItem(KEY, skin);
+  } catch {
+    // Blocked or full storage: the skin applies now and is just not remembered.
+  }
 }
 
 /** Reapplies when the system switches theme while the widget is open (e.g. dark mode at nightfall). */
