@@ -38,7 +38,43 @@ test("password stays hidden until the user asks to see it", () => {
 
 test("creating a vault shows the password requirement outside the placeholder", () => {
   render(<Lock exists={false} onOpen={() => {}} />);
-  expect(screen.getByText("de 12 a 128 caracteres")).toBeTruthy();
+  expect(screen.getByText("de 4 a 128 caracteres")).toBeTruthy();
+});
+
+test("creating a vault accepts 4-char and 24-char passwords and rejects 3 or 129 chars", async () => {
+  let opened = 0;
+  render(<Lock exists={false} onOpen={() => { opened += 1; }} />);
+  const pass = screen.getByLabelText("senha mestra");
+  const confirm = screen.getByLabelText("repita a senha");
+  const submit = screen.getByRole("button", { name: "Criar cofre" });
+
+  fireEvent.change(pass, { target: { value: "abc" } });
+  fireEvent.change(confirm, { target: { value: "abc" } });
+  fireEvent.click(submit);
+  expect(screen.getByRole("alert").textContent).toBe("a senha mestra precisa de ao menos 4 caracteres");
+  expect(calls).toEqual([]);
+
+  fireEvent.change(pass, { target: { value: "a".repeat(129) } });
+  fireEvent.change(confirm, { target: { value: "a".repeat(129) } });
+  fireEvent.click(submit);
+  expect(screen.getByRole("alert").textContent).toBe("a senha mestra pode ter no máximo 128 caracteres");
+  expect(calls).toEqual([]);
+
+  fireEvent.change(pass, { target: { value: "1234" } });
+  fireEvent.change(confirm, { target: { value: "1234" } });
+  await act(async () => {
+    fireEvent.click(submit);
+  });
+  expect(calls).toEqual(["vault_create"]);
+  expect(opened).toBe(1);
+
+  fireEvent.change(pass, { target: { value: "minha-frase-secreta-2026" } });
+  fireEvent.change(confirm, { target: { value: "minha-frase-secreta-2026" } });
+  await act(async () => {
+    fireEvent.click(submit);
+  });
+  expect(calls).toEqual(["vault_create", "vault_create"]);
+  expect(opened).toBe(2);
 });
 
 test("mismatched passwords explain how to fix it", () => {

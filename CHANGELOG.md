@@ -22,6 +22,7 @@ versões em [SemVer](https://semver.org/lang/pt-BR/).
 
 ### Corrigido
 
+- **Senha mestra (4 a 128 caracteres)**: a tela de criação do cofre (`Lock`) ainda barrava senhas acima de 20 caracteres apesar do teto de 128, exibindo erro contraditório. O limite volta a ser consistentemente de **4 a 128 caracteres** na criação, na troca de senha, no backend Rust e em todos os 42 idiomas.
 - **Varredura de bugs (avisos, MCP, preferências)**: um PR de outra pessoa que sai de rascunho para pronto agora avisa (o rascunho não ficava mais "novo"); o pop-up de reunião não toca de novo quando a memória de 500 avisos enche; o MCP recusa dias fora do formato `AAAA-MM-DD` com zeros (`2026-1-5` criava tarefa que nenhuma busca achava); densidade e skin aplicam mesmo se o armazenamento do navegador recusar a gravação.
 - **Varredura de bugs (leitura incompleta de listas)**: uma falha ao ler as revisões de um PR não vira mais "sem revisões" (o aviso de aprovação tocava de novo na leitura seguinte); a aba Google Tasks e as menções do GitLab seguem as páginas seguintes em vez de parar nas 100 e 50 primeiras.
 - **Bloqueio automático (auto-lock) com GitHub, sincronização ou MCP**: a checagem de revisões pendentes do GitHub na bandeja (a cada 90 s), a sincronização em segundo plano e cinco leituras do servidor MCP zeravam o tempo de inatividade do cofre e impediam o bloqueio automático. Todas passam a rodar em segundo plano sem renovar a sessão, e o sync memoriza arquivos remotos já absorvidos para não repetir Argon2id a cada 5 min.
