@@ -67,9 +67,11 @@ export default function AgentRow({ view, index = 0, onError }: { view: HarnessVi
                 >
                   {release.tag}
                 </span>
-                <span className="min-w-0 truncate text-faint" title={date}>
-                  {t("agents.released", { ago: timeAgo(release.published_at) })}
-                </span>
+                {date !== "" && (
+                  <span className="min-w-0 truncate text-faint" title={date}>
+                    {t("agents.released", { ago: timeAgo(release.published_at) })}
+                  </span>
+                )}
               </>
             ) : (
               <span className="min-w-0 truncate text-muted">{t("agents.releaseNone")}</span>
