@@ -94,6 +94,8 @@ export default function TasksTab({ today, version, agenda = [], onError }: Props
       await reload();
     } catch (e) {
       onError(errText(e));
+      // Optimistic edits (a reorder) are not rolled back locally; the day as stored is the truth.
+      await reload();
     }
   }
 
