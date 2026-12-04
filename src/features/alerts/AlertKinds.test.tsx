@@ -7,16 +7,18 @@ const calls: string[] = [];
 const args: Record<string, unknown>[] = [];
 let watched: string[] = [];
 let rang = 0;
+let failSet = "";
 
 mock.module("@tauri-apps/api/core", () => ({
   invoke: (cmd: string, a?: Record<string, unknown>) => {
     calls.push(cmd);
     args.push(a ?? {});
     if (cmd === "status_alerts_get") return Promise.resolve(watched);
-    if (cmd === "status_alerts_set") return Promise.resolve((a as { ids: string[] }).ids);
+    if (cmd === "status_alerts_set") return failSet ? Promise.reject(failSet) : Promise.resolve((a as { ids: string[] }).ids);
     return Promise.resolve(null);
   },
 }));
+mock.module("@tauri-apps/api/event", () => ({ emit: () => Promise.resolve(), listen: () => Promise.resolve(() => {}) }));
 mock.module("./sound", () => ({ playAlert: () => void (rang += 1) }));
 
 const { default: Alert } = await import("./Alert");
@@ -72,6 +74,7 @@ beforeEach(() => {
   args.length = 0;
   watched = [];
   rang = 0;
+  failSet = "";
 });
 
 afterEach(cleanup);
@@ -98,6 +101,18 @@ test("muting a service stops watching just that one and dismisses the alert", as
   });
   expect(args[calls.indexOf("status_alerts_set")]).toEqual({ ids: ["aws"] });
   expect(closed).toEqual(["status:github"]);
+});
+
+test("a failed mute keeps the alert open and says why, never logging it as muted", async () => {
+  watched = ["github"];
+  failSet = "não deu para salvar a lista";
+  const closed: string[] = [];
+  await show([outage], { onDismiss: (id) => closed.push(id) });
+  await act(async () => {
+    fireEvent.click(screen.getByRole("button", { name: "silenciar" }));
+  });
+  expect(closed).toEqual([]);
+  expect(screen.getByRole("alert").textContent).toContain("não deu para salvar a lista");
 });
 
 test("a new model shows its maker and rank and jumps to the Models tab", async () => {
