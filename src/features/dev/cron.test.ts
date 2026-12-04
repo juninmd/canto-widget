@@ -33,3 +33,8 @@ test("the expression is described in words", () => {
   expect(describeCron("@daily")).toBe("Todos os dias à meia-noite");
   expect(describeCron("nada")).toBeNull();
 });
+
+test("inherited object properties are not cron macros", () => {
+  expect(describeCron("constructor") === null).toBe(true);
+  expect(describeCron("toString") === null).toBe(true);
+});

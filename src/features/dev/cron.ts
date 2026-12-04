@@ -48,7 +48,7 @@ const MACROS: Record<string, string> = { "@reboot": "reboot", "@daily": "daily",
 /** The expression in the user's language: "Every 15 minutes, 9h to 18h, Monday to Friday". */
 export function describeCron(expr: string): string | null {
   const e = expr.trim();
-  if (e in MACROS) return t(`dev.cron.macro.${MACROS[e]}` as MessageKey);
+  if (Object.hasOwn(MACROS, e)) return t(`dev.cron.macro.${MACROS[e]}` as MessageKey);
   if (!parseCron(e)) return null;
   const [m, h, d, mo, w] = e.split(/\s+/);
   const parts: string[] = [];
