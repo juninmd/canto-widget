@@ -18,7 +18,7 @@ Baixe o instalador da sua plataforma em **[Releases](https://github.com/juninmd/
 1. Crie a **senha mestra**. **Não existe recuperação**: perdeu a senha, perdeu os dados (o backup `.canto` também
    só abre com ela).
 2. Uma tela de boas-vindas mostra os atalhos essenciais, uma única vez.
-3. `Ctrl+Alt+Espaço` (`Cmd+Shift+Espaço` no macOS) mostra e esconde o widget.
+3. `Ctrl+Alt+C` (`Ctrl+Cmd+C` no macOS) mostra e esconde o widget.
 4. Em **Ajustes → Abas visíveis** escolha as abas que quer na barra (muitas começam escondidas).
 
 ![Criação do cofre e senha mestra]({{ '/prints/readme/create-vault.webp' | relative_url }})

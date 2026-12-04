@@ -53,8 +53,17 @@ pub struct TrayLabels {
 }
 
 #[cfg(desktop)]
-pub fn toggle_label() -> String {
-    format!("{}  ({})", tr("Mostrar / esconder", "Show / hide"), crate::TOGGLE_SHORTCUT_LABEL)
+pub fn toggle_label(app: &AppHandle) -> String {
+    let keys = app.state::<crate::global_shortcuts::ToggleShortcut>().label();
+    format!("{}  ({keys})", tr("Mostrar / esconder", "Show / hide"))
+}
+
+/// Repaints the tray's show/hide item after the shortcut changed.
+#[cfg(desktop)]
+pub fn refresh_toggle_label(app: &AppHandle) {
+    if let Some(items) = app.try_state::<TrayLabels>() {
+        let _ = items.toggle.set_text(toggle_label(app));
+    }
 }
 
 pub fn parse(lang: &str) -> Result<usize> {
@@ -66,7 +75,7 @@ pub fn language_set(app: AppHandle, lang: String) -> Result<()> {
     LANGUAGE.store(parse(&lang)?, Ordering::Relaxed);
     #[cfg(desktop)]
     if let Some(items) = app.try_state::<TrayLabels>() {
-        let _ = items.toggle.set_text(toggle_label());
+        let _ = items.toggle.set_text(toggle_label(&app));
         let _ = items.mini.set_text(tr("Modo mini", "Mini mode"));
         let _ = items.lock.set_text(tr("Trancar cofre", "Lock vault"));
         let _ = items.quit.set_text(tr("Sair", "Quit"));

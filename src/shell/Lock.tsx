@@ -60,7 +60,7 @@ export default function Lock({ exists, onOpen }: Props) {
     if (!exists) {
       const len = [...password].length;
       if (len < 4) return retry(passwordField.current, t("lock.tooShort"), "password");
-      if (len > 20) return retry(passwordField.current, t("lock.tooLong"), "password");
+      if (len > 128) return retry(passwordField.current, t("lock.tooLong"), "password");
     }
     if (!exists && password !== confirm) {
       retry(confirmField.current, t("lock.mismatch"), "confirm");

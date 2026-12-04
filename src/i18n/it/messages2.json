@@ -16,6 +16,7 @@
   "shortcuts.group.create": "Crea e proteggi",
   "shortcuts.group.global": "Globale",
   "shortcuts.tabs": "cambiare scheda, nell'ordine della barra delle schede",
+  "shortcuts.tabsTyping": "switch tabs, even while typing",
   "shortcuts.search": "cercare nella scheda corrente",
   "shortcuts.globalSearch": "ricerca globale tra le attività, le note e gli appunti di oggi",
   "shortcuts.escape": "chiudere la guida, i dettagli, la modifica, la ricerca globale o la tavolozza",

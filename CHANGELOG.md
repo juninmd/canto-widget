@@ -7,11 +7,20 @@ versões em [SemVer](https://semver.org/lang/pt-BR/).
 
 ### Adicionado
 
+- **Novo atalho padrão de mostrar/esconder: `Ctrl+Alt+C`** (`Ctrl+Cmd+C` no macOS), no lugar de `Ctrl+Alt+Espaço` / `Cmd+Shift+Espaço`; Win+F, Cmd+F e Super+F são do sistema. Quem já escolheu outro atalho em Ajustes > Atalhos mantém o seu.
+- **Teclas 1–9 trocam de aba**: fora de campos de texto, apertar `1`…`9` abre a aba da posição correspondente na barra (`Alt+1`…`Alt+9` continuam valendo e funcionam até digitando). Ajustes > Atalhos avisa que Win+F (Windows), Cmd+F (Mac) e Super+F (Linux) são reservados pelo sistema e podem ser recusados; nesse caso o atalho atual é mantido.
+- **Agenda de hoje no menu da bandeja**: clicar com o botão direito no ícone da bandeja agora lista no topo os eventos de hoje que ainda não acabaram (horário, título e "Meet" quando há link; o que está em andamento vem com ▸, dia inteiro primeiro, até 8 e "+N"). Clicar num evento entra no Meet ou, sem link, abre o evento no Google Agenda. Some com o cofre trancado.
+- **Atalho de mostrar/esconder configurável**: em Ajustes > Atalhos, "trocar o atalho de mostrar/esconder" grava a combinação que você teclar (exige modificador, recusa as de outras ações do Canto e as já usadas por outro app e mantém a anterior) e "voltar ao padrão" restaura. A dica da barra e o item da bandeja passam a mostrar o atalho escolhido.
 - **Temas mais ousados**: nova skin **Grafite** (preto neutro e denso, cantos curtos, verde só em estado) e visual renovado para **Glass** (vidro líquido com reflexo na borda e degradê ciano-azul-violeta), **Claro** (blocos de cor chapada: verde para "Agora" na agenda, coral para "Comece por aqui", preto para o resumo do GitHub) e **Aurora** (bordas em degradê rosa-lilás-turquesa e brilho nos botões). As cores seguem checadas por contraste; os efeitos ficam em `src/skins.css`.
 - **Avisos acumulados em um cartão por PR** (grupos de Ajustes e ações rápidas abrem ao passar o mouse): o pop-up agrupa os eventos do mesmo PR/MR (CI falhou, mudanças pedidas, CI passou, revisão pedida, mesclado) em uma linha do tempo dentro de um cartão só; o que um evento novo resolve fica riscado. As abas são agrupadas por origem como no Chrome e no Firefox (chip colorido com logo, nome e contagem, que recolhe o grupo), e GitHub, GitLab e Agenda nunca se misturam. O cartão mostra o avatar de quem abriu ou mencionou, a descrição do PR em markdown (com imagens e rolagem), os checks e o logo da origem ao fundo, e ganha **ações rápidas** flutuantes: aceitar, talvez ou recusar convite; aprovar, pedir mudanças, mergear, colocar em draft, fechar, comentar ou reagir. Em Ajustes > Notificações, **Aparência dos avisos** troca para a **pilha com limite** (3 cartões, bandeja para o que é só informativo, alertas resolvidos somem sozinhos), escolhe a disposição horizontal ou vertical e liga o **fechar sozinho** (5 s a 5 min, pausa com o mouse em cima). O pop-up ficou mais largo (520 px) e há dois avisos novos de PR: **CI passou** e **revisão pedida**.
 - **Preview de PR/MR completo**: a tela cheia agora dispensa abrir o GitHub ou o GitLab. Descrição em markdown com imagens, reações com emoji, mesclar (merge, squash, rebase; no GitLab, também ao passar o pipeline), fechar, reabrir, rascunho ⇄ pronto, labels, responsáveis, milestone, avatar e @autor. Conversa e Comentar viraram uma aba, Arquivos e Diff viraram uma aba (árvore ou lista, filtro, imagens com lado a lado, antes, depois e mistura). Abas com ícone seguem o layout horizontal ou vertical do app; na vertical a barra se oculta sozinha e tem alfinete.
 
 - **Menção sem comentário agora explica o motivo**: na aba GitHub > menções, quando o comentário não é encontrado, o botão **ⓘ por quê?** abre uma dica com as causas prováveis (comentário apagado, comum em spam que marca vários usuários; repositório removido ou privado; conta suspensa) e sugere marcar como lida ou silenciar a thread.
+
+### Desempenho
+
+- **Editor de notas carrega 40 kB a menos**: o editor usava uma segunda cópia do `marked` (17.x); agora compartilha a 18.x do app (chunk do editor 498 → 458 kB, 157 → 145 kB gzip).
+- **Abas abrem mais rápido**: os pedaços de cada aba passam a ser baixados em segundo plano quando a janela fica ociosa, e uma aba já carregada abre direto, sem esperar o ~300 ms que o React segura atrás do esqueleto (medido com 80 ms de latência por arquivo: primeira abertura de 730 ms para 440 ms e 0 pedidos de arquivo em vez de 2–6).
 
 ### Alterado
 
@@ -20,6 +29,9 @@ versões em [SemVer](https://semver.org/lang/pt-BR/).
 
 ### Corrigido
 
+- **Senha mestra (4 a 128 caracteres)**: a tela de criação do cofre (`Lock`) ainda barrava senhas acima de 20 caracteres apesar do teto de 128, exibindo erro contraditório. O limite volta a ser consistentemente de **4 a 128 caracteres** na criação, na troca de senha, no backend Rust e em todos os 42 idiomas.
+- **Varredura de bugs (avisos, MCP, preferências)**: um PR de outra pessoa que sai de rascunho para pronto agora avisa (o rascunho não ficava mais "novo"); o pop-up de reunião não toca de novo quando a memória de 500 avisos enche; o MCP recusa dias fora do formato `AAAA-MM-DD` com zeros (`2026-1-5` criava tarefa que nenhuma busca achava); densidade e skin aplicam mesmo se o armazenamento do navegador recusar a gravação.
+- **Varredura de bugs (leitura incompleta de listas)**: uma falha ao ler as revisões de um PR não vira mais "sem revisões" (o aviso de aprovação tocava de novo na leitura seguinte); a aba Google Tasks e as menções do GitLab seguem as páginas seguintes em vez de parar nas 100 e 50 primeiras.
 - **Bloqueio automático (auto-lock) com GitHub, sincronização ou MCP**: a checagem de revisões pendentes do GitHub na bandeja (a cada 90 s), a sincronização em segundo plano e cinco leituras do servidor MCP zeravam o tempo de inatividade do cofre e impediam o bloqueio automático. Todas passam a rodar em segundo plano sem renovar a sessão, e o sync memoriza arquivos remotos já absorvidos para não repetir Argon2id a cada 5 min.
 - **Pilha de avisos**: aceitar convite ou abrir Meet, PR ou menção direto no cartão pequeno agora mostra o erro quando falha, em vez de não fazer nada.
 - **Abas verticais dos avisos rolam e a Agenda não quebra com muitas notificações**: com 12 avisos a lista de abas passava do topo do pop-up (cortada, sem rolagem) e o cartão da Agenda esticava, deixando um vazio no meio, o calendário decorativo deslocado e os botões soltos. O cartão agora respeita a altura máxima do pop-up (640 px), a lista rola por dentro as ações ficam sempre no fundo do cartão e numa linha só (⚡ vira ícone no layout vertical).
@@ -91,6 +103,7 @@ versões em [SemVer](https://semver.org/lang/pt-BR/).
 
 ### Desempenho
 
+- **Novo atalho padrão de mostrar/esconder: `Ctrl+Alt+C`** (`Ctrl+Cmd+C` no macOS), no lugar de `Ctrl+Alt+Espaço` / `Cmd+Shift+Espaço`; Win+F, Cmd+F e Super+F são do sistema. Quem já escolheu outro atalho em Ajustes > Atalhos mantém o seu.
 - **Listas mais leves**: avatares, miniaturas, capas e ícones de listas (Agenda, Contatos, Repositórios, Leituras, Steam, Notas) decodificam fora da thread principal e as miniaturas carregam só perto da tela; a lista da Área de transferência não refaz o filtro por tipo a cada ciclo de atualização.
 
 ### Corrigido
@@ -181,6 +194,7 @@ versões em [SemVer](https://semver.org/lang/pt-BR/).
 
 ### Desempenho
 
+- **Novo atalho padrão de mostrar/esconder: `Ctrl+Alt+C`** (`Ctrl+Cmd+C` no macOS), no lugar de `Ctrl+Alt+Espaço` / `Cmd+Shift+Espaço`; Win+F, Cmd+F e Super+F são do sistema. Quem já escolheu outro atalho em Ajustes > Atalhos mantém o seu.
 - **Abertura mais leve**: a paleta de comandos, a busca global, a ajuda de atalhos, o tour inicial, a tela de avisos e o interpretador de markdown saíram do código que roda antes da primeira tela; são buscados com a janela ociosa. No Chromium com CPU 4× mais lenta, o tempo de script até a janela aparecer caiu de 186 para 156 ms (−16%) e, no pop-up de aviso, de 232 para 163 ms (−30%). Medição e método em [docs/benchmark.md](docs/benchmark.md#inicialização-da-interface).
 
 - **Build do frontend ~10× mais rápido**: o Tailwind varria os ~1,8 MB de READMEs traduzidos e o CHANGELOG atrás

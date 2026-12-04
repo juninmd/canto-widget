@@ -16,6 +16,7 @@
   "shortcuts.group.create": "Twórz i chroń",
   "shortcuts.group.global": "Globalny",
   "shortcuts.tabs": "przełączaj karty w kolejności na pasku kart",
+  "shortcuts.tabsTyping": "switch tabs, even while typing",
   "shortcuts.search": "przeszukaj bieżącą kartę",
   "shortcuts.globalSearch": "globalne wyszukiwanie w bieżących zadaniach, notatkach i schowku",
   "shortcuts.escape": "zamknij pomoc, szczegóły, edycja, wyszukiwanie globalne lub paleta",
