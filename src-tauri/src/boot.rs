@@ -51,6 +51,7 @@ pub fn setup(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
         app.manage(strip::StripState::load(&dir));
         app.manage(bar_agenda::BarAgenda::load(&dir));
         app.manage(sysmon::alert::SystemAlerts::load(&dir));
+        app.manage(global_shortcuts::ToggleShortcut::load(&dir));
         global_shortcuts::register(app.handle())?;
         tray::build(app.handle())?;
     }

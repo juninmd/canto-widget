@@ -16,6 +16,7 @@
   "shortcuts.group.create": "创造和保护",
   "shortcuts.group.global": "全球",
   "shortcuts.tabs": "按选项卡栏顺序切换选项卡",
+  "shortcuts.tabsTyping": "switch tabs, even while typing",
   "shortcuts.search": "搜索当前选项卡",
   "shortcuts.globalSearch": "跨今天的任务、笔记和剪贴板进行全局搜索",
   "shortcuts.escape": "关闭帮助、详细信息、编辑、全局搜索或调色板",

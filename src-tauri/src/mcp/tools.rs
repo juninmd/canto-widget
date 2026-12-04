@@ -65,7 +65,8 @@ fn task_json(t: &Task) -> Value {
 }
 
 fn day_ok(day: &str) -> bool {
-    chrono::NaiveDate::parse_from_str(day, "%Y-%m-%d").is_ok()
+    // Days are compared as strings everywhere, so "2026-1-5" must not pass for "2026-01-05".
+    chrono::NaiveDate::parse_from_str(day, "%Y-%m-%d").is_ok_and(|d| d.format("%Y-%m-%d").to_string() == day)
 }
 
 pub fn list_tasks(d: &VaultData, args: &Value) -> Value {
@@ -468,6 +469,13 @@ mod tests {
         d.tasks[1].done = true;
         create_note_in(&mut d, "Reunião", "pauta longa  sobre\nvendas", vec![" Work ".into()]).unwrap();
         d
+    }
+
+    #[test]
+    fn only_zero_padded_days_pass_because_days_are_compared_as_strings() {
+        assert!(day_ok("2026-01-05"));
+        assert!(!day_ok("2026-1-5"));
+        assert!(!day_ok("2026-02-30"));
     }
 
     #[test]

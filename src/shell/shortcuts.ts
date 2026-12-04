@@ -25,7 +25,8 @@ export const SHORTCUT_GROUPS: { title: string; items: Shortcut[] }[] = [
   {
     title: t("shortcuts.group.navigate"),
     items: [
-      { keys: ["Alt", "1–9"], description: t("shortcuts.tabs") },
+      { keys: ["1–9"], description: t("shortcuts.tabs") },
+      { keys: ["Alt", "1–9"], description: t("shortcuts.tabsTyping") },
       { keys: ["/"], description: t("shortcuts.search") },
       { keys: ["[", "]"], description: t("shortcuts.agendaDays") },
       { keys: ["H"], description: t("shortcuts.agendaToday") },
@@ -76,6 +77,8 @@ export function interpret(e: Key, typing: boolean, mac = IS_MAC): Action | null 
     return null;
   }
   if (typing || e.ctrlKey || e.metaKey || e.altKey) return null;
+  const digit = /^Digit([1-9])$/.exec(e.code);
+  if (digit && !e.shiftKey) return { type: "tab", index: Number(digit[1]) };
   if (e.key === "?") return { type: "help" };
   if (e.key === "/") return { type: "focus", target: "search" };
   if (e.key === "n" || e.key === "N") return { type: "focus", target: "new" };

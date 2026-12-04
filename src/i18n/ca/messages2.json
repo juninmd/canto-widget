@@ -16,6 +16,7 @@
   "shortcuts.group.create": "Crear i protegir",
   "shortcuts.group.global": "Global",
   "shortcuts.tabs": "canvieu de pestanyes, en l'ordre de la barra de pestanyes",
+  "shortcuts.tabsTyping": "switch tabs, even while typing",
   "shortcuts.search": "cerqueu la pestanya actual",
   "shortcuts.globalSearch": "cerca global a les tasques, notes i porta-retalls actuals",
   "shortcuts.escape": "tanca l'ajuda, els detalls, l'edició, la cerca global o la paleta",
