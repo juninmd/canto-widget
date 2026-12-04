@@ -122,11 +122,18 @@ export const CATEGORIES = ["games", "code", "meet", "docs", "chat", "web", "othe
 
 /** Active seconds in each hour of the day (index 0-23), counting only the part of a span inside that hour. */
 export function hourlyHeat(spans: ActivitySpan[], dayStartSec: number): number[] {
+  // Local clock hours: on DST days an hour is not 3600 s after the previous one. Setting an absent hour (02:00 on spring-forward) yields an empty bucket.
+  const edge = (h: number) => {
+    const d = new Date(dayStartSec * 1000);
+    d.setHours(h, 0, 0, 0);
+    return d.getTime() / 1000;
+  };
   const out = new Array<number>(24).fill(0);
   for (const s of spans) {
     for (let h = 0; h < 24; h++) {
-      const from = dayStartSec + h * 3600;
-      out[h] += Math.max(0, Math.min(from + 3600, s.end) - Math.max(from, s.start));
+      const from = edge(h);
+      const to = edge(h + 1);
+      out[h] += Math.max(0, Math.min(to, s.end) - Math.max(from, s.start));
     }
   }
   return out;
