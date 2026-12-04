@@ -13,6 +13,11 @@ export default function McpConnect({ view, token }: { view: McpView; token: stri
   const [own, setOwn] = useState<string | null>(null);
   const agents = view.agents ?? [];
 
+  // A removed agent must not keep its (revoked) token in the snippet.
+  useEffect(() => {
+    if (source !== "default" && !agents.some((a) => a.id === source)) setSource("default");
+  }, [agents, source]);
+
   useEffect(() => {
     setOwn(null);
     if (source === "default") return;
