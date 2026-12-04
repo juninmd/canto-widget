@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { listen } from "@tauri-apps/api/event";
 import { api, type StripConfig } from "../../lib/api";
 import StripItemsEditor from "./StripItemsEditor";
@@ -23,15 +23,23 @@ export default function StripSection({ onError }: { onError: (m: string) => void
   const [monitors, setMonitors] = useState<string[]>([]);
   const [page, setPage] = useState<Page>("items");
   const { error, fail, clear } = useSectionError(onError);
+  // Newest config, unconfirmed edits included: a switch flipped before the last reply builds on it, not on the last render.
+  const latest = useRef<StripConfig | null>(null);
+  const confirmed = useRef<StripConfig | null>(null);
+  const turn = useRef(0);
+  const adopt = (c: StripConfig) => {
+    confirmed.current = latest.current = c;
+    setCfg(c);
+  };
 
   useEffect(() => {
-    api.stripConfigGet().then((c) => setCfg({ ...DEFAULTS, ...c }), fail);
+    api.stripConfigGet().then((c) => adopt({ ...DEFAULTS, ...c }), fail);
     api.stripMonitors().then((m) => setMonitors(m ?? []), () => {});
     // "Ocultar" on the pill and the tray switch save the config elsewhere; the switch here follows.
     let off: (() => void) | undefined;
     let gone = false;
     try {
-      listen<StripConfig>("strip-config", (e) => e.payload && setCfg({ ...DEFAULTS, ...e.payload })).then(
+      listen<StripConfig>("strip-config", (e) => e.payload && adopt({ ...DEFAULTS, ...e.payload })).then(
         (fn) => (gone ? fn() : (off = fn)),
         () => {},
       );
@@ -47,15 +55,23 @@ export default function StripSection({ onError }: { onError: (m: string) => void
 
   async function save(next: StripConfig) {
     clear();
+    latest.current = next;
+    // Shown before the reply: the item rows are built from what is rendered, so a second edit needs this one.
+    setCfg(next);
+    const mine = ++turn.current;
     try {
-      setCfg({ ...DEFAULTS, ...next, ...(await api.stripConfigSet(next)) });
+      const reply = { ...DEFAULTS, ...next, ...(await api.stripConfigSet(next)) };
+      if (mine === turn.current) adopt(reply);
+      else confirmed.current = reply;
     } catch (e) {
+      // Only the newest save may roll back; an older one failing must not undo a newer edit.
+      if (mine === turn.current && confirmed.current) adopt(confirmed.current);
       fail(e);
     }
   }
 
   if (!cfg) return <SettingsSection title={t("settings.strip.title")} error={error}>{null}</SettingsSection>;
-  const set = (patch: Partial<StripConfig>) => void save({ ...cfg, ...patch });
+  const set = (patch: Partial<StripConfig>) => void save({ ...(latest.current ?? cfg), ...patch });
 
   return (
     <SettingsSection title={t("settings.strip.title")} error={error}>
@@ -86,7 +102,7 @@ export default function StripSection({ onError }: { onError: (m: string) => void
                   <button
                     key={id}
                     type="button"
-                    onClick={() => void save(apply(cfg, id))}
+                    onClick={() => void save(apply(latest.current ?? cfg, id))}
                     className="canto-hit rounded-full border border-edge bg-ink/60 px-2.5 py-0.5 text-xs text-muted hover:border-accent hover:text-fg"
                   >
                     {t(`settings.strip.preset.${id}`)}
