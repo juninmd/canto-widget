@@ -27,12 +27,14 @@ let extraTask: MockTask | null = null;
 let extraTasks: MockTask[] = [];
 let nextSubtaskId = 0;
 let forDay: ((day: string) => Promise<MockTask[]>) | null = null;
+let reorderFails = false;
 
 mock.module("@tauri-apps/api/core", () => ({
   invoke: (cmd: string, args?: Record<string, unknown>) => {
     calls.push({ cmd, args });
     if (cmd === "tasks_for_day" && forDay) return forDay(args?.day as string);
     if (cmd === "tasks_for_day") return Promise.resolve([task, ...extraTasks, ...(extraTask ? [extraTask] : [])]);
+    if (cmd === "tasks_reorder" && reorderFails) return Promise.reject("ordem não salva");
     if (cmd === "task_add") return Promise.resolve({ ...task, id: "t2", title: args?.title });
     if (cmd === "item_delete") return Promise.resolve("chave-1");
     if (cmd === "trash_undo") return Promise.resolve(true);
@@ -97,6 +99,7 @@ beforeEach(() => {
   extraTasks = [];
   nextSubtaskId = 0;
   forDay = null;
+  reorderFails = false;
 });
 
 afterEach(cleanup);
@@ -338,6 +341,28 @@ test("dragging a task's grip onto another reorders them", async () => {
     fireEvent.pointerUp(targetRow);
   });
   expect(calls.find((c) => c.cmd === "tasks_reorder")?.args).toEqual({ day: "2026-09-09", ids: ["t3", "t1"] });
+});
+
+test("a reorder the vault refuses reloads the day, so the list shows the saved order again", async () => {
+  extraTask = { ...baseTask, id: "t3", title: "pagar conta", created_at: 2, updated_at: 2 };
+  reorderFails = true;
+  await mount();
+  const loadsBefore = calls.filter((c) => c.cmd === "tasks_for_day").length;
+  const grip = screen.getByLabelText("arrastar comprar leite para reordenar");
+  const targetRow = rowText("pagar conta").closest("li")!;
+  await act(async () => {
+    fireEvent.pointerDown(grip, { button: 0 });
+  });
+  await act(async () => {
+    fireEvent.pointerMove(targetRow);
+    fireEvent.pointerUp(targetRow);
+  });
+  await act(async () => {
+    await new Promise((ok) => setTimeout(ok, 10));
+  });
+  expect(calls.filter((c) => c.cmd === "tasks_for_day").length).toBe(loadsBefore + 1);
+  const rendered = Array.from(document.querySelectorAll("[data-reorder-id]")).map((row) => row.getAttribute("data-reorder-id"));
+  expect(rendered).toEqual(["t1", "t3"]);
 });
 
 test("Escape cancels a drag without reordering", async () => {
