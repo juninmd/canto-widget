@@ -7,6 +7,7 @@ export type StripItem =
 export const STRIP_ITEMS: readonly StripItem[] = [
   "clock", "cpu", "memory", "gpu", "temp", "disk", "network", "battery", "tasks", "weather", "event", "reviews", "notices", "health", "market",
 ];
+export type ToggleShortcutInfo = { accelerator: string; default: string };
 export type BarAgendaConfig = { enabled: boolean; count: number };
 export type StripConfig = {
   enabled: boolean;
@@ -81,6 +82,9 @@ export const windowApi = {
   stripDrag: (grab: number, commit: boolean) => invoke<void>("strip_drag", { grab, commit }),
   stripFocus: (on: boolean) => invoke<void>("strip_focus", { on }),
   stripMonitors: () => invoke<string[]>("strip_monitors"),
+  toggleShortcutGet: () => invoke<ToggleShortcutInfo>("toggle_shortcut_get"),
+  /** Empty text restores the default; Rust refuses a shortcut with no modifier or one another app owns. */
+  toggleShortcutSet: (accelerator: string) => invoke<ToggleShortcutInfo>("toggle_shortcut_set", { accelerator }),
   barAgendaGet: () => invoke<BarAgendaConfig>("bar_agenda_get"),
   barAgendaSet: (config: BarAgendaConfig) => invoke<BarAgendaConfig>("bar_agenda_set", { config }),
   fullscreenHoldGet: () => invoke<boolean>("fullscreen_hold_get"),

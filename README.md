@@ -96,6 +96,11 @@ reminder is already set; add **`!high`** (or `!alta`, `!média`, `!baixa`) for t
 Join the next meeting with `Ctrl+Alt+M` (`Ctrl+Cmd+M` on macOS). If registration fails, Canto tries
 `Ctrl+Alt+Shift+M` (`Ctrl+Cmd+Shift+M` on macOS); the tray menu remains available if both are unavailable.
 
+Right-click the tray icon and today's remaining events sit at the top of the menu (time, title, "Meet" when there is a
+link); click one to join its Meet, or to open it in Google Calendar when it has none.
+
+<img src="docs/prints/app/menu-tray-agenda-hoje.png" alt="Tray menu: today's events on top, then show/hide, mini mode and quit (illustration, fictitious data)" width="300">
+
 Today's events come from Google Calendar (read-only). One minute before, the widget jumps onto the screen with
 **join Meet**, plays a sound and sends a system notification, whichever tab you're on or even if it's hidden.
 Each card shows a badge with your answer (accepted, maybe, declined, awaiting). Click the event to see who organized
@@ -717,6 +722,7 @@ front. Off by default, desktop-only.
 
 **Next event in the system bar** (Settings > App, off by default): shows `Daily 10:30 · in 12 min (+1)` where each OS can hold it. macOS puts it in the menu bar and Linux beside the tray icon (GNOME and KDE through AppIndicator). Windows has no tray text, so Canto adds a small child window to the taskbar itself, left of the notification area; with no horizontal taskbar the tray icon counts the minutes instead. Hovering the tray icon lists the next 1 to 3 events everywhere. It reuses the agenda the meeting watcher already fetched, skips all-day, declined and finished events, and clears while the vault is locked.
 
+<img src="docs/prints/app/atalho-capturando.png" alt="Settings: changing the show/hide shortcut by pressing the new combination" width="300">
 <img src="docs/prints/app/159-agenda-na-barra.png" alt="Settings: switch to show the next event in the system bar, and how many events the tray tooltip lists" width="300">
 <img src="docs/prints/app/160-agenda-icone-contagem.png" alt="The tray icon counting down: 0, 5, 12 and 45 minutes, then 2h" width="340">
 
@@ -814,7 +820,7 @@ Download the installer for your platform from **[Releases](https://github.com/ju
 | 🐧 Linux | `.AppImage`, `.deb` or `.rpm` |
 
 1. On first run you create the **master password**. There's no recovery: lose the password, lose the data.
-2. `Ctrl+Alt+Space` (`Cmd+Shift+Space` on macOS) shows and hides the widget.
+2. `Ctrl+Alt+Space` (`Cmd+Shift+Space` on macOS) shows and hides the widget; **Settings → Shortcuts** lets you pick another combination.
 3. Done. When a new version ships, Canto notifies you, and **Settings → Updates** updates with one click.
 
 > [!NOTE]

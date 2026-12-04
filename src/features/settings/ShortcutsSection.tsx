@@ -1,17 +1,64 @@
-import { TOGGLE_LABEL } from "../../lib/platform";
+import { useEffect, useState } from "react";
+import { api } from "../../lib/api";
+import { setToggleLabel, useToggleLabel } from "../../lib/toggleLabel";
 import { t } from "../../i18n";
 import { SettingsSection } from "./SettingsSection";
+import { useSectionError } from "./useSectionError";
+import { acceleratorFromEvent } from "../../lib/accelerator";
 
-export default function ShortcutsSection({ onOpen }: { onOpen: () => void }) {
+export default function ShortcutsSection({ onOpen, onError }: { onOpen: () => void; onError?: (m: string) => void }) {
+  const label = useToggleLabel();
+  const [capturing, setCapturing] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const { error, fail, clear } = useSectionError(onError ?? (() => {}));
+
+  async function save(accelerator: string) {
+    setSaving(true);
+    clear();
+    try {
+      const info = await api.toggleShortcutSet(accelerator);
+      setToggleLabel(info.accelerator === info.default ? null : info.accelerator);
+    } catch (e) {
+      fail(e);
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  // Capturing in the capture phase keeps the pressed combination from also acting on the settings screen.
+  useEffect(() => {
+    if (!capturing) return;
+    const onKey = (e: KeyboardEvent) => {
+      e.preventDefault();
+      e.stopPropagation();
+      if (e.key === "Escape") return setCapturing(false);
+      const accelerator = acceleratorFromEvent(e);
+      if (!accelerator) return;
+      setCapturing(false);
+      void save(accelerator);
+    };
+    window.addEventListener("keydown", onKey, true);
+    return () => window.removeEventListener("keydown", onKey, true);
+  }, [capturing]);
+
+  const button = "canto-hit min-h-[24px] rounded-lg bg-edge px-3 py-1.5 text-xs text-fg";
   return (
-    <SettingsSection title={t("settings.shortcuts.title")}>
+    <SettingsSection title={t("settings.shortcuts.title")} error={error}>
       <p className="text-xs text-muted">
-        {t("settings.shortcutHint.before")} <span className="text-fg">{TOGGLE_LABEL}</span> {t("settings.shortcutHint.middle")}{" "}
+        {t("settings.shortcutHint.before")} <span className="text-fg">{label}</span> {t("settings.shortcutHint.middle")}{" "}
         <kbd className="rounded border border-line px-1 text-[11px]">?</kbd> {t("settings.shortcutHint.after")}
       </p>
-      <button type="button" onClick={onOpen} className="canto-hit min-h-[24px] self-start rounded-lg bg-edge px-3 py-1.5 text-xs text-fg">
-        {t("settings.shortcuts.open")}
-      </button>
+      <div className="flex flex-wrap items-center gap-2">
+        <button type="button" disabled={saving} onClick={() => setCapturing((on) => !on)} className={button}>
+          {capturing ? t("settings.shortcuts.press") : t("settings.shortcuts.change")}
+        </button>
+        <button type="button" disabled={saving} onClick={() => void save("")} className={button}>
+          {t("settings.shortcuts.reset")}
+        </button>
+        <button type="button" onClick={onOpen} className={button}>
+          {t("settings.shortcuts.open")}
+        </button>
+      </div>
     </SettingsSection>
   );
 }

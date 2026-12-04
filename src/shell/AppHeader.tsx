@@ -1,5 +1,6 @@
 import { hideWindow } from "../lib/windowShown";
-import { IS_MOBILE, TOGGLE_LABEL } from "../lib/platform";
+import { IS_MOBILE } from "../lib/platform";
+import { useToggleLabel } from "../lib/toggleLabel";
 import { PALETTE_KEYS } from "./shortcuts";
 import type { Mode } from "./windowMode";
 import { t } from "../i18n";
@@ -31,6 +32,7 @@ const BUTTON = `canto-hit grid ${IS_MOBILE ? "size-10" : "size-7"} place-items-c
 /** The title bar. It is a container: the lock label gives way below ~384 px so the buttons never push the drag area out. */
 export default function AppHeader(p: Props) {
   const fullscreen = p.mode === "max";
+  const toggleLabel = useToggleLabel();
   return (
     <header
       data-tauri-drag-region
@@ -126,7 +128,7 @@ export default function AppHeader(p: Props) {
               type="button"
               onClick={() => void hideWindow()}
               className={BUTTON}
-              title={t("app.hide.title", { shortcut: TOGGLE_LABEL })}
+              title={t("app.hide.title", { shortcut: toggleLabel })}
               aria-label={t("app.hide")}
             >
               <MinimizeIcon />

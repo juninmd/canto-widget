@@ -110,6 +110,7 @@ pub mod traffic;
 pub mod transcripts;
 pub mod trash;
 pub mod tray;
+pub mod tray_agenda;
 pub mod tray_live;
 pub mod unlock_log;
 pub mod unlock_throttle;
@@ -385,6 +386,10 @@ pub fn run() {
             dev::cmd::dev_cron_list,
             #[cfg(desktop)]
             dev::cmd::dev_cron_change,
+            #[cfg(desktop)]
+            global_shortcuts::toggle_shortcut_get,
+            #[cfg(desktop)]
+            global_shortcuts::toggle_shortcut_set,
             #[cfg(desktop)]
             bar_agenda::bar_agenda_get,
             #[cfg(desktop)]
