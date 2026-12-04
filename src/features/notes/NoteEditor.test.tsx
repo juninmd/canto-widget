@@ -5,9 +5,13 @@ import type { Editor } from "@tiptap/core";
 
 const saved: unknown[] = [];
 const opened: string[] = [];
+let gate: Promise<void> = Promise.resolve();
 mock.module("@tauri-apps/api/core", () => ({
   invoke: (cmd: string, args?: Record<string, unknown>) => {
-    if (cmd === "note_image_save") saved.push(args?.data);
+    if (cmd === "note_image_save") {
+      saved.push(args?.data);
+      return gate.then(() => "f00d");
+    }
     if (cmd === "open_link") opened.push(args?.url as string);
     if (cmd === "note_image_get") return Promise.resolve("data:image/png;base64,QUI=");
     return Promise.resolve(cmd === "note_image_save" ? "f00d" : null);
@@ -19,6 +23,7 @@ type Draft = import("./NoteEditor").Draft;
 
 beforeEach(() => {
   opened.length = 0;
+  gate = Promise.resolve();
 });
 afterEach(cleanup);
 
@@ -173,6 +178,22 @@ test("pasting an image stores it and inserts the image node at the cursor", asyn
   await waitFor(() => expect(body()).toBe("oi![](canto-img:f00d)"));
   expect(saved.at(-1)).toBe("R0lG");
   expect(await screen.findByRole("img", { name: "imagem" })).toBeTruthy();
+});
+
+test("text typed while a raw-mode image uploads survives when the upload lands", async () => {
+  let release!: () => void;
+  gate = new Promise<void>((resolve) => (release = resolve));
+  const { body } = mount("oi");
+  click("editar o markdown");
+  const raw = screen.getByRole("textbox", { name: "markdown do card" }) as HTMLTextAreaElement;
+  const before = saved.length;
+  const file = new File([new Uint8Array([0x47, 0x49, 0x46])], "print.gif", { type: "image/gif" });
+  fireEvent.paste(raw, { clipboardData: { files: [file], getData: () => "", types: ["Files"] } });
+  await waitFor(() => expect(saved.length > before).toBe(true));
+  act(() => void fireEvent.change(raw, { target: { value: "oiabc" } }));
+  act(() => release());
+  await waitFor(() => expect(body()).toContain("![](canto-img:f00d)"));
+  expect(body()).toContain("abc");
 });
 
 test("picking an unsupported file through the button shows the error instead of inserting", async () => {
