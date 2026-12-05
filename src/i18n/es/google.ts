@@ -59,6 +59,7 @@ export const google: Record<keyof typeof source, string> = {
   "contacts.capped": "mostrando {shown} de {total}; usa Google Contactos para ver el resto",
   "contacts.birthdays.title": "Cumpleaños de hoy",
   "contacts.birthdays.age": "cumple {age}",
+  "contacts.birthdays.age.one": "cumple {age}",
   "contacts.birthdays.today": "cumpleaños hoy",
   "contacts.birthdays.greet": "¡Feliz cumpleaños, {name}! 🎉",
   "contacts.greet": "felicitar a {name} por WhatsApp",
