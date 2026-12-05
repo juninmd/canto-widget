@@ -103,13 +103,15 @@ export function pointTime(range: MarketRange, seconds: number): string {
 
 export type MarketState = { kind: "open" | "closed"; at: string } | { kind: "always" } | null;
 
-/** Whether the asset trades right now and when that changes; coins never close, a missing session says nothing. */
+/** Whether the asset trades right now and when that changes; coins never close, a missing or finished session says nothing. */
 export function marketState(quote: Pick<MarketQuote, "group" | "session">, nowSeconds: number): MarketState {
   if (quote.group === "crypto") return { kind: "always" };
   if (!quote.session) return null;
   const [start, end] = quote.session;
+  // Past the end, today's start is no longer the next opening, so nothing is announced.
+  if (nowSeconds >= end) return null;
   const clock = (s: number) => new Intl.DateTimeFormat(LOCALE, { hour: "2-digit", minute: "2-digit" }).format(new Date(s * 1000));
-  return nowSeconds >= start && nowSeconds < end ? { kind: "open", at: clock(end) } : { kind: "closed", at: clock(start) };
+  return nowSeconds >= start ? { kind: "open", at: clock(end) } : { kind: "closed", at: clock(start) };
 }
 
 export type MarketSort = "default" | "gainers" | "losers";
