@@ -1,6 +1,7 @@
 use super::*;
 use crate::forge::{ChecksStatus, ForgeItem};
 use crate::github::failures::FailedJob;
+use crate::my_pr_events::advance_stalled;
 
 const NOW: i64 = 1_789_700_400_000; // 2026-09-18T03:00:00Z
 
@@ -57,6 +58,19 @@ fn a_single_stalled_pr_says_how_long_and_links_to_it() {
     assert_eq!(e.start, "2026-09-16T00:00:00Z");
     assert_eq!(e.link, "https://github.com/o/r/issues/7");
     assert_eq!(stalled_events(&all, NOW, true)[0].description, "No review for 51 h.");
+}
+
+#[test]
+fn the_first_stalled_reading_only_seeds() {
+    let items = [pr(1, "2026-09-10T00:00:00Z", false), pr(2, "2026-09-10T00:00:00Z", false)];
+    let waiting = stalled(&items, NOW, 48);
+    let (fresh, seen) = stalled_round(None, &waiting);
+    assert!(fresh.is_empty(), "PRs already waiting at launch are not news");
+    let urls: HashSet<String> = waiting.iter().map(|i| i.url.clone()).collect();
+    assert_eq!((seen.len(), &seen), (2, &urls), "both are remembered for the next reading");
+    let later = [pr(1, "2026-09-10T00:00:00Z", false), pr(3, "2026-09-10T00:00:00Z", false)];
+    let (fresh, _) = stalled_round(Some(&seen), &stalled(&later, NOW, 48));
+    assert_eq!(fresh.iter().map(|i| i.number).collect::<Vec<_>>(), [3], "only the new one rings");
 }
 
 #[test]
