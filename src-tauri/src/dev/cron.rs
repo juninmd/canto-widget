@@ -51,11 +51,18 @@ pub fn split_line(line: &str) -> Option<(String, String)> {
         }
         return Some((format!("@{macro_}"), cmd.trim().to_string())).filter(|(_, c)| !c.is_empty());
     }
-    let mut parts = line.splitn(6, char::is_whitespace);
-    let fields: Vec<&str> = (0..5).filter_map(|_| parts.next()).collect();
-    let command = parts.next()?.trim();
-    (fields.len() == 5 && fields.iter().all(|f| field_ok(f)) && !command.is_empty())
-        .then(|| (fields.join(" "), command.to_string()))
+    // Whitespace runs (spaces, tabs) separate fields, as cron itself does.
+    let mut rest = line;
+    let mut fields = Vec::with_capacity(5);
+    for _ in 0..5 {
+        rest = rest.trim_start();
+        let end = rest.find(char::is_whitespace).unwrap_or(rest.len());
+        let (field, tail) = rest.split_at(end);
+        fields.push(field);
+        rest = tail;
+    }
+    let command = rest.trim();
+    (fields.iter().all(|f| field_ok(f)) && !command.is_empty()).then(|| (fields.join(" "), command.to_string()))
 }
 
 fn is_env(line: &str) -> bool {
