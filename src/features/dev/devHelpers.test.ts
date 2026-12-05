@@ -85,8 +85,20 @@ test("the cleaning script removes each worktree, optionally its branch, then pru
   const w = (path: string, branch: string): GitWorktree => ({ repo: "app", repo_path: "/r/app", path, branch, safe: true, reason: "merged", count: 0 });
   const list = [w("/r/app.wt/a", "fix/a"), w("/r/app.wt/b", "fix/b")];
   expect(cleanScript(list, true).split("\n")).toEqual([
-    'git -C "/r/app" worktree remove "/r/app.wt/a"', 'git -C "/r/app" branch -d "fix/a"',
-    'git -C "/r/app" worktree remove "/r/app.wt/b"', 'git -C "/r/app" branch -d "fix/b"', 'git -C "/r/app" worktree prune',
+    "git -C '/r/app' worktree remove '/r/app.wt/a'", "git -C '/r/app' branch -d 'fix/a'",
+    "git -C '/r/app' worktree remove '/r/app.wt/b'", "git -C '/r/app' branch -d 'fix/b'", "git -C '/r/app' worktree prune",
   ]);
   expect(cleanScript(list, false)).not.toContain("branch -d");
+});
+
+test("the cleaning script single-quotes paths and branches so pasting it does not let the shell expand $ or backticks", () => {
+  const w: GitWorktree = { repo: "a", repo_path: "/r/a$b", path: "/r/a$b-wt", branch: "fix/`x`", safe: true, reason: "merged", count: 0 };
+  expect(cleanScript([w], true).split("\n")).toEqual([
+    "git -C '/r/a$b' worktree remove '/r/a$b-wt'", "git -C '/r/a$b' branch -d 'fix/`x`'", "git -C '/r/a$b' worktree prune",
+  ]);
+});
+
+test("a single quote in a path is escaped as '\\'' in the cleaning script", () => {
+  const w: GitWorktree = { repo: "a", repo_path: "/r/it's", path: "/r/it's-wt", branch: "b", safe: true, reason: "merged", count: 0 };
+  expect(cleanScript([w], false).split("\n")[0]).toBe("git -C '/r/it'\\''s' worktree remove '/r/it'\\''s-wt'");
 });
