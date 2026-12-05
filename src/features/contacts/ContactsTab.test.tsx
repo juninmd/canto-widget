@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, expect, mock, test } from "bun:test";
+import { afterEach, beforeEach, act, expect, mock, test } from "bun:test";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import type { ContactsView } from "../../lib/api";
 
@@ -51,14 +51,22 @@ test("contacts come in A to Z sections with the star and the job line", async ()
 
 test("a filter and a search narrow the list; the counts stay put", async () => {
   render(<ContactsTab onNotice={() => {}} />);
-  fireEvent.click(await screen.findByRole("button", { name: /^Com telefone/ }));
+  await act(async () => {
+    fireEvent.click(await screen.findByRole("button", { name: /^Com telefone/ }));
+  });
   expect(screen.queryByText("Rafael Prado")).toBeNull();
   expect(screen.getByText("Ana Souza")).toBeTruthy();
-  fireEvent.click(screen.getByRole("button", { name: /^Todos/ }));
-  fireEvent.change(screen.getByLabelText("buscar contato"), { target: { value: "VERTICE" } });
+  await act(async () => {
+    fireEvent.click(screen.getByRole("button", { name: /^Todos/ }));
+  });
+  await act(async () => {
+    fireEvent.change(screen.getByLabelText("buscar contato"), { target: { value: "VERTICE" } });
+  });
   expect(screen.queryByText("Ana Souza")).toBeNull();
   expect(screen.getByText("Rafael Prado")).toBeTruthy();
-  fireEvent.change(screen.getByLabelText("buscar contato"), { target: { value: "zzz" } });
+  await act(async () => {
+    fireEvent.change(screen.getByLabelText("buscar contato"), { target: { value: "zzz" } });
+  });
   expect(screen.getByText("Nenhum contato encontrado com esse filtro.")).toBeTruthy();
 });
 
