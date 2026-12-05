@@ -12,7 +12,10 @@ function head(body: string, query: string): string {
   const text = noteSnippet(stripImageRefs(body), query);
   if (text.length <= MAX_SOURCE) return text;
   const cut = text.lastIndexOf("\n", MAX_SOURCE);
-  return text.slice(0, cut > 0 ? cut : MAX_SOURCE);
+  const end = cut > 0 ? cut : MAX_SOURCE;
+  // A cut between the halves of a surrogate pair would render as a replacement char.
+  const last = text.charCodeAt(end - 1);
+  return text.slice(0, last >= 0xd800 && last <= 0xdbff ? end - 1 : end);
 }
 
 /** The start of a note rendered like the editor shows it (titles, lists, checklists, code), clipped to a few lines. */

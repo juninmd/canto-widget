@@ -41,3 +41,9 @@ test("the card preview shows and highlights a deep accent-insensitive match", ()
   render(<NotePreview body={`${filler}\nPlano de ação`} query="acao" />);
   expect(screen.getByText("ação").tagName).toBe("MARK");
 });
+
+test("a card cut inside an emoji never ends in a lone high surrogate", () => {
+  // The 2000-char cut lands between the two halves of "😀" (U+1F600).
+  const { container } = render(<NotePreview body={`${"a".repeat(1999)}😀b`} query="" />);
+  expect(/[\uD800-\uDBFF](?![\uDC00-\uDFFF])/.test(container.textContent ?? "")).toBe(false);
+});
