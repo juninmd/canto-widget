@@ -44,3 +44,13 @@ test("ellipsis when the collapsed preview is cut", async () => {
   await waitFor(() => expect(container.querySelector("[data-transcript]") !== null).toBe(true));
   expect(container.textContent?.includes("…") ?? false).toBe(true);
 });
+
+// An emoji straddles the 280-character cut: slicing code units would leave a lone high surrogate (renders as U+FFFD).
+test("cut never splits an emoji into a lone surrogate", async () => {
+  transcripts = [transcript("a".repeat(279) + "😀" + "b".repeat(50))];
+  const { container } = render(<AlertTranscript event={event} />);
+  await waitFor(() => expect(container.querySelector("[data-transcript]") !== null).toBe(true));
+  const text = container.textContent ?? "";
+  expect(/[\uD800-\uDBFF](?![\uDC00-\uDFFF])/.test(text)).toBe(false);
+  expect(text.endsWith("…")).toBe(true);
+});
