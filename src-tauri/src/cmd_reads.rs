@@ -8,6 +8,7 @@ use serde::{Deserialize, Serialize};
 use tauri::{AppHandle, Manager};
 
 use crate::blocking::run;
+use crate::capped::Capped;
 use crate::error::{AppError, Result};
 use crate::model::now_ms;
 use crate::reads::{self, Article, MAX_FEEDS, MAX_ITEMS, MAX_READ};
@@ -213,6 +214,19 @@ pub fn reads_mark(app: AppHandle, id: String, read: bool) -> Result<ReadsView> {
     Ok(state.view(at))
 }
 
+/// Only a download that worked is kept: a failed one is retried on the next request, not hidden for the session.
+fn remember_download(
+    cache: &Capped<String, Option<String>>,
+    key: String,
+    data: Option<String>,
+    now: i64,
+) -> Option<String> {
+    if let Some(image) = &data {
+        cache.put(key, Some(image.clone()), now, MAX_MEDIA);
+    }
+    data
+}
+
 /// Only by id: the image address stays in Rust, and an address off the host allowlist was already dropped.
 #[tauri::command]
 pub async fn reads_thumb(app: AppHandle, id: String) -> Option<String> {
@@ -224,8 +238,7 @@ pub async fn reads_thumb(app: AppHandle, id: String) -> Option<String> {
         let state = app.state::<ReadsState>();
         let url = state.items.lock_safe().iter().find(|article| article.id == id).and_then(|a| a.image.clone());
         let data = url.and_then(|url| crate::account::download_image(&url));
-        app_state.reads_thumbs.put(id, data.clone(), now_ms(), MAX_MEDIA);
-        Ok(data)
+        Ok(remember_download(&app_state.reads_thumbs, id, data, now_ms()))
     })
     .await
     .ok()
@@ -243,8 +256,7 @@ pub async fn reads_favicon(app: AppHandle, host: String) -> Option<String> {
         let data = reads::is_public_host(&host)
             .then(|| format!("https://{host}{FAVICON}"))
             .and_then(|url| crate::account::download_image(&url));
-        app_state.reads_icons.put(host, data.clone(), now_ms(), MAX_MEDIA);
-        Ok(data)
+        Ok(remember_download(&app_state.reads_icons, host, data, now_ms()))
     })
     .await
     .ok()
@@ -281,6 +293,15 @@ mod tests {
         assert_eq!(state.read.lock_safe().len(), MAX_READ);
         assert_eq!(state.read.lock_safe().first().map(String::as_str), Some("id5"));
         std::fs::remove_dir_all(&dir).unwrap();
+    }
+
+    #[test]
+    fn a_failed_download_is_not_remembered_as_no_image() {
+        let cache: Capped<String, Option<String>> = Capped::default();
+        assert_eq!(remember_download(&cache, "a".into(), None, 1), None);
+        assert!(cache.get(&"a".to_string()).is_none(), "a failed download must be retried, not served as no image");
+        assert_eq!(remember_download(&cache, "b".into(), Some("data:x".into()), 2), Some("data:x".into()));
+        assert_eq!(cache.get(&"b".to_string()), Some((2, Some("data:x".into()))));
     }
 
     #[test]
