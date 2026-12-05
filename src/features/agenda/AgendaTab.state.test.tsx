@@ -48,7 +48,9 @@ test("a failed refresh keeps the events on screen under an alert with a retry", 
   await settle();
   expect(screen.getByRole("alert").textContent).toContain("Não foi possível atualizar. Mostrando os dados de 14:05. Google fora do ar");
   expect(screen.getByRole("button", { name: /Planejamento/ })).toBeTruthy();
-  fireEvent.click(screen.getByRole("button", { name: "tentar de novo" }));
+  await act(async () => {
+    fireEvent.click(screen.getByRole("button", { name: "tentar de novo" }));
+  });
   expect(reloads).toBe(1);
 });
 

@@ -34,8 +34,10 @@ async function mount(privacy = false) {
 }
 
 async function openFile() {
-  fireEvent.click(screen.getByRole("button", { name: /daily\.txt/ }));
-  await act(async () => readGate!());
+  await act(async () => {
+    fireEvent.click(screen.getByRole("button", { name: /daily\.txt/ }));
+    await readGate!();
+  });
 }
 
 beforeEach(() => {

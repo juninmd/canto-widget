@@ -67,7 +67,9 @@ test("declining sends declined; the answer already given is pressed and cannot b
   rerender(<AgendaTab agenda={agenda([{ ...invite, response: "accepted" }])} onError={() => {}} />);
   // An answered event keeps its buttons inside the details only.
   expect(screen.queryByRole("group", { name: "responder ao convite" })).toBeNull();
-  fireEvent.click(screen.getByRole("button", { name: /Revisão de arquitetura/ }));
+  await act(async () => {
+    fireEvent.click(screen.getByRole("button", { name: /Revisão de arquitetura/ }));
+});
   const accepted = screen.getByRole("button", { name: /Aceitar/ });
   expect(accepted.getAttribute("aria-pressed")).toBe("true");
   expect((accepted as HTMLButtonElement).disabled).toBe(true);

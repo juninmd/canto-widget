@@ -74,18 +74,22 @@ test("an event opens its details on click and closes on a second click", async (
   const card = screen.getByRole("button", { name: /Planejamento da sprint/ });
   expect(card.getAttribute("aria-expanded")).toBe("false");
   expect(screen.queryByText(/organizado por/)).toBeNull();
-  fireEvent.click(card);
+  await act(async () => {
+    fireEvent.click(card);
+  });
   expect(card.getAttribute("aria-expanded")).toBe("true");
   expect(screen.getByText("organizado por Ana Souza · criado por Bruno Lima · 6 convidados")).toBeTruthy();
   expect(screen.getByText(/Riscos & prazos/)).toBeTruthy();
-  fireEvent.click(card);
+  await act(async () => {
+    fireEvent.click(card);
+  });
   expect(screen.queryByText(/organizado por/)).toBeNull();
 });
 
 test("attached Gemini notes and the Calendar page open in the browser", async () => {
   render(<AgendaTab agenda={agenda({ items: [planning] })} onError={() => {}} />);
-  fireEvent.click(screen.getByRole("button", { name: /Planejamento da sprint/ }));
   await act(async () => {
+    fireEvent.click(screen.getByRole("button", { name: /Planejamento da sprint/ }));
     fireEvent.click(screen.getByRole("button", { name: "📄 Anotações do Gemini" }));
     fireEvent.click(screen.getByRole("button", { name: "abrir no Calendar" }));
   });
@@ -102,7 +106,9 @@ test("the first load shows a busy skeleton, not the empty-agenda message", () =>
 test("the card shows my answer as a badge and the details list each guest with theirs", () => {
   render(<AgendaTab agenda={agenda({ items: [planning] })} onError={() => {}} />);
   expect(screen.getByText("você talvez vá")).toBeTruthy();
-  fireEvent.click(screen.getByRole("button", { name: /Planejamento da sprint/ }));
+  await act(async () => {
+    fireEvent.click(screen.getByRole("button", { name: /Planejamento da sprint/ }));
+  });
   const list = screen.getByRole("region", { name: "Convidados" });
   expect(list.textContent).toContain("1 sim · 1 não · 1 talvez · 0 aguardando");
   const card = (name: string) => screen.getByText(name).closest("li")!;
@@ -117,7 +123,9 @@ test("the card shows my answer as a badge and the details list each guest with t
 test("an event I'm not invited to shows no badge nor guest list", () => {
   render(<AgendaTab agenda={agenda({ items: [{ ...planning, response: "", attendees: [] }] })} onError={() => {}} />);
   expect(screen.queryByText(/você aceitou|você recusou|você talvez vá|sem resposta sua/)).toBeNull();
-  fireEvent.click(screen.getByRole("button", { name: /Planejamento da sprint/ }));
+  await act(async () => {
+    fireEvent.click(screen.getByRole("button", { name: /Planejamento da sprint/ }));
+  });
   expect(screen.queryByRole("region", { name: "Convidados" })).toBeNull();
 });
 
