@@ -79,3 +79,26 @@ fn the_alert_is_a_status_alert_naming_the_endpoint_and_the_cause() {
     assert_eq!(cert("5"), "certificado vence em 5 dias");
     assert_eq!(cert("-1"), "certificado expirado");
 }
+
+#[test]
+fn a_reading_taken_for_the_old_target_is_dropped_after_the_edit() {
+    let dir =
+        std::env::temp_dir().join(format!("canto-health-stale-{}-{}", std::process::id(), crate::model::now_ms()));
+    let st = AppState::new(dir.clone());
+    st.create("senha-mestra-123").unwrap();
+    let s = HealthState::default();
+    s.save(&st, ep("", 30)).unwrap();
+    let id = s.views()[0].endpoint.id.clone();
+    // A probe of the old target is in flight when the user points the endpoint elsewhere.
+    let snapshot = s.due(1_000).remove(0);
+    let mut edited = ep(&id, 30);
+    edited.target = Target::Tcp { host: "outro.interno".into(), port: 5432 };
+    s.save(&st, edited.clone()).unwrap();
+
+    assert!(s.record(&snapshot, reading(1_000, None)).is_empty(), "a stale reading raises no alert");
+    assert!(s.views()[0].samples.is_empty(), "a stale reading must not enter the new target's history");
+    // The guard must not swallow readings for the current target.
+    s.record(&edited, reading(2_000, Some(10)));
+    assert_eq!(s.views()[0].samples.len(), 1);
+    let _ = std::fs::remove_dir_all(&dir);
+}

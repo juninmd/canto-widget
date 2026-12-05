@@ -129,11 +129,15 @@ impl HealthState {
         self.record(ep, probe())
     }
 
-    /// Stores a reading and returns the alerts it triggers; a reading for a removed endpoint is dropped.
+    /// Stores a reading and returns the alerts it triggers; a reading for a removed or re-targeted endpoint is dropped.
     pub fn record(&self, ep: &Endpoint, sample: Sample) -> Vec<Alert> {
         let mut inner = self.0.lock_safe();
         inner.running.remove(&ep.id);
         let Some(current) = inner.endpoints.iter().find(|e| e.id == ep.id).cloned() else { return Vec::new() };
+        // A probe of the target the endpoint had before an edit must not seed the new target's history.
+        if current.target != ep.target {
+            return Vec::new();
+        }
         let history = inner.history.entry(ep.id.clone()).or_default();
         health::push(history, sample);
         let history = history.clone();

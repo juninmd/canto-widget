@@ -114,6 +114,24 @@ test("a healthy folder shows how long ago it last synced", async () => {
   expect(screen.getByRole("status").textContent).toBe("Última sincronização: há 5 min");
 });
 
+test("choosing a folder refreshes the sync status in place, without remounting", async () => {
+  let folder: string | null = null;
+  let statusReads = 0;
+  responses.sync_get = () => Promise.resolve(folder);
+  responses.sync_set_folder = () => {
+    folder = "D:\\Dropbox\\canto";
+    return Promise.resolve(folder);
+  };
+  responses.sync_status = () => Promise.resolve(statusReads++ === 0 ? null : ok);
+  await open();
+  const chooseButton = screen.getByText("escolher pasta");
+  await act(async () => {
+    fireEvent.click(chooseButton);
+  });
+  expect(screen.getByRole("status").textContent).toBe("Última sincronização: há 5 min");
+  expect(screen.getByText("trocar pasta")).toBe(chooseButton);
+});
+
 test("an unavailable folder shows the error as text", async () => {
   responses.sync_get = () => Promise.resolve("D:\\Dropbox\\canto");
   responses.sync_status = () =>

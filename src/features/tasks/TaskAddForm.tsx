@@ -38,7 +38,7 @@ export default function TaskAddForm({ today, reload, onError }: Props) {
     const quick = parseQuickTask(raw);
     // A line with only "!alta" has no title: throw so the batch puts it back in the field for the user to fix.
     if (!quick.title.trim()) throw new Error(t("tasks.renameEmpty"));
-    const created = await api.taskAdd(quick.title, today);
+    const created = await api.taskAdd(quick.title, quick.day ?? today);
     try {
       if (quick.time) await api.taskSetSchedule(created.id, quick.time, null);
       if (quick.priority) await api.taskSetPriority(created.id, quick.priority);

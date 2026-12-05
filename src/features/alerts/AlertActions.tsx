@@ -53,6 +53,7 @@ const AlertActions = forwardRef<HTMLButtonElement, Props>(function AlertActions(
   const open = (url: string) => () => void api.openLink(url);
   const snooze = (minutes: number) => void api.alertSnooze(event.id, minutes).then(onHide, () => onDismiss());
   const mute = async () => {
+    setFailed("");
     try {
       if (kind === "weather") {
         const on = await api.weatherAlertsGet();
@@ -64,28 +65,40 @@ const AlertActions = forwardRef<HTMLButtonElement, Props>(function AlertActions(
         const watched = await api.statusAlertsGet();
         await api.statusAlertsSet(watched.filter((id) => id !== event.id.slice(STATUS_PREFIX.length)));
       }
-    } finally {
       onDismiss("muted");
+    } catch (e) {
+      // A failed save must not close the alert as muted: the watch-list is unchanged.
+      setFailed(errText(e));
     }
   };
 
   return (
     <div data-actions className="@container flex flex-nowrap items-center gap-1">
       {kind === "task" && (
-        <button
-          ref={primary}
-          type="button"
-          onClick={() =>
-            void api
-              .taskComplete(event.id.slice(TASK_PREFIX.length))
-              .then(onCompleted)
-              .finally(() => onDismiss("done"))
-          }
-          className={PRIMARY}
-        >
-          <CheckIcon />
-          {t("alert.completeTask")}
-        </button>
+        <>
+          <button
+            ref={primary}
+            type="button"
+            onClick={() =>
+              void api.taskComplete(event.id.slice(TASK_PREFIX.length)).then(
+                () => {
+                  onCompleted?.();
+                  onDismiss("done");
+                },
+                (e) => setFailed(errText(e)),
+              )
+            }
+            className={PRIMARY}
+          >
+            <CheckIcon />
+            {t("alert.completeTask")}
+          </button>
+          {failed && (
+            <span role="alert" title={failed} className="min-w-0 truncate text-[11px] text-danger">
+              {failed}
+            </span>
+          )}
+        </>
       )}
       {(kind === "pr" || kind === "mention") && event.link && (
         <button
@@ -175,12 +188,12 @@ const AlertActions = forwardRef<HTMLButtonElement, Props>(function AlertActions(
             <CrossIcon />
             {t("alert.invite.decline")}
           </button>
-          {failed && (
-            <span role="alert" title={failed} className="min-w-0 truncate text-[11px] text-danger">
-              {failed}
-            </span>
-          )}
         </>
+      )}
+      {failed && (
+        <span role="alert" title={failed} className="min-w-0 truncate text-[11px] text-danger">
+          {failed}
+        </span>
       )}
       {(kind === "meeting" || kind === "invite") && event.link && (
         <button

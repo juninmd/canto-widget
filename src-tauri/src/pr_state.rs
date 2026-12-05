@@ -223,11 +223,14 @@ pub fn events(
             if both && c == Change::Approved && wanted.allows(Change::Ready) {
                 continue;
             }
-            each.push((item, c, both && c == Change::Ready));
+            each.push((item, c, both && c == Change::Ready && wanted.allows(Change::Approved)));
         }
     }
     let said_of = |item: &ForgeItem, c: Change| {
-        let key = (item.reference.clone(), if c == Change::Ready { Change::Approved } else { c });
+        let key = (
+            item.reference.clone(),
+            if c == Change::Ready && wanted.allows(Change::Approved) { Change::Approved } else { c },
+        );
         said.get(&key).cloned().unwrap_or_default()
     };
     if each.len() > MAX_EACH {

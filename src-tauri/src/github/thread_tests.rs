@@ -23,6 +23,28 @@ fn the_merge_state_is_ready_only_when_clean_and_unknown_only_while_github_works_
     assert_eq!(merge_of("clean", true), Merge::Blocked, "a draft is never ready to merge");
 }
 
+fn comment(login: &str, created_at: &str, body: &str) -> Text {
+    Text {
+        body: Some(body.into()),
+        user: Some(Author { login: login.into(), avatar_url: String::new() }),
+        created_at: created_at.into(),
+    }
+}
+
+#[test]
+fn the_newest_comment_from_someone_else_wins_across_issue_and_inline_comments() {
+    let pr = ForgeItem { repo: "acme/app".into(), is_pr: true, ..crate::forge::item(7, "", "2026-12-04T12:00:00Z", 0) };
+    let fetch = |path: &str, _: &[(&str, &str)]| {
+        Some(if path.ends_with("/pulls/7/comments") {
+            vec![comment("carol", "2026-12-04T11:00:00Z", "olha a linha 42")]
+        } else {
+            vec![comment("bob", "2026-12-04T10:00:00Z", "oi")]
+        })
+    };
+    let said = latest_comment_with(&pr, "ana", 160, fetch).unwrap();
+    assert_eq!(said.sender.unwrap().login, "carol", "an inline review comment newer than the thread's comment wins");
+}
+
 #[test]
 fn the_latest_decisive_review_of_each_reviewer_stands() {
     assert_eq!(decide(&[]).0, Decision::Pending);

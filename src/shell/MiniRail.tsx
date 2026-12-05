@@ -41,16 +41,18 @@ export default function MiniRail({ alerts, mode, onOpen, onMode }: Props) {
   const [peek, setPeek] = useState(false);
   const leave = useRef<ReturnType<typeof setTimeout>>(undefined);
   const known = useRef(alerts.length);
+  const peekTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
 
+  // No cleanup here: a shrink must not cancel the pending peek, or it would stick open.
   useEffect(() => {
     if (alerts.length > known.current) {
       setPeek(true);
-      const id = setTimeout(() => setPeek(false), PEEK_MS);
-      known.current = alerts.length;
-      return () => clearTimeout(id);
+      clearTimeout(peekTimer.current);
+      peekTimer.current = setTimeout(() => setPeek(false), PEEK_MS);
     }
     known.current = alerts.length;
   }, [alerts.length]);
+  useEffect(() => () => clearTimeout(peekTimer.current), []);
 
   const view: MiniView = menu ? "menu" : row ? "label" : hover || peek ? "icons" : "bars";
   const { width, height } = miniSize(view, alerts.length);

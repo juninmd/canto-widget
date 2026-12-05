@@ -33,7 +33,10 @@ export default function SyncSection({ onError }: { onError: (m: string) => void 
     clear();
     try {
       const chosen = await api.syncSetFolder();
-      if (chosen) setFolder(chosen);
+      if (chosen) {
+        setFolder(chosen);
+        await reload();
+      }
     } catch (e) {
       fail(e);
       await reload();

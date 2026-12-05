@@ -14,6 +14,8 @@ const IDLE_POLL: Duration = Duration::from_secs(20);
 #[cfg(desktop)]
 const WINDOW_STATE_POLL: Duration = Duration::from_secs(2);
 const BACKUP_POLL: Duration = Duration::from_secs(30 * 60);
+/// Startup reads the vault and the feeds; the first daily copy waits for that I/O to settle.
+const BACKUP_FIRST_RUN: Duration = Duration::from_secs(60);
 const SYNC_POLL: Duration = Duration::from_secs(5 * 60);
 
 /// Starts all four watchers; called once from `setup()`.
@@ -67,11 +69,14 @@ fn watch_window_state(app: AppHandle, dir: PathBuf) {
 
 /// Daily copy of the encrypted envelope; doesn't need the vault unlocked.
 fn watch_backup(dir: PathBuf) {
-    crate::resilient::supervise("daily-backup", move || loop {
-        if let Err(e) = backup::daily(&dir, &backup::today_utc()) {
-            eprintln!("backup diario falhou: {e}");
+    crate::resilient::supervise("daily-backup", move || {
+        std::thread::sleep(BACKUP_FIRST_RUN);
+        loop {
+            if let Err(e) = backup::daily(&dir, &backup::today_utc()) {
+                eprintln!("backup diario falhou: {e}");
+            }
+            std::thread::sleep(BACKUP_POLL);
         }
-        std::thread::sleep(BACKUP_POLL);
     });
 }
 

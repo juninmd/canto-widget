@@ -20,9 +20,13 @@ export function useDragScroll(ref: RefObject<HTMLElement | null>) {
       if (Math.abs(d) > 4) drag.moved = true;
       if (drag.moved) el.scrollLeft = drag.left - d;
     };
+    // The click that ends a drag must not pick the tab under the pointer; a release outside the row never fires it, so disarm on the next task.
+    const swallowClick = (ev: MouseEvent) => ev.stopPropagation();
     const up = () => {
-      // The click that ends a drag must not pick the tab under the pointer.
-      if (drag?.moved) el.addEventListener("click", (ev) => ev.stopPropagation(), { capture: true, once: true });
+      if (drag?.moved) {
+        el.addEventListener("click", swallowClick, { capture: true, once: true });
+        setTimeout(() => el.removeEventListener("click", swallowClick, { capture: true }), 0);
+      }
       drag = null;
     };
     el.addEventListener("wheel", wheel, { passive: false });

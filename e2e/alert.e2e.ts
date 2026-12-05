@@ -322,6 +322,23 @@ test("quick actions float over the card and confirm before a merge", async ({ pa
   if (process.env.SHOT_QA) await page.screenshot({ path: process.env.SHOT_QA });
 });
 
+test("quick actions stay inside the window in the vertical layout", async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem("canto.alerts.display", JSON.stringify({ mode: "card", layout: "v", autoClose: false, seconds: 15 })));
+  await mockTauri(page, { fixed: { alert_payload: fakePrAlerts().slice(2, 3).map((e) => ({ ...e, tag: "ready" })), ...prInfo } });
+  await ring(page);
+  const dialog = page.getByRole("alertdialog");
+  await dialog.getByRole("button", { name: "ações rápidas" }).click();
+  const panel = dialog.locator("[data-quick-actions]");
+  await expect(panel).toBeVisible();
+  if (process.env.SHOT_VQA) await page.screenshot({ path: process.env.SHOT_VQA });
+  const box = (await panel.boundingBox())!;
+  const view = page.viewportSize()!;
+  expect(box.x).toBeGreaterThanOrEqual(0);
+  expect(box.y).toBeGreaterThanOrEqual(0);
+  expect(box.x + box.width).toBeLessThanOrEqual(view.width);
+  expect(box.y + box.height).toBeLessThanOrEqual(view.height);
+});
+
 test("the capped stack, chosen in the settings storage, keeps three cards and a tray", async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem("canto.alerts.display", JSON.stringify({ mode: "stack", layout: "h", autoClose: true, seconds: 30 })));
   await mockTauri(page, { fixed: { alert_payload: fakePrAlerts(), ...prInfo } });

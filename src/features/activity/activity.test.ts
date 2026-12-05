@@ -96,10 +96,29 @@ test("process names turn into readable app names", () => {
 });
 
 test("hourly heat splits a span across the hours it touches", () => {
-  const h = hourlyHeat([{ app: "a", start: 9.5 * 3600, end: 10.25 * 3600 }], 0);
+  const day = new Date(2026, 0, 12).getTime() / 1000; // a local midnight, as the caller passes
+  const h = hourlyHeat([{ app: "a", start: day + 9.5 * 3600, end: day + 10.25 * 3600 }], day);
   expect(h[9]).toBe(1800);
   expect(h[10]).toBe(900);
   expect(h.reduce((a, b) => a + b, 0)).toBe(2700);
+});
+
+test("hour buckets follow local clock hours on a DST day, not 3600 s offsets", () => {
+  // Spring forward 2026-03-08 in New York: the day is 23 h long, so local 04:00 is 3 h after midnight in epoch terms.
+  const prevTz = process.env.TZ;
+  process.env.TZ = "America/New_York";
+  try {
+    const dayStart = new Date("2026-03-08T00:00:00-05:00").getTime() / 1000;
+    const h = hourlyHeat([{ app: "a", start: new Date("2026-03-08T04:00:00-04:00").getTime() / 1000, end: new Date("2026-03-08T04:30:00-04:00").getTime() / 1000 }], dayStart);
+    expect(h).toHaveLength(24);
+    expect(h[4]).toBe(1800);
+    expect(h[3]).toBe(0);
+    const whole = hourlyHeat([{ app: "a", start: dayStart, end: dayStart + 23 * 3600 }], dayStart);
+    expect(whole.reduce((a, b) => a + b, 0)).toBe(23 * 3600);
+  } finally {
+    if (prevTz === undefined) delete process.env.TZ;
+    else process.env.TZ = prevTz;
+  }
 });
 
 test("the peak is the two busiest hours in a row across the days", () => {

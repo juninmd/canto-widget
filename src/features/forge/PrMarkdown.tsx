@@ -17,7 +17,7 @@ export default function PrMarkdown({ back, text }: { back: PrBackend; text: stri
       ) : (
         <span key={key}>{children}</span>
       ),
-    image: (src, alt, key) => <PrImage key={key} back={back} src={src} alt={alt} />,
+    image: (src, alt, key) => <PrImage key={`${key}:${src}`} back={back} src={src} alt={alt} />,
     code: (lang, text, key) => (lang === "mermaid" ? <MermaidLite key={key} code={text} /> : null),
   };
   return <div className="space-y-1.5 break-words text-xs text-fg">{lexer(text).map((tok, i) => block(tok, render, `m${i}`))}</div>;

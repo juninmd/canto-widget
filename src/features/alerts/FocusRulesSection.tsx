@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { api, type FocusConfig } from "../../lib/api";
 import { useSectionError } from "../settings/useSectionError";
 import { t } from "../../i18n";
@@ -8,9 +8,16 @@ import { localOffsetMin, minutesToTime, timeToMinutes } from "./focusMode";
 /** Focus mode: the schedule and the meeting rule that switch do-not-disturb on without a click. */
 export default function FocusRulesSection({ onError }: { onError: (m: string) => void }) {
   const [cfg, setCfg] = useState<FocusConfig | null>(null);
+  // Latest config including unsaved switches, so overlapping saves each carry all earlier changes.
+  const latest = useRef<FocusConfig | null>(null);
+  const inFlight = useRef(0);
   const { error, fail, clear } = useSectionError(onError);
 
-  const load = () => api.focusGet().then(setCfg, fail);
+  const apply = (c: FocusConfig) => {
+    latest.current = c;
+    setCfg(c);
+  };
+  const load = () => api.focusGet().then(apply, fail);
 
   useEffect(() => {
     void load();
@@ -18,13 +25,17 @@ export default function FocusRulesSection({ onError }: { onError: (m: string) =>
   }, []);
 
   async function change(patch: Partial<FocusConfig>) {
-    if (!cfg) return;
+    if (!latest.current) return;
     clear();
+    const next = { ...latest.current, ...patch, offset_min: localOffsetMin() };
+    latest.current = next;
+    inFlight.current += 1;
     try {
-      setCfg(await api.focusSet({ ...cfg, ...patch, offset_min: localOffsetMin() }));
+      const saved = await api.focusSet(next);
+      if (--inFlight.current === 0) apply(saved);
     } catch (e) {
       fail(e);
-      await load();
+      if (--inFlight.current === 0) await load();
     }
   }
 

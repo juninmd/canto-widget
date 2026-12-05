@@ -242,3 +242,18 @@ test("a poll that overlaps a save neither discards the save nor brings the old l
     globalThis.setInterval = realInterval;
   }
 });
+
+test("two toggles before the first save answers both reach the second save", async () => {
+  await mount();
+  const held: Array<() => void> = [];
+  override = (cmd) => (cmd === "health_save" ? new Promise((resolve) => held.push(() => resolve(null))) : undefined);
+  fireEvent.click(screen.getByText("API principal"));
+  await act(async () => {
+    fireEvent.click(screen.getByLabelText("avisar se cair"));
+    fireEvent.click(screen.getByLabelText("avisar se ficar lento"));
+  });
+  const saves = calls.filter((c) => c.cmd === "health_save").map((c) => c.args?.endpoint as HealthEndpoint);
+  expect(saves.length).toBe(2);
+  expect(saves[1]).toMatchObject({ alert_down: false, alert_slow: false });
+  await act(async () => held.forEach((release) => release()));
+});

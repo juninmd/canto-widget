@@ -43,7 +43,9 @@ export function inLabel(min: number): string {
 /** The name keeps the pill from growing without bound: past this many characters it is cut with an ellipsis. */
 export function shortTitle(title: string, max = 22): string {
   const text = title.trim();
-  return text.length > max ? `${text.slice(0, max - 1).trimEnd()}…` : text;
+  // Counted by code point so a cut never splits a surrogate pair (emoji).
+  const chars = Array.from(text);
+  return chars.length > max ? `${chars.slice(0, max - 1).join("").trimEnd()}…` : text;
 }
 
 export function clock(now: Date): string {

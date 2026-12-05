@@ -14,6 +14,8 @@ mock.module("@tauri-apps/api/event", () => ({
   },
 }));
 let stored: Record<string, unknown> = { enabled: false, edge: "top", items: ["cpu", "event"] };
+// When set, strip_config_set replies only once the test releases it.
+let held: (() => void)[] | undefined;
 
 mock.module("@tauri-apps/api/core", () => ({
   invoke: (cmd: string, args?: { config?: Record<string, unknown> }) => {
@@ -22,6 +24,8 @@ mock.module("@tauri-apps/api/core", () => ({
     if (cmd === "strip_config_set") {
       saved.push(args?.config);
       stored = args!.config!;
+      const reply = stored;
+      if (held) return new Promise((release) => held!.push(() => release(reply)));
       return Promise.resolve(stored);
     }
     return Promise.resolve(null);
@@ -32,6 +36,7 @@ const { default: StripSection } = await import("./StripSection");
 
 beforeEach(() => {
   saved.length = 0;
+  held = undefined;
   stored = { enabled: false, edge: "top", items: ["cpu", "event"] };
 });
 afterEach(cleanup);
@@ -115,6 +120,21 @@ test("a preset swaps the items and the look but keeps where the pill sits", asyn
   await act(async () => {});
   await act(async () => fireEvent.click(screen.getByRole("button", { name: "Minimalista" })));
   expect(saved.at(-1)).toMatchObject({ edge: "bottom", align: "end", items: ["clock", "event"], surface: "glass" });
+});
+
+test("two switches flipped before the first save replies both reach the next save", async () => {
+  stored = { enabled: true, edge: "top", items: ["cpu"] };
+  held = [];
+  render(<StripSection onError={() => {}} />);
+  await act(async () => {});
+  await act(async () => fireEvent.click(screen.getByLabelText("Relógio")));
+  await act(async () => fireEvent.click(screen.getByLabelText("Bateria")));
+  // The second edit went out before the first reply came back, so it must carry both.
+  expect(saved).toHaveLength(2);
+  expect((saved.at(-1) as { items: string[] }).items.sort()).toEqual(["battery", "clock", "cpu"]);
+  await act(async () => held!.forEach((release) => release()));
+  await act(async () => {});
+  expect((saved.at(-1) as { items: string[] }).items.sort()).toEqual(["battery", "clock", "cpu"]);
 });
 
 test("the switch follows a config saved elsewhere, like Ocultar on the pill", async () => {

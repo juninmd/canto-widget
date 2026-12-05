@@ -6,6 +6,13 @@ export function useRunning(): Running | null {
   return useSyncExternalStore(focusStore.subscribe, focusStore.get);
 }
 
+// Only the id: a minute's flush replaces the run object but keeps the id, so the subscriber skips that render.
+const runningId = () => focusStore.get()?.id ?? null;
+
+export function useRunningId(): string | null {
+  return useSyncExternalStore(focusStore.subscribe, runningId);
+}
+
 /** Past the boundary, so a late-but-on-time timer never reads the second before it. */
 const SLACK_MS = 15;
 

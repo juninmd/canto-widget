@@ -383,6 +383,21 @@ test("ofertas pages through the wishlist without rescanning what is already list
   expect(screen.queryByRole("button", { name: "ver mais jogos" })).toBeNull();
 });
 
+test("a ver mais answered after a refresh does not move the ofertas page counter", async () => {
+  deals = { ...deals, has_more: true };
+  const slow = gate();
+  hold = (cmd, args) => (cmd === "steam_deals" && args.page === 1 ? slow.promise : null);
+  await showDeals();
+  await click(screen.getByRole("button", { name: "ver mais jogos" }));
+  // The refresh lands while page 1 is still in flight, then the stale page arrives.
+  hold = null;
+  await click(screen.getByRole("button", { name: "atualizar" }));
+  await act(async () => slow.open());
+  await act(async () => {});
+  await click(screen.getByRole("button", { name: "ver mais jogos" }));
+  expect(calls.filter((c) => c.cmd === "steam_deals").at(-1)?.args).toEqual({ page: 1, force: false });
+});
+
 test("a row Steam has no title for falls back to the appid instead of inventing a name", async () => {
   deals = { ...deals, items: [game(900999, "", "R$ 9,99")] };
   await showDeals();

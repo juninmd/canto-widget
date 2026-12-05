@@ -3,6 +3,8 @@
 pub mod os;
 pub mod watch;
 
+use std::collections::HashMap;
+
 use serde::{Deserialize, Serialize};
 
 pub const ACTIVITY_AAD: &[u8] = b"canto.activity.v1";
@@ -158,10 +160,14 @@ pub fn summarize(log: &Log, from: i64, to: i64) -> Summary {
         .collect();
     spans.sort_by_key(|s| s.start);
     let mut totals: Vec<AppTotal> = Vec::new();
+    let mut app_slot: HashMap<&str, usize> = HashMap::new();
     for s in &spans {
-        match totals.iter_mut().find(|t| t.app == s.app) {
-            Some(t) => t.secs += s.end - s.start,
-            None => totals.push(AppTotal { app: s.app.clone(), secs: s.end - s.start }),
+        match app_slot.get(s.app.as_str()) {
+            Some(&slot) => totals[slot].secs += s.end - s.start,
+            None => {
+                app_slot.insert(&s.app, totals.len());
+                totals.push(AppTotal { app: s.app.clone(), secs: s.end - s.start });
+            }
         }
     }
     totals.sort_by(|a, b| b.secs.cmp(&a.secs).then_with(|| a.app.cmp(&b.app)));
@@ -177,11 +183,15 @@ pub fn summarize(log: &Log, from: i64, to: i64) -> Summary {
         .collect();
     let idle_secs = idle.iter().map(|a| a.end - a.start).sum();
     let mut focus: Vec<FocusTotal> = Vec::new();
+    let mut task_slot: HashMap<&str, usize> = HashMap::new();
     for f in log.focus.iter().filter(|f| f.end > from && f.start < to) {
         let secs = f.end.min(to) - f.start.max(from);
-        match focus.iter_mut().find(|t| t.task == f.task) {
-            Some(t) => t.secs += secs,
-            None => focus.push(FocusTotal { task: f.task.clone(), title: None, secs }),
+        match task_slot.get(f.task.as_str()) {
+            Some(&slot) => focus[slot].secs += secs,
+            None => {
+                task_slot.insert(&f.task, focus.len());
+                focus.push(FocusTotal { task: f.task.clone(), title: None, secs });
+            }
         }
     }
     focus.sort_by(|a, b| b.secs.cmp(&a.secs).then_with(|| a.task.cmp(&b.task)));

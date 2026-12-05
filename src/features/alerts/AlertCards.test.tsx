@@ -61,6 +61,12 @@ test("a later green CI strikes the red one out of the timeline", async () => {
   expect(document.querySelector('[data-timeline] li[data-settled]')?.textContent).toContain("CI falhou");
 });
 
+test("a CI failure that arrives after a green CI is not struck out by it", async () => {
+  await show([pr("1", 5, "ci-pass"), pr("2", 5, "ci")]);
+  expect(document.querySelectorAll("[data-timeline] li[data-settled]").length).toBe(0);
+  expect(document.querySelector("[data-timeline] li")?.textContent).toContain("CI falhou");
+});
+
 test("tabs are grouped by origin and a chip folds its group; GitHub never shares a group with the calendar", async () => {
   await show([pr("1", 5, "ci"), pr("2", 6, "assigned"), meeting]);
   const github = document.querySelector('[data-group="github"]')!;

@@ -14,7 +14,7 @@ export default function ForgeQueue({ items, renderItem, onPeek }: Props) {
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
       if (e.ctrlKey || e.metaKey || e.altKey || /INPUT|TEXTAREA|SELECT/.test((e.target as HTMLElement).tagName)) return;
-      if (e.key === "j") setAt(Math.min(last, index + 1));
+      if (e.key === "j") setAt(Math.max(0, Math.min(last, index + 1)));
       else if (e.key === "k") setAt(Math.max(0, index - 1));
     }
     document.addEventListener("keydown", onKey);

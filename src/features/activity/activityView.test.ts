@@ -6,7 +6,7 @@ import type { Day } from "./activityView";
 import type { Category } from "./activity";
 
 test("the peak hour is the hour with the most active time, and absent without records", () => {
-  const day = 1_000_000;
+  const day = new Date(2026, 0, 12).getTime() / 1000; // a local midnight, as the caller passes
   const at = (h: number) => day + h * 3600;
   const spans = [
     { app: "a", start: at(9), end: at(9.25) },
