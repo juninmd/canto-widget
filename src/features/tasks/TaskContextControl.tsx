@@ -8,7 +8,7 @@ type Kind = TaskContext["kind"] | "";
 const keyOf = (c: TaskContext | null | undefined) => (c ? `${c.kind}:${c.name}` : "");
 
 /** "Remind me when I open Slack / join the office Wi-Fi": a place instead of a time. Saves on change, like its siblings. */
-export default function TaskContextControl({ task, onChange }: { task: Task; onChange: (c: TaskContext | null) => void }) {
+export default function TaskContextControl({ task, onChange }: { task: Task; onChange: (c: TaskContext | null) => Promise<boolean> }) {
   const [kind, setKind] = useState<Kind>(task.context?.kind ?? "");
   const [name, setName] = useState(task.context?.name ?? "");
 
@@ -18,12 +18,13 @@ export default function TaskContextControl({ task, onChange }: { task: Task; onC
     sent.current = keyOf(task.context);
   }, [task.context?.kind, task.context?.name]);
 
-  const save = (k: Kind, n: string) => {
+  const save = async (k: Kind, n: string) => {
     const clean = n.trim();
     const next = k && clean ? { kind: k, name: clean } : null;
     if (keyOf(next) === sent.current) return;
     sent.current = keyOf(next);
-    onChange(next);
+    // A failed save leaves the last saved context as the baseline, so Enter or blur can send it again.
+    if (!(await onChange(next))) sent.current = keyOf(task.context);
   };
 
   return (
@@ -35,7 +36,7 @@ export default function TaskContextControl({ task, onChange }: { task: Task; onC
           const next = e.target.value as Kind;
           setKind(next);
           if (!next) setName("");
-          save(next, name);
+          void save(next, name);
         }}
         className="canto-field !rounded-md px-1 py-0.5"
       >
@@ -54,8 +55,8 @@ export default function TaskContextControl({ task, onChange }: { task: Task; onC
           value={name}
           placeholder={kind === "app" ? "Slack" : "Wi-Fi"}
           onChange={(e) => setName(e.target.value)}
-          onBlur={() => save(kind, name)}
-          onKeyDown={(e) => e.key === "Enter" && save(kind, name)}
+          onBlur={() => void save(kind, name)}
+          onKeyDown={(e) => e.key === "Enter" && void save(kind, name)}
           className="w-24 canto-field !rounded-md px-1 py-0.5"
         />
       )}

@@ -36,7 +36,7 @@ export default function TaskDetails({
   onLinkPr: (url: string | null) => void;
   onPriority: (priority: Priority | null) => void;
   onEstimate: (minutes: number | null) => void;
-  onContext: (context: TaskContext | null) => void;
+  onContext: (context: TaskContext | null) => Promise<boolean>;
   onClose: () => void;
 }) {
   const [prUrl, setPrUrl] = useState(task.pr_url ?? "");

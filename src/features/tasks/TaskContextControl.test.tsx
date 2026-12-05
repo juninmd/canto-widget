@@ -1,5 +1,5 @@
 import { afterEach, expect, test } from "bun:test";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import type { Task, TaskContext } from "../../lib/api";
 import TaskContextControl from "./TaskContextControl";
 import { TaskMeta } from "./TaskDetails";
@@ -19,7 +19,15 @@ const task = (context?: TaskContext): Task => ({
 
 function mount(context?: TaskContext) {
   const saved: (TaskContext | null)[] = [];
-  render(<TaskContextControl task={task(context)} onChange={(c) => saved.push(c)} />);
+  render(
+    <TaskContextControl
+      task={task(context)}
+      onChange={async (c) => {
+        saved.push(c);
+        return true;
+      }}
+    />,
+  );
   return saved;
 }
 
@@ -48,6 +56,27 @@ test("Enter saves a Wi-Fi network", () => {
   fireEvent.change(name(), { target: { value: "Escritorio" } });
   fireEvent.keyDown(name(), { key: "Enter" });
   expect(saved).toEqual([{ kind: "wifi", name: "Escritorio" }]);
+});
+
+test("a save that failed is retried by the blur after Enter", async () => {
+  const sent: (TaskContext | null)[] = [];
+  render(
+    <TaskContextControl
+      task={task()}
+      onChange={async (c) => {
+        sent.push(c);
+        return false;
+      }}
+    />,
+  );
+  fireEvent.change(kind(), { target: { value: "app" } });
+  fireEvent.change(name(), { target: { value: "Slack" } });
+  await act(async () => fireEvent.keyDown(name(), { key: "Enter" }));
+  await act(async () => fireEvent.blur(name()));
+  expect(sent).toEqual([
+    { kind: "app", name: "Slack" },
+    { kind: "app", name: "Slack" },
+  ]);
 });
 
 test("an unchanged name is not saved again", () => {

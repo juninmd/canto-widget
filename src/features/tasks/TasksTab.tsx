@@ -88,14 +88,16 @@ export default function TasksTab({ today, version, agenda = [], onError }: Props
     loadedFor,
   );
 
-  async function run(fn: () => Promise<unknown>) {
+  async function run(fn: () => Promise<unknown>): Promise<boolean> {
     try {
       await fn();
       await reload();
+      return true;
     } catch (e) {
       onError(errText(e));
       // Optimistic edits (a reorder) are not rolled back locally; the day as stored is the truth.
       await reload();
+      return false;
     }
   }
 
@@ -196,7 +198,7 @@ export default function TasksTab({ today, version, agenda = [], onError }: Props
         focusStore.setEstimate(task.id, minutes);
         void run(() => api.taskSetEstimate(task.id, minutes));
       }}
-      onContext={(context) => void run(() => api.taskSetContext(task.id, context))}
+      onContext={(context) => run(() => api.taskSetContext(task.id, context))}
       onSubtasksChange={reload}
       onError={onError}
     />
