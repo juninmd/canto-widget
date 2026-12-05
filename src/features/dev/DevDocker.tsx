@@ -1,6 +1,7 @@
 import { Fragment, useMemo, useState } from "react";
 import { api, errText } from "../../lib/api";
 import { useToast } from "../../lib/toast";
+import { useLatestRequest } from "../../lib/useLatestRequest";
 import { t } from "../../i18n";
 import { bytes } from "../system/system";
 import ConfirmButton from "../../components/ConfirmButton";
@@ -47,6 +48,8 @@ export default function DevDocker({ state, reload }: { state: DockerState; reloa
   const [lines, setLines] = useState<string[]>([]);
   const [level, setLevel] = useState<"all" | "error" | "warn">("all");
   const notify = useToast();
+  // Logs requests can overlap across containers; only the latest selection may write its lines.
+  const { bump, isLatest } = useLatestRequest();
 
   async function act(kind: string, target: string, done?: string) {
     try {
@@ -59,13 +62,15 @@ export default function DevDocker({ state, reload }: { state: DockerState; reloa
   }
 
   async function showLogs(name: string) {
+    const id = bump();
     if (logFor === name) return setLogFor("");
     setLogFor(name);
     setLines([]);
     try {
-      setLines(await api.devDockerLogs(name));
+      const next = await api.devDockerLogs(name);
+      if (isLatest(id)) setLines(next);
     } catch (e) {
-      notify({ message: errText(e), type: "erro" });
+      if (isLatest(id)) notify({ message: errText(e), type: "erro" });
     }
   }
 
