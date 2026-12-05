@@ -25,17 +25,31 @@ export default function StripWindow() {
   const open = (hover && cfg?.hover !== false) || pinned;
   const pollMs = Math.max(1, Math.min(30, cfg?.refresh ?? 2)) * 1000;
 
+  // The config changes only by a save, which the app announces to every window; the first read covers startup.
+  useEffect(() => {
+    let alive = true;
+    let heard = false;
+    void api.stripConfigGet().then(
+      (c) => alive && !heard && setCfg(c),
+      () => {},
+    );
+    const off = listen<StripConfig>("strip-config", (e) => {
+      heard = true;
+      if (e.payload) setCfg(e.payload);
+    });
+    return () => {
+      alive = false;
+      void off.then((fn) => fn(), () => {});
+    };
+  }, []);
+
   // Hidden (option off, full-screen app in front) means no polling: nobody is looking.
   useEffect(() => {
     if (!shown) return;
     let alive = true;
     const load = () =>
-      void Promise.all([api.stripConfigGet(), api.stripSnapshot()]).then(
-        ([c, s]) => {
-          if (!alive) return;
-          setCfg(c);
-          setSnap(s);
-        },
+      void api.stripSnapshot().then(
+        (s) => alive && setSnap(s),
         () => {},
       );
     load();

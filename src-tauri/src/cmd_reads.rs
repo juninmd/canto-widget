@@ -1,7 +1,6 @@
 //! Leituras tab commands: the feeds saved next to the vault, the merged list with a 15 min floor, and the
 //! thumbnails/favicons as `data:` URLs — the webview has no permission to reach a remote origin.
 use crate::resilient::LockExt;
-use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 use std::sync::Mutex;
 
@@ -12,12 +11,15 @@ use crate::blocking::run;
 use crate::error::{AppError, Result};
 use crate::model::now_ms;
 use crate::reads::{self, Article, MAX_FEEDS, MAX_ITEMS, MAX_READ};
+use crate::vault::AppState;
 
 const FILE: &str = "leituras.json";
 /// The list is served from RAM for this long; "atualizar" bypasses it.
 const TTL_MS: i64 = 15 * 60_000;
 /// What the whole web uses; a missing one leaves the initials avatar in the UI.
 const FAVICON: &str = "/favicon.ico";
+/// Thumbnails and favicons held in RAM; a refresh of the list on screen never evicts it.
+const MAX_MEDIA: usize = 120;
 
 #[derive(Default, Serialize, Deserialize)]
 struct Saved {
@@ -58,8 +60,6 @@ pub struct ReadsState {
     /// The last list, so a thumbnail request carries an id and nothing else.
     items: Mutex<Vec<Article>>,
     cached: Mutex<Option<Cached>>,
-    thumbs: Mutex<HashMap<String, Option<String>>>,
-    icons: Mutex<HashMap<String, Option<String>>>,
 }
 
 impl ReadsState {
@@ -217,13 +217,14 @@ pub fn reads_mark(app: AppHandle, id: String, read: bool) -> Result<ReadsView> {
 #[tauri::command]
 pub async fn reads_thumb(app: AppHandle, id: String) -> Option<String> {
     run(move || {
-        let state = app.state::<ReadsState>();
-        if let Some(hit) = state.thumbs.lock_safe().get(&id) {
-            return Ok::<_, AppError>(hit.clone());
+        let app_state = app.state::<AppState>();
+        if let Some((_, hit)) = app_state.reads_thumbs.get(&id) {
+            return Ok::<_, AppError>(hit);
         }
+        let state = app.state::<ReadsState>();
         let url = state.items.lock_safe().iter().find(|article| article.id == id).and_then(|a| a.image.clone());
         let data = url.and_then(|url| crate::account::download_image(&url));
-        state.thumbs.lock_safe().insert(id, data.clone());
+        app_state.reads_thumbs.put(id, data.clone(), now_ms(), MAX_MEDIA);
         Ok(data)
     })
     .await
@@ -235,14 +236,14 @@ pub async fn reads_thumb(app: AppHandle, id: String) -> Option<String> {
 #[tauri::command]
 pub async fn reads_favicon(app: AppHandle, host: String) -> Option<String> {
     run(move || {
-        let state = app.state::<ReadsState>();
-        if let Some(hit) = state.icons.lock_safe().get(&host) {
-            return Ok::<_, AppError>(hit.clone());
+        let app_state = app.state::<AppState>();
+        if let Some((_, hit)) = app_state.reads_icons.get(&host) {
+            return Ok::<_, AppError>(hit);
         }
         let data = reads::is_public_host(&host)
             .then(|| format!("https://{host}{FAVICON}"))
             .and_then(|url| crate::account::download_image(&url));
-        state.icons.lock_safe().insert(host, data.clone());
+        app_state.reads_icons.put(host, data.clone(), now_ms(), MAX_MEDIA);
         Ok(data)
     })
     .await

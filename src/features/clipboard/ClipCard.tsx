@@ -4,7 +4,7 @@ import { timeAgo } from "../../lib/time";
 import { LOCALE, t } from "../../i18n";
 import ClipTransforms from "./ClipTransforms";
 import ClipKindTile from "./ClipKindTile";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { CrossIcon, MoreIcon, PinIcon } from "../../components/Icons";
 
 type Props = {
@@ -22,12 +22,13 @@ const SHOW_SIZE_FROM = 280;
 const CODE_LINES = 4;
 
 export default function ClipCard({ item: i, copied, className, privacy, onCopy, onCopyAs, onPin, onDelete }: Props) {
-  const kind = clipKind(i.preview);
-  const codeLines = i.preview.replace(/\s+$/, "").split("\n");
+  // Parent re-renders on every copy and poll; the card's text is what these derive from, so only a change recomputes them.
+  const kind = useMemo(() => clipKind(i.preview), [i.preview]);
+  const codeLines = useMemo(() => i.preview.replace(/\s+$/, "").split("\n"), [i.preview]);
+  const modes = useMemo(() => (i.truncated ? [] : clipTransforms(kind, i.preview)), [i.truncated, kind, i.preview]);
   const copyTitle = i.truncated ? t("clipboard.copyTruncatedTitle", { size: sizeLabel(i.kept) }) : t("clipboard.copyAgainTitle");
   const actionBtn = "canto-hit grid size-7 place-items-center rounded-md text-muted hover:bg-hover hover:text-fg active:bg-active";
   const [asOpen, setAsOpen] = useState(false);
-  const modes = i.truncated ? [] : clipTransforms(kind, i.preview);
   const mask = privacy ? "blur-sm select-none" : "";
 
   return (

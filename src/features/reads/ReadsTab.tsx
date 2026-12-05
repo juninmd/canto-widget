@@ -83,17 +83,22 @@ export default function ReadsTab({ onError }: { onError: (message: string) => vo
 
   // A double click must not mark and unmark the same card: the second click waits for the first answer.
   const marking = useRef(new Set<string>());
-  async function mark(article: ReadArticle) {
-    if (marking.current.has(article.id)) return;
-    marking.current.add(article.id);
-    try {
-      setView(await api.readsMark(article.id, article.unread));
-    } catch (e) {
-      onError(errText(e));
-    } finally {
-      marking.current.delete(article.id);
-    }
-  }
+  const mark = useCallback(
+    async (article: ReadArticle) => {
+      if (marking.current.has(article.id)) return;
+      marking.current.add(article.id);
+      try {
+        setView(await api.readsMark(article.id, article.unread));
+      } catch (e) {
+        onError(errText(e));
+      } finally {
+        marking.current.delete(article.id);
+      }
+    },
+    [onError],
+  );
+  // DataTable sorts with useMemo keyed on `columns`: a new array each render would re-sort every row.
+  const tableColumns = useMemo(() => columns(mark, onError), [mark, onError]);
 
   const items = view?.items;
   const sources = useMemo(() => [...new Set((items ?? []).map((a) => a.source).filter(Boolean))], [items]);
@@ -170,7 +175,7 @@ export default function ReadsTab({ onError }: { onError: (message: string) => vo
         <p className="text-xs text-faint">{t("browse.noResults")}</p>
       ) : layout === "table" ? (
         <div className="min-h-0 flex-1 overflow-y-auto">
-          <DataTable label={t("reads.tab")} columns={columns(mark, onError)} rows={visible} rowKey={(a) => a.id} />
+          <DataTable label={t("reads.tab")} columns={tableColumns} rows={visible} rowKey={(a) => a.id} />
         </div>
       ) : (
         <ul className="flex min-h-0 flex-1 flex-col gap-1.5 overflow-y-auto pr-1">

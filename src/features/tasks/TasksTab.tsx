@@ -6,7 +6,7 @@ import GoogleTasksSection from "../google/GoogleTasksSection";
 import TaskRow from "./TaskRow";
 import TaskNow from "./TaskNow";
 import { pickNow } from "./nowTask";
-import { useRunning } from "./useFocus";
+import { useRunningId } from "./useFocus";
 import TaskListHeader from "./TaskListHeader";
 import { useUndo } from "../../lib/useUndo";
 import { useLatestRequest } from "../../lib/useLatestRequest";
@@ -109,7 +109,7 @@ export default function TasksTab({ today, version, agenda = [], onError }: Props
     await run(() => api.taskRename(target.id, target.title));
   }
 
-  const runningId = useRunning()?.id ?? null;
+  const runningId = useRunningId();
   const now = pickNow(tasks, runningId);
   const doneIds = tasks.filter((task) => task.done).map((task) => task.id);
   const done = doneIds.length;
