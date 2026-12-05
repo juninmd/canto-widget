@@ -14,6 +14,11 @@ test("degrees are whole numbers in the user's locale", () => {
   expect(degrees(21.5)).toBe("22");
 });
 
+test("a tiny negative temperature rounds to 0 without a minus sign", () => {
+  expect(degrees(-0.3)).toBe("0");
+  expect(degrees(-0.6)).toBe("-1");
+});
+
 test("the API's local timestamp becomes a clock time", () => {
   expect(clock("2026-10-17T16:00")).toBe("16:00");
   expect(clock("qualquer coisa")).toBe("qualquer coisa");
