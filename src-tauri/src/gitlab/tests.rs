@@ -170,3 +170,42 @@ fn an_mr_author_picture_must_come_from_the_instance_not_gravatar() {
     assert_eq!(mk("https://gitlab.acme.io/uploads/a.png"), "https://gitlab.acme.io/uploads/a.png");
     assert_eq!(mk("https://secure.gravatar.com/avatar/1"), "");
 }
+
+/// Two pages of `created_by_me` MRs: page 1 announces a next page through `x-next-page`, page 2 is the last.
+fn serve_two_mr_pages() -> String {
+    let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+    let base = format!("http://{}", listener.local_addr().unwrap());
+    let own = base.clone();
+    let mr = move |iid: u64| {
+        serde_json::json!({
+            "iid": iid, "title": "t", "web_url": format!("{own}/g/p/-/merge_requests/{iid}"),
+            "created_at": "2026-09-01T00:00:00.000Z", "updated_at": "2026-09-02T00:00:00.000Z",
+            "references": { "full": format!("g/p!{iid}") }, "author": { "username": "ana" }
+        })
+    };
+    let reply = |headers: &str, body: String| {
+        format!(
+            "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\n{headers}Content-Length: {}\r\n\r\n{body}",
+            body.len()
+        )
+    };
+    let first = reply("X-Next-Page: 2\r\n", serde_json::json!([mr(1)]).to_string());
+    let second = reply("X-Next-Page: \r\n", serde_json::json!([mr(31)]).to_string());
+    std::thread::spawn(move || {
+        for _ in 0..2 {
+            let (mut s, _) = listener.accept().unwrap();
+            let mut buf = [0u8; 4096];
+            let n = s.read(&mut buf).unwrap();
+            let asked = String::from_utf8_lossy(&buf[..n]);
+            let body = if asked.contains("page=2") { &second } else { &first };
+            s.write_all(body.as_bytes()).unwrap();
+        }
+    });
+    base
+}
+
+#[test]
+fn my_mrs_follows_the_next_page_so_an_mr_past_the_first_page_is_not_lost() {
+    let mrs = work::my_mrs(&account(serve_two_mr_pages())).unwrap();
+    assert_eq!(mrs.iter().map(|(i, _)| i.number).collect::<Vec<_>>(), [1, 31]);
+}
