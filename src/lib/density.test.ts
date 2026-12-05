@@ -36,3 +36,21 @@ test("still applies the density when storage refuses the write", () => {
   }
   expect(document.documentElement.dataset.density).toBe("compacta");
 });
+
+test("falls back to the default when storage refuses the read", () => {
+  const real = Object.getOwnPropertyDescriptor(globalThis, "localStorage")!;
+  Object.defineProperty(globalThis, "localStorage", {
+    configurable: true,
+    value: {
+      setItem: () => {},
+      getItem: () => {
+        throw new Error("blocked");
+      },
+    },
+  });
+  try {
+    expect(loadDensity()).toBe("padrao");
+  } finally {
+    Object.defineProperty(globalThis, "localStorage", real);
+  }
+});
