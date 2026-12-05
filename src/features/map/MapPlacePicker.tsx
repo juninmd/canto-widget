@@ -1,4 +1,4 @@
-import { useState, type CSSProperties } from "react";
+import { useRef, useState, type CSSProperties } from "react";
 import { api, errText, type TrafficSpot } from "../../lib/api";
 import { t } from "../../i18n";
 
@@ -18,19 +18,25 @@ export default function MapPlacePicker({ label, onPick, disabled = false, shortc
   const [found, setFound] = useState<TrafficSpot[] | null>(null);
   const [working, setWorking] = useState(false);
   const [error, setError] = useState("");
+  // Only the latest search may write state; an older answer arriving last would overwrite it.
+  const seq = useRef(0);
 
   async function search() {
     const q = query.trim();
     if (!q) return;
+    const mine = ++seq.current;
     setWorking(true);
     try {
-      setFound(await api.trafficSearch(q));
+      const result = await api.trafficSearch(q);
+      if (mine !== seq.current) return;
+      setFound(result);
       setError("");
     } catch (e) {
+      if (mine !== seq.current) return;
       setError(errText(e));
       setFound(null);
     } finally {
-      setWorking(false);
+      if (mine === seq.current) setWorking(false);
     }
   }
 
