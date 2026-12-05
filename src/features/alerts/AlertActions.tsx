@@ -93,11 +93,6 @@ const AlertActions = forwardRef<HTMLButtonElement, Props>(function AlertActions(
             <CheckIcon />
             {t("alert.completeTask")}
           </button>
-          {failed && (
-            <span role="alert" title={failed} className="min-w-0 truncate text-[11px] text-danger">
-              {failed}
-            </span>
-          )}
         </>
       )}
       {(kind === "pr" || kind === "mention") && event.link && (
