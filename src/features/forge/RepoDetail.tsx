@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { api, errText, type Readme, type RepoInfo } from "../../lib/api";
 import type { Forge } from "./forge";
 import { cleanReadme } from "./repos";
@@ -40,28 +40,34 @@ export default function RepoDetail({ forge, repo, icon, pinned, onPin, onClose }
   const [shown, setShown] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  // The repository on screen now: a request answered after the selection moved on must not land here.
+  const current = useRef("");
 
   // Another repository starts closed, with whatever README of its was already read.
   useEffect(() => {
-    setReadme(READMES.get(key(forge, repo)) ?? null);
+    current.current = key(forge, repo);
+    setReadme(READMES.get(current.current) ?? null);
     setShown(false);
+    setLoading(false);
     setError("");
   }, [forge, repo]);
 
   async function toggle() {
     if (shown) return setShown(false);
     setShown(true);
-    if (readme) return;
+    const want = key(forge, repo);
+    const cached = READMES.get(want);
+    if (cached) return setReadme(cached);
     setLoading(true);
     setError("");
     try {
       const got = await (forge === "github" ? api.githubReadme(repo.full_name) : api.gitlabReadme(repo.id, repo.default_branch));
-      READMES.set(key(forge, repo), got);
-      setReadme(got);
+      READMES.set(want, got);
+      if (current.current === want) setReadme(got);
     } catch (e) {
-      setError(errText(e));
+      if (current.current === want) setError(errText(e));
     } finally {
-      setLoading(false);
+      if (current.current === want) setLoading(false);
     }
   }
 
