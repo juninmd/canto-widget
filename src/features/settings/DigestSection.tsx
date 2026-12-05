@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { api, type MorningDigest } from "../../lib/api";
 import { useSectionError } from "./useSectionError";
 import { t } from "../../i18n";
@@ -9,9 +9,15 @@ const HOURS = [6, 7, 8, 9, 10, 11, 12];
 /** The morning summary: a switch, the hour it starts at and whether weekends are skipped. */
 export default function DigestSection({ onError }: { onError: (m: string) => void }) {
   const [cfg, setCfg] = useState<MorningDigest | null>(null);
+  // Updated before each save, so a change made while a save is in flight builds on it.
+  const latest = useRef<MorningDigest | null>(null);
   const { error, fail, clear } = useSectionError(onError);
 
-  const load = () => api.morningDigestGet().then(setCfg, fail);
+  const show = (next: MorningDigest) => {
+    latest.current = next;
+    setCfg(next);
+  };
+  const load = () => api.morningDigestGet().then(show, fail);
 
   useEffect(() => {
     void load();
@@ -19,10 +25,11 @@ export default function DigestSection({ onError }: { onError: (m: string) => voi
   }, []);
 
   async function change(patch: Partial<MorningDigest>) {
-    if (!cfg) return;
+    if (!latest.current) return;
+    latest.current = { ...latest.current, ...patch };
     clear();
     try {
-      setCfg(await api.morningDigestSet({ ...cfg, ...patch }));
+      show(await api.morningDigestSet(latest.current));
     } catch (e) {
       fail(e);
       await load();
