@@ -36,6 +36,14 @@ fn get<T: for<'de> Deserialize<'de>>(acc: &Account, path: &str) -> Result<T> {
     )
 }
 
+/// Also says whether GitLab has another page (`x-next-page` is empty on the last one).
+fn get_page<T: for<'de> Deserialize<'de>>(acc: &Account, path: &str) -> Result<(T, bool)> {
+    let res =
+        client()?.get(format!("{}/api/v4/{path}", acc.base)).bearer_auth(acc.token.as_str()).send().map_err(network)?;
+    let more = res.headers().get("x-next-page").and_then(|v| v.to_str().ok()).is_some_and(|v| !v.trim().is_empty());
+    Ok((response(res)?, more))
+}
+
 #[derive(Deserialize)]
 struct Named {
     username: String,
@@ -218,10 +226,20 @@ fn entries(base: &str, project: &str, iid: u64, raw: Vec<Discussion>) -> Vec<Con
     all
 }
 
+/// Bounds the walk over a long thread: 10 pages of 100 discussions.
+const MAX_DISCUSSION_PAGES: u32 = 10;
+
 pub fn conversation(acc: &Account, project: &str, iid: u64) -> Result<Vec<ConvEntry>> {
     let id = target(project, iid)?;
-    let raw: Vec<Discussion> =
-        get(acc, &format!("projects/{id}/merge_requests/{iid}/discussions?per_page={PER_PAGE}"))?;
+    let mut raw: Vec<Discussion> = Vec::new();
+    for page in 1..=MAX_DISCUSSION_PAGES {
+        let path = format!("projects/{id}/merge_requests/{iid}/discussions?per_page={PER_PAGE}&page={page}");
+        let (mut batch, more) = get_page::<Vec<Discussion>>(acc, &path)?;
+        raw.append(&mut batch);
+        if !more {
+            break;
+        }
+    }
     Ok(entries(&acc.base, project, iid, raw))
 }
 

@@ -1,6 +1,56 @@
 use super::*;
+use std::io::{Read, Write};
+use std::net::TcpListener;
+use std::sync::mpsc;
 
 const BASE: &str = "https://gitlab.example";
+
+/// Local GitLab stand-in: one reply per request, chosen by its `page=` query, with `x-next-page` set until the last.
+fn serve_discussion_pages(bodies: Vec<String>) -> (String, mpsc::Receiver<u32>) {
+    let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+    let base = format!("http://{}", listener.local_addr().unwrap());
+    let (tx, rx) = mpsc::channel();
+    std::thread::spawn(move || {
+        for _ in 0..bodies.len() {
+            let (mut s, _) = listener.accept().unwrap();
+            let mut buf = [0u8; 4096];
+            let n = s.read(&mut buf).unwrap();
+            let req = String::from_utf8_lossy(&buf[..n]).to_string();
+            let page: u32 = req
+                .split("&page=")
+                .nth(1)
+                .and_then(|r| r.split(|c: char| !c.is_ascii_digit()).next())
+                .and_then(|d| d.parse().ok())
+                .unwrap_or(1);
+            tx.send(page).unwrap();
+            let body = &bodies[page as usize - 1];
+            let next =
+                if (page as usize) < bodies.len() { format!("x-next-page: {}\r\n", page + 1) } else { String::new() };
+            let reply = format!(
+                "HTTP/1.1 200 OK\r\ncontent-type: application/json\r\n{next}content-length: {}\r\nconnection: close\r\n\r\n{body}",
+                body.len()
+            );
+            s.write_all(reply.as_bytes()).unwrap();
+        }
+    });
+    (base, rx)
+}
+
+fn one_thread(id: &str, note: u64) -> String {
+    json!([{ "id": id, "individual_note": false, "notes": [
+        { "id": note, "body": "ok", "created_at": format!("2026-11-01T{:02}:00:00Z", note), "author": { "username": "bia" } } ] }])
+    .to_string()
+}
+
+#[test]
+fn a_long_mr_thread_reads_every_page_not_only_the_first() {
+    let (base, pages) = serve_discussion_pages(vec![one_thread("aaaaaaaa1", 1), one_thread("bbbbbbbb2", 2)]);
+    let acc =
+        Account { base, token: zeroize::Zeroizing::new("glpat-test-token-000000".into()), username: "ana".into() };
+    let got = conversation(&acc, "acme/atlas", 7).unwrap();
+    assert_eq!(got.iter().map(|c| c.id).collect::<Vec<_>>(), [1, 2]);
+    assert_eq!(pages.try_iter().collect::<Vec<_>>(), [1, 2]);
+}
 
 fn discussions(v: serde_json::Value) -> Vec<Discussion> {
     serde_json::from_value(v).unwrap()
