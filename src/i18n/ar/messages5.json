@@ -125,6 +125,7 @@
   "agenda.hero.endsIn": "ينتهي بـ {duration}",
   "agenda.hero.details": "التفاصيل",
   "agenda.hero.doneTitle": "{count} الاجتماعات · {duration}",
+  "agenda.hero.doneTitle.one": "اجتماع واحد · {duration}",
   "agenda.hero.doneBody": "لا شيء آخر على جدول الأعمال اليوم",
   "agenda.hero.progress": "تقدم الاجتماع",
   "agenda.rail.label": "الجدول الزمني اليوم",

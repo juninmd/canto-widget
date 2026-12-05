@@ -125,6 +125,7 @@
   "agenda.hero.endsIn": "завршава се у {duration}",
   "agenda.hero.details": "детаљима",
   "agenda.hero.doneTitle": "{count} састанци · {duration}",
+  "agenda.hero.doneTitle.one": "1 састанак · {duration}",
   "agenda.hero.doneBody": "ништа друго данас на дневном реду",
   "agenda.hero.progress": "напредак састанка",
   "agenda.rail.label": "дневна временска линија",

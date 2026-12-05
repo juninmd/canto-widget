@@ -125,6 +125,7 @@
   "agenda.hero.endsIn": "завършва на {duration}",
   "agenda.hero.details": "подробности",
   "agenda.hero.doneTitle": "{count} срещи · {duration}",
+  "agenda.hero.doneTitle.one": "1 среща · {duration}",
   "agenda.hero.doneBody": "нищо друго не е на дневен ред днес",
   "agenda.hero.progress": "напредък на срещата",
   "agenda.rail.label": "дневна хронология",

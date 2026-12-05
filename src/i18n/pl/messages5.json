@@ -125,6 +125,7 @@
   "agenda.hero.endsIn": "kończy się w {duration}",
   "agenda.hero.details": "szczegóły",
   "agenda.hero.doneTitle": "{count} spotkania · {duration}",
+  "agenda.hero.doneTitle.one": "1 spotkanie · {duration}",
   "agenda.hero.doneBody": "nic więcej nie ma na dzisiaj w porządku obrad",
   "agenda.hero.progress": "postęp spotkania",
   "agenda.rail.label": "harmonogram dnia",

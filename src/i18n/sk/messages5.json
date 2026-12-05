@@ -125,6 +125,7 @@
   "agenda.hero.endsIn": "končí o {duration}",
   "agenda.hero.details": "podrobnosti",
   "agenda.hero.doneTitle": "{count} stretnutia · {duration}",
+  "agenda.hero.doneTitle.one": "1 stretnutie · {duration}",
   "agenda.hero.doneBody": "dnes nič iné na programe",
   "agenda.hero.progress": "priebeh stretnutia",
   "agenda.rail.label": "denná časová os",

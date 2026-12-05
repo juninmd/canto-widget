@@ -125,6 +125,7 @@
   "agenda.hero.endsIn": "endet in {duration}",
   "agenda.hero.details": "Details",
   "agenda.hero.doneTitle": "{count} Treffen · {duration}",
+  "agenda.hero.doneTitle.one": "1 Treffen · {duration}",
   "agenda.hero.doneBody": "Heute steht nichts anderes auf der Tagesordnung",
   "agenda.hero.progress": "Fortschritte treffen",
   "agenda.rail.label": "Tageszeitleiste",

@@ -125,6 +125,7 @@
   "agenda.hero.endsIn": "baigiasi {duration}",
   "agenda.hero.details": "detales",
   "agenda.hero.doneTitle": "{count} susitikimai · {duration}",
+  "agenda.hero.doneTitle.one": "1 susitikimas · {duration}",
   "agenda.hero.doneBody": "nieko daugiau šiandien į darbotvarkę neįeina",
   "agenda.hero.progress": "susitikimo progresas",
   "agenda.rail.label": "dienos laiko juosta",

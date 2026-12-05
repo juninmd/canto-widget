@@ -125,6 +125,7 @@
   "agenda.hero.endsIn": "به {duration} ختم می شود",
   "agenda.hero.details": "جزئیات",
   "agenda.hero.doneTitle": "جلسات {count} · {duration}",
+  "agenda.hero.doneTitle.one": "1 جلسه · {duration}",
   "agenda.hero.doneBody": "هیچ چیز دیگری در دستور کار امروز نیست",
   "agenda.hero.progress": "پیشرفت جلسه",
   "agenda.rail.label": "جدول زمانی روز",

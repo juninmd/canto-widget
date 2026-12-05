@@ -125,6 +125,7 @@
   "agenda.hero.endsIn": "ender på {duration}",
   "agenda.hero.details": "detaljer",
   "agenda.hero.doneTitle": "{count} møder · {duration}",
+  "agenda.hero.doneTitle.one": "1 møde · {duration}",
   "agenda.hero.doneBody": "intet andet på dagsordenen i dag",
   "agenda.hero.progress": "møde fremskridt",
   "agenda.rail.label": "dags tidslinje",

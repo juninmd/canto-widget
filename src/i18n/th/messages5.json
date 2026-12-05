@@ -125,6 +125,7 @@
   "agenda.hero.endsIn": "ลงท้ายด้วย {duration}",
   "agenda.hero.details": "รายละเอียด",
   "agenda.hero.doneTitle": "{count} การประชุม · {duration}",
+  "agenda.hero.doneTitle.one": "1 การประชุม · {duration}",
   "agenda.hero.doneBody": "ไม่มีอะไรอื่นในวาระการประชุมในวันนี้",
   "agenda.hero.progress": "ความคืบหน้าการประชุม",
   "agenda.rail.label": "ไทม์ไลน์ของวัน",

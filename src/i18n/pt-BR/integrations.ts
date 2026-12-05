@@ -81,6 +81,7 @@ export const integrations = {
   "agenda.hero.endsIn": "termina em {duration}",
   "agenda.hero.details": "detalhes",
   "agenda.hero.doneTitle": "{count} reuniões · {duration}",
+  "agenda.hero.doneTitle.one": "1 reunião · {duration}",
   "agenda.hero.doneBody": "nada mais na agenda hoje",
   "agenda.hero.progress": "andamento da reunião",
   "agenda.rail.label": "linha do dia",

@@ -125,6 +125,7 @@
   "agenda.hero.endsIn": "se termină în {duration}",
   "agenda.hero.details": "detalii",
   "agenda.hero.doneTitle": "{count} întâlniri · {duration}",
+  "agenda.hero.doneTitle.one": "1 întâlnire · {duration}",
   "agenda.hero.doneBody": "nimic altceva pe ordinea de zi azi",
   "agenda.hero.progress": "progresul întâlnirii",
   "agenda.rail.label": "cronologia zilei",

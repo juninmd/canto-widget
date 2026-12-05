@@ -125,6 +125,7 @@
   "agenda.hero.endsIn": "termina tra {duration}",
   "agenda.hero.details": "dettagli",
   "agenda.hero.doneTitle": "{count} incontri · {duration}",
+  "agenda.hero.doneTitle.one": "1 incontro · {duration}",
   "agenda.hero.doneBody": "nient'altro all'ordine del giorno oggi",
   "agenda.hero.progress": "progresso della riunione",
   "agenda.rail.label": "cronologia del giorno",

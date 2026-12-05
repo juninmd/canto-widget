@@ -125,6 +125,7 @@
   "agenda.hero.endsIn": "{duration} में समाप्त होता है",
   "agenda.hero.details": "विवरण",
   "agenda.hero.doneTitle": "{count} बैठकें · {duration}",
+  "agenda.hero.doneTitle.one": "1 बैठक · {duration}",
   "agenda.hero.doneBody": "आज के एजेंडे में और कुछ नहीं",
   "agenda.hero.progress": "प्रगति बैठक",
   "agenda.rail.label": "दिन की समयरेखा",

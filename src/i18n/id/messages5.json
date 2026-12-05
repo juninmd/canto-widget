@@ -125,6 +125,7 @@
   "agenda.hero.endsIn": "diakhiri dengan {duration}",
   "agenda.hero.details": "detail",
   "agenda.hero.doneTitle": "{count} pertemuan · {duration}",
+  "agenda.hero.doneTitle.one": "1 pertemuan · {duration}",
   "agenda.hero.doneBody": "tidak ada agenda lain hari ini",
   "agenda.hero.progress": "kemajuan pertemuan",
   "agenda.rail.label": "garis waktu hari",
