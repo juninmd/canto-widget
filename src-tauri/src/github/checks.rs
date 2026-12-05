@@ -225,6 +225,25 @@ struct PullHead {
 struct CheckRuns {
     #[serde(default)]
     check_runs: Vec<CheckRun>,
+    #[serde(default)]
+    total_count: u64,
+}
+
+/// Pages of 100 runs; a commit with more than 500 runs is judged on its first 500.
+const MAX_RUN_PAGES: u32 = 5;
+
+/// Every page of a commit's check runs until `total_count` is reached, the cap, or an empty page.
+fn fetch_runs(mut page: impl FnMut(u32) -> Result<CheckRuns>) -> Result<Vec<CheckRun>> {
+    let mut runs = Vec::new();
+    for n in 1..=MAX_RUN_PAGES {
+        let got = page(n)?;
+        let empty = got.check_runs.is_empty();
+        runs.extend(got.check_runs);
+        if empty || runs.len() as u64 >= got.total_count {
+            break;
+        }
+    }
+    Ok(runs)
 }
 
 #[derive(Deserialize)]
@@ -266,9 +285,10 @@ impl ChecksApi for GithubChecks<'_> {
     }
 
     fn signals(&self, repo: &str, sha: &str) -> Result<Signals> {
-        let runs: CheckRuns = self.get(&format!("{API}/repos/{repo}/commits/{sha}/check-runs?per_page=100"))?;
+        let runs =
+            fetch_runs(|n| self.get(&format!("{API}/repos/{repo}/commits/{sha}/check-runs?per_page=100&page={n}")))?;
         let status: CombinedStatus = self.get(&format!("{API}/repos/{repo}/commits/{sha}/status"))?;
-        Ok(Signals { runs: runs.check_runs, status_state: status.state, status_count: status.total_count })
+        Ok(Signals { runs, status_state: status.state, status_count: status.total_count })
     }
 }
 
