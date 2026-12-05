@@ -10,6 +10,11 @@ test("stats ignore failed readings and report uptime", () => {
   expect(stats([])).toBeNull();
 });
 
+test("the median of an even sample count is the mean of the two middle values", () => {
+  expect(stats([s(100), s(200)])?.median).toBe(150);
+  expect(stats([s(100), s(200), s(300), s(400)])?.median).toBe(250);
+});
+
 test("the chart breaks the line at an outage and marks it", () => {
   const c = chart([s(100), s(120), s(null), s(110)], 500, 372, 150);
   expect(c.line.match(/M/g)?.length).toBe(2);

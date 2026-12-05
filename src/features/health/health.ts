@@ -52,7 +52,9 @@ export type Stats = { median: number; p95: number; peak: number; uptime: number 
 export function stats(samples: HealthSample[]): Stats {
   const ok = samples.flatMap((s) => (s.ms === null ? [] : [s.ms])).sort((a, b) => a - b);
   if (ok.length === 0) return null;
-  return { median: pick(ok, 0.5), p95: pick(ok, 0.95), peak: ok[ok.length - 1], uptime: Math.round((ok.length / samples.length) * 1000) / 10 };
+  const n = ok.length;
+  const median = n % 2 ? ok[(n - 1) / 2] : (ok[n / 2 - 1] + ok[n / 2]) / 2;
+  return { median, p95: pick(ok, 0.95), peak: ok[n - 1], uptime: Math.round((n / samples.length) * 1000) / 10 };
 }
 
 export const lastOf = (samples: HealthSample[]) => samples[samples.length - 1] ?? null;
