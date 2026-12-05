@@ -33,3 +33,9 @@ test("related notes match on the title only, ignoring case, capped at three", ()
   expect(relatedNotes(notes, event).map((n) => n.id)).toEqual(["1", "3", "4"]);
   expect(relatedNotes(notes, { ...event, title: "  " })).toEqual([]);
 });
+
+test("an all-day meeting is titled and labelled with its own day", () => {
+  const { title, body } = meetingNoteDraft({ ...event, all_day: true, start: "2026-09-18" });
+  expect(title).toBe("Planejamento · 18/09");
+  expect(body).toContain("18/09");
+});
