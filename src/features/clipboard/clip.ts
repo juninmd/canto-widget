@@ -52,7 +52,8 @@ export const KIND_LABEL: Record<ClipKind, string> = {
 export function compactCount(n: number): string {
   const fmt = (v: number) => v.toLocaleString(LOCALE, { maximumFractionDigits: 1 });
   if (n < 1_000) return String(n);
-  if (n < 1_000_000) return t("clipboard.countThousands", { n: fmt(n / 1_000) });
+  // 999_950 and up rounds to "1.000 mil" at one decimal, so it moves to the millions unit.
+  if (n < 999_950) return t("clipboard.countThousands", { n: fmt(n / 1_000) });
   return t("clipboard.countMillions", { n: fmt(n / 1_000_000) });
 }
 

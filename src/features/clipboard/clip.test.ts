@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { clipKind, kindCounts, parseMaxPinned, sameClips, sizeLabel } from "./clip";
+import { clipKind, compactCount, kindCounts, parseMaxPinned, sameClips, sizeLabel } from "./clip";
 
 describe("clipKind", () => {
   test("a lone URL is a link, but a sentence containing one is text", () => {
@@ -40,6 +40,11 @@ describe("clipKind", () => {
     expect(clipKind("11987654321")).toBe("phone");
     expect(clipKind("2026-09-18")).toBe("text");
   });
+});
+
+test("compactCount never shows '1.000 mil' when thousands round up to a million", () => {
+  expect(compactCount(999_949)).toBe("999,9 mil");
+  expect(compactCount(999_960)).toBe("1 mi");
 });
 
 test("sizeLabel stays readable from a few characters to millions", () => {
