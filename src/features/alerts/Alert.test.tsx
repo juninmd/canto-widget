@@ -9,11 +9,13 @@ let watched: string[] = [];
 let vaultLocked = false;
 let transcripts: unknown[] = [];
 let notesPage: { total: number; items: unknown[] } = { total: 0, items: [] };
+let taskFail = "";
 
 mock.module("@tauri-apps/api/core", () => ({
   invoke: (cmd: string, a?: Record<string, unknown>) => {
     calls.push(cmd);
     args.push(a ?? {});
+    if (cmd === "task_complete" && taskFail) return Promise.reject(taskFail);
     if (cmd === "status_alerts_get") return Promise.resolve(watched);
     if (cmd === "status_alerts_set") return Promise.resolve((a as { ids: string[] }).ids);
     if (cmd === "notes_search") return vaultLocked ? Promise.reject("cofre trancado") : Promise.resolve(notesPage);
@@ -23,6 +25,8 @@ mock.module("@tauri-apps/api/core", () => ({
     return Promise.resolve(null);
   },
 }));
+
+mock.module("@tauri-apps/api/event", () => ({ emit: () => Promise.resolve(), listen: () => Promise.resolve(() => {}) }));
 
 const { default: Alert } = await import("./Alert");
 
@@ -66,6 +70,7 @@ beforeEach(() => {
   watched = [];
   vaultLocked = false;
   notesPage = { total: 0, items: [] };
+  taskFail = "";
 });
 
 afterEach(cleanup);
@@ -127,6 +132,22 @@ test("a task reminder completes the right task directly from the alert", async (
   expect(args[calls.indexOf("task_complete")]).toEqual({ id: "t9" });
   expect(calls).toContain("alert_close");
   expect(closed).toEqual(["task:t9"]);
+});
+
+test("a task that fails to complete stays on screen with the reason, and is never logged as done", async () => {
+  const { toEvent } = await import("./reminders");
+  const reminder = toEvent({ id: "t9", title: "tomar remédio", done: false, day: "2026-09-14", created_at: 1, updated_at: 1, hora: "08:30" });
+  taskFail = "reconecte o Google em Ajustes";
+  const closed: string[] = [];
+  await show([reminder], { onDismiss: (id) => closed.push(id) });
+  await act(async () => {
+    fireEvent.click(screen.getByRole("button", { name: "concluir tarefa" }));
+  });
+  expect(calls).toContain("task_complete");
+  expect(calls).not.toContain("alert_close");
+  expect(closed).toEqual([]);
+  expect(screen.getByRole("alert").textContent).toContain("reconecte o Google");
+  expect(screen.getByRole("button", { name: "concluir tarefa" })).toBeTruthy();
 });
 
 test("snoozing hands that alert back to Rust for 10 minutes and hides it", async () => {
