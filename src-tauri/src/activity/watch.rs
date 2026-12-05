@@ -165,7 +165,7 @@ pub fn activity_set_enabled(state: State<'_, AppState>, act: State<'_, ActivityS
 }
 
 pub fn valid_window(from_ms: i64, to_ms: i64) -> Result<()> {
-    if from_ms < to_ms && to_ms - from_ms <= MAX_WINDOW_MS {
+    if from_ms < to_ms && to_ms.checked_sub(from_ms).is_some_and(|d| d <= MAX_WINDOW_MS) {
         Ok(())
     } else {
         Err(AppError::Config("período inválido".into()))
