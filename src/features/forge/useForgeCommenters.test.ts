@@ -1,56 +1,66 @@
-import { beforeEach, describe, expect, mock, test } from "bun:test";
+import { afterEach, expect, spyOn, test } from "bun:test";
 import { renderHook, waitFor } from "@testing-library/react";
-import type { ForgeItem, ForgeLists } from "./forgeTypes";
+import { api, type ForgeLists, type PrComment } from "../../lib/api";
+import type { ForgeItem } from "./forgeTypes";
+import { useForgeCommenters } from "./useForgeCommenters";
 
-let calls: { cmd: string; args: unknown }[] = [];
-mock.module("@tauri-apps/api/core", () => ({
-  invoke: (cmd: string, args: unknown) => {
-    calls.push({ cmd, args });
-    return Promise.resolve([]);
-  },
-}));
+let spy: ReturnType<typeof spyOn<typeof api, "githubPrComments">> | undefined;
+afterEach(() => spy?.mockRestore());
 
-const { useForgeCommenters } = await import("./useForgeCommenters");
-
-const pr: ForgeItem = {
-  repo: "acme/widget",
+const pr = {
+  repo: "acme/app",
   number: 7,
-  reference: "acme/widget#7",
-  title: "feat: lembretes",
-  url: "https://example.test/acme/widget/7",
-  created_at: "2026-09-01T00:00:00Z",
-  updated_at: "2026-09-02T00:00:00Z",
+  title: "feat: x",
+  url: "https://github.com/acme/app/pull/7",
   comments: 2,
   is_pr: true,
-  draft: false,
-  author: "me",
-};
+} as ForgeItem;
+const lists = { my_prs: { total: 1, items: [pr] } } as unknown as ForgeLists;
+const comment = {
+  id: 1,
+  author: "alice",
+  author_type: "User",
+  avatar_url: "",
+  body: "nice",
+  created_at: "2026-09-15T10:00:00Z",
+  url: "https://github.com/acme/app/pull/7#issuecomment-1",
+} as PrComment;
 
-const lists = {
-  my_prs: { total: 1, items: [pr] },
-} as unknown as ForgeLists;
+test("a PR whose comments failed to load is fetched again when the commenters view reopens", async () => {
+  spy = spyOn(api, "githubPrComments").mockRejectedValueOnce(new Error("network down")).mockResolvedValue([comment]);
 
-describe("useForgeCommenters", () => {
-  beforeEach(() => {
-    calls = [];
-  });
+  const { result, rerender } = renderHook(({ active }) => useForgeCommenters("github", lists, active), { initialProps: { active: true } });
+  await waitFor(() => expect(result.current.loading).toBe(false));
+  expect(spy.mock.calls.length).toBe(1);
+  expect(result.current.commenters).toEqual([]);
 
-  test("GitLab: count is 0 and no GitHub comments are fetched, even with commented PRs", async () => {
-    const { result } = renderHook(() => useForgeCommenters("gitlab", lists, true));
+  // Items view, then commenters view again: the failed PR must not be treated as cached.
+  rerender({ active: false });
+  rerender({ active: true });
+  await waitFor(() => expect(result.current.commenters.map((c) => c.login)).toEqual(["alice"]));
+  expect(spy.mock.calls.length).toBe(2);
+});
 
-    // Let the effect settle so a stray fetch cannot land after the assertions.
-    await waitFor(() => expect(result.current.loading).toBe(false));
+test("GitLab: count is 0 and no GitHub comments are fetched, even with commented PRs", async () => {
+  const comments = spyOn(api, "githubPrComments").mockResolvedValue([comment]);
+  spy = comments;
 
-    expect(result.current.count).toBe(0);
-    expect(result.current.commenters).toEqual([]);
-    expect(calls.some((c) => c.cmd === "github_pr_comments")).toBe(false);
-  });
+  const { result } = renderHook(() => useForgeCommenters("gitlab", lists, true));
 
-  test("GitHub: count reflects PRs with comments and fetches their comments", async () => {
-    const { result } = renderHook(() => useForgeCommenters("github", lists, true));
+  await waitFor(() => expect(result.current.loading).toBe(false));
 
-    await waitFor(() => expect(calls.some((c) => c.cmd === "github_pr_comments")).toBe(true));
+  expect(result.current.count).toBe(0);
+  expect(result.current.commenters).toEqual([]);
+  expect(comments.mock.calls.length).toBe(0);
+});
 
-    expect(result.current.count).toBe(1);
-  });
+test("GitHub: count reflects PRs with comments and fetches their comments", async () => {
+  const comments = spyOn(api, "githubPrComments").mockResolvedValue([comment]);
+  spy = comments;
+
+  const { result } = renderHook(() => useForgeCommenters("github", lists, true));
+
+  await waitFor(() => expect(comments.mock.calls.length).toBe(1));
+
+  expect(result.current.count).toBe(1);
 });

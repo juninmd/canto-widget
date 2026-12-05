@@ -1,24 +1,26 @@
 //! Mercado tab commands: every quote at once, and one asset over a longer period, cached for 15 min in RAM.
 //! Public data, nothing saved.
 use crate::resilient::LockExt;
-use std::collections::HashMap;
 use std::sync::Mutex;
 
 use serde::Serialize;
 use tauri::{AppHandle, Manager};
 
 use crate::blocking::run;
+use crate::capped::Capped;
 use crate::error::AppError;
 use crate::market;
 use crate::market::{History, Quote};
 use crate::model::now_ms;
+use crate::vault::AppState;
 
 pub const TTL_MS: i64 = 15 * 60_000;
+/// Curves for a handful of symbols and periods; the oldest stamp goes first.
+const MAX_HISTORY: usize = 64;
 
 #[derive(Default)]
 pub struct MarketState {
     cached: Mutex<Option<(i64, Vec<Quote>)>>,
-    history: Mutex<HashMap<(String, String), (i64, History)>>,
 }
 
 #[derive(Serialize)]
@@ -54,27 +56,27 @@ impl MarketState {
             }
         }
     }
+}
 
-    /// A period's curve from RAM while fresh; a failure is only an error when nothing was read before.
-    pub fn history(
-        &self,
-        key: (String, String),
-        now: i64,
-        fetch: impl FnOnce() -> Result<History, String>,
-    ) -> Result<History, String> {
-        let cached = self.history.lock_safe().get(&key).cloned();
-        if let Some((at, history)) = &cached {
-            if now >= *at && now - *at < TTL_MS {
-                return Ok(history.clone());
-            }
+/// A period's curve from RAM while fresh; a failure is only an error when nothing was read before.
+pub fn history_or_fetch(
+    cache: &Capped<(String, String), History>,
+    key: (String, String),
+    now: i64,
+    fetch: impl FnOnce() -> Result<History, String>,
+) -> Result<History, String> {
+    let cached = cache.get(&key);
+    if let Some((at, history)) = &cached {
+        if now >= *at && now - *at < TTL_MS {
+            return Ok(history.clone());
         }
-        match fetch() {
-            Ok(history) => {
-                self.history.lock_safe().insert(key, (now, history.clone()));
-                Ok(history)
-            }
-            Err(error) => cached.map(|(_, history)| history).ok_or(error),
+    }
+    match fetch() {
+        Ok(history) => {
+            cache.put(key, history.clone(), now, MAX_HISTORY);
+            Ok(history)
         }
+        Err(error) => cached.map(|(_, history)| history).ok_or(error),
     }
 }
 
@@ -82,7 +84,10 @@ impl MarketState {
 pub async fn market_history(app: AppHandle, symbol: String, range: String) -> Result<History, String> {
     run(move || {
         let key = (symbol.clone(), range.clone());
-        Ok::<_, AppError>(app.state::<MarketState>().history(key, now_ms(), || market::net::history(&symbol, &range)))
+        let app_state = app.state::<AppState>();
+        Ok::<_, AppError>(history_or_fetch(&app_state.market_history, key, now_ms(), || {
+            market::net::history(&symbol, &range)
+        }))
     })
     .await
     .map_err(|error| error.to_string())?
@@ -128,14 +133,27 @@ mod tests {
 
     #[test]
     fn a_period_is_read_once_per_floor_and_survives_a_failure() {
-        let state = MarketState::default();
+        let cache = Capped::default();
         let key = || ("IBOV".to_string(), "1mo".to_string());
         let curve = |p: f64| History { points: vec![p], times: vec![1] };
-        assert_eq!(state.history(key(), 1_000, || Ok(curve(1.0))).unwrap().points, vec![1.0]);
-        assert_eq!(state.history(key(), 2_000, || panic!("não devia buscar")).unwrap().points, vec![1.0]);
-        assert_eq!(state.history(key(), 1_000 + TTL_MS, || Err("sem resposta".into())).unwrap().points, vec![1.0]);
-        assert_eq!(state.history(key(), 500, || Ok(curve(2.0))).unwrap().points, vec![2.0]);
-        let other = state.history(("IBOV".into(), "1y".into()), 1_000, || Err("sem resposta".into()));
+        assert_eq!(history_or_fetch(&cache, key(), 1_000, || Ok(curve(1.0))).unwrap().points, vec![1.0]);
+        assert_eq!(history_or_fetch(&cache, key(), 2_000, || panic!("não devia buscar")).unwrap().points, vec![1.0]);
+        let stale = history_or_fetch(&cache, key(), 1_000 + TTL_MS, || Err("sem resposta".into()));
+        assert_eq!(stale.unwrap().points, vec![1.0]);
+        assert_eq!(history_or_fetch(&cache, key(), 500, || Ok(curve(2.0))).unwrap().points, vec![2.0]);
+        let other = history_or_fetch(&cache, ("IBOV".into(), "1y".into()), 1_000, || Err("sem resposta".into()));
         assert_eq!(other, Err("sem resposta".to_string()));
+    }
+
+    #[test]
+    fn the_curve_cache_drops_its_oldest_period_at_the_ceiling() {
+        let cache = Capped::default();
+        let key = |i: usize| (format!("S{i}"), "1mo".to_string());
+        for i in 0..=MAX_HISTORY {
+            let stamp = i as i64;
+            history_or_fetch(&cache, key(i), stamp, || Ok(History::default())).unwrap();
+        }
+        assert!(cache.get(&key(0)).is_none(), "the oldest was dropped");
+        assert!(cache.get(&key(MAX_HISTORY)).is_some(), "the newest is kept");
     }
 }

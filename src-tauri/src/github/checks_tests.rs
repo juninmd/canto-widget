@@ -38,6 +38,36 @@ fn green_neutral_and_skipped_are_a_success() {
 }
 
 #[test]
+fn a_failure_on_the_second_page_of_check_runs_is_not_hidden() {
+    let page = |n: u32| {
+        Ok(match n {
+            1 => CheckRuns {
+                check_runs: (0..100).map(|_| run("completed", Some("success"))).collect(),
+                total_count: 101,
+            },
+            _ => CheckRuns { check_runs: vec![run("completed", Some("failure"))], total_count: 101 },
+        })
+    };
+    let runs = fetch_runs(page).unwrap();
+    assert_eq!(runs.len(), 101);
+    assert_eq!(combine(&signals(runs, "", 0)), ChecksStatus::Failure);
+}
+
+#[test]
+fn check_run_pages_stop_at_the_cap_even_if_the_total_keeps_growing() {
+    let calls = std::cell::Cell::new(0u32);
+    let page = |_: u32| {
+        calls.set(calls.get() + 1);
+        Ok(CheckRuns {
+            check_runs: (0..100).map(|_| run("completed", Some("success"))).collect(),
+            total_count: u64::MAX,
+        })
+    };
+    assert_eq!(fetch_runs(page).unwrap().len(), MAX_RUN_PAGES as usize * 100);
+    assert_eq!(calls.get(), MAX_RUN_PAGES);
+}
+
+#[test]
 fn nothing_reported_is_no_ci_even_though_the_combined_status_says_pending() {
     assert_eq!(combine(&signals(vec![], "pending", 0)), ChecksStatus::None);
 }

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { api, type MyPrAlerts } from "../../lib/api";
 import { useGithubConnected } from "./useGithubConnected";
 import { useSectionError } from "../settings/useSectionError";
@@ -10,10 +10,17 @@ const HOURS = [24, 48, 72];
 /** Switches for the pop-ups Rust rings about the user's own PRs: failing CI and PRs nobody reviewed. */
 export default function MyPrAlertsSection({ onError }: { onError: (m: string) => void }) {
   const [cfg, setCfg] = useState<MyPrAlerts | null>(null);
+  // Latest config including unsaved switches, so overlapping saves each carry all earlier changes.
+  const latest = useRef<MyPrAlerts | null>(null);
+  const inFlight = useRef(0);
   const connected = useGithubConnected();
   const { error, fail, clear } = useSectionError(onError);
 
-  const load = () => api.myPrAlertsGet().then(setCfg, fail);
+  const apply = (c: MyPrAlerts) => {
+    latest.current = c;
+    setCfg(c);
+  };
+  const load = () => api.myPrAlertsGet().then(apply, fail);
 
   useEffect(() => {
     void load();
@@ -21,13 +28,17 @@ export default function MyPrAlertsSection({ onError }: { onError: (m: string) =>
   }, []);
 
   async function change(patch: Partial<MyPrAlerts>) {
-    if (!cfg) return;
+    if (!latest.current) return;
     clear();
+    const next = { ...latest.current, ...patch };
+    latest.current = next;
+    inFlight.current += 1;
     try {
-      setCfg(await api.myPrAlertsSet({ ...cfg, ...patch }));
+      const saved = await api.myPrAlertsSet(next);
+      if (--inFlight.current === 0) apply(saved);
     } catch (e) {
       fail(e);
-      await load();
+      if (--inFlight.current === 0) await load();
     }
   }
 

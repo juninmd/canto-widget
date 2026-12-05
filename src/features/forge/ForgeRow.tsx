@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { api, type ChecksStatus, type ForgeItem } from "../../lib/api";
 import type { Forge } from "./forge";
 import type { ReviewInfo } from "./forgeChecks";
@@ -38,6 +38,10 @@ export default function ForgeRow({ item, login, forge, waiting, ci, conflict, re
   const idle = !waiting && item.is_pr ? daysSince(item.updated_at) : null;
   const badge = ci ?? (checks !== "loading" ? checks : null);
   const [watching, setWatching] = useState(() => checkKey(item.repo, item.number) in loadWatched());
+  // GithubTab's takeSettled ends a watch in storage when the CI settles; re-read it so the row follows.
+  useEffect(() => {
+    setWatching(checkKey(item.repo, item.number) in loadWatched());
+  }, [ci, item.repo, item.number]);
   const ring = !item.is_pr ? "none" : conflict || badge === "failure" ? "bad" : badge === "running" ? "info" : badge === "success" ? "ok" : "none";
   const urgent = item.is_pr && (conflict || badge === "failure" || (wait !== null && overdue(wait)) || (idle !== null && idle >= STALE_DAYS));
   const canWatch = item.is_pr && forge === "github" && (ci === "running" || watching);

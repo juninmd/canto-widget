@@ -34,3 +34,17 @@ test("the store stays bounded", () => {
   expect(keys).toHaveLength(300);
   expect(keys.at(-1)).toBe("u/319");
 });
+
+test("reopening a stored item makes it the newest, so it is not the first evicted", () => {
+  localStorage.setItem(
+    "canto.forge.seen",
+    JSON.stringify(Object.fromEntries(Array.from({ length: 300 }, (_, i) => [`u/${i}`, 1]))),
+  );
+  markSeen(item(0, 3));
+  markSeen(item(300, 1));
+  const seen = loadSeen();
+  expect(seen["u/0"]).toBe(3);
+  expect(Object.keys(seen)).toHaveLength(300);
+  expect(seen["u/300"]).toBe(1);
+  expect(seen["u/1"]).toBeUndefined();
+});

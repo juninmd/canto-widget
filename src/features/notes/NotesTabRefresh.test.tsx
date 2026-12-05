@@ -27,6 +27,8 @@ mock.module("@tauri-apps/api/core", () => ({
       const items = all.filter((n) => !q || (q.startsWith("#") ? n.tags.includes(q.slice(1)) : n.title.toLowerCase().includes(q)));
       return Promise.resolve({ total: items.length, items });
     }
+    if (cmd === "item_delete") return Promise.resolve(`chave-${args?.id}`);
+    if (cmd === "trash_undo") return Promise.resolve(true);
     return Promise.resolve(null);
   },
 }));
@@ -133,4 +135,35 @@ test("a search that finds nothing says so, hints at what to do and clears in one
   await settle();
   expect(search.value).toBe("");
   expect(screen.getByText("Retro da sprint")).toBeTruthy();
+});
+
+test("undo reloads with the search on screen now, not the one open when the card was deleted", async () => {
+  await mount();
+  const search = screen.getByRole("searchbox", { name: "buscar notas" }) as HTMLInputElement;
+  await act(async () => {
+    fireEvent.change(search, { target: { value: "retro" } });
+  });
+  await settle();
+  await act(async () => {
+    fireEvent.click(screen.getByLabelText("excluir Retro da sprint"));
+  });
+  await screen.findByText('card "Retro da sprint" excluído');
+
+  // The user keeps typing while the toast is open; undo must not restore the old search.
+  await act(async () => {
+    fireEvent.change(search, { target: { value: "comandos" } });
+  });
+  await settle();
+  calls.length = 0;
+  await act(async () => {
+    fireEvent.click(screen.getByRole("button", { name: "desfazer" }));
+  });
+  await settle();
+
+  expect(calls.filter((c) => c.cmd === "trash_undo")).toHaveLength(1);
+  expect(calls.filter((c) => c.cmd === "notes_search").at(-1)?.args).toEqual({ query: "comandos", limit: 50 });
+  // The highlighted search term splits the title across nodes, so check the list text.
+  const list = document.querySelector("ul")!.textContent;
+  expect(list).toContain("Comandos do git");
+  expect(list).not.toContain("Retro da sprint");
 });

@@ -61,12 +61,16 @@ export default function NoteEditor({ draft, original, tasks, agenda, onChange, o
     if (files.length === 0) return;
     setImageError(null);
     setAttaching(true);
-    let body = latest.current.body;
-    let caret = rawRef.current?.selectionStart ?? body.length;
+    let caret = rawRef.current?.selectionStart ?? latest.current.body.length;
     try {
       for (const file of files) {
-        if (raw) ({ body, caret } = insertAt(body, caret, await attachImage(file)));
-        else {
+        if (raw) {
+          // Re-reads the body after each await: text typed during the upload must survive.
+          const snippet = await attachImage(file);
+          const next = insertAt(latest.current.body, caret, snippet);
+          caret = next.caret;
+          change({ ...latest.current, body: next.body });
+        } else {
           const id = safeImageId(await storeImage(file));
           if (id) editor.chain().focus().insertContent({ type: "cantoImage", attrs: { id } }).run();
         }
@@ -75,8 +79,6 @@ export default function NoteEditor({ draft, original, tasks, agenda, onChange, o
       setImageError(e instanceof Error ? e.message : String(e));
     } finally {
       setAttaching(false);
-      // Images saved before a failure stay referenced, so they aren't left as orphans.
-      if (raw && body !== latest.current.body) change({ ...latest.current, body });
       if (!raw) flush();
     }
   }

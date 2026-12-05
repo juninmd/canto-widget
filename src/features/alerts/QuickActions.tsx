@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { api, errText, type AgendaItem, type RsvpAnswer } from "../../lib/api";
 import { INVITE_PREFIX } from "./alerts";
 import type { PrBackend } from "../forge/prApi";
@@ -31,6 +31,23 @@ export default function QuickActions({ event, back, info, onDone, onClose, align
   const [failed, setFailed] = useState("");
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const box = useRef<HTMLDivElement>(null);
+
+  const [fit, setFit] = useState({ dx: 0, below: false });
+
+  // The pop-up window clips anything past its edge: slide the panel back inside, and drop it under the button when there is no room above.
+  useLayoutEffect(() => {
+    const el = box.current;
+    if (!el) return;
+    const r = el.getBoundingClientRect();
+    if (r.width === 0) return;
+    const m = 8;
+    const left = r.left - fit.dx;
+    const right = r.right - fit.dx;
+    const dx = Math.round(left < m ? m - left : right > window.innerWidth - m ? window.innerWidth - m - right : 0);
+    const anchor = el.parentElement?.getBoundingClientRect();
+    const below = !!anchor && anchor.top - r.height - 6 < m;
+    if (dx !== fit.dx || below !== fit.below) setFit({ dx, below });
+  }, [align, writing, said, failed, fit]);
 
   useEffect(() => () => clearTimeout(timer.current), []);
   useEffect(() => {
@@ -93,7 +110,8 @@ export default function QuickActions({ event, back, info, onDone, onClose, align
       role="dialog"
       aria-label={t("alert.qa")}
       data-quick-actions
-      className={`absolute bottom-full ${align === "right" ? "right-0" : "left-0"} z-30 mb-1.5 before:absolute before:inset-x-0 before:-bottom-2 before:h-2 before:content-[''] grid w-60 gap-0.5 rounded-xl border border-line/60 bg-panel p-1.5 shadow-2xl`}
+      style={fit.dx ? { transform: `translateX(${fit.dx}px)` } : undefined}
+      className={`absolute ${fit.below ? "top-full mt-1.5 before:-top-2" : "bottom-full mb-1.5 before:-bottom-2"} ${align === "right" ? "right-0" : "left-0"} z-30 before:absolute before:inset-x-0 before:h-2 before:content-[''] grid w-60 gap-0.5 rounded-xl border border-line/60 bg-panel p-1.5 shadow-2xl`}
     >
       <p className="px-2 pb-0.5 text-[10px] font-semibold uppercase tracking-widest text-faint">{t("alert.qa")}</p>
       {ids.map((id) => (

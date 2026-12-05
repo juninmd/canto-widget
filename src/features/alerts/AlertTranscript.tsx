@@ -29,13 +29,13 @@ export default function AlertTranscript({ event }: { event: AgendaItem }) {
   }, [event.id]);
 
   if (!found) return null;
-  const text = found.preview.replace(/\s+/g, " ").trim().slice(0, SHOWN_CHARS);
+  const flat = found.preview.replace(/\s+/g, " ").trim();
   return (
     <div data-transcript className="mt-2 space-y-1">
       <p className="text-[10px] uppercase tracking-widest text-faint">{t("alert.transcript")}</p>
       <p title={found.name} className="break-words rounded bg-edge px-2 py-1 text-xs text-fg">
-        🎙 {text}
-        {found.preview.length > SHOWN_CHARS && "…"}
+        🎙 {flat.slice(0, SHOWN_CHARS)}
+        {flat.length > SHOWN_CHARS && "…"}
       </p>
     </div>
   );

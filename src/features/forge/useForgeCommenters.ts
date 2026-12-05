@@ -26,14 +26,15 @@ export function useForgeCommenters(forge: Forge, lists: ForgeLists | null, activ
         const cms = forge === "github" ? await api.githubPrComments(pr.repo, pr.number) : [];
         return { key: `${pr.repo}#${pr.number}`, comments: cms };
       } catch {
-        return { key: `${pr.repo}#${pr.number}`, comments: [] };
+        // Null keeps the PR uncached so the next open of the view retries it.
+        return null;
       }
     })
       .then((res) => {
         if (!live) return;
         setCache((prev) => {
           const next = { ...prev };
-          for (const r of res) next[r.key] = r.comments;
+          for (const r of res) if (r) next[r.key] = r.comments;
           return next;
         });
       })

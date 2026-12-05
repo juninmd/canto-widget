@@ -33,6 +33,17 @@ pub fn advance_stalled<'a>(seen: &HashSet<String>, now: &[&'a ForgeItem]) -> (Ve
     (fresh, now.iter().map(|i| i.url.clone()).collect())
 }
 
+/// One reading of the stalled PRs: what to announce now and what to remember for the next one. The first reading
+/// (`prev` is `None`) only seeds, so a PR already waiting at launch is not news.
+pub fn stalled_round<'a>(
+    prev: Option<&HashSet<String>>,
+    waiting: &[&'a ForgeItem],
+) -> (Vec<&'a ForgeItem>, HashSet<String>) {
+    let empty = HashSet::new();
+    let (fresh, seen) = advance_stalled(prev.unwrap_or(&empty), waiting);
+    (if prev.is_none() { Vec::new() } else { fresh }, seen)
+}
+
 /// PRs whose CI is red now and wasn't on the last reading. `None` (first reading) only seeds.
 pub fn newly_failing(prev: Option<&HashMap<String, ChecksStatus>>, now: &HashMap<String, ChecksStatus>) -> Vec<String> {
     let Some(prev) = prev else { return Vec::new() };

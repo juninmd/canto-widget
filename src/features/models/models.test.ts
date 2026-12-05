@@ -62,6 +62,8 @@ test("context and release read like the model pages", () => {
   expect(formatContext(1_000_000)).toBe("1M");
   expect(formatContext(1_048_576)).toBe("1M");
   expect(formatContext(2_500_000)).toBe("2,5M");
+  expect(formatContext(999_600)).toBe("1M");
+  expect(formatContext(999_400)).toBe("999k");
   expect(formatReleased("2025-08-05")).toBe("ago. de 2025");
 });
 

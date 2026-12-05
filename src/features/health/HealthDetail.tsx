@@ -11,7 +11,7 @@ type Props = {
   view: HealthView;
   busy: boolean;
   onClose: () => void;
-  onChange: (e: HealthEndpoint) => void;
+  onChange: (patch: Partial<HealthEndpoint>) => void;
   onCheck: () => void;
   onRemove: () => void;
 };
@@ -22,7 +22,7 @@ export default function HealthDetail({ view, busy, onClose, onChange, onCheck, o
   const s = stats(samples);
   const last = lastOf(samples);
   const days = certDays(samples);
-  const set = (patch: Partial<HealthEndpoint>) => onChange({ ...e, ...patch });
+  const set = (patch: Partial<HealthEndpoint>) => onChange(patch);
   return (
     <section aria-label={e.name} className="flex flex-col gap-2.5 rounded-xl border border-edge border-t-[3px] bg-panel p-3">
       <button type="button" aria-expanded onClick={onClose} aria-label={t("health.collapse", { name: e.name })} className="canto-hit flex w-full items-center gap-2 text-left">

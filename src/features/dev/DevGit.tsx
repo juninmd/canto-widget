@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { api, errText } from "../../lib/api";
 import { useToast } from "../../lib/toast";
+import { useLatestRequest } from "../../lib/useLatestRequest";
 import { useWindowVisible } from "../../lib/useWindowVisible";
 import { t } from "../../i18n";
 import ConfirmButton from "../../components/ConfirmButton";
@@ -29,12 +30,17 @@ export default function DevGit() {
   const notify = useToast();
   const visible = useWindowVisible();
   const live = useRef(true);
+  const { bump, isLatest } = useLatestRequest();
 
   const apply = (v: GitView) => {
     setView(v);
     setError("");
   };
-  const load = useCallback(() => api.devGitGet().then((v) => live.current && apply(v), (e) => live.current && setError(errText(e) || t("dev.error"))), []);
+  // A poll answer that started before a change or fetch would overwrite the newer roots.
+  const load = useCallback(() => {
+    const id = bump();
+    return api.devGitGet().then((v) => live.current && isLatest(id) && apply(v), (e) => live.current && isLatest(id) && setError(errText(e) || t("dev.error")));
+  }, [bump, isLatest]);
 
   useEffect(() => {
     live.current = true;
@@ -49,8 +55,10 @@ export default function DevGit() {
 
   async function change(c: { add?: string; remove?: string; depth?: number }, done?: string) {
     setBusy(true);
+    const id = bump();
     try {
-      apply(await api.devGitRoot(c));
+      const v = await api.devGitRoot(c);
+      if (isLatest(id)) apply(v);
       if (done) notify({ message: done });
     } catch (e) {
       notify({ message: errText(e), type: "erro" });
@@ -61,8 +69,10 @@ export default function DevGit() {
 
   async function fetchRemote() {
     setBusy(true);
+    const id = bump();
     try {
-      apply(await api.devGitFetch());
+      const v = await api.devGitFetch();
+      if (isLatest(id)) apply(v);
       notify({ message: t("dev.git.wt.fetched") });
     } catch (e) {
       notify({ message: errText(e), type: "erro" });

@@ -19,7 +19,7 @@ use crate::github::cmd::{valid_token, GithubState};
 use crate::github::cmd_lists::Github;
 use crate::model::now_ms;
 use crate::my_pr_events::{
-    advance_stalled, ci_event, ci_pass_event, newly_failing, newly_passing, remember, stalled, stalled_events,
+    ci_event, ci_pass_event, newly_failing, newly_passing, remember, stalled, stalled_events, stalled_round,
 };
 use crate::vault::AppState;
 
@@ -167,7 +167,7 @@ fn check_stalled(app: &AppHandle, state: &AppState, cred: &Zeroizing<String>, ho
     };
     let now = now_ms();
     let waiting = stalled(&list.items, now, hours);
-    let (fresh, seen) = advance_stalled(mem.stalled.as_ref().unwrap_or(&HashSet::new()), &waiting);
+    let (fresh, seen) = stalled_round(mem.stalled.as_ref(), &waiting);
     for event in stalled_events(&fresh, now, crate::lang::english()) {
         let _ = crate::window::open_alert(app, event);
     }

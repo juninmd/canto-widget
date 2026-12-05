@@ -179,8 +179,8 @@ test("ticking a task folds it into the done group and focus moves to the next ro
   await act(async () => {
     fireEvent.click(check);
   });
-  // A fixed 5 ms sleep raced the fold on a loaded CI runner; wait for the outcome instead.
-  await waitFor(() => expect(document.activeElement?.getAttribute("aria-label")).toBe("segunda"));
+  // A fixed 5 ms sleep raced the fold on a loaded CI runner; wait for the outcome instead (the 1 s default still timed out on loaded runners).
+  await waitFor(() => expect(document.activeElement?.getAttribute("aria-label")).toBe("segunda"), { timeout: 5000 });
   expect(screen.queryByText("primeira") === null).toBe(true);
   expect(screen.getByRole("button", { name: "concluídas · 1" })).toBeTruthy();
 });

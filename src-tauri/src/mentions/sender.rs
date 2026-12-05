@@ -29,6 +29,9 @@ pub(crate) struct Text {
     pub body: Option<String>,
     #[serde(default)]
     pub user: Option<Author>,
+    /// ISO 8601 from GitHub; the strings sort in time order.
+    #[serde(default)]
+    pub created_at: String,
 }
 
 #[derive(Deserialize)]

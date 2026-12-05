@@ -52,9 +52,10 @@ function resolveDay(token: string, now: Date): string | null {
   const m = /^(\d{1,2})\/(\d{1,2})$/.exec(token);
   if (!m) return null;
   const [d, mo] = [Number(m[1]), Number(m[2])];
-  for (const year of [base.getFullYear(), base.getFullYear() + 1]) {
+  // Scan up to 8 years so 29/02 finds the next leap year; a date invalid in every year (31/02) stays null.
+  for (let year = base.getFullYear(); year <= base.getFullYear() + 8; year++) {
     const c = new Date(year, mo - 1, d);
-    if (c.getMonth() !== mo - 1 || c.getDate() !== d) return null; // 31/02 and the like stay in the title
+    if (c.getMonth() !== mo - 1 || c.getDate() !== d) continue;
     if (c >= base) return ymd(c);
   }
   return null;

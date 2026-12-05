@@ -36,7 +36,9 @@ export default function CardStrip({ cards, selected, onSelect, vertical, collaps
   const visible = groups.filter((g) => !collapsed.has(g.provider)).flatMap((g) => g.cards);
   const step = (by: number) => {
     const at = visible.findIndex((c) => c.id === selected);
-    const next = visible[(at + by + visible.length) % visible.length];
+    // A hidden selection starts from the edge it steps away from (previous -> last, next -> first).
+    const base = at < 0 ? (by > 0 ? -1 : visible.length) : at;
+    const next = visible[(base + by + visible.length) % visible.length];
     if (!next) return;
     onSelect(next.id);
     row.current?.querySelector<HTMLElement>(`[data-id="${CSS.escape(next.id)}"]`)?.focus();

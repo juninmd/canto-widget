@@ -136,3 +136,14 @@ fn a_comment_nobody_else_wrote_is_not_news() {
     drop_unheard(&mut only_mine, &HashMap::new());
     assert!(only_mine.is_empty());
 }
+
+#[test]
+fn a_ready_alert_with_the_reviews_switch_off_names_no_approver() {
+    let a = pr(7);
+    let said = HashMap::from([(("o/r#7".to_string(), Change::Approved), marina())]);
+    let only_ready = Wanted { reviews: false, ..ALL };
+    let out = events(&[(&a, vec![Change::Approved, Change::Ready])], &said, only_ready, true);
+    let [e] = &out[..] else { panic!("one alert, got {out:?}") };
+    assert_eq!(e.tag, "ready");
+    assert_eq!(e.description, "Ready to merge: nothing blocks it.", "no approval wording or approver text leaks");
+}

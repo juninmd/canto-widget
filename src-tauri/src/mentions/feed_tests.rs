@@ -117,6 +117,24 @@ fn rows_come_back_flagged_unread_muted_or_done_and_the_badge_only_counts_the_ope
 }
 
 #[test]
+fn a_full_cache_keeps_the_current_list_when_it_makes_room_for_new_lookups() {
+    let names = ["ana".to_string()];
+    let current = found_key(&thread(7, true), &names);
+    let found = |excerpt: &str| Mentioned { sender: ana(), excerpt: excerpt.into() };
+    let mut cache: HashMap<String, Mentioned> = (0..FOUND_MAX - 2).map(|n| (format!("old{n}"), found(""))).collect();
+    cache.insert(current.clone(), found("still here"));
+
+    make_room(&mut cache, std::slice::from_ref(&current), 3);
+    cache.extend((0..3).map(|n| (format!("new{n}"), found(""))));
+
+    assert_eq!(
+        cache.get(&current).map(|m| m.excerpt.as_str()),
+        Some("still here"),
+        "a thread on screen must keep its sender and preview when the cache is cleared"
+    );
+}
+
+#[test]
 fn github_rows_start_unread_and_the_badge_learns_authors_only_from_earlier_lookups() {
     let items = [thread(7, true), thread(8, false)];
     let rows = github_rows(&items, &HashMap::new());

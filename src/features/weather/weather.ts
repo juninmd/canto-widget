@@ -18,7 +18,8 @@ export function conditionKey(condition: WeatherCondition): ConditionKey {
 
 /** Whole degrees: a tenth of a degree is noise on a card. */
 export function degrees(value: number): string {
-  return Math.round(value).toLocaleString(LOCALE, { maximumFractionDigits: 0 });
+  // Math.round(-0.3) is -0, which the locale formats as "-0"
+  return (Math.round(value) || 0).toLocaleString(LOCALE, { maximumFractionDigits: 0 });
 }
 
 /** "2026-10-17T16:00" as the API sends it, already in the city's timezone → "16:00". */

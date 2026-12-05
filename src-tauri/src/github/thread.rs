@@ -96,6 +96,16 @@ pub fn state(token: &str, item: &ForgeItem) -> Option<(PrState, Said)> {
 
 /// The newest comment (thread or inline) that someone other than `me` wrote around the last update.
 pub fn latest_comment(token: &str, item: &ForgeItem, me: &str, max: usize) -> Option<Said> {
+    latest_comment_with(item, me, max, |path, params| get(token, path, params))
+}
+
+/// `fetch` answers one comments endpoint; it is injected so the choice between endpoints is testable offline.
+fn latest_comment_with(
+    item: &ForgeItem,
+    me: &str,
+    max: usize,
+    fetch: impl Fn(&str, &[(&str, &str)]) -> Option<Vec<Text>>,
+) -> Option<Said> {
     let from = since(&item.updated_at);
     let mut params = vec![("per_page", "100")];
     if let Some(f) = from.as_deref() {
@@ -105,15 +115,17 @@ pub fn latest_comment(token: &str, item: &ForgeItem, me: &str, max: usize) -> Op
     if item.is_pr {
         paths.push(format!("/repos/{}/pulls/{}/comments", item.repo, item.number));
     }
-    paths.iter().find_map(|p| {
-        let texts: Vec<Text> = get(token, p, &params)?;
-        let t = texts.into_iter().rev().find(|t| t.user.as_ref().is_some_and(|u| !u.login.eq_ignore_ascii_case(me)))?;
-        let body = t.body.as_deref().unwrap_or("");
-        Some(Said {
-            sender: t.user.as_ref().map(sender),
-            text: excerpt(body, "", max),
-            mentions_me: mentions_login(body, me),
-        })
+    // A failed endpoint counts as no comments: the other one can still answer.
+    let t = paths
+        .iter()
+        .flat_map(|p| fetch(p, &params).unwrap_or_default())
+        .filter(|t| t.user.as_ref().is_some_and(|u| !u.login.eq_ignore_ascii_case(me)))
+        .max_by(|a, b| a.created_at.cmp(&b.created_at))?;
+    let body = t.body.as_deref().unwrap_or("");
+    Some(Said {
+        sender: t.user.as_ref().map(sender),
+        text: excerpt(body, "", max),
+        mentions_me: mentions_login(body, me),
     })
 }
 

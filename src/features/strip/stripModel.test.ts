@@ -88,3 +88,9 @@ test("the event on the pill carries its name, cut when long, and says now while 
   expect(shortTitle("Planejamento trimestral de engenharia")).toBe("Planejamento trimestr…");
   expect(shortTitle("  Daily  ")).toBe("Daily");
 });
+
+test("the cut never leaves half of an emoji, which renders as a replacement char", () => {
+  const out = shortTitle("a".repeat(20) + "😀" + "bc");
+  expect(/[\uD800-\uDBFF](?![\uDC00-\uDFFF])/.test(out)).toBe(false);
+  expect(out).toBe("a".repeat(20) + "😀…");
+});

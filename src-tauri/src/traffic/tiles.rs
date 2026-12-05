@@ -3,6 +3,7 @@
 use base64::{engine::general_purpose::STANDARD as B64, Engine};
 use serde::{Deserialize, Serialize};
 
+use crate::error::AppError;
 use crate::traffic::cache::TrafficCache;
 
 pub const MIN_ZOOM: u8 = 11;
@@ -94,7 +95,12 @@ fn cached(
     ttl: i64,
     now: i64,
 ) -> String {
-    cache.get_or(&id, ttl, now, || Ok(download(client, url))).map(|(v, _)| v).unwrap_or_default()
+    // An empty download is a failure: returning Err keeps the blank tile out of the cache.
+    let fetch = || match download(client, url) {
+        s if s.is_empty() => Err(AppError::Io(format!("tile {id} failed to download"))),
+        s => Ok(s),
+    };
+    cache.get_or(&id, ttl, now, fetch).map(|(v, _)| v).unwrap_or_default()
 }
 
 pub fn fetch(
@@ -161,6 +167,16 @@ mod tests {
         assert_eq!(tiles.len(), 9);
         assert!(tiles.iter().any(|(x, _)| *x == 0), "the column east of the last one is column 0");
         assert!(block(85.05, 0.0, 11).len() < 9, "no rows above the top of the map");
+    }
+
+    #[test]
+    fn a_failed_tile_download_is_not_cached_so_the_next_request_tries_again() {
+        let cache = TrafficCache::default();
+        let client = crate::traffic::feed::client().unwrap();
+        // Port 1 refuses the connection at once: the download fails without leaving the machine.
+        let got = cached(&cache, &client, "tile:test".into(), "http://127.0.0.1:1/0/0/0.png", BASE_TTL_MS, 1_000);
+        assert!(got.is_empty());
+        assert_eq!(cache.fetched_at("tile:test"), 0, "a blank tile must not be served from cache for 24 h");
     }
 
     #[test]

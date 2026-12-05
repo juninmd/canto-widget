@@ -13,6 +13,7 @@ export default function MapLeave({ trip, free, stamp }: { trip: TrafficTrip; fre
   useEffect(() => {
     let alive = true;
     setList(null);
+    setError("");
     setPicked(0);
     api
       .trafficDepartures(trip.id)

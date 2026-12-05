@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { useQuerySeed } from "../../lib/useQuerySeed";
 import { api, errText, type AgendaItem, type Note, type Task } from "../../lib/api";
 import { useUndo } from "../../lib/useUndo";
@@ -72,7 +72,10 @@ ${lim}`);
 
   const tagCensus = census ?? (notes.length > 0 ? { ...censusOf(notes, total), complete: false } : null);
 
-  const undoable = useUndo(onError, () => reload());
+  // Undo runs from a toast captured at delete time; the ref gives it the search on screen now.
+  const queryRef = useRef(query);
+  queryRef.current = query;
+  const undoable = useUndo(onError, () => reload(queryRef.current));
   const isNew = useNewIds(
     notes.map((n) => n.id),
     loadedFor,

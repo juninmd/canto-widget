@@ -137,10 +137,28 @@ fn filter_contacts(mut value: Value, query: &str, n: usize) -> Value {
     let needle = crate::text_fold::fold(query.trim());
     if let Some(items) = value.get_mut("items").and_then(Value::as_array_mut) {
         if !needle.is_empty() {
-            items.retain(|c| crate::text_fold::contains(&c.to_string(), &needle));
+            items.retain(|c| crate::text_fold::contains(&values_text(c), &needle));
         }
     }
     trim(value, "items", n)
+}
+
+/// The string and number leaves of `v`, one per line: JSON keys are not searchable, and a newline keeps two
+/// values from matching as one run of text.
+fn values_text(v: &Value) -> String {
+    fn push(v: &Value, out: &mut String) {
+        match v {
+            Value::String(s) => out.push_str(s),
+            Value::Number(n) => out.push_str(&n.to_string()),
+            Value::Array(a) => a.iter().for_each(|x| push(x, out)),
+            Value::Object(o) => o.values().for_each(|x| push(x, out)),
+            Value::Null | Value::Bool(_) => return,
+        }
+        out.push('\n');
+    }
+    let mut out = String::new();
+    push(v, &mut out);
+    out
 }
 
 /// A contact by id, or by name ignoring case and accents.
@@ -181,6 +199,14 @@ mod tests {
         let found = filter_contacts(v.clone(), "jose", 10);
         assert_eq!(found["items"].as_array().unwrap().len(), 2);
         assert_eq!(filter_contacts(v, "", 1)["items"].as_array().unwrap().len(), 1);
+    }
+
+    #[test]
+    fn a_field_name_is_not_a_search_match() {
+        let v = json!({ "items": [{ "name": "Ana", "title": "" }, { "name": "Bruno", "title": "CTO" }] });
+        assert!(filter_contacts(v.clone(), "title", 10)["items"].as_array().unwrap().is_empty());
+        assert_eq!(filter_contacts(v.clone(), "ana", 10)["items"].as_array().unwrap().len(), 1);
+        assert_eq!(filter_contacts(v, "cto", 10)["items"][0]["name"], "Bruno");
     }
 
     #[test]

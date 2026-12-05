@@ -84,7 +84,11 @@ export default function AlertStrip({ items, selected, onSelect }: Props) {
     const d = drag.current;
     if (!d || !row.current) return;
     const dx = e.clientX - d.x;
-    if (Math.abs(dx) > 4) d.moved = true;
+    if (Math.abs(dx) > 4 && !d.moved) {
+      d.moved = true;
+      // Keeps pointerup on the row even when the drag is released outside it.
+      e.currentTarget.setPointerCapture?.(e.pointerId);
+    }
     if (d.moved) row.current.scrollLeft = d.left - dx;
   };
   const onClickCapture = (e: MouseEvent<HTMLDivElement>) => {
@@ -108,7 +112,11 @@ export default function AlertStrip({ items, selected, onSelect }: Props) {
         onWheel={onWheel}
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
-        onPointerUp={() => drag.current && !drag.current.moved && (drag.current = null)}
+        onPointerUp={() => {
+          // Deferred so the click that follows a moved release is still swallowed.
+          if (drag.current?.moved) setTimeout(() => (drag.current = null), 0);
+          else drag.current = null;
+        }}
         onPointerLeave={() => drag.current && !drag.current.moved && (drag.current = null)}
         onClickCapture={onClickCapture}
         className="flex min-w-0 flex-1 snap-x gap-1.5 overflow-x-auto scroll-smooth p-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"

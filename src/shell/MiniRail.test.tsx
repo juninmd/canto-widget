@@ -84,6 +84,15 @@ test("a new alert peeks the icons for a moment and then goes back to the bars", 
   expect(last().width).toBe(24);
 });
 
+test("an alert that is handled within the peek window still lets the dock go back to bars", () => {
+  const { rerender } = render(<MiniRail alerts={[daily]} mode="mini" onOpen={() => {}} onMode={() => {}} />);
+  rerender(<MiniRail alerts={[ci, daily]} mode="mini" onOpen={() => {}} onMode={() => {}} />);
+  act(() => jest.advanceTimersByTime(1000));
+  rerender(<MiniRail alerts={[daily]} mode="mini" onOpen={() => {}} onMode={() => {}} />);
+  act(() => jest.advanceTimersByTime(2000));
+  expect(last().width, "the peek timer was cleared by the shrink, so the icons stayed up").toBe(24);
+});
+
 test("opening the mode menu makes room for it", () => {
   render(<MiniRail alerts={[daily]} mode="mini" onOpen={() => {}} onMode={() => {}} />);
   fireEvent.pointerEnter(rail());

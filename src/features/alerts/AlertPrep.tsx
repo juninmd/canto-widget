@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { api, type AgendaItem, type Note } from "../../lib/api";
+import { api, errText, type AgendaItem, type Note } from "../../lib/api";
 import { meetingNoteDraft, relatedNotes } from "../agenda/meetingNote";
 import { t } from "../../i18n";
 
@@ -10,6 +10,7 @@ const LINK = "w-full break-words rounded bg-edge px-2 py-1 text-left text-xs tex
 export default function AlertPrep({ event, onOpenNotes }: { event: AgendaItem; onOpenNotes?: () => void }) {
   const [notes, setNotes] = useState<Note[] | null>(null);
   const [made, setMade] = useState<Note | null>(null);
+  const [err, setErr] = useState("");
 
   useEffect(() => {
     setMade(null);
@@ -26,7 +27,8 @@ export default function AlertPrep({ event, onOpenNotes }: { event: AgendaItem; o
   if (notes === null) return null;
   const create = () => {
     const { title, body, tags } = meetingNoteDraft(event);
-    void api.noteSave({ title, body, tags }).then(setMade);
+    setErr("");
+    void api.noteSave({ title, body, tags }).then(setMade, (e) => setErr(errText(e)));
   };
 
   return (
@@ -45,6 +47,11 @@ export default function AlertPrep({ event, onOpenNotes }: { event: AgendaItem; o
         <button type="button" onClick={create} className={LINK}>
           ＋ {t("alert.prep.create")}
         </button>
+      )}
+      {err && (
+        <p role="alert" className="px-2 text-[11px] text-danger">
+          {err}
+        </p>
       )}
     </div>
   );
