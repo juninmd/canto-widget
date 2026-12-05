@@ -10,7 +10,12 @@ export const DENSITIES: { id: DensityId; name: string }[] = [
 const KEY = "canto.densidade";
 
 export function loadDensity(): DensityId {
-  const saved = localStorage.getItem(KEY);
+  let saved: string | null = null;
+  try {
+    saved = localStorage.getItem(KEY);
+  } catch {
+    // Blocked storage: read as nothing saved so the default applies.
+  }
   return DENSITIES.some((d) => d.id === saved) ? (saved as DensityId) : "padrao";
 }
 

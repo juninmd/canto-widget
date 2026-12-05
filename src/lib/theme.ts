@@ -18,7 +18,12 @@ const KEY = "canto.skin";
 const LIGHT_QUERY = "(prefers-color-scheme: light)";
 
 export function loadSkin(): SkinId {
-  const saved = localStorage.getItem(KEY) as SkinId | null;
+  let saved: string | null = null;
+  try {
+    saved = localStorage.getItem(KEY);
+  } catch {
+    // Blocked storage: read as nothing saved so the default applies.
+  }
   return SKINS.some((s) => s.id === saved) ? (saved as SkinId) : "padrao";
 }
 
