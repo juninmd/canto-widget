@@ -109,7 +109,7 @@ export const groupCount = (repos: RepoInfo[]) => new Set(repos.filter((r) => r.g
 export function cleanReadme(text: string): string {
   return text
     .replace(/<!--[\s\S]*?-->/g, "")
-    .replace(/<\/?[a-zA-Z][^>\n]*>/g, "")
+    .replace(/<\/?(?:a|img|p|div|span|br|b|i|em|strong|sup|sub|details|summary|picture|source|center|kbd|h[1-6]|table|tr|td|th)\b[^>\n]*>/gi, "")
     .replace(/^\s*(\[?!\[[^\]]*\]\([^)]*\)(\]\([^)]*\))?\s*)+$/gm, "")
     .replace(/\n{3,}/g, "\n\n")
     .trim();
