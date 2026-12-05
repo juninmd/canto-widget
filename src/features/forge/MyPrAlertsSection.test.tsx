@@ -4,13 +4,19 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 
 let saved = { ci: true, stalled: true, stalled_hours: 48, mentions: true, reviews: true, merge_state: true, comments: true, assigned: true, others_prs: true, replies: false, team_mentions: false };
 let connected = true;
+let holdSaves = false;
+const releases: (() => void)[] = [];
 const calls: { cmd: string; args: { config?: typeof saved } }[] = [];
 
 mock.module("@tauri-apps/api/core", () => ({
   invoke: (cmd: string, args: { config?: typeof saved }) => {
     calls.push({ cmd, args });
     if (cmd === "github_status") return Promise.resolve({ connected, login: "", source: "", device_flow: true });
-    if (cmd === "my_pr_alerts_set") saved = args.config as typeof saved;
+    if (cmd === "my_pr_alerts_set") {
+      const next = args.config as typeof saved;
+      if (holdSaves) return new Promise((resolve) => releases.push(() => resolve((saved = next))));
+      saved = next;
+    }
     return Promise.resolve(saved);
   },
 }));
@@ -21,6 +27,8 @@ beforeEach(() => {
   saved = { ci: true, stalled: true, stalled_hours: 48, mentions: true, reviews: true, merge_state: true, comments: true, assigned: true, others_prs: true, replies: false, team_mentions: false };
   calls.length = 0;
   connected = true;
+  holdSaves = false;
+  releases.length = 0;
 });
 afterEach(cleanup);
 
@@ -88,6 +96,26 @@ test("each own-work alert is its own switch: on by default, except replies and t
   expect(on("avisar quando alguém abrir um PR num repositório meu")).toBe(true);
   expect(on("avisar quando responderem em uma conversa em que comentei (GitHub)")).toBe(false);
   expect(on("incluir menções aos meus times (GitHub)")).toBe(false);
+});
+
+test("two switches flipped before the first save answers both reach Rust", async () => {
+  holdSaves = true;
+  await show();
+  await act(async () => {
+    fireEvent.click(screen.getByLabelText("avisar quando o CI de um PR meu falhar"));
+  });
+  await act(async () => {
+    fireEvent.click(screen.getByLabelText("avisar quando um PR/MR meu for aprovado ou receber pedido de mudanças"));
+  });
+  expect(sent()[1]).toEqual({ ci: false, stalled: true, stalled_hours: 48, mentions: true, reviews: false, merge_state: true, comments: true, assigned: true, others_prs: true, replies: false, team_mentions: false });
+  await act(async () => {
+    releases.shift()?.();
+  });
+  await act(async () => {
+    releases.shift()?.();
+  });
+  expect((screen.getByLabelText("avisar quando o CI de um PR meu falhar") as HTMLInputElement).checked).toBe(false);
+  expect((screen.getByLabelText("avisar quando um PR/MR meu for aprovado ou receber pedido de mudanças") as HTMLInputElement).checked).toBe(false);
 });
 
 test("turning on replies and team mentions sends them with everything else untouched", async () => {
