@@ -57,7 +57,7 @@ impl Config {
         if self.start_min >= MINUTES_PER_DAY || self.end_min >= MINUTES_PER_DAY || self.start_min == self.end_min {
             return Err(AppError::Config("horário do modo foco inválido".into()));
         }
-        if self.offset_min.abs() > MAX_OFFSET_MIN {
+        if !(-MAX_OFFSET_MIN..=MAX_OFFSET_MIN).contains(&self.offset_min) {
             return Err(AppError::Config("fuso horário inválido".into()));
         }
         Ok(self)
