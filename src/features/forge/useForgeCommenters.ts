@@ -9,7 +9,7 @@ export function useForgeCommenters(forge: Forge, lists: ForgeLists | null, activ
   const cacheRef = useRef(cache);
   cacheRef.current = cache;
   const [loading, setLoading] = useState(false);
-  const prs = useMemo(() => (lists ? prsWithComments(lists.my_prs.items) : []), [lists]);
+  const prs = useMemo(() => (lists && forge === "github" ? prsWithComments(lists.my_prs.items) : []), [lists, forge]);
 
   useEffect(() => {
     if (!active || prs.length === 0) {
