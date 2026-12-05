@@ -14,6 +14,8 @@ use crate::vault::AppState;
 
 const TICK: Duration = Duration::from_secs(2 * 60);
 const FILE: &str = "gmail_alertas.json";
+/// Bounds the remembered ids over a long session; losing them only risks ringing a message already shown.
+const MAX_SEEN: usize = 1000;
 
 #[derive(Default, Serialize, Deserialize)]
 struct Saved {
@@ -50,6 +52,14 @@ pub fn fresh<'a>(seen: Option<&HashSet<String>>, current: &'a [Mail]) -> Vec<&'a
     }
 }
 
+/// Ids to remember after a reading: the previous ones too, so a message whose fetch failed this time is not
+/// rung again when it comes back. Bounded like invites: cleared once it reaches `MAX_SEEN`.
+pub fn remember(prev: Option<&HashSet<String>>, current: &[Mail]) -> HashSet<String> {
+    let mut known = prev.filter(|p| p.len() < MAX_SEEN).cloned().unwrap_or_default();
+    known.extend(current.iter().map(|m| m.id.clone()));
+    known
+}
+
 #[tauri::command]
 pub fn gmail_alerts_get(alerts: State<'_, GmailAlerts>) -> bool {
     alerts.on()
@@ -77,7 +87,8 @@ pub fn watch(app: AppHandle) {
                             let title = crate::lang::tr("E-mail importante", "Important email");
                             crate::notification::notify_os(&app, title, &format!("{}: {}", mail.from, mail.subject));
                         }
-                        seen = Some((account, summary.important.into_iter().map(|m| m.id).collect()));
+                        let next = remember(prev, &summary.important);
+                        seen = Some((account, next));
                     }
                 }
             }
@@ -101,6 +112,22 @@ mod tests {
         let seen: HashSet<String> = ["a".to_string()].into();
         let new: Vec<&str> = fresh(Some(&seen), &inbox).iter().map(|m| m.id.as_str()).collect();
         assert_eq!(new, ["b"]);
+    }
+
+    #[test]
+    fn a_message_whose_fetch_failed_is_not_rung_again() {
+        let seen: HashSet<String> = ["m".to_string()].into();
+        let partial = [mail("a")];
+        let next = remember(Some(&seen), &partial);
+        assert!(next.contains("m"), "a failed fetch must not make the message look new");
+        assert!(fresh(Some(&next), &[mail("m")]).is_empty());
+    }
+
+    #[test]
+    fn the_remembered_set_is_bounded() {
+        let full: HashSet<String> = (0..MAX_SEEN).map(|i| i.to_string()).collect();
+        let next = remember(Some(&full), &[mail("a")]);
+        assert_eq!(next, HashSet::from(["a".to_string()]));
     }
 
     #[test]
