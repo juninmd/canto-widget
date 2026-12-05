@@ -8,7 +8,7 @@ import { CrossIcon } from "../../components/Icons";
 import AlertFx from "./AlertFx";
 import WeatherAlertFx from "../weather/WeatherAlertFx";
 import { alertFx } from "./alertFxSpec";
-import { buildCards, type AlertCardData } from "./alertGroups";
+import { buildCards, TONES, type AlertCardData } from "./alertGroups";
 import { useAlertDisplay } from "./alertPrefs";
 import { barStyle, useAutoClose } from "./autoClose";
 import { Watermark } from "./ProviderMark";
@@ -27,7 +27,12 @@ type Props = {
 export default function Alert({ events, onDismiss, onCompleted, onOpenModels, onOpenNotes }: Props) {
   const display = useAlertDisplay();
   const items = useMemo(() => sortAlerts(events), [events]);
-  const cards = useMemo(() => buildCards(items), [items]);
+  // buildCards needs arrival order (what came later settles what); the cards on screen keep the sorted order.
+  const cards = useMemo(() => {
+    const shown = new Map(items.map((e, i) => [e.id, i]));
+    const at = (c: AlertCardData) => Math.min(...c.events.map((e) => shown.get(e.id)!));
+    return buildCards(events).sort((a, b) => TONES.indexOf(a.tone) - TONES.indexOf(b.tone) || at(a) - at(b));
+  }, [events, items]);
   // Sticky: a worse alert arriving must not swap the card under someone about to act on another one.
   const [picked, setPicked] = useState(() => cards[0]?.id ?? "");
   const card = cards.find((c) => c.id === picked) ?? cards[0];

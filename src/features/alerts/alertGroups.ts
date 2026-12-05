@@ -79,7 +79,7 @@ export type AlertCardData = {
   priority: 0 | 1 | 2;
 };
 
-const TONES: Tone[] = ["danger", "warn", "accent", "muted"];
+export const TONES: Tone[] = ["danger", "warn", "accent", "muted"];
 
 /** One card per GitHub PR (mentions of the same PR join its timeline); every other alert is its own card. */
 export function buildCards(items: AgendaItem[]): AlertCardData[] {
