@@ -5,6 +5,7 @@ import { cleanup, render, screen } from "@testing-library/react";
 let opened: () => Promise<unknown> = () => Promise.resolve({ items: [], errors: [] });
 let geminiDocs: () => Promise<unknown> = () => Promise.resolve([]);
 let args: unknown = null;
+let geminiArgs: unknown = null;
 
 mock.module("@tauri-apps/api/core", () => ({
   invoke: (cmd: string, a: unknown) => {
@@ -12,7 +13,10 @@ mock.module("@tauri-apps/api/core", () => ({
       args = a;
       return opened();
     }
-    if (cmd === "gemini_docs") return geminiDocs();
+    if (cmd === "gemini_docs") {
+      geminiArgs = a;
+      return geminiDocs();
+    }
     return Promise.resolve(null);
   },
 }));
@@ -76,6 +80,20 @@ test("a meeting's Gemini notes reach the summary text", async () => {
   geminiDocs = () => Promise.resolve([{ meeting: "Daily", start: meeting.start, title: "Notas", url: "https://docs.google.com/z" }]);
   await mount([meeting]);
   expect(screen.getByRole("region", { name: "resumo do dia" }).textContent).toContain("anotações do Gemini: https://docs.google.com/z");
+});
+
+test("the Gemini window ends at the next local midnight, also on the 25-hour DST day", async () => {
+  // 2026-11-01 is the US fall-back day; Bun reads TZ at runtime, so restore it after the test.
+  const tz = process.env.TZ;
+  process.env.TZ = "America/New_York";
+  try {
+    render(<DaySummary day="2026-11-01" tasks={[]} agenda={[]} onClose={() => {}} onError={() => {}} />);
+    for (let i = 0; i < 3; i++) await act(async () => {});
+    expect(geminiArgs).toEqual({ timeMin: new Date(2026, 10, 1).toISOString(), timeMax: new Date(2026, 10, 2).toISOString() });
+  } finally {
+    if (tz === undefined) delete process.env.TZ;
+    else process.env.TZ = tz;
+  }
 });
 
 test("Gemini notes unavailable (no Google account) leaves the rest of the summary intact", async () => {
