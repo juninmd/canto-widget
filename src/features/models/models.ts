@@ -73,7 +73,7 @@ export function formatSeconds(s: number): string {
 
 /** 131072 → "131k", 1000000 → "1M", 1048576 → "1M": how the model pages write it. */
 export function formatContext(tokens: number): string {
-  if (tokens >= 1e6) return `${(tokens / 1e6).toLocaleString(LOCALE, { maximumFractionDigits: tokens % 1e6 < 5e4 ? 0 : 1 })}M`;
+  if (tokens >= 999_500) return `${(tokens / 1e6).toLocaleString(LOCALE, { maximumFractionDigits: tokens % 1e6 < 5e4 ? 0 : 1 })}M`;
   return `${Math.round(tokens / 1e3).toLocaleString(LOCALE)}k`;
 }
 
