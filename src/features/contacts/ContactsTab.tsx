@@ -6,6 +6,7 @@ import { googleGate } from "../google/google";
 import { useContactPhotos } from "./useContactPhotos";
 import { useLatestRequest } from "../../lib/useLatestRequest";
 import { useRefreshEvent } from "../../lib/useRefreshEvent";
+import { useToday } from "../../lib/useToday";
 import { t } from "../../i18n";
 import ContactAvatar from "./ContactAvatar";
 import ContactBirthdays from "./ContactBirthdays";
@@ -77,7 +78,9 @@ export default function ContactsTab({ onNotice }: Props) {
   const groups = useMemo(() => groupByLetter(filterContacts(items, filter, search)), [items, filter, search]);
   const flat = useMemo(() => groups.flatMap((g) => g.items), [groups]);
   const openContact = flat.find((c) => c.id === open);
-  const today = useMemo(() => new Date(), [view]);
+  // The day string ticks at midnight; without it the birthday lists keep yesterday until the contacts reload.
+  const day = useToday();
+  const today = useMemo(() => new Date(), [view, day]);
   const birthdays = useMemo(() => birthdaysToday(items, today), [items, today]);
   const upcoming = useMemo(() => upcomingBirthdays(items, today, UPCOMING_DAYS).slice(0, UPCOMING_MAX), [items, today]);
 
