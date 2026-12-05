@@ -1,4 +1,5 @@
-import { afterEach, beforeEach, expect, mock, test } from "bun:test";
+import { afterEach, beforeEach, expect, mock, setSystemTime, test } from "bun:test";
+import { act } from "react";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import type { ContactsView } from "../../lib/api";
 
@@ -38,7 +39,10 @@ beforeEach(() => {
   calls.length = 0;
   reply = VIEW;
 });
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  setSystemTime();
+});
 
 test("contacts come in A to Z sections with the star and the job line", async () => {
   render(<ContactsTab onNotice={() => {}} />);
@@ -171,6 +175,22 @@ test("a slower, older load does not replace a newer refresh", async () => {
   late(VIEW);
   await new Promise((r) => setTimeout(r, 0));
   expect(document.querySelector("[data-contacts-total]")?.textContent).toBe("9");
+});
+
+test("the birthday sections roll over at midnight without a contacts reload", async () => {
+  const noon = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 12);
+  setSystemTime(noon);
+  render(<ContactsTab onNotice={() => {}} />);
+  const todayBox = () => screen.queryByRole("region", { name: "Aniversariantes de hoje" })?.textContent ?? "";
+  await waitFor(() => expect(todayBox()).toContain("Marina Lopes"));
+  // Next day: Rafael's birthday is now today; the contacts list is not reloaded.
+  setSystemTime(new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 12));
+  act(() => {
+    document.dispatchEvent(new Event("visibilitychange"));
+  });
+  await waitFor(() => expect(todayBox()).toContain("Rafael Prado"));
+  expect(todayBox()).not.toContain("Marina Lopes");
+  expect(calls.filter((c) => c.cmd === "contacts_list")).toHaveLength(1);
 });
 
 test("the grid and the table list the filtered contacts and open the details of the one picked", async () => {
