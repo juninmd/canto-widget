@@ -15,7 +15,12 @@ export function useDayTasks(day: string, enabled: boolean, version: number, nonc
         setTasks(list ?? []);
         setError("");
       })
-      .catch((e) => live && setError(errText(e)));
+      .catch((e) => {
+        if (!live) return;
+        // Without clearing, the previous day's tasks would show under this day's error.
+        setTasks([]);
+        setError(errText(e));
+      });
     return () => {
       live = false;
     };
