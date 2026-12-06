@@ -244,9 +244,36 @@ pub fn logs(name: &str) -> Result<Vec<String>> {
     }
     let out = run("docker", &["logs", "--tail", "300", "--timestamps", name], None, QUICK);
     match out {
-        Some(o) if o.ok => Ok(format!("{}{}", o.stdout, o.stderr).lines().map(str::to_string).collect()),
+        Some(o) if o.ok => Ok(merge_log_streams(&o.stdout, &o.stderr)),
         other => Err(fail(other)),
     }
+}
+
+/// `docker logs` sends container stdout and stderr to separate pipes, so they are merged by the
+/// `--timestamps` prefix. Docker trims zeros from fractions, so the key pads them to nanoseconds.
+/// A line without a UTC stamp inherits the key of its predecessor in the same stream.
+fn merge_log_streams(stdout: &str, stderr: &str) -> Vec<String> {
+    let mut keyed = Vec::new();
+    for text in [stdout, stderr] {
+        let mut current = String::new();
+        for line in text.lines() {
+            if let Some(key) = stamp_key(line) {
+                current = key;
+            }
+            keyed.push((current.clone(), line.to_string()));
+        }
+    }
+    keyed.sort_by(|a, b| a.0.cmp(&b.0));
+    keyed.into_iter().map(|(_, line)| line).collect()
+}
+
+/// `2026-12-06T10:00:00.5Z` -> `2026-12-06T10:00:00.500000000`; None unless the leading token is UTC RFC3339.
+fn stamp_key(line: &str) -> Option<String> {
+    let token = line.split_whitespace().next()?.strip_suffix('Z')?;
+    let (secs, frac) = token.split_once('.').unwrap_or((token, ""));
+    let shape_ok = secs.len() == 19 && secs.as_bytes()[10] == b'T';
+    let digits_ok = frac.len() <= 9 && frac.bytes().all(|b| b.is_ascii_digit());
+    (shape_ok && digits_ok).then(|| format!("{secs}.{frac:0<9}"))
 }
 
 /// Everything unused, and what it freed ("Total reclaimed space: 1.2GB").

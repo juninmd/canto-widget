@@ -76,3 +76,29 @@ fn targets_that_look_like_flags_or_shell_are_refused() {
     assert!(action("rm", "-f").is_err() && action("exec", "ok").is_err());
     assert!(prune("system").is_err() && logs("a b").is_err());
 }
+
+#[test]
+fn log_streams_interleave_by_timestamp() {
+    let out = "2026-12-06T10:00:01Z a1\n2026-12-06T10:00:03Z a3\n";
+    let err = "2026-12-06T10:00:02Z b2\n2026-12-06T10:00:04.5Z b4\n";
+    assert_eq!(
+        merge_log_streams(out, err),
+        ["2026-12-06T10:00:01Z a1", "2026-12-06T10:00:02Z b2", "2026-12-06T10:00:03Z a3", "2026-12-06T10:00:04.5Z b4"]
+    );
+}
+
+#[test]
+fn whole_second_sorts_before_its_fraction_although_docker_trims_zeros() {
+    let merged = merge_log_streams("2026-12-06T10:00:00Z x\n", "2026-12-06T10:00:00.5Z y\n");
+    assert_eq!(merged, ["2026-12-06T10:00:00Z x", "2026-12-06T10:00:00.5Z y"]);
+}
+
+#[test]
+fn untimestamped_line_stays_after_its_predecessor() {
+    let out = "2026-12-06T10:00:01Z a1\ncontinued\n2026-12-06T10:00:03Z a3\n";
+    let err = "2026-12-06T10:00:02Z b2\n";
+    assert_eq!(
+        merge_log_streams(out, err),
+        ["2026-12-06T10:00:01Z a1", "continued", "2026-12-06T10:00:02Z b2", "2026-12-06T10:00:03Z a3"]
+    );
+}
