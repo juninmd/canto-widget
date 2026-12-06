@@ -116,20 +116,19 @@ pub fn list(dir: &Path, query: &str) -> Result<Vec<TranscriptMeta>> {
         }
         let Ok(meta) = entry.metadata() else { continue };
         let cap = if q.is_empty() { PREVIEW_BYTES } else { MAX_BYTES };
-        let content = if meta.len() > MAX_BYTES && !q.is_empty() {
-            String::from("(arquivo grande demais para pre-visualizar)")
-        } else {
-            clean_subtitles(&read_prefix(&path, cap))
-        };
+        // An oversized file is searchable by name only; its placeholder is display text, never match text.
+        let oversized = meta.len() > MAX_BYTES && !q.is_empty();
+        let content = if oversized { String::new() } else { clean_subtitles(&read_prefix(&path, cap)) };
         let name = entry.file_name().to_string_lossy().to_string();
         if !q.is_empty() && !crate::text_fold::contains(&name, &q) && !crate::text_fold::contains(&content, &q) {
             continue;
         }
+        let shown = if oversized { "(arquivo grande demais para pre-visualizar)" } else { content.as_str() };
         out.push(TranscriptMeta {
             name,
             modified_at: mtime_ms(&meta),
             size: meta.len(),
-            preview: content.chars().take(PREVIEW_CHARS).collect(),
+            preview: shown.chars().take(PREVIEW_CHARS).collect(),
         });
     }
     out.sort_by_key(|b| std::cmp::Reverse(b.modified_at));
@@ -199,6 +198,19 @@ mod tests {
         std::fs::write(&file, "ção").unwrap();
         // 3 bytes: whole "ç" (2 bytes), the half-cut "ã" is dropped.
         assert_eq!(read_prefix(&file, 3), "ç");
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn oversized_file_is_matched_by_name_only_not_by_placeholder_text() {
+        let dir = std::env::temp_dir().join(format!("canto-grande-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        // Sparse file over the cap: search must not read it, and its placeholder must not be searchable.
+        std::fs::File::create(dir.join("grande.txt")).unwrap().set_len(MAX_BYTES + 1).unwrap();
+
+        assert!(list(&dir, "para").unwrap().is_empty(), "placeholder text matched a query");
+        assert!(list(&dir, "arquivo").unwrap().is_empty(), "placeholder text matched a query");
+        assert_eq!(list(&dir, "grande").unwrap().len(), 1);
         let _ = std::fs::remove_dir_all(&dir);
     }
 
