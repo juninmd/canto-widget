@@ -298,7 +298,7 @@ function Canto() {
             onRun={(cmd) => {
               setPaletteOpen(false);
               // Runs after the palette unmounts and hands focus back, so a focused field keeps it.
-              setTimeout(() => void Promise.resolve(cmd.run()).catch((e) => setError(errText(e))), 0);
+              setTimeout(() => void Promise.resolve().then(() => cmd.run()).catch((e) => setError(errText(e))), 0);
             }}
           />
         )}

@@ -9,6 +9,7 @@ let vaultStatus = { exists: true, unlocked: true };
 let miniOn = false;
 let statusFailures = 0;
 let lockFails = false;
+let openLinkThrows = false;
 /** `null` keeps the app's default single pending alert; a list replaces it per test. */
 let alertPayload: unknown[] | null = null;
 
@@ -22,6 +23,10 @@ mock.module("@tauri-apps/api/core", () => ({
           return Promise.reject("cofre ilegível");
         }
         return Promise.resolve(vaultStatus);
+      case "open_link":
+        // A synchronous throw, not a rejection: it leaves the command's run() before any promise exists.
+        if (openLinkThrows) throw "navegador indisponível";
+        return Promise.resolve(null);
       case "vault_lock":
         return lockFails ? Promise.reject("falha ao trancar") : Promise.resolve(null);
       case "vault_create":
@@ -136,6 +141,7 @@ beforeEach(() => {
   miniOn = false;
   statusFailures = 0;
   lockFails = false;
+  openLinkThrows = false;
   alertPayload = null;
   fullscreenOn = false;
   hidden = false;
@@ -659,6 +665,34 @@ test("Ctrl+, opens settings, and the palette can open settings and refresh the c
     expect(refreshes).toEqual([{ tab: "settings" }]);
   } finally {
     window.removeEventListener("canto:refresh", on);
+  }
+});
+
+test("a palette command that throws synchronously shows the error banner, not an uncaught error", async () => {
+  openLinkThrows = true;
+  agendaItems = [meetingIn(0.5)];
+  const uncaught: unknown[] = [];
+  const onError = (e: ErrorEvent) => {
+    uncaught.push(e.error ?? e.message);
+    e.preventDefault();
+  };
+  window.addEventListener("error", onError);
+  try {
+    render(<App />);
+    await settle();
+    await act(async () => {
+      fireEvent.keyDown(window, { key: "P", code: "KeyP", ctrlKey: true, shiftKey: true });
+    });
+    fireEvent.change(screen.getByRole("combobox", { name: "paleta de comandos" }), { target: { value: "próxima reunião" } });
+    await act(async () => {
+      fireEvent.keyDown(screen.getByRole("combobox", { name: "paleta de comandos" }), { key: "Enter" });
+      jest.advanceTimersByTime(10);
+    });
+    await settle();
+    expect(screen.getByRole("alert").textContent).toContain("navegador indisponível");
+    expect(uncaught).toEqual([]);
+  } finally {
+    window.removeEventListener("error", onError);
   }
 });
 
