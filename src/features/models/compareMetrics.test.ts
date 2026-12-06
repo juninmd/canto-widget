@@ -58,3 +58,9 @@ test("the pick survives a restart and bad storage reads as empty", () => {
   localStorage.setItem("canto.models.compare", JSON.stringify(["a", 3, "b", "c", "d", "e"]));
   expect(loadPicked()).toEqual(["a", "b", "c", "d"]);
 });
+
+test("verdicts never report an infinite times for a free model", () => {
+  const free = modelRow({ id: "f", name: "Free", price: 0, speed: 0 });
+  const out = verdicts([free, a]);
+  for (const v of out) if ("times" in v) expect(Number.isFinite(v.times)).toBe(true);
+});
