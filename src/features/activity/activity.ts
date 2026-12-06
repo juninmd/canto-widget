@@ -101,7 +101,7 @@ export function focusStats(spans: ActivitySpan[]) {
   let run = { app: "", start: 0, end: 0 };
   let switches = 0;
   for (const s of sorted) {
-    if (run.app === s.app && s.start - run.end <= SAME_BLOCK_GAP_SECS) run.end = s.end;
+    if (run.app === s.app && s.start - run.end <= SAME_BLOCK_GAP_SECS) run.end = Math.max(run.end, s.end);
     else {
       if (run.app) switches++;
       run = { app: s.app, start: s.start, end: s.end };
