@@ -210,6 +210,25 @@ fn a_file_from_another_master_password_is_not_derived_twice() {
 }
 
 #[test]
+fn a_failed_first_pull_does_not_leave_the_folder_configured() {
+    let pasta = folder_dir("pull-falhou");
+    let a = machine("pull-falhou-a", "1234-senha-forte");
+    set_folder(&a, pasta.clone()).unwrap();
+    let remote = std::fs::read(pasta.join("canto.canto")).unwrap();
+
+    let b = machine("pull-falhou-b", "9999-senha-forte");
+    assert!(set_folder(&b, pasta.clone()).is_err(), "a foreign-password file must fail the first pull");
+    assert_eq!(folder(&b.dir), None, "a failed pull left the folder set, so the next save would export over it");
+
+    with_task(&b, "local");
+    assert_eq!(
+        std::fs::read(pasta.join("canto.canto")).unwrap(),
+        remote,
+        "b's save overwrote the unpulled remote file"
+    );
+}
+
+#[test]
 fn backoff_goes_5_15_30_60_and_resets_after_a_success() {
     let min = |f| poll_interval(f).as_secs() / 60;
     assert_eq!([0, 1, 2].map(min), [5, 5, 5]);
