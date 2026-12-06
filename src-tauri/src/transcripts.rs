@@ -63,19 +63,26 @@ fn mtime_ms(meta: &std::fs::Metadata) -> i64 {
 
 /// Subtitles become running text: numbering, timestamps and the WEBVTT header are stripped.
 pub fn clean_subtitles(raw: &str) -> String {
+    let trimmed: Vec<&str> = raw.lines().map(str::trim).collect();
     let mut lines = Vec::new();
-    for line in raw.lines() {
-        let t = line.trim();
-        if t.is_empty() || t == "WEBVTT" || t.contains("-->") || (t.chars().all(|c| c.is_ascii_digit()) && t.len() <= 5)
-        {
+    for (i, &t) in trimmed.iter().enumerate() {
+        if t.is_empty() || t == "WEBVTT" || t.contains("-->") {
             continue;
         }
-        if lines.last().map(|l: &String| l == t).unwrap_or(false) {
+        // A bare number is a cue counter only when a timestamp follows; in plain text it is a word like "2026".
+        if t.chars().all(|c| c.is_ascii_digit()) && next_nonempty_is_timestamp(&trimmed[i + 1..]) {
             continue;
         }
-        lines.push(t.to_string());
+        if lines.last().map(|l: &&str| *l == t).unwrap_or(false) {
+            continue;
+        }
+        lines.push(t);
     }
     lines.join(" ")
+}
+
+fn next_nonempty_is_timestamp(rest: &[&str]) -> bool {
+    rest.iter().find(|l| !l.is_empty()).is_some_and(|l| l.contains("-->"))
 }
 
 /// Reads at most `cap` bytes. A character cut by the cap is dropped; other invalid bytes (e.g. Windows-1252) become U+FFFD.
@@ -162,6 +169,11 @@ mod tests {
     fn removes_consecutive_repetition_in_subtitles() {
         let srt = "1\n00:00:01,000 --> 00:00:02,000\nteste\n\n2\n00:00:02,000 --> 00:00:03,000\nteste";
         assert_eq!(clean_subtitles(srt), "teste");
+    }
+
+    #[test]
+    fn keeps_a_number_line_that_is_not_a_cue_counter() {
+        assert_eq!(clean_subtitles("Ano\n2026\nfim"), "Ano 2026 fim");
     }
 
     #[test]
