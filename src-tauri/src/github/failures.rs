@@ -10,6 +10,9 @@ use crate::github::{client, network, response, API};
 pub const MAX_JOBS: usize = 5;
 /// Each failed job costs one more call for its steps.
 const MAX_STEP_LOOKUPS: usize = 3;
+/// Check runs come 100 to a page; the cap bounds the calls on a commit with a huge number of runs.
+const PER_PAGE: usize = 100;
+const MAX_PAGES: u32 = 5;
 const PREFIX: &str = "https://github.com/";
 
 #[derive(Debug, Clone, PartialEq)]
@@ -107,15 +110,32 @@ pub fn broken_step(steps: &[Step]) -> Option<String> {
     steps.iter().find(|s| s.conclusion.as_deref() == Some("failure")).map(|s| s.name.clone())
 }
 
+/// Pages oldest first until a short page or `MAX_PAGES`; `page` answers page `n` so the loop is testable offline.
+fn all_runs(mut page: impl FnMut(u32) -> Result<Vec<Run>>) -> Result<Vec<Run>> {
+    let mut all = Vec::new();
+    for n in 1..=MAX_PAGES {
+        let got = page(n)?;
+        let short = got.len() < PER_PAGE;
+        all.extend(got);
+        if short {
+            break;
+        }
+    }
+    Ok(all)
+}
+
 /// Best effort: a PR whose details can't be read still gets its alert, just without the job names.
 pub fn fetch(token: &str, repo: &str, number: u64) -> Result<Vec<FailedJob>> {
     let api = GithubChecks::new(token)?;
     let sha = api.head_sha(repo, number)?;
     let http = client()?;
     let get = |url: String| http.get(url).bearer_auth(token).send().map_err(network);
-    let runs: Runs = response(get(format!("{API}/repos/{repo}/commits/{sha}/check-runs?per_page=100"))?)?;
+    let runs = all_runs(|n| {
+        let url = format!("{API}/repos/{repo}/commits/{sha}/check-runs?per_page={PER_PAGE}&page={n}");
+        Ok(response::<Runs>(get(url)?)?.check_runs)
+    })?;
     let combined: Combined = response(get(format!("{API}/repos/{repo}/commits/{sha}/status"))?)?;
-    let mut jobs = failed_jobs(&runs.check_runs, &combined.statuses);
+    let mut jobs = failed_jobs(&runs, &combined.statuses);
     for job in jobs.iter_mut().filter(|j| j.id > 0).take(MAX_STEP_LOOKUPS) {
         // Not every check run is a GitHub Actions job; the others answer 404 and just keep no step.
         let steps = get(format!("{API}/repos/{repo}/actions/jobs/{}", job.id)).and_then(response::<Job>);
