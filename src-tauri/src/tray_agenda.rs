@@ -82,7 +82,7 @@ pub fn rows(items: &[AgendaItem], now_ms: i64) -> Vec<Row> {
                 all_day.push((e, format!("{}  {title}", tr("Dia inteiro", "All day"))));
             }
         } else if let (Some(start), Some(end)) = (parse(&e.start), parse(&e.end)) {
-            if e.start.get(..10) == Some(day.as_str()) && end.unix_timestamp() * 1000 > now_ms {
+            if e.start.get(..10).is_some_and(|d| d <= day.as_str()) && end.unix_timestamp() * 1000 > now_ms {
                 let under_way = start.unix_timestamp() * 1000 <= now_ms;
                 let mark = if under_way { "▸ " } else { "" };
                 timed.push((e, format!("{mark}{}–{}  {title}{meet}", clock(&e.start), clock(&e.end))));
@@ -191,6 +191,25 @@ mod tests {
         let items = [timed("n", "Plantão", "2026-09-18T23:00:00-03:00", "2026-09-19T00:00:00-03:00", "")];
         assert_eq!(rows(&items, now).len(), 1);
         assert!(rows(&items, now)[0].enabled);
+    }
+
+    #[test]
+    fn keeps_an_event_that_started_yesterday_while_it_is_still_running() {
+        // 00:10 at -03:00; the event began at 23:30 the night before and runs until 00:30.
+        let now = NOW - 28_200_000;
+        let items = [timed("ov", "Plantão", "2026-09-17T23:30:00-03:00", "2026-09-18T00:30:00-03:00", "")];
+        let rows = rows(&items, now);
+        assert_eq!(rows.len(), 1);
+        assert!(rows[0].label.starts_with('▸'), "under way, so marked: {}", rows[0].label);
+    }
+
+    #[test]
+    fn drops_an_event_that_started_yesterday_and_already_ended() {
+        let now = NOW - 28_200_000;
+        let items = [timed("ov", "Plantão", "2026-09-17T23:30:00-03:00", "2026-09-18T00:05:00-03:00", "")];
+        let rows = rows(&items, now);
+        assert_eq!(rows.len(), 1);
+        assert!(!rows[0].enabled, "only the 'no events' note is left");
     }
 
     #[test]
