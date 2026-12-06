@@ -125,6 +125,7 @@
   "agenda.hero.endsIn": "eindigt op {duration}",
   "agenda.hero.details": "details",
   "agenda.hero.doneTitle": "{count} vergaderingen · {duration}",
+  "agenda.hero.doneTitle.one": "1 vergadering · {duration}",
   "agenda.hero.doneBody": "niets anders op de agenda vandaag",
   "agenda.hero.progress": "voortgang ontmoeten",
   "agenda.rail.label": "dag tijdlijn",

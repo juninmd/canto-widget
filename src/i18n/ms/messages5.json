@@ -125,6 +125,7 @@
   "agenda.hero.endsIn": "berakhir dalam {duration}",
   "agenda.hero.details": "butiran",
   "agenda.hero.doneTitle": "{count} mesyuarat · {duration}",
+  "agenda.hero.doneTitle.one": "1 mesyuarat · {duration}",
   "agenda.hero.doneBody": "tiada lagi agenda hari ini",
   "agenda.hero.progress": "kemajuan mesyuarat",
   "agenda.rail.label": "garis masa hari",

@@ -125,6 +125,7 @@
   "agenda.hero.endsIn": "se termine par {duration}",
   "agenda.hero.details": "détails",
   "agenda.hero.doneTitle": "{count} réunions · {duration}",
+  "agenda.hero.doneTitle.one": "1 réunion · {duration}",
   "agenda.hero.doneBody": "rien d'autre à l'ordre du jour aujourd'hui",
   "agenda.hero.progress": "progression de la réunion",
   "agenda.rail.label": "chronologie du jour",

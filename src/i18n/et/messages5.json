@@ -125,6 +125,7 @@
   "agenda.hero.endsIn": "lõpeb {duration}",
   "agenda.hero.details": "üksikasjad",
   "agenda.hero.doneTitle": "{count} koosolekud · {duration}",
+  "agenda.hero.doneTitle.one": "1 koosolek · {duration}",
   "agenda.hero.doneBody": "muud pole täna päevakorras",
   "agenda.hero.progress": "kohtumise edenemine",
   "agenda.rail.label": "päeva ajaskaala",

@@ -125,6 +125,7 @@
   "agenda.hero.endsIn": "beidzas ar {duration}",
   "agenda.hero.details": "detaļas",
   "agenda.hero.doneTitle": "{count} sapulces · {duration}",
+  "agenda.hero.doneTitle.one": "1 sapulce · {duration}",
   "agenda.hero.doneBody": "nekas cits šodienas darba kārtībā nav",
   "agenda.hero.progress": "sanāksmes progresu",
   "agenda.rail.label": "dienas laika skala",

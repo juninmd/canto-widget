@@ -125,6 +125,7 @@
   "agenda.hero.endsIn": "{duration}로 끝남",
   "agenda.hero.details": "세부사항",
   "agenda.hero.doneTitle": "{count} 회의 · {duration}",
+  "agenda.hero.doneTitle.one": "1 회의 · {duration}",
   "agenda.hero.doneBody": "오늘은 다른 일정이 없어",
   "agenda.hero.progress": "회의 진행",
   "agenda.rail.label": "하루 타임라인",

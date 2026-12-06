@@ -125,6 +125,7 @@
   "agenda.hero.endsIn": "заканчивается на {duration}",
   "agenda.hero.details": "детали",
   "agenda.hero.doneTitle": "{count} встреч · {duration}",
+  "agenda.hero.doneTitle.one": "1 встреча · {duration}",
   "agenda.hero.doneBody": "больше ничего на повестке дня сегодня",
   "agenda.hero.progress": "ход встречи",
   "agenda.rail.label": "график дня",

@@ -18,7 +18,9 @@ export default function AgendaHero({ items, now, relative = true, clashes, onDet
     return (
       <section aria-label={t("agenda.hero.done")} className="rounded-2xl border border-edge bg-ink/60 p-3">
         <p className="text-[11px] font-semibold uppercase tracking-wide text-muted">{t("agenda.hero.done")}</p>
-        <h2 className="mt-1 text-base font-semibold text-fg">{t("agenda.hero.doneTitle", { count: hero.count, duration: duration(hero.minutes) })}</h2>
+        <h2 className="mt-1 text-base font-semibold text-fg">
+          {hero.count === 1 ? t("agenda.hero.doneTitle.one", { duration: duration(hero.minutes) }) : t("agenda.hero.doneTitle", { count: hero.count, duration: duration(hero.minutes) })}
+        </h2>
         <p className="text-xs text-muted">{t("agenda.hero.doneBody")}</p>
       </section>
     );

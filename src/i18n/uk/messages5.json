@@ -125,6 +125,7 @@
   "agenda.hero.endsIn": "закінчується на {duration}",
   "agenda.hero.details": "деталі",
   "agenda.hero.doneTitle": "{count} зустрічей · {duration}",
+  "agenda.hero.doneTitle.one": "1 зустріч · {duration}",
   "agenda.hero.doneBody": "більше нічого на порядку денному сьогодні",
   "agenda.hero.progress": "хід зустрічі",
   "agenda.rail.label": "хронологія дня",

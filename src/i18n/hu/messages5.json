@@ -125,6 +125,7 @@
   "agenda.hero.endsIn": "a következővel végződik: {duration}",
   "agenda.hero.details": "részleteket",
   "agenda.hero.doneTitle": "{count} értekezletek · {duration}",
+  "agenda.hero.doneTitle.one": "1 értekezlet · {duration}",
   "agenda.hero.doneBody": "ma semmi más nincs napirenden",
   "agenda.hero.progress": "találkozó haladás",
   "agenda.rail.label": "napi idővonal",

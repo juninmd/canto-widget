@@ -83,6 +83,7 @@ export const integrations: Record<keyof typeof source, string> = {
   "agenda.hero.endsIn": "termina en {duration}",
   "agenda.hero.details": "detalles",
   "agenda.hero.doneTitle": "{count} reuniones · {duration}",
+  "agenda.hero.doneTitle.one": "1 reunión · {duration}",
   "agenda.hero.doneBody": "no hay nada más en la agenda de hoy",
   "agenda.hero.progress": "avance de la reunión",
   "agenda.rail.label": "línea de tiempo del día",

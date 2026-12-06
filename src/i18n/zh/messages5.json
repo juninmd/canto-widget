@@ -125,6 +125,7 @@
   "agenda.hero.endsIn": "以 {duration} 结尾",
   "agenda.hero.details": "详情",
   "agenda.hero.doneTitle": "{count} 会议 · {duration}",
+  "agenda.hero.doneTitle.one": "1 场会议 · {duration}",
   "agenda.hero.doneBody": "今天的议程上没有其他内容",
   "agenda.hero.progress": "会议进展",
   "agenda.rail.label": "日时间线",

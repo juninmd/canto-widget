@@ -125,6 +125,7 @@
   "agenda.hero.endsIn": "{duration} এ শেষ হয়",
   "agenda.hero.details": "বিস্তারিত",
   "agenda.hero.doneTitle": "{count} মিটিং · {duration}",
+  "agenda.hero.doneTitle.one": "1 মিটিং · {duration}",
   "agenda.hero.doneBody": "আজকের এজেন্ডায় আর কিছুই নেই",
   "agenda.hero.progress": "মিটিং অগ্রগতি",
   "agenda.rail.label": "দিনের টাইমলাইন",

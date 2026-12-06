@@ -125,6 +125,7 @@
   "agenda.hero.endsIn": "מסתיים ב-{duration}",
   "agenda.hero.details": "פרטים",
   "agenda.hero.doneTitle": "פגישות {count} · {duration}",
+  "agenda.hero.doneTitle.one": "1 פגישה · {duration}",
   "agenda.hero.doneBody": "שום דבר אחר על סדר היום",
   "agenda.hero.progress": "פגישה עם התקדמות",
   "agenda.rail.label": "ציר זמן יום",

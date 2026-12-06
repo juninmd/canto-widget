@@ -125,6 +125,7 @@
   "agenda.hero.endsIn": "päättyy {duration}",
   "agenda.hero.details": "yksityiskohdat",
   "agenda.hero.doneTitle": "{count} kokoukset · {duration}",
+  "agenda.hero.doneTitle.one": "1 kokous · {duration}",
   "agenda.hero.doneBody": "ei muuta tänään asialistalla",
   "agenda.hero.progress": "kokouksen edistyminen",
   "agenda.rail.label": "päivän aikajana",

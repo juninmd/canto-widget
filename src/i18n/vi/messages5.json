@@ -125,6 +125,7 @@
   "agenda.hero.endsIn": "kết thúc sau {duration}",
   "agenda.hero.details": "chi tiết",
   "agenda.hero.doneTitle": "{count} cuộc họp · {duration}",
+  "agenda.hero.doneTitle.one": "1 cuộc họp · {duration}",
   "agenda.hero.doneBody": "không có gì khác trong chương trình nghị sự ngày hôm nay",
   "agenda.hero.progress": "tiến độ cuộc họp",
   "agenda.rail.label": "dòng thời gian ngày",

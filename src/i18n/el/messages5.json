@@ -125,6 +125,7 @@
   "agenda.hero.endsIn": "τελειώνει σε {duration}",
   "agenda.hero.details": "λεπτομέρειες",
   "agenda.hero.doneTitle": "{count} συναντήσεις · {duration}",
+  "agenda.hero.doneTitle.one": "1 συνάντηση · {duration}",
   "agenda.hero.doneBody": "τίποτα άλλο στην ημερήσια διάταξη σήμερα",
   "agenda.hero.progress": "πρόοδος της συνάντησης",
   "agenda.rail.label": "χρονοδιάγραμμα ημέρας",

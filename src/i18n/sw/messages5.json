@@ -125,6 +125,7 @@
   "agenda.hero.endsIn": "inaisha kwa {duration}",
   "agenda.hero.details": "maelezo",
   "agenda.hero.doneTitle": "{count} mikutano · {duration}",
+  "agenda.hero.doneTitle.one": "1 mkutano · {duration}",
   "agenda.hero.doneBody": "hakuna kingine kwenye ajenda leo",
   "agenda.hero.progress": "maendeleo ya mkutano",
   "agenda.rail.label": "ratiba ya siku",

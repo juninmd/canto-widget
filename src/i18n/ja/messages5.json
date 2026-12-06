@@ -125,6 +125,7 @@
   "agenda.hero.endsIn": "{duration} で終わります",
   "agenda.hero.details": "詳細",
   "agenda.hero.doneTitle": "{count} 会議 · {duration}",
+  "agenda.hero.doneTitle.one": "1 会議 · {duration}",
   "agenda.hero.doneBody": "今日は他に議題はありません",
   "agenda.hero.progress": "会議の進行状況",
   "agenda.rail.label": "一日のタイムライン",

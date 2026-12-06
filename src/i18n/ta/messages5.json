@@ -125,6 +125,7 @@
   "agenda.hero.endsIn": "{duration} இல் முடிகிறது",
   "agenda.hero.details": "விவரங்கள்",
   "agenda.hero.doneTitle": "{count} சந்திப்புகள் · {duration}",
+  "agenda.hero.doneTitle.one": "1 சந்திப்பு · {duration}",
   "agenda.hero.doneBody": "இன்றைய நிகழ்ச்சி நிரலில் வேறு எதுவும் இல்லை",
   "agenda.hero.progress": "சந்திப்பு முன்னேற்றம்",
   "agenda.rail.label": "நாள் காலவரிசை",
