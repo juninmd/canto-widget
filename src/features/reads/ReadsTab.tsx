@@ -64,10 +64,15 @@ export default function ReadsTab({ onError }: { onError: (message: string) => vo
   const [source, setSource] = useState<string | null>(null);
   const [layout, setLayout] = useViewPref("reads", VIEWS);
 
+  // A mark bumps this too: a snapshot read before it must not undo the mark.
+  const seq = useRef(0);
   const load = useCallback(async (force: boolean) => {
     setLoading(true);
+    const mine = ++seq.current;
     try {
-      setView(await api.readsGet(force));
+      const next = await api.readsGet(force);
+      if (mine !== seq.current) return;
+      setView(next);
       setError("");
     } catch (e) {
       setError(errText(e));
@@ -87,6 +92,7 @@ export default function ReadsTab({ onError }: { onError: (message: string) => vo
     async (article: ReadArticle) => {
       if (marking.current.has(article.id)) return;
       marking.current.add(article.id);
+      seq.current++;
       try {
         setView(await api.readsMark(article.id, article.unread));
       } catch (e) {
