@@ -76,3 +76,13 @@ fn a_contact_photo_is_its_own_sized_cdn_url_never_the_placeholder() {
     let elsewhere = r#"{"resourceName": "people/c6", "names": [{"displayName": "Ana"}], "photos": [{"url": "https://evil.example/a.png"}]}"#;
     assert_eq!(person(elsewhere).unwrap().photo, "");
 }
+
+#[test]
+fn a_valid_link_after_invalid_ones_is_kept_because_the_cap_counts_only_valid_links() {
+    let c = person(
+        r#"{"resourceName": "people/c7", "names": [{"displayName": "Ana"}],
+            "urls": [{"value": "linkedin.com/in/ana"}, {"value": "github.com/ana"}, {"value": "ana.dev"}, {"value": "https://ana.dev"}]}"#,
+    )
+    .unwrap();
+    assert_eq!(c.urls, ["https://ana.dev/"]);
+}
