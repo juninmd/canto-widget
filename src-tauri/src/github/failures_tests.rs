@@ -60,6 +60,49 @@ fn the_list_is_capped_and_nameless_entries_are_skipped() {
     assert_eq!(jobs[0].name, "job2");
 }
 
+fn passing_page(n: u32) -> Vec<Run> {
+    (0..PER_PAGE as u64)
+        .map(|i| Run {
+            id: n as u64 * 1000 + i,
+            name: format!("job{i}"),
+            html_url: String::new(),
+            status: "completed".into(),
+            conclusion: Some("success".into()),
+        })
+        .collect()
+}
+
+#[test]
+fn a_failing_run_past_the_first_page_is_still_named() {
+    let all = all_runs(|n| {
+        Ok(if n == 1 {
+            passing_page(n)
+        } else {
+            vec![Run {
+                id: 7,
+                name: "e2e".into(),
+                html_url: "https://github.com/o/r/runs/7".into(),
+                status: "completed".into(),
+                conclusion: Some("failure".into()),
+            }]
+        })
+    })
+    .unwrap();
+    let names: Vec<String> = failed_jobs(&all, &[]).into_iter().map(|j| j.name).collect();
+    assert_eq!(names, ["e2e"]);
+}
+
+#[test]
+fn paging_over_check_runs_stops_at_the_page_cap() {
+    let calls = std::cell::Cell::new(0);
+    let all = all_runs(|n| {
+        calls.set(calls.get() + 1);
+        Ok(passing_page(n))
+    })
+    .unwrap();
+    assert_eq!((all.len(), calls.get()), (MAX_PAGES as usize * PER_PAGE, MAX_PAGES as usize));
+}
+
 #[test]
 fn the_broken_step_is_the_first_one_that_failed() {
     let job: Job = serde_json::from_str(
