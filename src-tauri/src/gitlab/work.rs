@@ -3,7 +3,7 @@
 use crate::error::{AppError, Result};
 use serde::Deserialize;
 
-use crate::calendar::Sender;
+use crate::calendar::{collect_pages, Sender};
 use crate::forge::filter::PER_PAGE;
 use crate::forge::ForgeItem;
 use crate::gitlab::{client, item, network, response, Account, RawItem};
@@ -27,19 +27,26 @@ fn state(b: &RawItem, draft: bool, comments: u64) -> PrState {
     PrState { decision, merge: merge_of(&b.detailed_merge_status, b.has_conflicts, draft), comments }
 }
 
+/// Bound on the MRs read per refresh: ten pages of `PER_PAGE`, newest first, so a huge backlog cannot loop forever.
+const MAX_MRS: usize = PER_PAGE * 10;
+
 pub fn my_mrs(acc: &Account) -> Result<Vec<(ForgeItem, PrState)>> {
-    let url = url::Url::parse_with_params(
-        &format!("{}/api/v4/merge_requests", acc.base),
-        [
-            ("scope", "created_by_me"),
-            ("state", "opened"),
-            ("order_by", "updated_at"),
-            ("per_page", &PER_PAGE.to_string()),
-        ],
-    )
-    .map_err(|e| AppError::Gitlab(e.to_string()))?;
-    let res = client()?.get(url).bearer_auth(acc.token.as_str()).send().map_err(network)?;
-    let raw: Vec<RawItem> = response(res)?;
+    let raw: Vec<RawItem> = collect_pages(MAX_MRS, |next| {
+        let url = url::Url::parse_with_params(
+            &format!("{}/api/v4/merge_requests", acc.base),
+            [
+                ("scope", "created_by_me"),
+                ("state", "opened"),
+                ("order_by", "updated_at"),
+                ("per_page", &PER_PAGE.to_string()),
+                ("page", next.unwrap_or("1")),
+            ],
+        )
+        .map_err(|e| AppError::Gitlab(e.to_string()))?;
+        let res = client()?.get(url).bearer_auth(acc.token.as_str()).send().map_err(network)?;
+        let next = res.headers().get("x-next-page").and_then(|v| v.to_str().ok()).map(str::to_owned);
+        Ok((response(res)?, next))
+    })?;
     Ok(raw
         .into_iter()
         .filter_map(|b| {
