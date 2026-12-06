@@ -235,6 +235,10 @@ impl Pages {
             return;
         }
         let f = g.forges.entry(forge.to_string()).or_default();
+        // A late reply for the previous account must not merge into the new owner's pages.
+        if f.owner != owner {
+            f.pages.clear();
+        }
         f.owner = owner.to_string();
         // The last page ends the list: anything past it is from a time the list was longer.
         if !p.has_next {
