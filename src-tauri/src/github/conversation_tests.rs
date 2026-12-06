@@ -69,3 +69,45 @@ fn an_inline_thread_is_addressed_by_its_first_comment_and_a_general_comment_has_
     assert_eq!(got.iter().map(|c| c.thread.as_str()).collect::<Vec<_>>(), ["10", "10", ""]);
     assert!(got.iter().all(|c| !c.resolvable && !c.resolved));
 }
+
+/// A page source over `total` comments, 100 per page, oldest first, as GitHub serves them.
+fn comments(total: u64) -> impl FnMut(u32) -> Result<Vec<Raw>> {
+    move |n| {
+        let start = (n as u64 - 1) * 100;
+        Ok((start..total.min(start + 100))
+            .map(|i| {
+                let at = format!("2026-11-01T{:02}:{:02}:00Z", i / 60, i % 60);
+                raw(json!({ "id": i + 1, "html_url": format!("https://github.com/a/b/pull/1#issuecomment-{}", i + 1), "body": "x", "created_at": at }))
+            })
+            .collect())
+    }
+}
+
+#[test]
+fn a_conversation_past_one_page_keeps_its_newest_comment() {
+    let got = merge(fetch_pages(comments(101)).unwrap(), vec![]);
+    assert_eq!(got.len(), 101);
+    assert_eq!(got.last().map(|c| c.id), Some(101));
+}
+
+#[test]
+fn a_full_last_page_costs_one_empty_request_and_no_more() {
+    let calls = std::cell::Cell::new(0);
+    let got = fetch_pages(|n| {
+        calls.set(calls.get() + 1);
+        comments(100)(n)
+    })
+    .unwrap();
+    assert_eq!((got.len(), calls.get()), (100, 2));
+}
+
+#[test]
+fn paging_stops_at_the_page_cap_on_an_endless_conversation() {
+    let calls = std::cell::Cell::new(0);
+    let got = fetch_pages(|n| {
+        calls.set(calls.get() + 1);
+        comments(u64::MAX)(n)
+    })
+    .unwrap();
+    assert_eq!((got.len(), calls.get()), (MAX_PAGES as usize * PER_PAGE, MAX_PAGES as usize));
+}
