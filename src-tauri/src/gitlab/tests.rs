@@ -185,12 +185,12 @@ fn serve_two_mr_pages() -> String {
     };
     let reply = |headers: &str, body: String| {
         format!(
-            "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\n{headers}Content-Length: {}\r\n\r\n{body}",
+            "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nConnection: close\r\n{headers}Content-Length: {}\r\n\r\n{body}",
             body.len()
         )
     };
     let first = reply("X-Next-Page: 2\r\n", serde_json::json!([mr(1)]).to_string());
-    let second = reply("X-Next-Page: \r\n", serde_json::json!([mr(31)]).to_string());
+    let second = reply("X-Next-Page:\r\n", serde_json::json!([mr(31)]).to_string());
     std::thread::spawn(move || {
         for _ in 0..2 {
             let (mut s, _) = listener.accept().unwrap();
