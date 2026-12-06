@@ -75,6 +75,21 @@ fn cached_pages_come_back_in_order_and_stop_at_the_first_gap_or_another_account(
 }
 
 #[test]
+fn a_late_reply_for_the_previous_account_does_not_merge_into_the_new_owners_pages() {
+    let pages = Pages::default();
+    pages
+        .get(GH, "ana", 1, false, 1_000, |_| {
+            pages.get(GH, "bob", 1, false, 1_000, |_| fetched("b1", "e", true)).unwrap();
+            pages.get(GH, "bob", 2, false, 1_000, |_| fetched("b2", "e", false)).unwrap();
+            fetched("a1", "e", true)
+        })
+        .unwrap();
+    let held: Vec<u32> = pages.cached(GH, "ana").iter().map(|p| p.page).collect();
+    assert_eq!(held, vec![1], "bob's page 2 must not be served as ana's");
+    assert!(pages.cached(GH, "bob").is_empty());
+}
+
+#[test]
 fn the_last_page_drops_what_lay_beyond_it_and_another_account_starts_clean() {
     let pages = Pages::default();
     for p in 1..=3 {
