@@ -11,6 +11,10 @@ use crate::gitlab::todos::Mention;
 
 /// Remembered per avatar URL so a repeated author costs no download; bounded so it cannot grow for ever.
 const CACHE_MAX: usize = 64;
+/// GitHub's largest page; a shorter page is the last one.
+const PAGE_SIZE: usize = 100;
+/// Upper bound on requests per item, so one long thread cannot stall the sync.
+const MAX_COMMENT_PAGES: u32 = 5;
 /// The mention may be older than the last update (others replied meanwhile); look this far before it.
 const LOOKBACK_MINUTES: i64 = 60;
 /// How much of the text before the mention a cut preview keeps, so the sentence still makes sense.
@@ -104,6 +108,20 @@ pub(crate) fn get<T: for<'de> Deserialize<'de>>(token: &str, path: &str, params:
     response(client().ok()?.get(url).bearer_auth(token).send().map_err(network).ok()?).ok()
 }
 
+/// Walks the comment pages oldest first; a short page (or an empty one) is the last, up to `MAX_COMMENT_PAGES`.
+fn all_comments(fetch: impl Fn(u32) -> Vec<Text>) -> Vec<Text> {
+    let mut all = Vec::new();
+    for page in 1..=MAX_COMMENT_PAGES {
+        let batch = fetch(page);
+        let last = batch.len() < PAGE_SIZE;
+        all.extend(batch);
+        if last {
+            break;
+        }
+    }
+    all
+}
+
 /// Comments first (newest mention wins); the thread's own text only when no comment mentions the user. `names` is
 /// the user's login followed by their team handles when team mentions are on.
 pub fn github_mention(token: &str, item: &ForgeItem, names: &[String], max: usize) -> Option<Mentioned> {
@@ -113,7 +131,12 @@ pub fn github_mention(token: &str, item: &ForgeItem, names: &[String], max: usiz
     if let Some(f) = from.as_deref() {
         params.push(("since", f));
     }
-    let comments: Vec<Text> = get(token, &format!("{base}/comments"), &params).unwrap_or_default();
+    let comments = all_comments(|page| {
+        let mut q = params.clone();
+        let page = page.to_string();
+        q.push(("page", page.as_str()));
+        get(token, &format!("{base}/comments"), &q).unwrap_or_default()
+    });
     let (author, body) = pick(comments, names).or_else(|| pick(vec![get(token, &base, &[])?], names))?;
     let name = get::<Profile>(token, &format!("/users/{}", author.login), &[]).and_then(|p| p.name).unwrap_or_default();
     let sender = Sender { name, login: author.login, avatar: author.avatar_url };
