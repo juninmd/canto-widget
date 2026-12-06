@@ -145,3 +145,44 @@ fn the_author_picture_is_kept_only_from_githubs_own_image_host() {
     v["user"]["avatar_url"] = serde_json::json!("https://evil.example/u/1.png");
     assert_eq!(convert(search_response(1, vec![v])).items[0].author_avatar, "");
 }
+
+fn comment_page(first_id: u64, n: usize) -> Vec<RawComment> {
+    let v: Vec<serde_json::Value> = (0..n as u64)
+        .map(|i| {
+            serde_json::json!({
+                "id": first_id + i,
+                "html_url": format!("https://github.com/octo/canto/pull/7#issuecomment-{}", first_id + i),
+                "body": "c",
+                "created_at": "2026-09-15T10:00:00Z",
+                "user": { "login": "octocat" }
+            })
+        })
+        .collect();
+    serde_json::from_value(serde_json::Value::Array(v)).unwrap()
+}
+
+#[test]
+fn pr_comments_read_past_the_first_page_of_100() {
+    let all = collect_pages(|page| {
+        Ok(match page {
+            1 => comment_page(1, 100),
+            2 => comment_page(101, 1),
+            _ => Vec::new(),
+        })
+    })
+    .unwrap();
+    assert_eq!(all.len(), 101, "the newest comment sits on page 2 and must not be dropped");
+    assert_eq!(all.last().unwrap().id, 101);
+}
+
+#[test]
+fn pr_comments_stop_after_the_page_cap() {
+    let mut requested = 0;
+    let all = collect_pages(|page| {
+        requested = page;
+        Ok(comment_page(u64::from(page) * 1000, 100))
+    })
+    .unwrap();
+    assert_eq!(requested, 5, "a PR with thousands of comments is bounded to 5 requests");
+    assert_eq!(all.len(), 500);
+}
