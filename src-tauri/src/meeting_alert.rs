@@ -1,7 +1,7 @@
 //! Meeting alerts driven from Rust. The webview's `setInterval` is suspended while the window is hidden
 //! (WKWebView on macOS, App Nap), so a widget parked in the tray never fired "reunião começando" there.
 use crate::resilient::LockExt;
-use std::collections::HashSet;
+use std::collections::HashMap;
 use std::sync::Mutex;
 use std::time::{Duration, Instant};
 
@@ -27,30 +27,30 @@ const MAX_REMEMBERED: usize = 500;
 
 /// Event ids already alerted, shared by this watcher and the UI's `alert_open` so neither rings twice.
 #[derive(Default)]
-pub struct Alerted(Mutex<HashSet<String>>);
+pub struct Alerted(Mutex<HashMap<String, i64>>);
 
 impl Alerted {
     /// True the first time an id is seen; task reminders always pass (snoozes call `open_alert` directly).
-    pub fn first(&self, event: &AgendaItem) -> bool {
+    pub fn first(&self, event: &AgendaItem, now: i64) -> bool {
         if event.id.starts_with(TASK_PREFIX) {
             return true;
         }
-        let mut set = self.0.lock_safe();
-        if set.contains(&event.id) {
+        let mut map = self.0.lock_safe();
+        if map.contains_key(&event.id) {
             return false;
         }
-        // Forgetting only for a new id keeps the event that just rang from ringing again.
-        if set.len() >= MAX_REMEMBERED {
-            set.clear();
+        // Full: forget only ids whose window has closed, so an event still ringing cannot ring again.
+        if map.len() >= MAX_REMEMBERED {
+            map.retain(|_, start| *start > now - LATE_MS);
         }
-        set.insert(event.id.clone())
+        map.insert(event.id.clone(), start_ms(event).unwrap_or(0)).is_none()
     }
 }
 
 impl Alerted {
     /// Silences an event that left the agenda (declined) before the next refresh drops it from the cache.
     pub fn mark(&self, id: &str) {
-        self.0.lock_safe().insert(id.to_string());
+        self.0.lock_safe().entry(id.to_string()).or_insert(0);
     }
 }
 
@@ -126,7 +126,7 @@ pub fn watch(app: AppHandle) {
             app.state::<crate::meeting_cache::Upcoming>().publish(refresh.as_deref(), locked);
             let alerted = app.state::<Alerted>();
             for event in step(&mut items, refresh, locked, now_ms()) {
-                if alerted.first(&event) {
+                if alerted.first(&event, now_ms()) {
                     let _ = window::open_alert(&app, event);
                 }
             }
@@ -172,11 +172,14 @@ mod tests {
     #[test]
     fn an_event_that_just_rang_does_not_ring_again_when_the_memory_is_full() {
         let alerted = Alerted::default();
-        for n in 0..MAX_REMEMBERED {
+        for n in 0..MAX_REMEMBERED - 1 {
             alerted.mark(&format!("old-{n}"));
         }
-        assert!(alerted.first(&event("now", "2026-09-18T03:00:30Z", false)));
-        assert!(!alerted.first(&event("now", "2026-09-18T03:00:30Z", false)));
+        let rung = event("now", "2026-09-18T03:00:30Z", false);
+        assert!(alerted.first(&rung, NOW));
+        // The memory is full here: a new id must not evict the one whose window is still open.
+        assert!(alerted.first(&event("next", "2026-09-18T05:00:00Z", false), NOW));
+        assert!(!alerted.first(&rung, NOW), "an event that just rang must not ring again");
     }
 
     #[test]
@@ -189,10 +192,10 @@ mod tests {
     fn a_meeting_rings_once_but_task_reminders_always_pass() {
         let alerted = Alerted::default();
         let meeting = event("ev1", "", false);
-        assert!(alerted.first(&meeting));
-        assert!(!alerted.first(&meeting), "the UI and the Rust watcher must not both ring");
+        assert!(alerted.first(&meeting, NOW));
+        assert!(!alerted.first(&meeting, NOW), "the UI and the Rust watcher must not both ring");
         let task = event("task:t1", "", false);
-        assert!(alerted.first(&task) && alerted.first(&task));
+        assert!(alerted.first(&task, NOW) && alerted.first(&task, NOW));
     }
 
     #[test]

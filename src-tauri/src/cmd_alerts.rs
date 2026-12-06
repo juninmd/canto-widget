@@ -7,7 +7,7 @@ use crate::window;
 
 #[tauri::command]
 pub fn alert_open(app: AppHandle, event: AgendaItem) -> Result<()> {
-    if !app.state::<crate::meeting_alert::Alerted>().first(&event) {
+    if !app.state::<crate::meeting_alert::Alerted>().first(&event, crate::model::now_ms()) {
         return Ok(());
     }
     window::open_alert(&app, event).map_err(|e| AppError::Io(e.to_string()))
