@@ -10,6 +10,9 @@ use crate::github::{client, network, response, API};
 pub const MAX_BODY: usize = 1500;
 const MAX_HUNK_LINES: usize = 6;
 const PREFIX: &str = "https://github.com/";
+const PER_PAGE: usize = 100;
+/// Caps the requests one conversation costs; the newest comments sit on the last page, so a longer one is cut.
+const MAX_PAGES: u32 = 10;
 
 #[derive(Debug, Clone, Serialize, PartialEq)]
 pub struct ConvEntry {
@@ -128,16 +131,32 @@ fn merge(general: Vec<Raw>, inline: Vec<Raw>) -> Vec<ConvEntry> {
     all
 }
 
+/// Pages oldest first until a short page or `MAX_PAGES`; `page` answers page `n` so the loop is testable offline.
+fn fetch_pages(mut page: impl FnMut(u32) -> Result<Vec<Raw>>) -> Result<Vec<Raw>> {
+    let mut all = Vec::new();
+    for n in 1..=MAX_PAGES {
+        let got = page(n)?;
+        let short = got.len() < PER_PAGE;
+        all.extend(got);
+        if short {
+            break;
+        }
+    }
+    Ok(all)
+}
+
 pub fn fetch(token: &str, repo: &str, number: u64) -> Result<Vec<ConvEntry>> {
     check_target(repo, number)?;
     let http = client()?;
     let get = |path: &str| -> Result<Vec<Raw>> {
-        response(
-            http.get(format!("{API}/repos/{repo}/{path}/{number}/comments?per_page=100"))
-                .bearer_auth(token)
-                .send()
-                .map_err(network)?,
-        )
+        fetch_pages(|n| {
+            response(
+                http.get(format!("{API}/repos/{repo}/{path}/{number}/comments?per_page={PER_PAGE}&page={n}"))
+                    .bearer_auth(token)
+                    .send()
+                    .map_err(network)?,
+            )
+        })
     };
     Ok(merge(get("issues")?, get("pulls")?))
 }
