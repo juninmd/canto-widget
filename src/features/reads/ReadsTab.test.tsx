@@ -11,6 +11,8 @@ let icon: string | null = null;
 let pendingMark: ((value: ReadsView) => void) | null = null;
 let removeFails = false;
 let holdMark = false;
+let holdGet = false;
+let pendingGet: ((value: ReadsView) => void) | null = null;
 
 const article = (id: string, title: string, unread = true) => ({
   id,
@@ -29,6 +31,7 @@ const EMPTY: ReadsView = { feeds: [], items: [], fetched_at: 0 };
 mock.module("@tauri-apps/api/core", () => ({
   invoke: (cmd: string, args: Record<string, unknown> = {}) => {
     calls.push({ cmd, args });
+    if (cmd === "reads_get" && holdGet) return new Promise((resolve) => (pendingGet = resolve));
     if (cmd === "reads_get") return Promise.resolve(view);
     if (cmd === "reads_add") return Promise.resolve({ feeds: [{ url: "https://novo.test/feed", label: "Novo Feeds", error: null }], items: [article("n1", "Primeira leitura")], fetched_at: Date.now() });
     if (cmd === "reads_remove") {
@@ -57,6 +60,7 @@ beforeEach(() => {
   pendingMark = null;
   removeFails = false;
   holdMark = false;
+  holdGet = false;
   view = EMPTY;
 });
 afterEach(cleanup);
@@ -199,4 +203,16 @@ test("search and the unread filter narrow the cards, and the table lists the sam
   expect(screen.getByText("Notas sobre escrita curta")).toBeTruthy();
   fireEvent.click(screen.getByRole("button", { name: "tabela" }));
   expect(screen.getByRole("table", { name: "Leituras" }).textContent).toContain("Notas sobre escrita curta");
+});
+
+test("a refresh that was in flight before a mark cannot put the read article back as unread", async () => {
+  view = TWO_FEEDS;
+  await show();
+  await act(async () => fireEvent.click(screen.getByRole("button", { name: "lista" })));
+  holdGet = true;
+  await act(async () => fireEvent.click(screen.getByRole("button", { name: "atualizar" })));
+  await act(async () => fireEvent.click(screen.getByRole("button", { name: "marcar como lido" })));
+  expect(screen.getByText("0 não lidos de 1")).toBeTruthy();
+  await act(async () => pendingGet?.(TWO_FEEDS));
+  expect(screen.getByText("0 não lidos de 1")).toBeTruthy();
 });
