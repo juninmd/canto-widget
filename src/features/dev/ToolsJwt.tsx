@@ -30,7 +30,7 @@ export default function ToolJwt() {
 
   useEffect(() => {
     let live = true;
-    void verifyJwt(token, secret).then((v) => live && setValid(v));
+    void verifyJwt(token, secret).then((v) => live && setValid(v), () => live && setValid(null));
     return () => void (live = false);
   }, [token, secret]);
 

@@ -46,3 +46,21 @@ test("an unknown saved value falls back to the default", () => {
   localStorage.setItem("canto.skin", "neon");
   expect(loadSkin()).toBe("padrao");
 });
+
+test("falls back to the default when storage refuses the read", () => {
+  const real = Object.getOwnPropertyDescriptor(globalThis, "localStorage")!;
+  Object.defineProperty(globalThis, "localStorage", {
+    configurable: true,
+    value: {
+      setItem: () => {},
+      getItem: () => {
+        throw new Error("blocked");
+      },
+    },
+  });
+  try {
+    expect(loadSkin()).toBe("padrao");
+  } finally {
+    Object.defineProperty(globalThis, "localStorage", real);
+  }
+});
