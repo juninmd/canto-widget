@@ -62,37 +62,41 @@ export function createFocusStore(deps: Deps) {
   // One flush at a time: two overlapping ones (a double-click on pause, the minute timer racing a stop) would read the
   // same flushedAt and save the same seconds twice.
   let queue: Promise<void> = Promise.resolve();
-  function flush(announce: boolean): Promise<void> {
+  function flush(announce: boolean): Promise<boolean> {
     const next = queue.then(() => flushNow(announce));
-    queue = next.catch(() => {});
+    queue = next.then(() => {}, () => {});
     return next;
   }
 
-  async function flushNow(announce: boolean) {
+  /** Resolves false when the save failed, so the caller keeps the run and its unsaved seconds. */
+  async function flushNow(announce: boolean): Promise<boolean> {
     const r = running;
-    if (!r) return;
+    if (!r) return true;
     const secs = pending(r);
-    if (secs === 0) return;
+    if (secs === 0) return true;
     try {
       await deps.add(r.id, secs);
     } catch (e) {
       onError(e);
-      return;
+      return false;
     }
     if (running?.id === r.id) emit({ ...running, savedSecs: running.savedSecs + secs, flushedAt: running.flushedAt + secs * 1000 });
     if (announce) onSaved();
+    return true;
   }
 
   let op = 0;
   let halting = 0;
 
-  async function halt() {
+  /** Ends the run only once its seconds are saved; a failed save leaves it running for the next stop. */
+  async function halt(): Promise<boolean> {
     halting++;
     clearInterval(timer);
     timer = undefined;
     try {
-      await flush(true);
-      emit(null);
+      const saved = await flush(true);
+      if (saved) emit(null);
+      return saved;
     } finally {
       halting = Math.max(0, halting - 1);
     }
@@ -114,7 +118,7 @@ export function createFocusStore(deps: Deps) {
     async start(task: { id: string; title: string; estimateMin?: number | null; trackedSecs?: number }) {
       if (running?.id === task.id && halting === 0) return;
       const myOp = ++op;
-      await halt();
+      if (!(await halt())) return;
       if (myOp !== op) return;
       emit({
         id: task.id,

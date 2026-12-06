@@ -61,6 +61,22 @@ test("a failed save keeps the seconds for the next try and reports the error", a
   expect(added).toEqual([]);
 });
 
+test("a failed save during a pause keeps the run so the next pause retries all the seconds", async () => {
+  const { store, added, advance, failNext } = setup();
+  store.setHandlers({ onError: () => {} });
+  await store.start({ id: "a", title: "A" });
+  advance(45_000);
+  failNext(true);
+  await store.stop();
+  expect(store.get()?.id).toBe("a");
+  expect(store.unflushed()).toBe(45);
+  advance(15_000);
+  failNext(false);
+  await store.stop();
+  expect(added).toEqual([["a", 60]]);
+  expect(store.get()).toBeNull();
+});
+
 test("the periodic flush saves without ending the run and keeps sub-second remainders", async () => {
   const { store, added, advance } = setup(5);
   await store.start({ id: "a", title: "A" });
