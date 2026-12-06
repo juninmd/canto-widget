@@ -137,7 +137,11 @@ pub fn set_folder(state: &AppState, folder: PathBuf) -> Result<()> {
         &path(&state.dir),
         &Prefs { pasta: Some(folder.display().to_string()), ultimo_hash: None },
     )?;
-    poll_and_merge(state)?;
+    // Unset on a failed pull: otherwise the next save would export over the remote file we never merged.
+    if let Err(e) = poll_and_merge(state) {
+        clear_folder(&state.dir)?;
+        return Err(e);
+    }
     export_tracked(state)
 }
 
