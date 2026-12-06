@@ -115,3 +115,24 @@ fn a_team_handle_counts_like_the_login_and_the_earliest_one_centres_the_preview(
     let long = format!("{} @acme/backend revisem {}", "a".repeat(300), "z".repeat(300));
     assert!(excerpt_any(&long, &names, 100).contains("@acme/backend revisem"));
 }
+
+#[test]
+fn a_mention_on_a_later_comment_page_beats_the_older_mentions_before_it() {
+    let page = |n: u32| match n {
+        1 => {
+            let mut first = vec![text("@voce veja isto", "ana")];
+            first.extend((1..PAGE_SIZE).map(|_| text("sem menção", "bia")));
+            first
+        }
+        2 => vec![text("@voce, agora sim", "caio")],
+        _ => Vec::new(),
+    };
+    let seen = std::cell::RefCell::new(Vec::new());
+    let comments = all_comments(|n| {
+        seen.borrow_mut().push(n);
+        page(n)
+    });
+    let (author, body) = pick(comments, &["voce".to_string()]).expect("a sender");
+    assert_eq!((author.login.as_str(), body.as_str()), ("caio", "@voce, agora sim"));
+    assert_eq!(*seen.borrow(), [1, 2], "a full page asks for the next one, a short page ends the walk");
+}
