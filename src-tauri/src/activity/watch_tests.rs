@@ -41,6 +41,11 @@ fn a_window_is_ordered_and_no_longer_than_the_log_keeps() {
 }
 
 #[test]
+fn a_window_whose_span_overflows_i64_is_rejected_not_wrapped() {
+    assert!(valid_window(i64::MIN, 0).is_err());
+}
+
+#[test]
 fn missing_or_old_prefs_mean_off() {
     let dir = std::env::temp_dir().join(format!("canto-activity-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
