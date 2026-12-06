@@ -103,6 +103,13 @@ fn bad_values_are_refused_and_the_choice_survives_a_restart() {
 }
 
 #[test]
+fn an_offset_at_the_integer_limit_is_refused() {
+    // i32::MIN.abs() overflows; the bound must hold without negating the value.
+    assert!(Config { offset_min: i32::MIN, ..cfg() }.validate().is_err());
+    assert!(Config { offset_min: -14 * 60, ..cfg() }.validate().is_ok());
+}
+
+#[test]
 fn the_summary_is_bounded_and_shown_once() {
     let dir = tmpdir("held");
     let focus = FocusMode::load(&dir);
