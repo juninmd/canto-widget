@@ -75,6 +75,13 @@ test("focus stats merge touching spans of one app and count every change of app"
   expect(focusStats([]).switches).toBe(0);
 });
 
+test("focus stats keep the longest end when a span inside the same app run ends earlier", () => {
+  const s = (app: string, a: number, b: number) => ({ app, start: a, end: b });
+  const out = focusStats([s("Code", 0, 600), s("Code", 0, 100), s("Code", 550, 1000)]);
+  expect(out.longest).toEqual({ app: "Code", start: 0, secs: 1000 });
+  expect(out.switches).toBe(0);
+});
+
 test("week stats average only the days with records and point at the busiest", () => {
   expect(weekStats([100, 0, 300])).toEqual({ average: 200, best: 2 });
   expect(weekStats([0, 0])).toEqual({ average: 0, best: -1 });
