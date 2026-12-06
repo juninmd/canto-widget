@@ -16,9 +16,16 @@ export function hour(item: AgendaItem): string {
     : d.toLocaleTimeString(LOCALE, { hour: "2-digit", minute: "2-digit" });
 }
 
+/** An all-day start is a bare "YYYY-MM-DD": read it as local midnight, since UTC midnight is the previous day west of UTC. */
+export function startOf(item: AgendaItem): Date {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(item.start);
+  if (item.all_day && m) return new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+  return new Date(item.start);
+}
+
 /** Day and hour for an event that is not today (an invite), e.g. "qui., 27/11 · 20:57"; just `hour` when the start is unreadable. */
 export function whenLabel(item: AgendaItem): string {
-  const d = new Date(item.start);
+  const d = startOf(item);
   if (Number.isNaN(d.getTime())) return hour(item);
   const day = d.toLocaleDateString(LOCALE, { weekday: "short", day: "2-digit", month: "2-digit" });
   return `${day} · ${hour(item)}`;

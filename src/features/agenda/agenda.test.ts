@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { avatarTone, dayWindow, hour, initials, minutesUntil, people, shouldAlert, status, tally } from "./agenda";
+import { avatarTone, dayWindow, hour, initials, minutesUntil, people, shouldAlert, status, tally, whenLabel } from "./agenda";
 import type { AgendaItem } from "../../lib/api";
 
 const base: AgendaItem = {
@@ -122,5 +122,12 @@ describe("guests", () => {
   test("tally counts answers and treats unknown as awaiting", () => {
     const g = (response: "" | "accepted" | "declined") => ({ name: "x", email: "", response, organizer: false, optional: false, me: false });
     expect(tally([g("accepted"), g("accepted"), g("declined"), g("")])).toEqual({ yes: 2, no: 1, maybe: 0, pending: 1 });
+  });
+});
+
+describe("all-day start", () => {
+  // A bare YYYY-MM-DD parses as UTC midnight, which is the previous day west of UTC.
+  test("the label keeps the calendar day of an all-day event in any zone", () => {
+    expect(whenLabel({ ...base, all_day: true, start: "2026-09-18" })).toContain("18/09");
   });
 });
