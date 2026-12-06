@@ -85,7 +85,8 @@ export function decodeJwt(token: string): Jwt | null {
   return header && payload ? { header, payload, signature: s } : null;
 }
 
-const HMAC: Record<string, string> = { HS256: "SHA-256", HS384: "SHA-384", HS512: "SHA-512" };
+// A Map, not an object literal: header.alg is attacker-controlled and would otherwise reach inherited keys like "constructor".
+const HMAC = new Map<string, string>([["HS256", "SHA-256"], ["HS384", "SHA-384"], ["HS512", "SHA-512"]]);
 export const JWT_ALGS = ["HS256", "HS384", "HS512", "none"] as const;
 
 async function hmacBytes(hash: string, key: string, data: string): Promise<Uint8Array> {
@@ -97,7 +98,7 @@ export async function signJwt(header: object, payload: object, secret: string): 
   const alg = (header as { alg?: string }).alg ?? "HS256";
   const base = `${encodeText(JSON.stringify(header), true)}.${encodeText(JSON.stringify(payload), true)}`;
   if (alg === "none") return `${base}.`;
-  const hash = HMAC[alg];
+  const hash = HMAC.get(alg);
   if (!hash) throw new Error(alg);
   return `${base}.${toBase64(await hmacBytes(hash, secret, base), true)}`;
 }
@@ -105,7 +106,7 @@ export async function signJwt(header: object, payload: object, secret: string): 
 /** null when the algorithm isn't an HMAC one (an RSA signature needs the public key, which isn't here). */
 export async function verifyJwt(token: string, secret: string): Promise<boolean | null> {
   const jwt = decodeJwt(token);
-  const hash = HMAC[String(jwt?.header.alg)];
+  const hash = HMAC.get(String(jwt?.header.alg));
   if (!jwt || !hash) return null;
   const [h, p] = token.trim().split(".");
   return toBase64(await hmacBytes(hash, secret, `${h}.${p}`), true) === jwt.signature;

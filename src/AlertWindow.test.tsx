@@ -9,12 +9,15 @@ let payload: unknown[] = [];
 let pending: unknown[] = [];
 /** When set, `alert_payload` answers with these promises in order, so a test controls when each read lands. */
 let reads: Promise<unknown>[] = [];
+/** Same idea for `alert_settle`: a test decides when the settle answer lands. */
+let settles: Promise<unknown>[] = [];
 
 mock.module("@tauri-apps/api/core", () => ({
   invoke: (cmd: string, args?: { height?: number }) => {
     calls.push(cmd);
     if (cmd === "alert_resize" && args?.height) resized.push(args.height);
     if (cmd === "alert_payload" && reads.length) return reads.shift();
+    if (cmd === "alert_settle" && settles.length) return settles.shift();
     return Promise.resolve(cmd === "alert_payload" ? payload : cmd === "alert_settle" ? pending : null);
   },
 }));
@@ -53,6 +56,7 @@ beforeEach(() => {
   payload = [];
   pending = [];
   reads = [];
+  settles = [];
 });
 afterEach(cleanup);
 
@@ -203,6 +207,22 @@ test("an older read that answers last does not replace the newer alerts", async 
   await act(async () => first([]));
   await settle();
   expect(screen.getByRole("alertdialog").textContent).toContain("reunião nova");
+});
+
+test("a settle answer taken before a newer ring does not overwrite that ring's list", async () => {
+  let settled!: (v: unknown) => void;
+  settles = [new Promise((r) => (settled = r))];
+  render(<AlertWindow />);
+  await settle();
+  // The overlay is empty, so the settle is in flight; a ring then lands with a newer list.
+  payload = [alert("task:t2", { title: "reunião nova" })];
+  await act(async () => listeners["canto://alert"]());
+  await settle();
+  // The settle answer was read before that ring: it must not replace the newer card.
+  await act(async () => settled([alert("status:s1", { title: "GitHub fora do ar" })]));
+  await settle();
+  expect(screen.getByRole("alertdialog").textContent).toContain("reunião nova");
+  expect(screen.getByRole("alertdialog").textContent).not.toContain("GitHub fora do ar");
 });
 
 test("a failed read keeps the cards on screen instead of failing silently", async () => {

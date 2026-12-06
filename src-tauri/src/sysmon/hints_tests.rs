@@ -107,3 +107,11 @@ fn sizes_read_like_the_tab() {
     assert_eq!(size(1536), "1.5 KB");
     assert_eq!(size(57 * GB + GB / 2), "57.5 GB");
 }
+
+#[test]
+fn sizes_roll_to_the_next_unit_when_rounding_reaches_1024() {
+    assert_eq!(size(1_048_524), "1023.9 KB");
+    assert_eq!(size(1_048_525), "1.0 MB");
+    assert_eq!(size(1023), "1023 B");
+    assert_eq!(size(1024), "1.0 KB");
+}
