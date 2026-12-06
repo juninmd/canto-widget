@@ -17,7 +17,8 @@ export function byRoot(list: GitRepo[], roots: string[]): [string, GitRepo[]][] 
 
 export const safeWorktrees = (list: GitWorktree[]) => list.filter((w) => w.safe);
 
-const quote = (s: string) => `"${s.replace(/"/g, '\\"')}"`;
+// POSIX single quotes: the shell expands nothing inside, so $ and backticks in paths stay literal.
+const quote = (s: string) => `'${s.replace(/'/g, "'\\''")}'`;
 
 /** The commands the button runs, to read first or paste in a terminal; the same on every OS. */
 export function cleanScript(list: GitWorktree[], deleteBranch: boolean): string {
