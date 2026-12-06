@@ -29,3 +29,7 @@ test("initials come from the first two words of a name or address", () => {
   expect(initials("Banco Aurora S.A.")).toBe("BA");
   expect(initials("ana@exemplo.com")).toBe("AE");
 });
+
+test("an initial is a whole character, so an emoji opening a name stays valid", () => {
+  expect(initials("🚀 Product Hunt")).toBe("🚀P");
+});

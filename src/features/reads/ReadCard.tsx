@@ -58,7 +58,7 @@ export default function ReadCard({
             <img loading="lazy" decoding="async" src={icon} alt="" className="size-3 shrink-0 rounded-sm" />
           ) : (
             <span className="grid size-3 shrink-0 place-items-center rounded-sm bg-edge text-[7px] uppercase text-muted">
-              {article.source.slice(0, 1)}
+              {Array.from(article.source)[0] ?? ""}
             </span>
           )}
           <span className="min-w-0 truncate">{article.source}</span>
