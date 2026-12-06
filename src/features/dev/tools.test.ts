@@ -34,6 +34,15 @@ test("a JWT signs, decodes and verifies with its secret", async () => {
   await expect(signJwt({ alg: "RS256" }, {}, "x")).rejects.toThrow();
 });
 
+test("inherited object keys are not JWT algorithms", async () => {
+  // A forged header naming an Object.prototype key must read as "not HMAC", not as a hash function.
+  for (const alg of ["constructor", "toString", "__proto__"]) {
+    const forged = `${encodeText(JSON.stringify({ alg }), true)}.${encodeText(JSON.stringify({ sub: "1" }), true)}.AAAA`;
+    expect(await verifyJwt(forged, "segredo")).toBeNull();
+    await expect(signJwt({ alg }, {}, "segredo")).rejects.toThrow(new Error(alg));
+  }
+});
+
 test("expiry tells valid, expired and none", () => {
   expect(expiry({}, 0)).toEqual({ kind: "none" });
   expect(expiry({ exp: 100 }, 50_000)).toEqual({ kind: "valid", ms: 50_000 });
