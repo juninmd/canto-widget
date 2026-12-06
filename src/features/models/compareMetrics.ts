@@ -73,6 +73,7 @@ export const AXES: Axis[] = ["score", "coding", "math", "price", "speed"];
  */
 export function radius(pool: readonly ModelRow[], axis: Axis, v: number | null): number {
   if (v === null) return 0;
+  if (axis === "price" && v <= 0) return 1; // free is the cheapest edge; log(0) would be infinite
   const f = axis === "price" ? (x: number) => -Math.log(x) : (x: number) => x;
   const vals = pool.map((r) => r[axis]).filter((x): x is number => x !== null && (axis !== "price" || x > 0)).map(f);
   if (vals.length === 0) return 0;

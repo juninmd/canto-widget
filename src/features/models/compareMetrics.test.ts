@@ -59,6 +59,13 @@ test("the pick survives a restart and bad storage reads as empty", () => {
   expect(loadPicked()).toEqual(["a", "b", "c", "d"]);
 });
 
+test("a free model reaches the cheapest edge of the price axis instead of infinity", () => {
+  const free = modelRow({ id: "f", price: 0 });
+  const pool = [free, a, b];
+  expect(radius(pool, "price", 0)).toBe(1);
+  expect(Number.isFinite(radius(pool, "price", 1))).toBe(true);
+});
+
 test("verdicts never report an infinite times for a free model", () => {
   const free = modelRow({ id: "f", name: "Free", price: 0, speed: 0 });
   const out = verdicts([free, a]);
