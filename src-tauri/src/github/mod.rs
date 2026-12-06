@@ -115,11 +115,13 @@ pub fn section(token: &str, section: Section, page: u32, f: &ForgeFilter) -> Res
     Ok((out, quota))
 }
 
-/// Comments on a pull request, newest first; non-GitHub URLs are dropped.
+/// Comments on a pull request, oldest first (GitHub's order), up to the first 500; non-GitHub URLs are dropped.
 pub fn pr_comments(token: &str, repo: &str, number: u64) -> Result<Vec<PrComment>> {
-    let url = format!("{API}/repos/{repo}/issues/{number}/comments?per_page=100");
-    let res = client()?.get(url).bearer_auth(token).send().map_err(network)?;
-    let raw: Vec<RawComment> = response(res)?;
+    let raw = collect_pages(|page| {
+        let url = format!("{API}/repos/{repo}/issues/{number}/comments?per_page=100&page={page}");
+        let res = client()?.get(url).bearer_auth(token).send().map_err(network)?;
+        response(res)
+    })?;
     let mut cache: std::collections::HashMap<String, String> = std::collections::HashMap::new();
     Ok(parse_comments(raw, |u| {
         if let Some(hit) = cache.get(u) {
@@ -129,6 +131,23 @@ pub fn pr_comments(token: &str, repo: &str, number: u64) -> Result<Vec<PrComment
         cache.insert(u.to_string(), data.clone());
         data
     }))
+}
+
+const COMMENT_PAGE_SIZE: usize = 100;
+const COMMENT_PAGE_CAP: u32 = 5;
+
+/// Pages through the comments until a short page or the cap; GitHub returns them oldest first.
+fn collect_pages(mut fetch: impl FnMut(u32) -> Result<Vec<RawComment>>) -> Result<Vec<RawComment>> {
+    let mut all = Vec::new();
+    for page in 1..=COMMENT_PAGE_CAP {
+        let batch = fetch(page)?;
+        let short = batch.len() < COMMENT_PAGE_SIZE;
+        all.extend(batch);
+        if short {
+            break;
+        }
+    }
+    Ok(all)
 }
 
 fn parse_comments(raw: Vec<RawComment>, mut resolve_avatar: impl FnMut(&str) -> String) -> Vec<PrComment> {
