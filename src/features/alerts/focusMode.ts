@@ -20,6 +20,7 @@ export function timeToMinutes(value: string): number | null {
 }
 
 const SHOWN = 3;
+const OFFSET_CHECK_MS = 15 * 60 * 1000;
 
 /** One line for the toast: how many alerts were held back and the first few titles. */
 export function summaryText(held: readonly FocusHeld[]): string {
@@ -36,10 +37,22 @@ export function useFocusSummary(active: boolean, notify: (message: string) => vo
   useEffect(() => {
     if (!active) return;
     const show = (held: readonly FocusHeld[]) => held.length > 0 && notify(summaryText(held));
-    void api.focusOffset(localOffsetMin()).catch(() => {});
+    // DST can move the clock while unlocked; re-sending on focus and on a timer keeps Rust's offset current.
+    let sent = NaN;
+    const syncOffset = () => {
+      const offset = localOffsetMin();
+      if (offset === sent) return;
+      sent = offset;
+      void api.focusOffset(offset).catch(() => {});
+    };
+    syncOffset();
+    window.addEventListener("focus", syncOffset);
+    const timer = setInterval(syncOffset, OFFSET_CHECK_MS);
     void api.focusSummary().then((h) => show(h ?? []), () => {});
     const stop = listen<FocusHeld[]>("canto://focus-summary", (e) => show(e.payload ?? []));
     return () => {
+      window.removeEventListener("focus", syncOffset);
+      clearInterval(timer);
       void stop.then((f) => f());
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps

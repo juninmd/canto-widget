@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { emit, listen } from "@tauri-apps/api/event";
 import { api, type AgendaItem } from "./lib/api";
 import Alert from "./features/alerts/Alert";
@@ -7,18 +7,20 @@ import { OPEN_TAB_EVENT, TASKS_CHANGED_EVENT } from "./features/alerts/alertEven
 /** The pop-up's own window: it rings over a minimized or locked widget and never touches the vault window. */
 export default function AlertWindow() {
   const [alerts, setAlerts] = useState<AgendaItem[]>([]);
+  const issued = useRef(0);
+  const shown = useRef(0);
+  // Reads answer out of order: an answer lands only if no newer-issued read has already landed.
+  const land = (mine: number, list: AgendaItem[]) => {
+    if (mine < shown.current) return;
+    shown.current = mine;
+    setAlerts(list);
+  };
 
   useEffect(() => {
     // Two rings close together: only the newest read may land, and a failed one keeps what is on screen.
-    let seq = 0;
     const load = () => {
-      const mine = ++seq;
-      void api.alertPayload().then(
-        (list) => {
-          if (mine === seq) setAlerts(list);
-        },
-        () => {},
-      );
+      const mine = ++issued.current;
+      void api.alertPayload().then((list) => land(mine, list), () => {});
     };
     load();
     const stop = listen("canto://alert", load);
@@ -30,8 +32,10 @@ export default function AlertWindow() {
   // An empty overlay is still a transparent window on top of the corner: it must not stay up eating clicks.
   useEffect(() => {
     if (alerts.length > 0) return;
+    // The settle answer is a read too: a ring that landed while it was in flight must win.
+    const mine = ++issued.current;
     void api.alertSettle().then((left) => {
-      if (left?.length) setAlerts(left);
+      if (left?.length) land(mine, left);
     }, () => {});
   }, [alerts.length]);
 

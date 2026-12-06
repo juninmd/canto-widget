@@ -51,11 +51,11 @@ export function verdicts(rows: readonly ModelRow[]): Verdict[] {
       ? { kind: "smartest", id: first.id, other: second.name, gap: first.score - second.score }
       : { kind: "tie", id: first.id, other: second.name, score: first.score },
   );
-  const priced = rows.filter((r) => r.price !== null).sort((a, b) => a.price! - b.price!);
+  const priced = rows.filter((r) => r.price !== null && r.price > 0).sort((a, b) => a.price! - b.price!);
   if (priced.length >= 2 && priced[0].price! < priced.at(-1)!.price!) {
     out.push({ kind: "cheapest", id: priced[0].id, other: priced.at(-1)!.name, times: priced.at(-1)!.price! / priced[0].price! });
   }
-  const fast = rows.filter((r) => r.speed !== null).sort((a, b) => b.speed! - a.speed!);
+  const fast = rows.filter((r) => r.speed !== null && r.speed > 0).sort((a, b) => b.speed! - a.speed!);
   if (fast.length >= 2 && fast[0].speed! > fast.at(-1)!.speed!) {
     out.push({ kind: "fastest", id: fast[0].id, other: fast.at(-1)!.name, times: fast[0].speed! / fast.at(-1)!.speed! });
   }
