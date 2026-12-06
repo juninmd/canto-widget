@@ -32,7 +32,7 @@ export default function ContactBirthdays({ people, photos, today, onOpen, onShow
                 <ContactAvatar contact={contact} photos={photos} className="canto-glow size-8 ring-2 ring-warn/60" />
                 <span className="flex min-w-0 flex-col">
                   <span className="truncate text-xs font-semibold text-fg">{contact.name}</span>
-                  {age !== null && <span className="text-[11px] text-muted">{t("contacts.birthdays.age", { age })}</span>}
+                  {age !== null && <span className="text-[11px] text-muted">{age === 1 ? t("contacts.birthdays.age.one", { age }) : t("contacts.birthdays.age", { age })}</span>}
                 </span>
               </button>
               {wa && (

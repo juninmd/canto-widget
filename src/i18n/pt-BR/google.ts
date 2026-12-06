@@ -58,6 +58,7 @@ export const google = {
   "contacts.capped": "mostrando {shown} de {total}; busque pelo Google Contatos para ver o resto",
   "contacts.birthdays.title": "Aniversariantes de hoje",
   "contacts.birthdays.age": "faz {age} anos",
+  "contacts.birthdays.age.one": "faz {age} ano",
   "contacts.birthdays.today": "aniversário hoje",
   "contacts.birthdays.greet": "Feliz aniversário, {name}! 🎉",
   "contacts.greet": "dar parabéns a {name} no WhatsApp",
