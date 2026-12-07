@@ -160,7 +160,7 @@ test("the waiting badge turns danger-colored exactly when the 48 h SLA is passed
 
 test("section headings stick while the list scrolls", async () => {
   await mountGithub();
-  for (const h of document.querySelectorAll("section h3")) expect(h.className).toContain("sticky");
+  for (const h of document.querySelectorAll("section[aria-label] h3")) expect(h.className).toContain("sticky");
 });
 
 test("row actions appear on hover or focus but stay in the tab order, snooze included once the CI is known", async () => {
@@ -445,4 +445,20 @@ test("a section folds on click, not on hover, and stays folded on the next visit
   cleanup();
   await mountGithub();
   expect(head().getAttribute("aria-expanded")).toBe("false");
+});
+
+test("the summary folds on click, keeps the filter, and each forge remembers its own", async () => {
+  await mountGithub();
+  const head = () => screen.getByRole("button", { name: /^resumo/ });
+  fireEvent.pointerEnter(head());
+  expect(head().getAttribute("aria-expanded")).toBe("true");
+  await press(/revisões/);
+  fireEvent.click(head());
+  expect(head().getAttribute("aria-expanded")).toBe("false");
+  expect(document.getElementById("forge-github-summary-panel")?.hidden).toBe(true);
+  expect(localStorage.getItem("canto.forge.closedSections")).toBe('["github:summary"]');
+  expect(regions()).toEqual(["Revisão pedida a mim"]);
+  fireEvent.click(head());
+  expect(head().getAttribute("aria-expanded")).toBe("true");
+  expect(localStorage.getItem("canto.forge.closedSections")).toBe("[]");
 });
