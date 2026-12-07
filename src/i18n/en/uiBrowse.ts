@@ -75,4 +75,13 @@ export const uiBrowse: Record<keyof typeof source, string> = {
   "fold.weather.astro": "sun and moon",
   "fold.weather.alerts": "warnings",
   "fold.gmail.alerts": "email alerts",
+  "browse.compact": "compact",
+  "browse.compactHint": "one line per item, details tucked away",
+  "fold.map.view": "map",
+  "fold.map.pulse": "traffic pulse",
+  "fold.map.leave": "when to leave",
+  "fold.map.incidents": "incidents",
+  "fold.activity.goal": "coding goal",
+  "fold.activity.tiles": "summary by category",
+  "fold.activity.timeline": "timeline",
 };

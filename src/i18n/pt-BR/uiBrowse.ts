@@ -74,4 +74,13 @@ export const uiBrowse = {
   "fold.weather.astro": "sol e lua",
   "fold.weather.alerts": "avisos",
   "fold.gmail.alerts": "avisos de e-mail",
+  "browse.compact": "compacto",
+  "browse.compactHint": "uma linha por item, com os detalhes recolhidos",
+  "fold.map.view": "mapa",
+  "fold.map.pulse": "ritmo do trânsito",
+  "fold.map.leave": "hora de sair",
+  "fold.map.incidents": "ocorrências",
+  "fold.activity.goal": "meta de código",
+  "fold.activity.tiles": "resumo por categoria",
+  "fold.activity.timeline": "linha do tempo",
 } as const;

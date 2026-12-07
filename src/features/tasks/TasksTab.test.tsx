@@ -102,7 +102,10 @@ beforeEach(() => {
   reorderFails = false;
 });
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  localStorage.clear();
+});
 
 test("Enter confirms the task's new title only once", async () => {
   const input = await openEditing();
@@ -664,4 +667,33 @@ test("the search box narrows the day by title or subtask, says how many remain a
   });
   expect(box.value).toBe("");
   expect(screen.getByText("ligar pro banco")).toBeTruthy();
+});
+
+test("compact keeps every task and chip, tightens the rows, and is remembered", async () => {
+  render(
+    <ToastProvider>
+      <TasksTab today="2026-09-09" onError={() => {}} />
+    </ToastProvider>,
+  );
+  await act(async () => {
+    await Promise.resolve();
+  });
+  const row = () => rowText("comprar leite").closest("li")!;
+  expect(row().className).toContain("py-2");
+  await act(async () => {
+    fireEvent.click(screen.getByRole("button", { name: "compacto" }));
+  });
+  expect(screen.getByRole("button", { name: "compacto" }).getAttribute("aria-pressed")).toBe("true");
+  expect(row().className).toContain("py-1");
+  expect(rowText("comprar leite")).toBeDefined();
+  cleanup();
+  render(
+    <ToastProvider>
+      <TasksTab today="2026-09-09" onError={() => {}} />
+    </ToastProvider>,
+  );
+  await act(async () => {
+    await Promise.resolve();
+  });
+  expect(row().className).toContain("py-1");
 });

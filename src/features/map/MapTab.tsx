@@ -7,6 +7,7 @@ import { useWindowVisible } from "../../lib/useWindowVisible";
 import { t } from "../../i18n";
 import ErrorBanner from "../../components/ErrorBanner";
 import MapIncidents from "./MapIncidents";
+import FoldBlock from "../../components/FoldBlock";
 import MapKey from "./MapKey";
 import MapLeave from "./MapLeave";
 import MapPlacePicker from "./MapPlacePicker";
@@ -116,6 +117,7 @@ export default function MapTab() {
   const incidents = reading?.incidents ?? [];
   return (
     <div className="flex h-full flex-col gap-2 overflow-y-auto pr-0.5">
+      <FoldBlock tab="map" id="view" title={t("fold.map.view")}>
       <MapView
         origin={status.origin}
         live={live}
@@ -126,14 +128,27 @@ export default function MapTab() {
         stamp={view.fetched_at}
         updated={t("map.live", { time: fetchedClock(view.fetched_at || Date.now()) })}
       />
+      </FoldBlock>
       {(error || view.error) && <ErrorBanner message={error || view.error!} busy={loading} onRetry={() => void load(true)} />}
       {!status.has_key && <MapKey onSaved={changed} />}
-      {live && <MapPulse slowdown={reading.slowdown} history={view.history} now={view.fetched_at} />}
+      {live && (
+        <FoldBlock tab="map" id="pulse" title={t("fold.map.pulse")}>
+          <MapPulse slowdown={reading.slowdown} history={view.history} now={view.fetched_at} />
+        </FoldBlock>
+      )}
       {status.has_key && (
         <MapTrips status={status} routes={reading?.routes ?? []} selected={trip?.id ?? null} onSelect={setSelected} onChanged={changed} live={live} />
       )}
-      {live && trip && <MapLeave trip={trip} free={route?.free_minutes ?? 0} stamp={view.fetched_at} />}
-      {live && <MapIncidents incidents={incidents} focused={focused} onFocus={setFocused} />}
+      {live && trip && (
+        <FoldBlock tab="map" id="leave" title={t("fold.map.leave")}>
+          <MapLeave trip={trip} free={route?.free_minutes ?? 0} stamp={view.fetched_at} />
+        </FoldBlock>
+      )}
+      {live && (
+        <FoldBlock tab="map" id="incidents" title={t("fold.map.incidents")}>
+          <MapIncidents incidents={incidents} focused={focused} onFocus={setFocused} />
+        </FoldBlock>
+      )}
       <footer className="mt-auto flex flex-wrap items-center justify-center gap-x-1 pb-1 text-center text-[10px] text-faint">
         <span>{status.has_key ? t("map.source.tomtom") : t("map.source.osm")}</span>
         <button type="button" onClick={() => setChanging(true)} className={LINK}>

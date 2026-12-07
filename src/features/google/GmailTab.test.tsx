@@ -296,3 +296,12 @@ test("the email alerts card folds to its title", async () => {
   expect(screen.getByRole("button", { name: /^avisos de e-mail/ }).getAttribute("aria-expanded")).toBe("false");
   expect(document.getElementById("fold-gmail-alerts-panel")?.hidden).toBe(true);
 });
+
+test("compact drops the snippet but keeps every action reachable", async () => {
+  render(<GmailTab onNotice={() => {}} />);
+  expect(await screen.findByText("Consegue assinar até sexta?") === null).toBe(false);
+  fireEvent.click(screen.getByRole("button", { name: "compacto" }));
+  expect(screen.queryByText("Consegue assinar até sexta?") === null).toBe(true);
+  expect(screen.getAllByText("arquivar").length).toBe(2);
+  expect(screen.getAllByText("lixeira").length).toBe(2);
+});
