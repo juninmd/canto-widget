@@ -12,3 +12,9 @@ a9f516be08f6dc111fbf19474f66773c6a97e9e7:scripts/media/dev.media.ts:jwt:14
 
 # Token fictício do print do servidor MCP (scripts/media/mcp.media.ts), já trocado por um valor montado em tempo de execução.
 de6969e2d7e72ae5e11cf8bb33cca5dea26df853:scripts/media/mcp.media.ts:juninmd-env-secret-assignment:7
+
+# Mesmos placeholders/tokens ficticios acima, com os fingerprints de commits reescritos que o scan do main ainda varre.
+ee249bf82241a498bbe6b0d91f214bbbb75783d9:src-tauri/src/cmd_gitlab_tests.rs:generic-api-key:15
+f5f09b2e5ad36d04650bb756a6676b2109bf5e4e:src-tauri/src/cmd_gitlab_tests.rs:generic-api-key:12
+f5f09b2e5ad36d04650bb756a6676b2109bf5e4e:src-tauri/src/gitlab_query_tests.rs:gitlab-pat:73
+0817dc7e3603cd0fdd83f06ee448a479d062aec0:scripts/media/mcp.media.ts:juninmd-env-secret-assignment:7
