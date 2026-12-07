@@ -3,6 +3,7 @@ import { api, type MentionRow } from "../../lib/api";
 import type { Forge } from "./forge";
 import { ALL_MENTIONS, countMuted, countUnread, filterMentions, type MentionView } from "./mentions";
 import type { MentionsState } from "./useMentions";
+import { conclude, isConcluded, loadConcluded, reopen, type Concluded } from "./mentionsConcluded";
 import { clockLabel } from "../../lib/clockLabel";
 import { timeAgo } from "../../lib/time";
 import { t } from "../../i18n";
@@ -19,7 +20,13 @@ export default function MentionsList({ forge, mentions }: { forge: Forge; mentio
   const { rows, reply, loading, error, load } = mentions;
   const [view, setView] = useState<MentionView>(ALL_MENTIONS);
   const gitlab = forge === "gitlab";
-  const shown = rows ? filterMentions(rows, view) : [];
+  const [concluded, setConcluded] = useState<Concluded>(loadConcluded);
+  const [wantConcluded, setShowConcluded] = useState(false);
+  const mine = rows ? rows.filter((r) => isConcluded(concluded, r)) : [];
+  // With nothing left to reopen the view falls back to the live list instead of staying empty.
+  const showConcluded = wantConcluded && mine.length > 0;
+  // Concluded mentions leave the list until the thread has new activity; their own view lists them to reopen.
+  const shown = rows ? filterMentions(rows, view).filter((r) => isConcluded(concluded, r) === showConcluded) : [];
   const unread = rows ? countUnread(rows) : 0;
   const muted = rows ? countMuted(rows) : 0;
   const chip = (on: boolean) => `${CHIP} ${on ? "border-accent-text text-accent-text" : "border-edge text-muted hover:bg-hover hover:text-fg"}`;
@@ -41,6 +48,11 @@ export default function MentionsList({ forge, mentions }: { forge: Forge; mentio
         {muted > 0 && (
           <button type="button" aria-pressed={view.showMuted} onClick={() => setView({ ...view, showMuted: !view.showMuted })} className={chip(view.showMuted)}>
             {t("forge.mentions.showMuted", { n: muted })}
+          </button>
+        )}
+        {mine.length > 0 && (
+          <button type="button" aria-pressed={showConcluded} onClick={() => setShowConcluded(!showConcluded)} className={chip(showConcluded)}>
+            {t("forge.mentions.showConcluded", { n: mine.length })}
           </button>
         )}
         {gitlab && (
@@ -74,7 +86,7 @@ export default function MentionsList({ forge, mentions }: { forge: Forge; mentio
         {shown.length > 0 && (
           <ul className="space-y-1.5" aria-label={t("forge.sub.mentions")}>
             {shown.map((r) => (
-              <Row key={r.id} row={r} mentions={mentions} />
+              <Row key={r.id} row={r} mentions={mentions} concluded={showConcluded} onConclude={() => setConcluded(conclude(concluded, r))} onReopen={() => setConcluded(reopen(concluded, r.id))} />
             ))}
           </ul>
         )}
@@ -85,7 +97,7 @@ export default function MentionsList({ forge, mentions }: { forge: Forge; mentio
 
 const LONG = 160;
 
-function Row({ row, mentions }: { row: MentionRow; mentions: MentionsState }) {
+function Row({ row, mentions, concluded, onConclude, onReopen }: { row: MentionRow; mentions: MentionsState; concluded: boolean; onConclude: () => void; onReopen: () => void }) {
   const [open, setOpen] = useState(false);
   const [why, setWhy] = useState(false);
   const tip = useRef<HTMLDivElement>(null);
@@ -156,6 +168,23 @@ function Row({ row, mentions }: { row: MentionRow; mentions: MentionsState }) {
         {long && (
           <button type="button" aria-expanded={open} onClick={() => setOpen(!open)} className={LINK}>
             {t(open ? "forge.mentions.less" : "forge.mentions.more")}
+          </button>
+        )}
+        {concluded ? (
+          <button type="button" onClick={onReopen} className={LINK}>
+            {t("forge.mentions.reopen")}
+          </button>
+        ) : (
+          <button
+            type="button"
+            title={t("forge.mentions.concludeHint")}
+            onClick={() => {
+              if (row.unread) void mentions.markRead([row.id], true);
+              onConclude();
+            }}
+            className={LINK}
+          >
+            {t("forge.mentions.conclude")}
           </button>
         )}
         {!row.done && (
