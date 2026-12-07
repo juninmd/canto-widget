@@ -16,6 +16,8 @@ type Props = {
   headingClassName?: string;
   buttonClassName?: string;
   panelClassName?: string;
+  /** Slides the body open and shut instead of cutting; a closed body stays mounted but inert, and motion-reduce skips the slide. */
+  animate?: boolean;
   children: ReactNode;
 };
 
@@ -23,7 +25,7 @@ type Props = {
  * A header that shows or hides its content on click or Enter/Space, never on hover.
  * The body stays mounted when closed: what it holds loads its state once, not on every open.
  */
-export default function Accordion({ id, open, onToggle, title, level = 2, label, className, headingClassName, buttonClassName = "", panelClassName, children }: Props) {
+export default function Accordion({ id, open, onToggle, title, level = 2, label, className, headingClassName, buttonClassName = "", panelClassName, animate = false, children }: Props) {
   const Heading = level === 2 ? "h2" : "h3";
   return (
     <section aria-label={label} className={className}>
@@ -42,9 +44,19 @@ export default function Accordion({ id, open, onToggle, title, level = 2, label,
           </span>
         </button>
       </Heading>
-      <div id={`${id}-panel`} hidden={!open} className={panelClassName}>
-        {children}
-      </div>
+      {animate ? (
+        <div
+          id={`${id}-panel`}
+          inert={!open}
+          className={`grid transition-[grid-template-rows,opacity,visibility] duration-200 ease-out motion-reduce:transition-none ${open ? "visible grid-rows-[1fr] opacity-100" : "invisible grid-rows-[0fr] opacity-0"}`}
+        >
+          <div className={`min-h-0 overflow-hidden ${panelClassName ?? ""}`}>{children}</div>
+        </div>
+      ) : (
+        <div id={`${id}-panel`} hidden={!open} className={panelClassName}>
+          {children}
+        </div>
+      )}
     </section>
   );
 }

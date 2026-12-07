@@ -21,6 +21,7 @@ export default function FoldBlock({ tab, id, title, summary, className, children
     <Accordion
       id={`fold-${tab}-${id}`}
       level={3}
+      animate
       open={open}
       onToggle={toggle}
       className={className}

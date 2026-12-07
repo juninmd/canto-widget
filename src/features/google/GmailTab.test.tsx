@@ -294,7 +294,7 @@ test("the email alerts card folds to its title", async () => {
   await screen.findByText("27");
   fireEvent.click(screen.getByRole("button", { name: /^avisos de e-mail/ }));
   expect(screen.getByRole("button", { name: /^avisos de e-mail/ }).getAttribute("aria-expanded")).toBe("false");
-  expect(document.getElementById("fold-gmail-alerts-panel")?.hidden).toBe(true);
+  expect(document.getElementById("fold-gmail-alerts-panel")?.hasAttribute("inert")).toBe(true);
 });
 
 test("compact drops the snippet but keeps every action reachable", async () => {

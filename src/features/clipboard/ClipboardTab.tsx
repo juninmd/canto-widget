@@ -137,7 +137,7 @@ export default function ClipboardTab({ privacy, initialQuery, querySeq, onError 
 
   // Up/Down (and Home/End) walk the cards; from the search box, Down enters the list. Enter on a card copies it.
   function onListKey(e: KeyboardEvent) {
-    const cards = Array.from(list.current?.querySelectorAll<HTMLElement>("[data-clip-copy]") ?? []).filter((c) => !c.closest("[hidden]"));
+    const cards = Array.from(list.current?.querySelectorAll<HTMLElement>("[data-clip-copy]") ?? []).filter((c) => !c.closest("[inert],[hidden]"));
     if (cards.length === 0) return;
     const at = cards.indexOf(document.activeElement as HTMLElement);
     if (at < 0) return;
@@ -149,7 +149,7 @@ export default function ClipboardTab({ privacy, initialQuery, querySeq, onError 
   }
   function onSearchKey(e: KeyboardEvent) {
     if (e.key !== "ArrowDown") return;
-    const first = Array.from(list.current?.querySelectorAll<HTMLElement>("[data-clip-copy]") ?? []).find((c) => !c.closest("[hidden]"));
+    const first = Array.from(list.current?.querySelectorAll<HTMLElement>("[data-clip-copy]") ?? []).find((c) => !c.closest("[inert],[hidden]"));
     if (!first) return;
     e.preventDefault();
     first.focus();
