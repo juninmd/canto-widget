@@ -61,7 +61,9 @@ export const googleApi = {
   gmailAlertsGet: () => invoke<boolean>("gmail_alerts_get"),
   gmailAlertsSet: (on: boolean) => invoke<boolean>("gmail_alerts_set", { on }),
   gtasksList: () => invoke<GTask[]>("gtasks_list"),
-  gtasksAdd: (title: string) => invoke<GTask>("gtasks_add", { title }),
+  gtasksAdd: (title: string, notes = "") => invoke<GTask>("gtasks_add", notes ? { title, notes } : { title }),
+  /** Rewrites title and notes; an empty `notes` clears them. */
+  gtasksUpdate: (id: string, title: string, notes: string) => invoke<GTask>("gtasks_update", { id, title, notes }),
   gtasksComplete: (id: string) => invoke<void>("gtasks_complete", { id }),
   /** `folder` empty lists by filter (`all` is My Drive's root); `page` empty asks for the first page. */
   gdriveList: (filter: DriveFilter, kind: DriveKind, search: string, folder = "", page = "") =>

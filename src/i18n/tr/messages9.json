@@ -1432,5 +1432,12 @@
   "gtasks.viewList": "List",
   "gtasks.viewCards": "Cards",
   "gtasks.expand": "show full text of {title}",
-  "gtasks.collapse": "collapse {title}"
+  "gtasks.collapse": "collapse {title}",
+  "gtasks.edit": "edit",
+  "gtasks.editOf": "edit {title}",
+  "gtasks.editTitle": "task title",
+  "gtasks.notes": "notes",
+  "gtasks.notesToggle": "+ notes",
+  "gtasks.save": "save",
+  "gtasks.cancel": "cancel"
 }

@@ -331,6 +331,7 @@ pub fn run() {
             google::cmd::gmail_modify,
             google::cmd::gtasks_list,
             google::cmd::gtasks_add,
+            google::cmd::gtasks_update,
             google::cmd::gtasks_complete,
             google::cmd::gdrive_list,
             google::cmd::gdrive_quota,

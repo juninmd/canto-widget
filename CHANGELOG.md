@@ -7,7 +7,7 @@ versões em [SemVer](https://semver.org/lang/pt-BR/).
 
 ### Adicionado
 
-- **Notas completas no Google Tarefas**: a seção do Google Tarefas na aba Tarefas agora lê as notas de cada tarefa e mostra o título e as notas inteiros, sem cortar. Dois modos, que o app lembra: "Lista" (uma linha por tarefa; tocar abre o texto completo) e "Cards" (grade com o texto sempre inteiro).
+- **Notas completas no Google Tarefas**: a seção do Google Tarefas na aba Tarefas agora lê as notas de cada tarefa e mostra o título e as notas inteiros, sem cortar. Dois modos, que o app lembra: "Lista" (uma linha por tarefa; tocar abre o texto completo) e "Cards" (grade com o texto sempre inteiro). Também dá para **editar o título e as notas** de uma tarefa (botão "editar"; Ctrl+Enter salva, Esc cancela) e **criar tarefa já com notas** (botão "+ notas" na captura).
 - **Linha "conversas" na visão Geral do PR/MR**: mostra quantas threads de código ainda estão por resolver (ou "tudo resolvido") e leva direto para a aba Conversa. A conversa agora é lida junto com a visão Geral (uma leitura a mais ao abrir o PR; a aba Conversa não lê de novo).
 - **Fixar PRs, MRs e issues**: o botão "★ fixar" de cada linha (GitHub e GitLab) leva o item para uma seção "Fixados" no topo. Com algum filtro ativo a seção some e cada item volta para a sua.
 - **Motivo na linha**: um PR de terceiro na lista "PRs de terceiros" agora mostra a pílula "PR de terceiro" (as outras causas de "precisa de mim" já tinham a sua).

@@ -29,6 +29,9 @@ const savedOpen = () => {
 export default function GoogleTasksSection({ today, onError }: Props) {
   const [tasks, setTasks] = useState<GTask[] | null>(null);
   const [draft, setDraft] = useState("");
+  const [draftNotes, setDraftNotes] = useState("");
+  const [withNotes, setWithNotes] = useState(false);
+  const [editing, setEditing] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [open, setOpen] = useState(savedOpen);
   const [view, setView] = useState<View>(savedView);
@@ -56,9 +59,23 @@ export default function GoogleTasksSection({ today, onError }: Props) {
     if (!title || busy) return;
     setBusy(true);
     try {
-      const task = await api.gtasksAdd(title);
+      const task = await api.gtasksAdd(title, draftNotes.trim());
       setTasks((list) => [...(list ?? []), task]);
       setDraft("");
+      setDraftNotes("");
+    } catch (e) {
+      onError(errText(e));
+    } finally {
+      setBusy(false);
+    }
+  };
+  const save = async (task: GTask, title: string, notes: string) => {
+    if (busy) return;
+    setBusy(true);
+    try {
+      const saved = await api.gtasksUpdate(task.id, title, notes);
+      setTasks((list) => list?.map((x) => (x.id === task.id ? saved : x)) ?? null);
+      setEditing(null);
     } catch (e) {
       onError(errText(e));
     } finally {
@@ -73,6 +90,13 @@ export default function GoogleTasksSection({ today, onError }: Props) {
       // A blocked storage only forgets the choice.
     }
   };
+  const edit = (task: GTask) => ({
+    editing: editing === task.id,
+    busy,
+    onEdit: () => setEditing(task.id),
+    onCancel: () => setEditing(null),
+    onSave: (title: string, notes: string) => void save(task, title, notes),
+  });
   const toggle = (id: string) =>
     setExpanded((prev) => {
       const next = new Set(prev);
@@ -141,18 +165,47 @@ export default function GoogleTasksSection({ today, onError }: Props) {
               e.preventDefault();
               void add();
             }}
+            className="flex flex-col gap-1"
           >
-            <input
-              value={draft}
-              ref={field}
-              onChange={(e) => setDraft(e.target.value)}
-              readOnly={busy}
-              aria-busy={busy}
-              maxLength={1024}
-              placeholder={t("gtasks.add")}
-              aria-label={t("gtasks.add")}
-              className="canto-field w-full rounded-lg border border-edge bg-panel px-2.5 py-1.5 text-xs text-fg outline-none placeholder:text-faint focus:border-accent"
-            />
+            <div className="flex items-center gap-1">
+              <input
+                value={draft}
+                ref={field}
+                onChange={(e) => setDraft(e.target.value)}
+                readOnly={busy}
+                aria-busy={busy}
+                maxLength={1024}
+                placeholder={t("gtasks.add")}
+                aria-label={t("gtasks.add")}
+                className="canto-field w-full rounded-lg border border-edge bg-panel px-2.5 py-1.5 text-xs text-fg outline-none placeholder:text-faint focus:border-accent"
+              />
+              <button
+                type="button"
+                aria-pressed={withNotes}
+                onClick={() => setWithNotes(!withNotes)}
+                className={`canto-hit shrink-0 rounded-md px-1.5 text-[11px] ${withNotes ? "bg-accent/15 text-accent" : "text-faint hover:text-fg"}`}
+              >
+                {t("gtasks.notesToggle")}
+              </button>
+            </div>
+            {withNotes && (
+              <textarea
+                value={draftNotes}
+                onChange={(e) => setDraftNotes(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) {
+                    e.preventDefault();
+                    void add();
+                  }
+                }}
+                readOnly={busy}
+                maxLength={8192}
+                rows={3}
+                placeholder={t("gtasks.notes")}
+                aria-label={t("gtasks.notes")}
+                className="canto-field w-full resize-y rounded-lg border border-edge bg-panel px-2.5 py-1.5 text-xs text-fg outline-none placeholder:text-faint focus:border-accent"
+              />
+            )}
           </form>
           {tasks.length === 0 && <p className="px-1 py-1 text-[11px] text-faint">{t("gtasks.empty")}</p>}
           <ul
@@ -161,7 +214,7 @@ export default function GoogleTasksSection({ today, onError }: Props) {
           >
             {tasks.map((task) =>
               view === "cards" ? (
-                <GoogleTaskCard key={task.id} task={task} today={today} onComplete={(x) => void complete(x)} />
+                <GoogleTaskCard key={task.id} task={task} today={today} onComplete={(x) => void complete(x)} {...edit(task)} />
               ) : (
                 <GoogleTaskRow
                   key={task.id}
@@ -170,6 +223,7 @@ export default function GoogleTasksSection({ today, onError }: Props) {
                   onComplete={(x) => void complete(x)}
                   expanded={expanded.has(task.id)}
                   onToggle={() => toggle(task.id)}
+                  {...edit(task)}
                 />
               ),
             )}

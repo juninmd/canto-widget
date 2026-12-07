@@ -7,6 +7,8 @@ use crate::google::api::{check_id, client, send};
 const API: &str = "https://tasks.googleapis.com/tasks/v1/lists/@default/tasks";
 /// Google's own limit for a task title.
 const TITLE_MAX: usize = 1024;
+/// Google's own limit for a task's notes.
+const NOTES_MAX: usize = 8192;
 /// Pages of 100 followed in one read, so a runaway token chain cannot loop.
 const MAX_PAGES: usize = 5;
 
@@ -57,6 +59,15 @@ pub fn clean_title(title: &str) -> Result<String> {
     Ok(title.to_string())
 }
 
+/// Notes keep their line breaks; blank ones become empty, which clears them on Google's side.
+pub fn clean_notes(notes: &str) -> Result<String> {
+    let notes = notes.trim();
+    if notes.chars().count() > NOTES_MAX {
+        return Err(AppError::Config(crate::lang::tr("notas longas demais", "notes are too long").into()));
+    }
+    Ok(notes.to_string())
+}
+
 pub fn list(token: &str) -> Result<Vec<GTask>> {
     let query = [("showCompleted", "false"), ("showHidden", "false"), ("maxResults", "100")];
     let mut raw = Vec::new();
@@ -76,10 +87,18 @@ pub fn list(token: &str) -> Result<Vec<GTask>> {
     Ok(open_tasks(raw))
 }
 
-pub fn add(token: &str, title: &str) -> Result<GTask> {
-    let body = serde_json::json!({ "title": clean_title(title)? });
+pub fn add(token: &str, title: &str, notes: &str) -> Result<GTask> {
+    let body = serde_json::json!({ "title": clean_title(title)?, "notes": clean_notes(notes)? });
     let raw: RawTask = send("tasks", client()?.post(API).bearer_auth(token).json(&body))?;
-    Ok(GTask { due: String::new(), id: raw.id, title: raw.title, notes: String::new() })
+    Ok(GTask { due: String::new(), id: raw.id, title: raw.title, notes: raw.notes })
+}
+
+/// Rewrites the title and notes of one task; the due day and the status stay as they are.
+pub fn update(token: &str, id: &str, title: &str, notes: &str) -> Result<GTask> {
+    check_id(id)?;
+    let body = serde_json::json!({ "title": clean_title(title)?, "notes": clean_notes(notes)? });
+    let raw: RawTask = send("tasks", client()?.patch(format!("{API}/{id}")).bearer_auth(token).json(&body))?;
+    Ok(GTask { due: raw.due.get(..10).unwrap_or("").to_string(), id: raw.id, title: raw.title, notes: raw.notes })
 }
 
 pub fn complete(token: &str, id: &str) -> Result<()> {
@@ -140,5 +159,18 @@ mod tests {
     #[test]
     fn completing_refuses_an_id_that_could_reach_another_path() {
         assert!(complete("token", "a/../b").is_err());
+    }
+
+    #[test]
+    fn notes_are_trimmed_but_keep_inner_line_breaks_and_are_bounded() {
+        assert_eq!(clean_notes("  a\n\nb \n").unwrap(), "a\n\nb");
+        assert_eq!(clean_notes("   ").unwrap(), "");
+        assert!(clean_notes(&"x".repeat(NOTES_MAX + 1)).is_err());
+    }
+
+    #[test]
+    fn updating_refuses_an_id_that_could_reach_another_path_or_an_empty_title() {
+        assert!(update("token", "a/../b", "T", "").is_err());
+        assert!(update("token", "a", "  ", "").is_err());
     }
 }

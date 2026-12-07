@@ -11,7 +11,8 @@ mock.module("@tauri-apps/api/core", () => ({
   invoke: (cmd: string, args: Record<string, unknown> = {}) => {
     calls.push({ cmd, args });
     if (cmd === "gtasks_list") return typeof listed === "string" ? Promise.reject(listed) : Promise.resolve(listed);
-    if (cmd === "gtasks_add") return Promise.resolve({ id: "n1", title: args.title, due: "", notes: "" });
+    if (cmd === "gtasks_add") return Promise.resolve({ id: "n1", title: args.title, due: "", notes: args.notes ?? "" });
+    if (cmd === "gtasks_update") return Promise.resolve({ id: args.id, title: args.title, due: "", notes: args.notes });
     return Promise.resolve(null);
   },
 }));
@@ -108,4 +109,34 @@ test("the notes open in full in the list and are always whole in the cards, and 
   render(<GoogleTasksSection today="2026-10-21" onError={() => {}} />);
   expect((await screen.findByRole("button", { name: "Cards" })).getAttribute("aria-pressed")).toBe("true");
   localStorage.removeItem("canto.gtasksView");
+});
+
+test("a task is created with notes, and its title and notes can be edited in place", async () => {
+  render(<GoogleTasksSection today="2026-10-21" onError={() => {}} />);
+  fireEvent.click(await screen.findByRole("button", { name: "+ notas" }));
+  fireEvent.change(screen.getByLabelText("notas"), { target: { value: "  linha 1\nlinha 2  " } });
+  const input = screen.getByLabelText("adicionar no Google Tarefas…");
+  fireEvent.change(input, { target: { value: "Enviar proposta" } });
+  fireEvent.submit(input);
+  expect(await screen.findByText("Enviar proposta")).toBeTruthy();
+  expect(calls).toContainEqual({ cmd: "gtasks_add", args: { title: "Enviar proposta", notes: "linha 1\nlinha 2" } });
+
+  fireEvent.click(screen.getByRole("button", { name: "editar Renovar seguro do carro" }));
+  const title = screen.getByLabelText("título da tarefa");
+  fireEvent.change(title, { target: { value: "  " } });
+  expect((screen.getByRole("button", { name: "salvar" }) as HTMLButtonElement).disabled).toBe(true);
+  fireEvent.change(title, { target: { value: "Renovar o seguro" } });
+  fireEvent.change(screen.getAllByLabelText("notas").at(-1)!, { target: { value: "cotar de novo" } });
+  fireEvent.click(screen.getByRole("button", { name: "salvar" }));
+  expect(await screen.findByText("Renovar o seguro")).toBeTruthy();
+  expect(calls).toContainEqual({ cmd: "gtasks_update", args: { id: "a", title: "Renovar o seguro", notes: "cotar de novo" } });
+  expect(screen.queryByLabelText("título da tarefa") === null).toBe(true);
+});
+
+test("Escape leaves the editor without saving", async () => {
+  render(<GoogleTasksSection today="2026-10-21" onError={() => {}} />);
+  fireEvent.click(await screen.findByRole("button", { name: "editar Renovar seguro do carro" }));
+  fireEvent.keyDown(screen.getByLabelText("título da tarefa"), { key: "Escape" });
+  expect(screen.queryByLabelText("título da tarefa") === null).toBe(true);
+  expect(calls.some((c) => c.cmd === "gtasks_update")).toBe(false);
 });
