@@ -16,7 +16,7 @@ const STALE_DAYS = 7;
 const RING = { bad: "bg-danger/15 text-danger", info: "bg-cat-meet/15 text-cat-meet", ok: "bg-ok/15 text-ok", none: "" };
 const ACTION = "canto-hit rounded-md px-1.5 text-[11px] text-muted hover:bg-hover hover:text-fg active:bg-active";
 
-type Props = { item: ForgeItem; login: string; forge: Forge; waiting: boolean; ci?: ChecksStatus; conflict?: boolean; review?: ReviewInfo; news?: number; onOpen?: () => void; onPeek?: () => void; grid?: boolean; avatar?: string; onSnooze?: (kind: SnoozeKind) => void };
+type Props = { item: ForgeItem; login: string; forge: Forge; waiting: boolean; ci?: ChecksStatus; conflict?: boolean; review?: ReviewInfo; news?: number; onOpen?: () => void; onPeek?: () => void; grid?: boolean; avatar?: string; onSnooze?: (kind: SnoozeKind) => void; pinned?: boolean; onPin?: () => void };
 
 function DiffBar({ add, del }: { add: number; del: number }) {
   const total = add + del;
@@ -30,7 +30,7 @@ function DiffBar({ add, del }: { add: number; del: number }) {
 }
 
 /** One PR/MR/issue. The secondary actions appear on hover or focus-within; they stay in the tab order while hidden. */
-export default function ForgeRow({ item, login, forge, waiting, ci, conflict, review, news = 0, onOpen, onPeek, onSnooze, grid = false, avatar }: Props) {
+export default function ForgeRow({ item, login, forge, waiting, ci, conflict, review, news = 0, onOpen, onPeek, onSnooze, grid = false, avatar, pinned = false, onPin }: Props) {
   const kind = item.is_pr ? (item.draft ? t("forge.item.draftPr") : t("forge.item.pr")) : t("forge.item.issue");
   const [checks, setChecks] = useState<ChecksStatus | "loading" | null>(null);
   const wait = waiting && item.is_pr ? waitHours(item) : null;
@@ -94,7 +94,14 @@ export default function ForgeRow({ item, login, forge, waiting, ci, conflict, re
           {item.is_pr ? <PullIcon /> : <IssueIcon />}
         </span>
         <span className="min-w-0 flex-1">
-          <span className="line-clamp-2 text-sm text-fg">{item.title}</span>
+          <span className="line-clamp-2 text-sm text-fg">
+            {pinned && (
+              <span aria-hidden="true" className="mr-1 text-warn">
+                ★
+              </span>
+            )}
+            {item.title}
+          </span>
           {grid && item.snippet && <span className="mt-1 line-clamp-3 block text-[11.5px] leading-snug text-muted">{item.snippet}</span>}
           {grid && !!item.labels?.length && (
             <span className="mt-1.5 flex flex-wrap gap-1">
@@ -164,11 +171,16 @@ export default function ForgeRow({ item, login, forge, waiting, ci, conflict, re
           </span>
         )}
       </button>
-      {(onSnooze || canCheck || onPeek || canWatch) && (
+      {(onSnooze || canCheck || onPeek || canWatch || onPin) && (
         <div className={`absolute top-1.5 flex items-center gap-0.5 rounded-lg border border-edge bg-panel p-0.5 opacity-0 shadow-raised transition-opacity group-focus-within:opacity-100 group-hover:opacity-100 motion-reduce:transition-none ${grid ? "inset-x-1.5 flex-wrap justify-end" : "right-7 whitespace-nowrap"}`}>
           {onPeek && (
             <button type="button" onClick={onPeek} aria-label={t("forge.peek.openOf", { title: item.title })} className={ACTION}>
               {t("forge.peek.open")}
+            </button>
+          )}
+          {onPin && (
+            <button type="button" aria-pressed={pinned} onClick={onPin} aria-label={t(pinned ? "forge.pin.offOf" : "forge.pin.onOf", { title: item.title })} className={ACTION}>
+              ★ {t(pinned ? "forge.pin.off" : "forge.pin.on")}
             </button>
           )}
           {canWatch && (

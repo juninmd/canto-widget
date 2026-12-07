@@ -10,7 +10,7 @@ import { useRepoAvatars } from "./useRepoAvatars";
 
 type Props = {
   title: string;
-  section: ForgeSectionKey;
+  section: ForgeSectionKey | "pinned";
   forge: Forge;
   list: ForgeList;
   login: string;
@@ -29,9 +29,13 @@ type Props = {
   onPeek?: (item: ForgeItem) => void;
   /** Cards in two columns with the start of the description and the labels, instead of rows. */
   grid?: boolean;
+  /** Pinned URLs; with `onPin` each row can be pinned, and `hidePinned` leaves them to the "Fixados" section. */
+  pins?: Set<string>;
+  onPin?: (item: ForgeItem) => void;
+  hidePinned?: boolean;
 };
 
-export default function ForgeSection({ title, section, forge, list, login, filtered, loadingMore, onMore, ci, conflicts, reviews, hideDrafts, needs, onPeek, grid }: Props) {
+export default function ForgeSection({ title, section, forge, list, login, filtered, loadingMore, onMore, ci, conflicts, reviews, hideDrafts, needs, onPeek, grid, pins, onPin, hidePinned }: Props) {
   const rest = list.total - list.items.length;
   const radar = section === "review_requested";
   const [snoozed, setSnoozed] = useState(loadSnoozes);
@@ -43,7 +47,8 @@ export default function ForgeSection({ title, section, forge, list, login, filte
   const hidden = radar ? ordered.filter((i) => snoozed[i.url] > now) : [];
   const shown = radar && !showSnoozed ? ordered.filter((i) => !(snoozed[i.url] > now)) : ordered;
   const kept = needs ? shown.filter(needs) : shown;
-  const rows = hideDrafts ? kept.filter((it) => !it.draft) : kept;
+  const unpinned = hidePinned && pins ? kept.filter((it) => !pins.has(it.url)) : kept;
+  const rows = hideDrafts ? unpinned.filter((it) => !it.draft) : unpinned;
   const photo = useRepoAvatars(forge, rows.map((it) => it.author_avatar ?? "").filter(Boolean));
   const onlyDrafts = rows.length === 0 && shown.length > 0;
   return (
@@ -77,6 +82,8 @@ export default function ForgeSection({ title, section, forge, list, login, filte
               ci={ci?.[checkKey(it.repo, it.number)]}
               conflict={it.is_pr && (it.conflict === true || conflicts?.[checkKey(it.repo, it.number)] === true)}
               review={reviews?.[checkKey(it.repo, it.number)]}
+              pinned={pins?.has(it.url)}
+              onPin={onPin ? () => onPin(it) : undefined}
               news={newComments(seen, it)}
               onOpen={() => setSeen(markSeen(it))}
               onPeek={onPeek && it.is_pr ? () => onPeek(it) : undefined}
