@@ -9,11 +9,13 @@ type Props = {
   /** What stays visible when the block is folded. */
   title: ReactNode;
   className?: string;
+  /** A short line shown beside the title only while the block is folded, so folding never hides what matters most. */
+  summary?: ReactNode;
   children: ReactNode;
 };
 
 /** A titled block of a tab: click the title to fold it down to that title, click again to open it. Starts open. */
-export default function FoldBlock({ tab, id, title, className, children }: Props) {
+export default function FoldBlock({ tab, id, title, summary, className, children }: Props) {
   const [open, toggle] = useFold(tab, id);
   return (
     <Accordion
@@ -24,7 +26,12 @@ export default function FoldBlock({ tab, id, title, className, children }: Props
       className={className}
       headingClassName="mb-1"
       buttonClassName="rounded px-0.5 text-[10.5px] font-semibold uppercase tracking-wide text-faint hover:text-fg"
-      title={title}
+      title={
+        <>
+          {title}
+          {!open && summary ? <span className="min-w-0 truncate text-[11px] font-normal normal-case tracking-normal text-muted">{summary}</span> : null}
+        </>
+      }
     >
       {children}
     </Accordion>

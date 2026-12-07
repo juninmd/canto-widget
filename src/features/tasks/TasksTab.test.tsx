@@ -629,7 +629,9 @@ test("the now card offers to start the first open task and groups the rest", asy
   });
 
   const card = screen.getByRole("region", { name: "tarefa da vez" });
-  expect(card.textContent).toContain("próxima");
+  // The fold title above names it; the card only names the running state.
+  expect(screen.getByRole("button", { name: /^próxima tarefa/ }).getAttribute("aria-expanded")).toBe("true");
+  expect(card.textContent).not.toContain("próxima");
   expect(card.textContent).toContain("comprar leite");
   expect(within(card).getByRole("button", { name: "iniciar foco em comprar leite" })).toBeDefined();
   expect(screen.getByText("pendentes · 1")).toBeDefined();

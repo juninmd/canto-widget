@@ -32,8 +32,8 @@ export default function ActivityTimeline({ spans, allSpans, idle, apps, dayStart
 
   return (
     <section className="rounded-2xl border border-edge bg-panel p-3.5" aria-label={t("activity.timeline")}>
-      <h3 className="mb-2.5 flex items-baseline justify-between gap-2 text-[11px] font-semibold uppercase tracking-wide text-muted">
-        {t("activity.timeline")}
+      <h3 className="mb-2.5 flex items-baseline justify-end gap-2 text-[11px] font-semibold uppercase tracking-wide text-muted">
+        <span className="sr-only">{t("activity.timeline")}</span>
         <span className="text-[10.5px] font-normal normal-case tracking-normal text-faint">{`${hourLabel(range[0])} – ${hourLabel(range[1])}`}</span>
       </h3>
       {spans.length === 0 ? (

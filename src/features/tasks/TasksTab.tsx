@@ -217,8 +217,8 @@ export default function TasksTab({ today, version, agenda = [], onError }: Props
       )}
 
       {now && !filtering && (
-        <FoldBlock tab="tasks" id="now" title={t("fold.tasks.now")}>
-          <TaskNow task={now} />
+        <FoldBlock tab="tasks" id="now" title={t("fold.tasks.now")} summary={now.title}>
+          <TaskNow task={now} titled />
         </FoldBlock>
       )}
 

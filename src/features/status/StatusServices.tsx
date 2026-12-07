@@ -111,7 +111,7 @@ export default function StatusServices({ toolbar }: { toolbar?: HTMLElement | nu
           <EmptyRetry icon={<PulseIcon />} message={t("uiStatus.none")} busy={loading} onRetry={() => void load(true)} />
         ) : (
           <>
-            <FoldBlock tab="status" id="overview" title={filter === "all" ? t("fold.status.overview") : `${t("fold.status.overview")} •`}>
+            <FoldBlock tab="status" id="overview" title={filter === "all" ? t("fold.status.overview") : `${t("fold.status.overview")} •`} summary={t("status.summary", { bad, ok: counts.ok + counts.maintenance })}>
               <StatusOverview counts={counts} bad={bad} ok={counts.ok + counts.maintenance} filter={filter} onFilter={setFilter} />
             </FoldBlock>
             <SearchField value={query} onChange={setQuery} label={t("status.find.label")} placeholder={t("status.find.placeholder")} />

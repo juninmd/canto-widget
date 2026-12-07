@@ -48,3 +48,16 @@ test("a corrupt saved value leaves everything open", () => {
   render(<Demo />);
   expect(panel("a").hidden).toBe(false);
 });
+
+test("a summary shows beside the title only while the block is folded", () => {
+  render(
+    <FoldBlock tab="demo" id="s" title="Titulo" summary="resumo curto">
+      <p>corpo</p>
+    </FoldBlock>,
+  );
+  expect(screen.queryByText("resumo curto") === null).toBe(true);
+  fireEvent.click(screen.getByRole("button", { name: /Titulo/ }));
+  expect(screen.getByText("resumo curto")).toBeTruthy();
+  fireEvent.click(screen.getByRole("button", { name: /Titulo/ }));
+  expect(screen.queryByText("resumo curto") === null).toBe(true);
+});
