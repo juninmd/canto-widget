@@ -15,6 +15,7 @@ import ForgeFilterBar from "./ForgeFilterBar";
 import ForgeHeader from "./ForgeHeader";
 import ForgeNextCard from "./ForgeNextCard";
 import { nextAction } from "./forgeNext";
+import { loadPins, togglePin } from "./forgePins";
 import { savedLayout, saveLayout, type ForgeLayout } from "./forgeLayout";
 import ForgeQueue from "./ForgeQueue";
 import ForgeRow from "./ForgeRow";
@@ -49,6 +50,7 @@ export default function ForgeBoard({ forge, login, host, lists: gh, ci, conflict
   const [peeked, setPeeked] = useState<ForgeItem | null>(null);
   const [layout, setLayout] = useState<ForgeLayout>(savedLayout);
   const [searching, setSearching] = useState(false);
+  const [pins, setPins] = useState(loadPins);
   const focus = effectiveFocus(pressed, ci);
 
   const mentions = useMentions(forge);
@@ -89,6 +91,9 @@ export default function ForgeBoard({ forge, login, host, lists: gh, ci, conflict
     ? [...(next ? [next.item] : []), ...base.flatMap(({ key }) => focusList(lists, key, focus, ci).items)].filter((it, k, all) => it.is_pr && !it.draft && all.findIndex((x) => x.url === it.url) === k)
     : [];
   const allItems = lists ? Object.values(lists).flatMap((l) => l.items) : [];
+  const pinnedItems = allItems.filter((it, k, all) => pins.has(it.url) && all.findIndex((x) => x.url === it.url) === k);
+  // Pinned items lead the lists only while nothing narrows them; a filter or focus keeps every item in its own section.
+  const showPinned = pinnedItems.length > 0 && !attending && focus === null && !isFiltered(gh.filter) && layout !== "queue";
   const shown = attending ? base.filter((s) => ATTENTION_SECTIONS.includes(s.key)) : base;
 
   return (
@@ -205,6 +210,26 @@ export default function ForgeBoard({ forge, login, host, lists: gh, ci, conflict
                 )}
                 {!lists && gh.loading && <Skeleton label={t("forge.loading")} rows={4} />}
                 {lists && shown.length === 0 && <p className="rounded-xl border border-dashed border-edge px-3 py-3 text-center text-[11px] text-faint">{t("uiForge.focusEmpty")}</p>}
+                {lists && showPinned && (
+                  <ForgeSection
+                    title={t("forge.pinned")}
+                    section="pinned"
+                    forge={forge}
+                    list={{ total: pinnedItems.length, items: pinnedItems }}
+                    login={login}
+                    filtered={false}
+                    loadingMore={false}
+                    onMore={() => {}}
+                    ci={ci}
+                    conflicts={conflicts}
+                    reviews={reviews}
+                    hideDrafts={hideDrafts}
+                    grid={layout !== "list"}
+                    onPeek={setPeeked}
+                    pins={pins}
+                    onPin={(it) => setPins(togglePin(pins, it.url))}
+                  />
+                )}
                 {lists &&
                   layout !== "queue" &&
                   shown.map(({ key, title }) => (
@@ -224,6 +249,9 @@ export default function ForgeBoard({ forge, login, host, lists: gh, ci, conflict
                       hideDrafts={hideDrafts}
                       grid={layout !== "list"}
                       onPeek={setPeeked}
+                      pins={pins}
+                      onPin={(it) => setPins(togglePin(pins, it.url))}
+                      hidePinned={showPinned}
                       needs={attending ? (it) => needsAttention(key, it, new Date(), signals) : undefined}
                     />
                   ))}

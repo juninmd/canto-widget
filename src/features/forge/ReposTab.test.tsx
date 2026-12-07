@@ -277,3 +277,28 @@ test("a pinned repository stays one click away: the pinned filter keeps only the
   fireEvent.click(screen.getByRole("button", { name: "fixados · 1" }));
   expect(rowNames()).toContain("octocat/canto");
 });
+
+test("a card shows the two-line about, the language and counts; the topic strip narrows the list and its chip lights up on the cards", async () => {
+  responses.github_repos_page = () =>
+    Promise.resolve(
+      page([
+        repo("octocat/api", "", { description: "Servidor da API com filas e webhooks para cobrança recorrente", topics: ["node", "api"], language: "TypeScript", forks: 3, open_issues: 5 }),
+        repo("octocat/site", "", { description: "Site", topics: ["web"] }),
+        repo("octocat/notes", ""),
+      ]),
+    );
+  await openRepos();
+  const api = screen.getByRole("treeitem", { name: "octocat/api" });
+  expect(within(api).getByText("TypeScript")).toBeTruthy();
+  expect(within(api).getByTitle("3 forks")).toBeTruthy();
+  expect(within(api).getByTitle("5 issues abertas")).toBeTruthy();
+  expect(within(screen.getByRole("treeitem", { name: "octocat/notes" })).getByText("sem descrição")).toBeTruthy();
+  const strip = screen.getByRole("group", { name: "filtrar por tópico" });
+  expect(within(strip).getAllByRole("button").map((b) => b.textContent)).toEqual(["api", "node", "web"]);
+  fireEvent.click(within(strip).getByRole("button", { name: "node" }));
+  expect(rowNames()).toEqual(["pessoais, 1 repositórios", "octocat/api"]);
+  expect(within(strip).getByRole("button", { name: "node" }).getAttribute("aria-pressed")).toBe("true");
+  expect(screen.getByText("1 de 3 repositórios")).toBeTruthy();
+  fireEvent.click(within(strip).getByRole("button", { name: "node" }));
+  expect(rowNames()).toEqual(["pessoais, 3 repositórios", "octocat/api", "octocat/notes", "octocat/site"]);
+});
