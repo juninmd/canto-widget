@@ -92,4 +92,6 @@ export const uiBrowse: Record<keyof typeof source, string> = {
   "fold.market.hero": "cotización y gráfico",
   "fold.notes.tags": "etiquetas",
   "fold.forge.topics": "temas",
+  "forge.filters": "Filtros",
+  "forge.filters.n": "Filtros · {n}",
 };

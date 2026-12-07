@@ -2,6 +2,11 @@ import { afterEach, beforeEach, expect, mock, test } from "bun:test";
 import { act } from "react";
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 
+const openFilters = () => {
+  const b = screen.getByRole("button", { name: /^Filtros/ });
+  if (b.getAttribute("aria-expanded") === "false") fireEvent.click(b);
+};
+
 let calls: { cmd: string; args: unknown }[] = [];
 let responses: Record<string, () => Promise<unknown>> = {};
 
@@ -95,6 +100,7 @@ test("GitLab doesn't offer sorting by comments, which its API can't do", async (
   fireEvent.click(screen.getByRole("button", { name: "ordenar por: atualização" }));
   const options = screen.getAllByRole("menuitemradio").map((o) => o.textContent?.replace("✓", ""));
   expect(options).toEqual(["atualização", "criação"]);
+  openFilters();
   expect(screen.getByRole("button", { name: "MRs" })).toBeTruthy();
 });
 

@@ -1,29 +1,29 @@
 import { useState } from "react";
 import type { ForgeFilter } from "../../lib/api";
-import { kinds, type Forge } from "./forge";
+import type { ReactNode } from "react";
+import type { Forge } from "./forge";
 import { t } from "../../i18n";
 import { SearchIcon } from "../../components/Icons";
 import ForgeSortMenu from "./ForgeSortMenu";
 
-type Props = { forge: Forge; filter: ForgeFilter; onApply: (f: ForgeFilter) => void };
+type Props = { forge: Forge; filter: ForgeFilter; onApply: (f: ForgeFilter) => void; /** Controls that share the search row (filters button, layout). */ trailing?: ReactNode; /** The typed text, owned by the board so the kind chips apply it too. */ text: string; onText: (v: string) => void };
 
 /** Text only searches on Enter: on GitHub each search costs up to 6 of the 30 search calls per minute. */
-export default function ForgeFilterBar({ forge, filter, onApply }: Props) {
-  const [text, setText] = useState(filter.text);
+export default function ForgeFilterBar({ forge, filter, onApply, trailing, text, onText }: Props) {
   const [focused, setFocused] = useState(false);
   const hint = focused || text.trim() !== filter.text;
   const apply = (patch: Partial<ForgeFilter>) => onApply({ ...filter, text: text.trim(), ...patch });
 
   return (
     <div className="flex flex-col gap-1">
-      <div className="flex flex-wrap items-center gap-1.5">
+      <div className="flex items-center gap-1.5">
         <form
           role="search"
           onSubmit={(e) => {
             e.preventDefault();
             apply({});
           }}
-          className="min-w-[9.5rem] flex-1"
+          className="min-w-[7rem] flex-1"
         >
           <div className="relative min-w-0">
             <button
@@ -37,7 +37,7 @@ export default function ForgeFilterBar({ forge, filter, onApply }: Props) {
             <input
               type="search"
               value={text}
-              onChange={(e) => setText(e.target.value)}
+              onChange={(e) => onText(e.target.value)}
               maxLength={120}
               data-shortcut="search"
               onFocus={() => setFocused(true)}
@@ -49,20 +49,8 @@ export default function ForgeFilterBar({ forge, filter, onApply }: Props) {
             />
           </div>
         </form>
-        <div role="group" aria-label={t("forge.kindGroup")} className="flex gap-1 text-[11px]">
-          {kinds(forge).map(({ kind, label }) => (
-            <button
-              key={kind}
-              type="button"
-              aria-pressed={filter.kind === kind}
-              onClick={() => apply({ kind })}
-              className={`canto-hit min-h-[24px] rounded-full px-2.5 ${filter.kind === kind ? "bg-accent font-semibold text-on-accent" : "bg-edge text-muted hover:bg-active hover:text-fg active:bg-active"}`}
-            >
-              {label}
-            </button>
-          ))}
-        </div>
         <ForgeSortMenu forge={forge} filter={filter} onApply={apply} />
+        {trailing}
       </div>
       {hint && (
         <p id="forge-filter-hint" className="px-1 text-[10.5px] text-faint">

@@ -13,6 +13,7 @@ import { t } from "../../i18n";
 import ErrorBanner from "../../components/ErrorBanner";
 import FoldBlock from "../../components/FoldBlock";
 import ForgeFilterBar from "./ForgeFilterBar";
+import ForgeFilterSheet from "./ForgeFilterSheet";
 import ForgeHeader from "./ForgeHeader";
 import ForgeNextCard from "./ForgeNextCard";
 import { nextAction } from "./forgeNext";
@@ -36,8 +37,6 @@ type Props = { forge: Forge; login: string; host?: string; lists: ForgeListsStat
 
 type Sub = "lists" | "mentions" | "repos";
 
-const VIEW_TAB = "canto-hit flex-1 rounded-lg py-1 text-center text-[11px] font-medium transition-colors";
-
 /** Connected forge: header, subtabs (lists vs mentions), PR/issue lists or commenters catalog. */
 export default function ForgeBoard({ forge, login, host, lists: gh, ci, conflicts, reviews, onDisconnect }: Props) {
   const { lists } = gh;
@@ -51,6 +50,8 @@ export default function ForgeBoard({ forge, login, host, lists: gh, ci, conflict
   const [peeked, setPeeked] = useState<ForgeItem | null>(null);
   const [layout, setLayout] = useState<ForgeLayout>(savedLayout);
   const [searching, setSearching] = useState(false);
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const [text, setText] = useState(gh.filter.text);
   const [pins, setPins] = useState(loadPins);
   const focus = effectiveFocus(pressed, ci);
 
@@ -95,6 +96,9 @@ export default function ForgeBoard({ forge, login, host, lists: gh, ci, conflict
   const pinnedItems = allItems.filter((it, k, all) => pins.has(it.url) && all.findIndex((x) => x.url === it.url) === k);
   // Pinned items lead the lists only while nothing narrows them; a filter or focus keeps every item in its own section.
   const showPinned = pinnedItems.length > 0 && !attending && focus === null && !isFiltered(gh.filter) && layout !== "queue";
+  // The sheet holds the view tabs, so it stays open while the commenters view is on.
+  const sheetOpen = filtersOpen || view === "commenters";
+  const activeFilters = Number(gh.filter.kind !== "all") + Number(hideDrafts) + Number(attending) + Number(view === "commenters");
   const shown = attending ? base.filter((s) => ATTENTION_SECTIONS.includes(s.key)) : base;
 
   return (
@@ -131,61 +135,72 @@ export default function ForgeBoard({ forge, login, host, lists: gh, ci, conflict
           )}
           {lists && <ForgeSummary forge={forge} lists={lists} ci={ci} focus={focus} onFocus={setPressed} need={stuck} />}
 
-          <div className="flex gap-1 rounded-xl bg-edge/60 p-0.5" role="tablist">
-            <button type="button" role="tab" aria-selected={view === "items"} onClick={() => setView("items")} className={`${VIEW_TAB} ${view === "items" ? "bg-ink text-fg shadow-xs" : "text-muted hover:text-fg"}`}>
-              {t("forge.view.items")}
-            </button>
-            <button type="button" role="tab" aria-selected={view === "commenters"} onClick={() => setView("commenters")} className={`${VIEW_TAB} ${view === "commenters" ? "bg-ink text-fg shadow-xs" : "text-muted hover:text-fg"}`}>
-              {t("forge.view.commenters", { n: commenters.count })}
-            </button>
-          </div>
+          {view === "items" && (
+            <ForgeFilterBar
+              forge={forge}
+              filter={gh.filter}
+              text={text}
+              onText={setText}
+              onApply={(f) => void gh.load(f, false)}
+              trailing={
+                <>
+                  <button
+                    type="button"
+                    aria-expanded={sheetOpen}
+                    aria-controls={`forge-${forge}-filters`}
+                    aria-label={activeFilters > 0 ? t("forge.filters.n", { n: activeFilters }) : t("forge.filters")}
+                    title={t("forge.filters")}
+                    onClick={() => setFiltersOpen(!filtersOpen)}
+                    className={`canto-hit flex min-h-[28px] shrink-0 items-center gap-1 rounded-full px-2 text-[11px] ${sheetOpen || activeFilters > 0 ? "bg-accent/15 text-accent-text" : "bg-edge text-muted hover:bg-active hover:text-fg"}`}
+                  >
+                    <span aria-hidden="true">⛉</span>
+                    {activeFilters > 0 && <span aria-hidden="true" className="tabular-nums">{activeFilters}</span>}
+                  </button>
+                  <div role="group" aria-label={t("forge.layout.label")} className="flex shrink-0 gap-0.5 rounded-full bg-edge/60 p-0.5">
+                    {([["list", "☰"], ["grid", "▦"], ["queue", "⇶"]] as const).map(([l, glyph]) => (
+                      <button
+                        key={l}
+                        type="button"
+                        aria-pressed={layout === l}
+                        aria-label={t(`forge.layout.${l}`)}
+                        title={t(`forge.layout.${l}`)}
+                        onClick={() => {
+                          saveLayout(l);
+                          setLayout(l);
+                        }}
+                        className={`canto-hit grid min-h-[24px] min-w-[24px] place-items-center rounded-full text-[12px] ${layout === l ? "bg-ink font-semibold text-fg shadow-xs" : "text-muted hover:text-fg"}`}
+                      >
+                        <span aria-hidden="true">{glyph}</span>
+                      </button>
+                    ))}
+                  </div>
+                </>
+              }
+            />
+          )}
+          {sheetOpen && (
+            <ForgeFilterSheet
+              id={`forge-${forge}-filters`}
+              forge={forge}
+              filter={gh.filter}
+              onKind={(kind) => void gh.load({ ...gh.filter, text: text.trim(), kind }, false)}
+              view={view}
+              onView={setView}
+              commenters={commenters.count}
+              stuck={stuck}
+              attention={attention}
+              onAttention={() => setAttention(!attention)}
+              hideDrafts={hideDrafts}
+              onHideDrafts={() => {
+                saveHideDrafts(!hideDrafts);
+                setHideDrafts(!hideDrafts);
+              }}
+              onSearch={() => setSearching(true)}
+            />
+          )}
 
           {view === "items" ? (
             <>
-              <ForgeFilterBar forge={forge} filter={gh.filter} onApply={(f) => void gh.load(f, false)} />
-              <div className="flex flex-wrap gap-1.5">
-                {stuck > 0 && (
-                  <button
-                    type="button"
-                    aria-pressed={attention}
-                    title={t("forge.attentionTitle")}
-                    onClick={() => setAttention(!attention)}
-                    className={`canto-hit min-h-[24px] rounded-full px-2.5 text-[11px] ${attention ? "bg-accent font-semibold text-on-accent" : "bg-edge text-muted hover:bg-active hover:text-fg"}`}
-                  >
-                    {t("forge.attention", { n: stuck })}
-                  </button>
-                )}
-                <button
-                  type="button"
-                  aria-pressed={hideDrafts}
-                  onClick={() => {
-                    saveHideDrafts(!hideDrafts);
-                    setHideDrafts(!hideDrafts);
-                  }}
-                  className={`canto-hit min-h-[24px] rounded-full px-2.5 text-[11px] ${hideDrafts ? "bg-accent font-semibold text-on-accent" : "bg-edge text-muted hover:bg-active hover:text-fg"}`}
-                >
-                  {t("forge.hideDrafts")}
-                </button>
-                <button type="button" onClick={() => setSearching(true)} aria-label={t("forge.search.open")} title="Ctrl+K" className="canto-hit ml-auto min-h-[24px] rounded-full bg-edge px-2.5 text-[11px] text-muted hover:bg-active hover:text-fg">
-                  {t("forge.search.open")} <kbd className="font-mono text-[10px] text-faint">/</kbd>
-                </button>
-                <div role="group" aria-label={t("forge.layout.label")} className="flex gap-0.5 rounded-full bg-edge/60 p-0.5">
-                  {(["list", "grid", "queue"] as const).map((l) => (
-                    <button
-                      key={l}
-                      type="button"
-                      aria-pressed={layout === l}
-                      onClick={() => {
-                        saveLayout(l);
-                        setLayout(l);
-                      }}
-                      className={`canto-hit min-h-[24px] rounded-full px-2.5 text-[11px] ${layout === l ? "bg-ink font-semibold text-fg shadow-xs" : "text-muted hover:text-fg"}`}
-                    >
-                      {t(`forge.layout.${l}`)}
-                    </button>
-                  ))}
-                </div>
-              </div>
               {fresh?.limitedUntil && (
                 <p role="status" className="text-[11px] text-muted">
                   {t("forge.rateLimited", { time: clockLabel(fresh.limitedUntil) })}

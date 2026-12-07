@@ -91,4 +91,6 @@ export const uiBrowse = {
   "fold.market.hero": "cotação e gráfico",
   "fold.notes.tags": "tags",
   "fold.forge.topics": "tópicos",
+  "forge.filters": "Filtros",
+  "forge.filters.n": "Filtros · {n}",
 } as const;
