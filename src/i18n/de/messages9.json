@@ -1409,5 +1409,10 @@
   "forge.pr.expandAll": "expand all",
   "forge.pr.collapseAll": "collapse all",
   "forge.pr.filesTotal": "{n} files",
-  "forge.pr.noMatch": "no file matches"
+  "forge.pr.noMatch": "no file matches",
+  "forge.pr.threads": "threads",
+  "forge.pr.threadsOpen": "{n} to resolve",
+  "forge.pr.threadsDone": "all resolved",
+  "forge.pr.threadsOf": "of {n} on the code",
+  "forge.pr.threadsSee": "see threads"
 }

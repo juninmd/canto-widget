@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, expect, mock, test } from "bun:test";
 import { act } from "react";
-import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 
 let calls: { cmd: string; args: Record<string, unknown> }[] = [];
 let responses: Record<string, (args: Record<string, unknown>) => Promise<unknown>> = {};
@@ -58,9 +58,9 @@ beforeEach(() => {
 });
 afterEach(cleanup);
 
-test("opens with the overview and reads the conversation and the files only when their tab opens", async () => {
+test("opens with the overview and reads the conversation with the overview and the files only when their tab opens", async () => {
   const view = await mount();
-  expect(names()).toEqual(["github_pr_detail", "github_pr_meta"]);
+  expect(names()).toEqual(["github_pr_detail", "github_pr_meta", "github_pr_conversation"]);
   expect(view.textContent).toContain("fix/rotas → main");
   expect(within(view).getByText("Fecha o watcher quando a sessão termina.")).toBeTruthy();
   responses.github_pr_conversation = () => Promise.resolve([thread]);
@@ -383,4 +383,25 @@ test("auto-merge ticked while the checks ran is not sent once they finished", as
     fireEvent.click(screen.getByRole("button", { name: "confirmar mesclagem" }));
   });
   expect((calls.find((c) => c.cmd === "github_pr_act")?.args.action as { auto: boolean }).auto).toBe(false);
+});
+
+test("the overview counts the code threads still open and jumps to the conversation", async () => {
+  responses.github_pr_conversation = () => Promise.resolve([thread, { ...thread, id: 2, thread: "t2", resolved: true }]);
+  const view = await mount();
+  await waitFor(() => expect(within(view).getByText("1 por resolver")).toBeTruthy());
+  expect(within(view).getByText("de 2 no código")).toBeTruthy();
+  fireEvent.click(within(view).getByRole("button", { name: "ver conversas" }));
+  expect(within(view).getByText("E se vier vazio?")).toBeTruthy();
+});
+
+test("the overview says all resolved when none is open, and shows no row without code threads", async () => {
+  responses.github_pr_conversation = () => Promise.resolve([{ ...thread, resolved: true }]);
+  const view = await mount();
+  await waitFor(() => expect(within(view).getByText("tudo resolvido")).toBeTruthy());
+  expect(within(view).queryByRole("button", { name: "ver conversas" }) === null).toBe(true);
+  cleanup();
+  responses.github_pr_conversation = () => Promise.resolve([{ ...thread, path: "", line: 0 }]);
+  const again = await mount();
+  await new Promise((r) => setTimeout(r, 50));
+  expect(again.textContent?.includes("por resolver") || again.textContent?.includes("tudo resolvido")).toBe(false);
 });

@@ -7,6 +7,7 @@ versões em [SemVer](https://semver.org/lang/pt-BR/).
 
 ### Adicionado
 
+- **Linha "conversas" na visão Geral do PR/MR**: mostra quantas threads de código ainda estão por resolver (ou "tudo resolvido") e leva direto para a aba Conversa. A conversa agora é lida junto com a visão Geral (uma leitura a mais ao abrir o PR; a aba Conversa não lê de novo).
 - **Novo atalho padrão de mostrar/esconder: `Ctrl+Alt+C`** (`Ctrl+Cmd+C` no macOS), no lugar de `Ctrl+Alt+Espaço` / `Cmd+Shift+Espaço`; Win+F, Cmd+F e Super+F são do sistema. Quem já escolheu outro atalho em Ajustes > Atalhos mantém o seu.
 - **Teclas 1–9 trocam de aba**: fora de campos de texto, apertar `1`…`9` abre a aba da posição correspondente na barra (`Alt+1`…`Alt+9` continuam valendo e funcionam até digitando). Ajustes > Atalhos avisa que Win+F (Windows), Cmd+F (Mac) e Super+F (Linux) são reservados pelo sistema e podem ser recusados; nesse caso o atalho atual é mantido.
 - **Agenda de hoje no menu da bandeja**: clicar com o botão direito no ícone da bandeja agora lista no topo os eventos de hoje que ainda não acabaram (horário, título e "Meet" quando há link; o que está em andamento vem com ▸, dia inteiro primeiro, até 8 e "+N"). Clicar num evento entra no Meet ou, sem link, abre o evento no Google Agenda. Some com o cofre trancado.

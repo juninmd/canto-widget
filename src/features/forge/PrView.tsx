@@ -46,7 +46,7 @@ export default function PrView({ forge, item, login, onClose }: Props) {
   const key = `${forge}|${item.repo}|${item.number}`;
   const detail = usePrLoad(back.detail, true, key);
   const meta = usePrLoad(back.meta, true, key);
-  const conv = usePrLoad(back.conversation, tab === "conversation" || tab === "files", key);
+  const conv = usePrLoad(back.conversation, true, key);
   const files = usePrLoad(back.files, tab === "files", key);
   const refresh = () => (detail.reload(), meta.reload());
 
@@ -83,7 +83,7 @@ export default function PrView({ forge, item, login, onClose }: Props) {
         </p>
       )}
       {!d && !detail.error && <Skeleton label={t("forge.peek.loading")} rows={3} />}
-      {d && tab === "overview" && <PrOverview back={back} detail={d} meta={m} login={login} onChanged={refresh} />}
+      {d && tab === "overview" && <PrOverview back={back} detail={d} meta={m} login={login} onChanged={refresh} conv={conv.data} onThreads={() => setTab("conversation")} />}
       {d && tab === "conversation" && <PrConversation back={back} conv={conv} />}
       {d && tab === "pipeline" && <PrPipeline back={back} jobs={d.jobs} />}
       {d && tab === "files" && <PrFiles back={back} files={files} conv={conv.data} base={d.base_branch} head={d.head_branch} onThreads={() => setTab("conversation")} />}

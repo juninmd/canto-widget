@@ -1,11 +1,12 @@
 import { useState } from "react";
-import { errText, type PrDetail, type PrMeta } from "../../lib/api";
+import { errText, type PrConvEntry, type PrDetail, type PrMeta } from "../../lib/api";
 import { timeAgo } from "../../lib/time";
 import { t } from "../../i18n";
 import { CiPill } from "./ForgePills";
 import { jobsState } from "./forgeChecks";
 import { useRepoAvatars } from "./useRepoAvatars";
 import type { PrBackend } from "./prApi";
+import { groupThreads } from "./prThreads";
 import PrLabels from "./PrLabels";
 import PrMarkdown from "./PrMarkdown";
 import PrReactions, { foldReactions, GITHUB_EMOJI, GITLAB_EMOJI } from "./PrReactions";
@@ -24,7 +25,7 @@ export function Avatar({ src, name, size = "size-6" }: { src?: string; name: str
 }
 
 /** The glance: how it stands to merge, its labels and people, and the description with its pictures and reactions. */
-export default function PrOverview({ back, detail, meta, login, onChanged }: { back: PrBackend; detail: PrDetail; meta: PrMeta | null; login: string; onChanged: () => void }) {
+export default function PrOverview({ back, detail, meta, login, onChanged, conv, onThreads }: { back: PrBackend; detail: PrDetail; meta: PrMeta | null; login: string; onChanged: () => void; conv?: PrConvEntry[] | null; onThreads?: () => void }) {
   const [source, setSource] = useState(false);
   const [failed, setFailed] = useState("");
   const photo = useRepoAvatars(back.forge, [meta?.author_avatar ?? ""])(meta?.author_avatar ?? "");
@@ -32,6 +33,8 @@ export default function PrOverview({ back, detail, meta, login, onChanged }: { b
   const approved = detail.reviewers.filter((r) => r.state === "approved").length;
   const changes = detail.reviewers.some((r) => r.state === "changes");
   const body = meta?.body ?? detail.body;
+  const inline = groupThreads(conv ?? []).filter((th) => th.inline);
+  const open = inline.filter((th) => !th.resolved).length;
 
   async function toggle(emoji: string, mine: boolean) {
     const own = meta?.reactions.find((r) => r.emoji === emoji && r.user === login);
@@ -57,6 +60,18 @@ export default function PrOverview({ back, detail, meta, login, onChanged }: { b
           <span className={`font-semibold ${changes ? "text-danger" : approved > 0 ? "text-ok" : "text-muted"}`}>{changes ? t("forge.item.changes") : t("forge.pr.approvedCount", { n: approved })}</span>
           <span className="text-[11px] text-muted">{t("forge.pr.askedCount", { n: detail.reviewers.length })}</span>
         </div>
+        {inline.length > 0 && (
+          <div className="flex items-center gap-2 px-2.5 py-2 text-xs">
+            <h3 className={`${H} w-16`}>{t("forge.pr.threads")}</h3>
+            <span className={`font-semibold ${open > 0 ? "text-warn" : "text-ok"}`}>{open > 0 ? t("forge.pr.threadsOpen", { n: open }) : t("forge.pr.threadsDone")}</span>
+            <span className="text-[11px] text-muted">{t("forge.pr.threadsOf", { n: inline.length })}</span>
+            {open > 0 && onThreads && (
+              <button type="button" onClick={onThreads} className="canto-hit ml-auto min-h-[24px] rounded-md border border-edge px-2 text-[11px] text-muted hover:bg-hover hover:text-fg">
+                {t("forge.pr.threadsSee")}
+              </button>
+            )}
+          </div>
+        )}
         {meta && (
           <div className="flex items-center gap-2 px-2.5 py-2 text-xs">
             <h3 className={`${H} w-16`}>{t("forge.pr.branch")}</h3>
