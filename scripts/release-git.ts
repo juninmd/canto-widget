@@ -11,6 +11,23 @@ export function canTag(commitWorkflows: string, tipWorkflows: string): boolean {
   return commitWorkflows === "" || commitWorkflows === tipWorkflows;
 }
 
+const GATING_CHECKS = ["frontend", "e2e", "rust (ubuntu-22.04)"];
+
+/** A commit whose own CI on main went red cannot pass the release's verify job, so folding it into the next release unblocks the queue. */
+export function ciFailed(checks: { name: string; conclusion: string | null }[]): boolean {
+  return checks.some((check) => GATING_CHECKS.includes(check.name) && check.conclusion === "failure");
+}
+
+/** A failed lookup counts as green: a flaky API must not fold a good commit away. */
+export function ciFailedOnMain(repository: string, sha: string): boolean {
+  try {
+    const rows = run("gh", ["api", `repos/${repository}/commits/${sha}/check-runs?per_page=100`, "--jq", ".check_runs[] | {name: .name, conclusion: .conclusion} | @json"]);
+    return ciFailed((rows ? rows.split("\n") : []).map((line) => JSON.parse(line)));
+  } catch {
+    return false;
+  }
+}
+
 export function workflowsTree(rev: string, cwd?: string): string {
   return run("git", ["ls-tree", rev, ".github/workflows"], cwd).split(/\s+/)[2] ?? "";
 }
