@@ -1427,5 +1427,18 @@
   "forge.pr.threadsOpen": "{n} to resolve",
   "forge.pr.threadsDone": "all resolved",
   "forge.pr.threadsOf": "of {n} on the code",
-  "forge.pr.threadsSee": "see threads"
+  "forge.pr.threadsSee": "see threads",
+  "fold.tasks.now": "next task",
+  "fold.agenda.hero": "current event",
+  "fold.agenda.ribbon": "day line and totals",
+  "fold.clip.kinds": "type filters",
+  "fold.status.overview": "summary and filters",
+  "fold.status.hint": "how alerts work",
+  "fold.weather.nowcast": "rain in the next hours",
+  "fold.weather.details": "details",
+  "fold.weather.hours": "hours of the day",
+  "fold.weather.days": "next days",
+  "fold.weather.astro": "sun and moon",
+  "fold.weather.alerts": "warnings",
+  "fold.gmail.alerts": "email alerts"
 }

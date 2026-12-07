@@ -15,10 +15,16 @@ import StatusToolbar from "./StatusToolbar";
 import SearchField from "../../components/SearchField";
 import ResultsMeta from "../../components/ResultsMeta";
 import { fold, foldIncludes } from "../../lib/fold";
+import ViewSwitch from "../../components/ViewSwitch";
+import FoldBlock from "../../components/FoldBlock";
+import { useViewPref } from "../../lib/useViewPref";
+
+const VIEWS = ["list", "grid"] as const;
 
 /** Incident history from services the team depends on: read-only, no account needed. */
 export default function StatusServices({ toolbar }: { toolbar?: HTMLElement | null }) {
   const [results, setResults] = useState<StatusResult[] | null>(null);
+  const [view, setView] = useViewPref("status", VIEWS);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const [fetchedAt, setFetchedAt] = useState(0);
@@ -78,6 +84,7 @@ export default function StatusServices({ toolbar }: { toolbar?: HTMLElement | nu
   return (
     <div className="flex h-full flex-col gap-2">
       <StatusToolbar host={toolbar}>
+        <ViewSwitch value={view} options={VIEWS} onChange={setView} />
         {fetchedAt > 0 && <span title={t("status.cacheTitle")}>{t("status.updatedAgo", { ago: timeAgo(fetchedAt) })}</span>}
         <button
           type="button"
@@ -104,10 +111,13 @@ export default function StatusServices({ toolbar }: { toolbar?: HTMLElement | nu
           <EmptyRetry icon={<PulseIcon />} message={t("uiStatus.none")} busy={loading} onRetry={() => void load(true)} />
         ) : (
           <>
-            <StatusOverview counts={counts} bad={bad} ok={counts.ok + counts.maintenance} filter={filter} onFilter={setFilter} />
+            <FoldBlock tab="status" id="overview" title={filter === "all" ? t("fold.status.overview") : `${t("fold.status.overview")} •`}>
+              <StatusOverview counts={counts} bad={bad} ok={counts.ok + counts.maintenance} filter={filter} onFilter={setFilter} />
+            </FoldBlock>
             <SearchField value={query} onChange={setQuery} label={t("status.find.label")} placeholder={t("status.find.placeholder")} />
             <ResultsMeta shown={shown.length} total={byLevel.length} filtering={needle !== ""} onClear={() => setQuery("")} />
             {shown.length === 0 && <p className="rounded-xl border border-dashed border-edge px-3 py-3 text-center text-[11px] text-faint">{needle ? t("browse.noResultsFor", { query: query.trim() }) : t("uiStatus.filter.empty")}</p>}
+            <div className={view === "grid" ? "grid grid-cols-2 items-start gap-2" : "flex flex-col gap-2"}>
             {shown.map((r) => (
               <StatusCard
                 key={r.id}
@@ -116,9 +126,14 @@ export default function StatusServices({ toolbar }: { toolbar?: HTMLElement | nu
                 watched={watched.includes(r.id)}
                 onToggle={() => setOpen(open === r.id ? null : r.id)}
                 onWatch={() => void toggleWatch(r.id)}
+                wide={view === "grid" && open === r.id}
+                compact={view === "grid"}
               />
             ))}
-            <p className="mt-1 text-[10px] leading-snug text-faint">{t("status.alertsHint")}</p>
+            </div>
+            <FoldBlock tab="status" id="hint" title={t("fold.status.hint")}>
+              <p className="text-[10px] leading-snug text-faint">{t("status.alertsHint")}</p>
+            </FoldBlock>
           </>
         )}
       </div>

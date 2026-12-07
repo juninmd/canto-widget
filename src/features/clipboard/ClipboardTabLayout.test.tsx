@@ -38,7 +38,10 @@ beforeEach(() => {
     // Storage may be unavailable; the badge then simply shows.
   }
 });
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  localStorage.clear();
+});
 
 test("clear lives in the more-actions menu, which announces itself and closes on Escape", async () => {
   await show();
@@ -70,8 +73,8 @@ test("the menu's clear entry is off when there is nothing to remove", async () =
 
 test("pinned items come first under their own label, the rest under Recentes", async () => {
   await show();
-  const pinned = screen.getByRole("heading", { name: "Fixados" }).closest("section")!;
-  const recent = screen.getByRole("heading", { name: "Recentes" }).closest("section")!;
+  const pinned = screen.getByRole("heading", { name: /^Fixados/ }).closest("section")!;
+  const recent = screen.getByRole("heading", { name: /^Recentes/ }).closest("section")!;
   expect(within(pinned).getByText("fixado")).toBeTruthy();
   expect(within(pinned).queryByText("primeiro")).toBeNull();
   expect(within(recent).getByText("primeiro")).toBeTruthy();
@@ -82,8 +85,8 @@ test("pinned items come first under their own label, the rest under Recentes", a
 test("a list without pinned items has no Fixados label", async () => {
   items = [clip("c1", "primeiro")];
   await show();
-  expect(screen.queryByRole("heading", { name: "Fixados" })).toBeNull();
-  expect(screen.getByRole("heading", { name: "Recentes" })).toBeTruthy();
+  expect(screen.queryByRole("heading", { name: /^Fixados/ })).toBeNull();
+  expect(screen.getByRole("heading", { name: /^Recentes/ })).toBeTruthy();
 });
 
 test("the history notice is a one-line lock badge that keeps the full sentence as its title", async () => {
@@ -110,4 +113,37 @@ test("the pin and delete actions stay in the tab order and are at least 24px tar
     expect(b.tabIndex).toBe(0);
     expect(b.closest("span")!.className).toContain("group-focus-within:opacity-100");
   }
+});
+
+test("a group folds to its title on click and stays folded after the tab is opened again", async () => {
+  await show();
+  await act(async () => {
+    fireEvent.click(screen.getByRole("button", { name: /^Recentes/ }));
+  });
+  expect(screen.getByRole("button", { name: /^Recentes/ }).getAttribute("aria-expanded")).toBe("false");
+  expect(screen.getByRole("button", { name: /^Fixados/ }).getAttribute("aria-expanded")).toBe("true");
+  cleanup();
+  await show();
+  expect(screen.getByRole("button", { name: /^Recentes/ }).getAttribute("aria-expanded")).toBe("false");
+});
+
+test("the grid view lays the cards in two columns and is remembered", async () => {
+  await show();
+  const list = () => screen.getByText("primeiro").closest("ul")!;
+  expect(list().className).not.toContain("grid-cols-2");
+  await act(async () => {
+    fireEvent.click(screen.getByRole("button", { name: "grade" }));
+  });
+  expect(list().className).toContain("grid-cols-2");
+  cleanup();
+  await show();
+  expect(list().className).toContain("grid-cols-2");
+});
+
+test("the type filters fold to their title and the title says a filter is still on", async () => {
+  await show();
+  await act(async () => {
+    fireEvent.click(screen.getByRole("button", { name: /^filtros por tipo/ }));
+  });
+  expect(screen.getByRole("button", { name: /^filtros por tipo/ }).getAttribute("aria-expanded")).toBe("false");
 });

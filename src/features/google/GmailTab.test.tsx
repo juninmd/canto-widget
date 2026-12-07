@@ -28,10 +28,14 @@ mock.module("@tauri-apps/api/core", () => ({
 const { default: GmailTab } = await import("./GmailTab");
 
 beforeEach(() => {
+  localStorage.clear();
   calls.length = 0;
   summary = INBOX;
 });
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  localStorage.clear();
+});
 
 /** The tab opens on the inbox; the important view is one tap away. */
 async function showImportant() {
@@ -275,4 +279,20 @@ test("each row's actions are grouped under its subject, which keeps its full tex
   expect(group.getAttribute("role")).toBe("group");
   expect(group.textContent).toContain("arquivar");
   expect(screen.getByText("Marina Lopes").getAttribute("title")).toBe("Marina Lopes");
+});
+
+test("the header is one slim row with the unread count and every button", async () => {
+  render(<GmailTab onNotice={() => {}} />);
+  expect(await screen.findByText("27")).toBeTruthy();
+  expect(document.querySelector("[data-gmail-unread]")?.textContent).toBe("27");
+  expect(screen.getByRole("button", { name: "atualizar" })).toBeTruthy();
+  expect(screen.getByText(/escrever/)).toBeTruthy();
+});
+
+test("the email alerts card folds to its title", async () => {
+  render(<GmailTab onNotice={() => {}} />);
+  await screen.findByText("27");
+  fireEvent.click(screen.getByRole("button", { name: /^avisos de e-mail/ }));
+  expect(screen.getByRole("button", { name: /^avisos de e-mail/ }).getAttribute("aria-expanded")).toBe("false");
+  expect(document.getElementById("fold-gmail-alerts-panel")?.hidden).toBe(true);
 });

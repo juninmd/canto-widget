@@ -23,6 +23,7 @@ import TaskDoneHeader from "./TaskDoneHeader";
 import SearchField from "../../components/SearchField";
 import ResultsMeta from "../../components/ResultsMeta";
 import { fold, foldIncludes } from "../../lib/fold";
+import FoldBlock from "../../components/FoldBlock";
 
 type Props = { today: string; version?: number; agenda?: AgendaItem[]; onError: (m: string) => void };
 
@@ -212,7 +213,11 @@ export default function TasksTab({ today, version, agenda = [], onError }: Props
         <SearchField value={query} onChange={setQuery} label={t("tasks.find.label")} placeholder={t("tasks.find.placeholder")} />
       )}
 
-      {now && !filtering && <TaskNow task={now} />}
+      {now && !filtering && (
+        <FoldBlock tab="tasks" id="now" title={t("fold.tasks.now")}>
+          <TaskNow task={now} />
+        </FoldBlock>
+      )}
 
       <TaskListHeader
         done={done}
