@@ -7,6 +7,7 @@ versões em [SemVer](https://semver.org/lang/pt-BR/).
 
 ### Adicionado
 
+- **Concluir menções**: o botão "concluir" tira a menção da lista (e marca como lida); ela volta sozinha se a thread tiver atividade nova, e "concluídas" lista as que você concluiu para reabrir.
 - **Novo atalho padrão de mostrar/esconder: `Ctrl+Alt+C`** (`Ctrl+Cmd+C` no macOS), no lugar de `Ctrl+Alt+Espaço` / `Cmd+Shift+Espaço`; Win+F, Cmd+F e Super+F são do sistema. Quem já escolheu outro atalho em Ajustes > Atalhos mantém o seu.
 - **Teclas 1–9 trocam de aba**: fora de campos de texto, apertar `1`…`9` abre a aba da posição correspondente na barra (`Alt+1`…`Alt+9` continuam valendo e funcionam até digitando). Ajustes > Atalhos avisa que Win+F (Windows), Cmd+F (Mac) e Super+F (Linux) são reservados pelo sistema e podem ser recusados; nesse caso o atalho atual é mantido.
 - **Agenda de hoje no menu da bandeja**: clicar com o botão direito no ícone da bandeja agora lista no topo os eventos de hoje que ainda não acabaram (horário, título e "Meet" quando há link; o que está em andamento vem com ▸, dia inteiro primeiro, até 8 e "+N"). Clicar num evento entra no Meet ou, sem link, abre o evento no Google Agenda. Some com o cofre trancado.
