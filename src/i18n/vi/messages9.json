@@ -1422,5 +1422,10 @@
   "forge.pin.on": "pin",
   "forge.pin.off": "pinned",
   "forge.pin.onOf": "pin {title} to the top",
-  "forge.pin.offOf": "unpin {title}"
+  "forge.pin.offOf": "unpin {title}",
+  "forge.pr.threads": "threads",
+  "forge.pr.threadsOpen": "{n} to resolve",
+  "forge.pr.threadsDone": "all resolved",
+  "forge.pr.threadsOf": "of {n} on the code",
+  "forge.pr.threadsSee": "see threads"
 }
