@@ -84,4 +84,11 @@ export const uiBrowse: Record<keyof typeof source, string> = {
   "fold.activity.goal": "meta de código",
   "fold.activity.tiles": "resumen por categoría",
   "fold.activity.timeline": "línea de tiempo",
+  "fold.filters": "filtros",
+  "fold.agents.summary": "resumen de agentes",
+  "fold.contacts.birthdays": "cumpleaños de hoy",
+  "fold.contacts.upcoming": "próximos cumpleaños",
+  "fold.reads.feeds": "feeds",
+  "fold.market.hero": "cotización y gráfico",
+  "fold.notes.tags": "etiquetas",
 };

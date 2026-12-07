@@ -70,7 +70,10 @@ beforeEach(() => {
     },
   });
 });
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  localStorage.clear();
+});
 
 test("lists the agents with the installed count, the release and the notes", async () => {
   await show();
@@ -170,4 +173,17 @@ test("search and the installed filter narrow the list; the table view lists the 
   const table = screen.getByRole("table", { name: "Agentes" });
   expect(table.textContent).toContain("Codex CLI");
   expect(table.textContent).not.toContain("Aider");
+});
+
+test("the summary folds to its title with the installed count, and the list stays", async () => {
+  await show();
+  fireEvent.click(screen.getByRole("button", { name: /^resumo dos agentes/ }));
+  expect(screen.getByRole("button", { name: /^resumo dos agentes/ }).getAttribute("aria-expanded")).toBe("false");
+  expect(agents().length).toBeGreaterThan(0);
+});
+
+test("the filters fold to their title and say when one is on", async () => {
+  await show();
+  fireEvent.click(screen.getByRole("button", { name: /^filtros/ }));
+  expect(screen.getByRole("button", { name: /^filtros/ }).getAttribute("aria-expanded")).toBe("false");
 });

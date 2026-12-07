@@ -83,4 +83,11 @@ export const uiBrowse = {
   "fold.activity.goal": "meta de código",
   "fold.activity.tiles": "resumo por categoria",
   "fold.activity.timeline": "linha do tempo",
+  "fold.filters": "filtros",
+  "fold.agents.summary": "resumo dos agentes",
+  "fold.contacts.birthdays": "aniversariantes de hoje",
+  "fold.contacts.upcoming": "próximos aniversários",
+  "fold.reads.feeds": "feeds",
+  "fold.market.hero": "cotação e gráfico",
+  "fold.notes.tags": "tags",
 } as const;

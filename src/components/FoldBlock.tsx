@@ -29,7 +29,7 @@ export default function FoldBlock({ tab, id, title, summary, className, children
       buttonClassName="rounded px-0.5 text-[10.5px] font-semibold uppercase tracking-wide text-faint hover:text-fg"
       title={
         <>
-          {title}
+          <span className="shrink-0 whitespace-nowrap">{title}</span>
           {!open && summary ? <span className="min-w-0 truncate text-[11px] font-normal normal-case tracking-normal text-muted">{summary}</span> : null}
         </>
       }
