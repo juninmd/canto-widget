@@ -24,7 +24,10 @@ beforeEach(() => {
     { id: "b", title: "Comprar presente da Lia", due: "" },
   ];
 });
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  localStorage.clear();
+});
 
 test("open Google tasks show under the day's, a past due day stands out, and one can be checked off", async () => {
   render(<GoogleTasksSection today="2026-10-21" onError={() => {}} />);
@@ -84,4 +87,19 @@ test("the section folds to its header and remembers it", async () => {
   expect(await screen.findByRole("button", { name: /Google Tarefas · 2/ })).toBeTruthy();
   expect(screen.queryByText("Renovar seguro do carro")).toBeNull();
   localStorage.removeItem("canto.gtasksOpen");
+});
+
+test("the grid view puts the tasks in two columns, keeps them completable and is remembered", async () => {
+  render(<GoogleTasksSection today="2026-10-21" onError={() => {}} />);
+  const list = () => screen.getByText("Renovar seguro do carro").closest("ul")!;
+  await screen.findByText("Renovar seguro do carro");
+  expect(list().className).not.toContain("grid-cols-2");
+  fireEvent.click(screen.getByRole("button", { name: "grade" }));
+  expect(list().className).toContain("grid-cols-2");
+  fireEvent.click(screen.getByRole("button", { name: "concluir Comprar presente da Lia" }));
+  await waitFor(() => expect(calls).toContainEqual({ cmd: "gtasks_complete", args: { id: "b" } }));
+  cleanup();
+  render(<GoogleTasksSection today="2026-10-21" onError={() => {}} />);
+  await screen.findByText("Renovar seguro do carro");
+  expect(list().className).toContain("grid-cols-2");
 });
