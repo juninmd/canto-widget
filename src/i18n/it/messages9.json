@@ -1415,5 +1415,7 @@
   "forge.mentions.reopen": "reopen",
   "forge.mentions.showConcluded": "done ({n})",
   "forge.mentions.concludedTag": "marked done",
-  "forge.repos.topicStrip": "filter by topic"
+  "forge.repos.topicStrip": "filter by topic",
+  "forge.why.title": "why it is in “needs me”",
+  "forge.why.others": "someone else's PR"
 }

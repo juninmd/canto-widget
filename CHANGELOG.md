@@ -7,6 +7,7 @@ versões em [SemVer](https://semver.org/lang/pt-BR/).
 
 ### Adicionado
 
+- **Motivo na linha**: um PR de terceiro na lista "PRs de terceiros" agora mostra a pílula "PR de terceiro" (as outras causas de "precisa de mim" já tinham a sua).
 - **Repositórios com descrição completa, linguagem e tópicos filtráveis**: cada cartão da aba Repositórios (GitHub e GitLab) mostra o about em até duas linhas, a linguagem, forks e issues abertas, e os tópicos; uma faixa sob a busca lista os tópicos mais usados e tocar em um deles filtra a lista (tocar de novo limpa).
 - **Concluir menções**: o botão "concluir" tira a menção da lista (e marca como lida); ela volta sozinha se a thread tiver atividade nova, e "concluídas" lista as que você concluiu para reabrir.
 - **Novo atalho padrão de mostrar/esconder: `Ctrl+Alt+C`** (`Ctrl+Cmd+C` no macOS), no lugar de `Ctrl+Alt+Espaço` / `Cmd+Shift+Espaço`; Win+F, Cmd+F e Super+F são do sistema. Quem já escolheu outro atalho em Ajustes > Atalhos mantém o seu.
