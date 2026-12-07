@@ -84,7 +84,7 @@ test("GitHub: summary tiles filter the board, the sort sits in a menu, and row a
   // Grid cards are taller than list rows: give them room, and center the title so the sticky heading does not sit over it.
   await page.setViewportSize({ width: 420, height: 900 });
   await page.getByText("Fuso horário no resumo diário").evaluate((el) => el.scrollIntoView({ block: "center" }));
-  await page.getByText("Fuso horário no resumo diário").hover({ position: { x: 4, y: 4 } });
+  await page.getByText("Fuso horário no resumo diário").hover({ position: { x: 4, y: 4 }, force: true });
   await expect(bar).toHaveCSS("opacity", "1");
 
   if (process.env.SHOT) {

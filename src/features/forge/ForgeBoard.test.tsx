@@ -408,3 +408,26 @@ test("the author's real picture replaces nothing but sits beside @login once Rus
   expect(within(row).getByText("@ana")).toBeTruthy();
   expect(row.querySelector(`img[src="${photo}"]`)).toBeTruthy();
 });
+
+test("a pinned PR leads the board in its own section and leaves its original one; unpinning puts it back", async () => {
+  await mountGithub();
+  expect(regions()).not.toContain("Fixados");
+  fireEvent.click(screen.getByRole("button", { name: "fixar Meu PR verde no topo" }));
+  expect(regions()[0]).toBe("Fixados");
+  const pinned = screen.getByRole("region", { name: "Fixados" });
+  expect(within(pinned).getByText("Meu PR verde")).toBeTruthy();
+  expect(within(screen.getByRole("region", { name: /PRs que eu abri/ })).queryByText("Meu PR verde") === null).toBe(true);
+  expect(JSON.parse(localStorage.getItem("canto.forge.prPins") ?? "[]")).toEqual(["https://github.com/acme/atlas/pull/3"]);
+  fireEvent.click(within(pinned).getByRole("button", { name: "desafixar Meu PR verde" }));
+  expect(regions()).not.toContain("Fixados");
+  expect(within(screen.getByRole("region", { name: /PRs que eu abri/ })).getByText("Meu PR verde")).toBeTruthy();
+});
+
+test("while a tile narrows the board the pinned section steps aside and every PR stays in its own section", async () => {
+  localStorage.setItem("canto.forge.prPins", JSON.stringify(["https://github.com/acme/atlas/pull/3"]));
+  await mountGithub();
+  expect(regions()[0]).toBe("Fixados");
+  fireEvent.click(screen.getByRole("button", { name: /meus PRs/ }));
+  expect(regions()).not.toContain("Fixados");
+  expect(within(screen.getByRole("region", { name: /PRs que eu abri/ })).getByText("Meu PR verde")).toBeTruthy();
+});
