@@ -431,3 +431,18 @@ test("while a tile narrows the board the pinned section steps aside and every PR
   expect(regions()).not.toContain("Fixados");
   expect(within(screen.getByRole("region", { name: /PRs que eu abri/ })).getByText("Meu PR verde")).toBeTruthy();
 });
+
+test("a section folds on click, not on hover, and stays folded on the next visit", async () => {
+  await mountGithub();
+  const mine = () => screen.getByRole("region", { name: "PRs que eu abri" });
+  const head = () => within(mine()).getByRole("button", { name: /PRs que eu abri/ });
+  fireEvent.pointerEnter(head());
+  fireEvent.mouseOver(head());
+  expect(head().getAttribute("aria-expanded")).toBe("true");
+  fireEvent.click(head());
+  expect(head().getAttribute("aria-expanded")).toBe("false");
+  expect(localStorage.getItem("canto.forge.closedSections")).toBe('["github:my_prs"]');
+  cleanup();
+  await mountGithub();
+  expect(head().getAttribute("aria-expanded")).toBe("false");
+});
