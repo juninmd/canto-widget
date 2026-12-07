@@ -85,7 +85,7 @@ export default function ForgeSection({ title, section, forge, list, login, filte
               review={reviews?.[checkKey(it.repo, it.number)]}
               pinned={pins?.has(it.url)}
               onPin={onPin ? () => onPin(it) : undefined}
-              reason={attentionReason(section, it, new Date(now), { ci, conflicts, reviews })}
+              reason={section === "pinned" ? null : attentionReason(section, it, new Date(now), { ci, conflicts, reviews })}
               news={newComments(seen, it)}
               onOpen={() => setSeen(markSeen(it))}
               onPeek={onPeek && it.is_pr ? () => onPeek(it) : undefined}
