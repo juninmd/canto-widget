@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 import type { RepoInfo, RepoPage } from "../../lib/api";
-import { buildRows, cleanReadme, filterRepos, flatRows, groupCount, heatmapWeeks, indexRepos, level, mergePages, stars } from "./repos";
+import { buildRows, cleanReadme, filterRepos, flatRows, groupCount, heatmapWeeks, indexRepos, level, mergePages, stars, topTopics, withTopic } from "./repos";
 
 const repo = (full_name: string, group = "", extra: Partial<RepoInfo> = {}): RepoInfo => ({
   id: "",
@@ -115,4 +115,18 @@ test("the heatmap makes columns of seven days and pads the first week", () => {
 test("only the last weeks are kept", () => {
   const days = Array.from({ length: 70 }, (_, i) => ({ date: new Date(Date.UTC(2026, 0, 4 + i)).toISOString().slice(0, 10), count: 1 }));
   expect(heatmapWeeks(days, 4).flat().filter(Boolean).length).toBe(28);
+});
+
+test("topTopics ranks by how many repositories carry the topic, ties by name, each repository counted once", () => {
+  const repos = [repo("a/x", "a", { topics: ["rust", "cli", "rust"] }), repo("a/y", "a", { topics: ["rust", "web"] }), repo("a/z", "a", { topics: ["cli"] }), repo("a/w", "a")];
+  expect(topTopics(repos)).toEqual(["cli", "rust", "web"]);
+  expect(topTopics(repos, 1)).toEqual(["cli"]);
+  expect(topTopics([])).toEqual([]);
+});
+
+test("withTopic narrows to the repositories that carry the topic and keeps everything without one", () => {
+  const repos = [repo("a/x", "a", { topics: ["rust"] }), repo("a/y", "a", { topics: ["web"] }), repo("a/z", "a")];
+  expect(withTopic(repos, "rust").map((r) => r.full_name)).toEqual(["a/x"]);
+  expect(withTopic(repos, "nope")).toEqual([]);
+  expect(withTopic(repos, null)).toBe(repos);
 });

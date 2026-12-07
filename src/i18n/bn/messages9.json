@@ -1414,5 +1414,6 @@
   "forge.mentions.concludeHint": "leaves the list and returns on new activity",
   "forge.mentions.reopen": "reopen",
   "forge.mentions.showConcluded": "done ({n})",
-  "forge.mentions.concludedTag": "marked done"
+  "forge.mentions.concludedTag": "marked done",
+  "forge.repos.topicStrip": "filter by topic"
 }
