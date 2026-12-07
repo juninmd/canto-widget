@@ -20,6 +20,16 @@ export function filterRepos(items: Indexed[], text: string): RepoInfo[] {
   return hits.map((i) => i.repo);
 }
 
+/** The topics most repositories carry (ties by name), for the strip that narrows the list with one tap. */
+export function topTopics(repos: RepoInfo[], limit = 10): string[] {
+  const count = new Map<string, number>();
+  for (const r of repos) for (const topic of new Set(r.topics)) count.set(topic, (count.get(topic) ?? 0) + 1);
+  return [...count.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], LOCALE)).slice(0, limit).map(([topic]) => topic);
+}
+
+/** Keeps the repositories that carry the topic; no topic keeps them all. */
+export const withTopic = (repos: RepoInfo[], topic: string | null): RepoInfo[] => (topic ? repos.filter((r) => r.topics.includes(topic)) : repos);
+
 /** The pages in order, a repository seen twice (a list that moved between two requests) kept once. */
 export function mergePages(pages: Map<number, RepoPage>): RepoInfo[] {
   const seen = new Set<string>();

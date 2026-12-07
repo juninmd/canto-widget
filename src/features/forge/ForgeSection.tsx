@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import type { ForgeItem, ForgeList, ForgeSection as ForgeSectionKey } from "../../lib/api";
 import type { Forge } from "./forge";
 import { checkKey, type CiMap, type ConflictMap, type ReviewMap } from "./forgeChecks";
+import { attentionReason } from "./forgeAttention";
 import { loadSnoozes, oldestFirst, snoozeUntil } from "./reviewRadar";
 import { t } from "../../i18n";
 import { loadSeen, markSeen, newComments, rememberItems } from "./forgeSeen";
@@ -84,6 +85,7 @@ export default function ForgeSection({ title, section, forge, list, login, filte
               review={reviews?.[checkKey(it.repo, it.number)]}
               pinned={pins?.has(it.url)}
               onPin={onPin ? () => onPin(it) : undefined}
+              reason={attentionReason(section, it, new Date(now), { ci, conflicts, reviews })}
               news={newComments(seen, it)}
               onOpen={() => setSeen(markSeen(it))}
               onPeek={onPeek && it.is_pr ? () => onPeek(it) : undefined}

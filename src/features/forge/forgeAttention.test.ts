@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 import type { ForgeItem, ForgeLists } from "../../lib/api";
-import { attentionCount, needsAttention } from "./forgeAttention";
+import { attentionCount, attentionReason, needsAttention } from "./forgeAttention";
 
 const NOW = new Date("2026-11-16T12:00:00Z");
 const hoursAgo = (h: number) => new Date(NOW.getTime() - h * 3_600_000).toISOString();
@@ -57,4 +57,21 @@ test("the count adds the three sections", () => {
     my_issues: list([]),
   };
   expect(attentionCount(lists, NOW)).toBe(3);
+});
+
+test("attentionReason names the one cause that puts a PR in 'precisa de mim' and nothing when there is none", () => {
+  const key = "acme/atlas#1";
+  expect(attentionReason("review_requested", item(1, { created_at: hoursAgo(72) }), NOW)).toBe("sla");
+  expect(attentionReason("review_requested", item(1, { created_at: hoursAgo(5) }), NOW)).toBeNull();
+  expect(attentionReason("others_prs", item(1), NOW)).toBe("others");
+  expect(attentionReason("my_prs", item(1), NOW, { ci: { [key]: "failure" } })).toBe("ci");
+  expect(attentionReason("my_prs", item(1, { conflict: true }), NOW)).toBe("conflict");
+  expect(attentionReason("my_prs", item(1), NOW, { reviews: { [key]: { changes: true, approvals: 0, additions: 0, deletions: 0 } } })).toBe("changes");
+  expect(attentionReason("my_prs", item(1), NOW)).toBeNull();
+  expect(attentionReason("my_prs", item(1, { draft: true, conflict: true }), NOW)).toBeNull();
+  expect(attentionReason("my_issues", item(1, { is_pr: false }), NOW)).toBeNull();
+});
+
+test("attentionReason: with several causes the first wins, CI before conflict before changes", () => {
+  expect(attentionReason("my_prs", item(1, { conflict: true }), NOW, { ci: { "acme/atlas#1": "failure" } })).toBe("ci");
 });
