@@ -43,9 +43,15 @@ test("the unit goes before a price and after an index", () => {
 test("a session says open until its end and closed outside it; coins never close", () => {
   const session: [number, number] = [1_000, 2_000];
   expect(marketState({ group: "index", session }, 1_500)?.kind).toBe("open");
-  expect(marketState({ group: "index", session }, 2_500)?.kind).toBe("closed");
+  expect(marketState({ group: "index", session }, 1_000)?.kind).toBe("open");
+  expect(marketState({ group: "index", session }, 500)?.kind).toBe("closed");
   expect(marketState({ group: "crypto", session: null }, 0)).toEqual({ kind: "always" });
   expect(marketState({ group: "fx", session: null }, 0)).toBeNull();
+});
+
+test("after the session ended there is no next opening to announce", () => {
+  expect(marketState({ group: "index", session: [1_000, 2_000] }, 2_500)).toBeNull();
+  expect(marketState({ group: "index", session: [1_000, 2_000] }, 2_000)).toBeNull();
 });
 
 test("the watchlist filters by group and sorts by the day's move", () => {
