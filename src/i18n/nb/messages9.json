@@ -1410,6 +1410,12 @@
   "forge.pr.collapseAll": "collapse all",
   "forge.pr.filesTotal": "{n} files",
   "forge.pr.noMatch": "no file matches",
+  "forge.mentions.conclude": "mark done",
+  "forge.mentions.concludeHint": "leaves the list and returns on new activity",
+  "forge.mentions.reopen": "reopen",
+  "forge.mentions.showConcluded": "done ({n})",
+  "forge.mentions.concludedTag": "marked done",
+  "forge.repos.topicStrip": "filter by topic",
   "forge.why.title": "why it is in “needs me”",
   "forge.why.others": "someone else's PR"
 }
