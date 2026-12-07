@@ -179,8 +179,8 @@ export default function ForgeRow({ item, login, forge, waiting, ci, conflict, re
             </button>
           )}
           {onPin && (
-            <button type="button" aria-pressed={pinned} onClick={onPin} aria-label={t(pinned ? "forge.pin.offOf" : "forge.pin.onOf", { title: item.title })} className={ACTION}>
-              ★ {t(pinned ? "forge.pin.off" : "forge.pin.on")}
+            <button type="button" aria-pressed={pinned} onClick={onPin} aria-label={t(pinned ? "forge.pin.offOf" : "forge.pin.onOf", { title: item.title })} className={`${ACTION} ${pinned ? "text-warn" : ""}`}>
+              ★
             </button>
           )}
           {canWatch && (
