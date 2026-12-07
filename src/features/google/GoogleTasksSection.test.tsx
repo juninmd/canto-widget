@@ -4,13 +4,14 @@ import type { GTask } from "../../lib/api";
 
 type Call = { cmd: string; args: Record<string, unknown> };
 const calls: Call[] = [];
+const LONG = "Linha um\nLinha dois com bastante detalhe ".repeat(20);
 let listed: GTask[] | string;
 
 mock.module("@tauri-apps/api/core", () => ({
   invoke: (cmd: string, args: Record<string, unknown> = {}) => {
     calls.push({ cmd, args });
     if (cmd === "gtasks_list") return typeof listed === "string" ? Promise.reject(listed) : Promise.resolve(listed);
-    if (cmd === "gtasks_add") return Promise.resolve({ id: "n1", title: args.title, due: "" });
+    if (cmd === "gtasks_add") return Promise.resolve({ id: "n1", title: args.title, due: "", notes: "" });
     return Promise.resolve(null);
   },
 }));
@@ -20,8 +21,8 @@ const { default: GoogleTasksSection } = await import("./GoogleTasksSection");
 beforeEach(() => {
   calls.length = 0;
   listed = [
-    { id: "a", title: "Renovar seguro do carro", due: "2026-10-20" },
-    { id: "b", title: "Comprar presente da Lia", due: "" },
+    { id: "a", title: "Renovar seguro do carro", due: "2026-10-20", notes: "" },
+    { id: "b", title: "Comprar presente da Lia", due: "", notes: LONG },
   ];
 });
 afterEach(cleanup);
@@ -84,4 +85,27 @@ test("the section folds to its header and remembers it", async () => {
   expect(await screen.findByRole("button", { name: /Google Tarefas · 2/ })).toBeTruthy();
   expect(screen.queryByText("Renovar seguro do carro")).toBeNull();
   localStorage.removeItem("canto.gtasksOpen");
+});
+
+test("the notes open in full in the list and are always whole in the cards, and the view is remembered", async () => {
+  localStorage.removeItem("canto.gtasksView");
+  render(<GoogleTasksSection today="2026-10-21" onError={() => {}} />);
+  const row = await screen.findByRole("button", { name: "ver texto completo de Comprar presente da Lia" });
+  expect(row.getAttribute("aria-expanded")).toBe("false");
+  expect(document.querySelector("[data-gtask-notes]") === null).toBe(true);
+  fireEvent.click(row);
+  expect(document.querySelector("[data-gtask-notes]")?.textContent).toBe(LONG);
+  fireEvent.click(screen.getByRole("button", { name: "recolher Comprar presente da Lia" }));
+  expect(document.querySelector("[data-gtask-notes]") === null).toBe(true);
+
+  fireEvent.click(screen.getByRole("button", { name: "Cards" }));
+  expect(localStorage.getItem("canto.gtasksView")).toBe("cards");
+  expect(document.querySelector("[data-gtask-notes]")?.textContent).toBe(LONG);
+  fireEvent.click(screen.getByRole("button", { name: "concluir Comprar presente da Lia" }));
+  await waitFor(() => expect(document.querySelector("[data-gtask-notes]") === null).toBe(true));
+  expect(calls).toContainEqual({ cmd: "gtasks_complete", args: { id: "b" } });
+  cleanup();
+  render(<GoogleTasksSection today="2026-10-21" onError={() => {}} />);
+  expect((await screen.findByRole("button", { name: "Cards" })).getAttribute("aria-pressed")).toBe("true");
+  localStorage.removeItem("canto.gtasksView");
 });

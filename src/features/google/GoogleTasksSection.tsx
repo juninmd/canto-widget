@@ -1,11 +1,21 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { api, errText, type GTask } from "../../lib/api";
-import { dueDay, googleGate, isLate } from "./google";
+import { googleGate } from "./google";
+import { GoogleTaskCard, GoogleTaskRow } from "./GoogleTaskItem";
 import { t } from "../../i18n";
 
 type Props = { today: string; onError: (message: string) => void };
 
 const OPEN_KEY = "canto.gtasksOpen";
+const VIEW_KEY = "canto.gtasksView";
+type View = "list" | "cards";
+const savedView = (): View => {
+  try {
+    return localStorage.getItem(VIEW_KEY) === "cards" ? "cards" : "list";
+  } catch {
+    return "list";
+  }
+};
 const savedOpen = () => {
   try {
     return localStorage.getItem(OPEN_KEY) !== "0";
@@ -21,6 +31,8 @@ export default function GoogleTasksSection({ today, onError }: Props) {
   const [draft, setDraft] = useState("");
   const [busy, setBusy] = useState(false);
   const [open, setOpen] = useState(savedOpen);
+  const [view, setView] = useState<View>(savedView);
+  const [expanded, setExpanded] = useState<ReadonlySet<string>>(new Set());
   const field = useRef<HTMLInputElement>(null);
   const list = useRef<HTMLUListElement>(null);
 
@@ -53,6 +65,20 @@ export default function GoogleTasksSection({ today, onError }: Props) {
       setBusy(false);
     }
   };
+  const pick = (next: View) => {
+    setView(next);
+    try {
+      localStorage.setItem(VIEW_KEY, next);
+    } catch {
+      // A blocked storage only forgets the choice.
+    }
+  };
+  const toggle = (id: string) =>
+    setExpanded((prev) => {
+      const next = new Set(prev);
+      if (!next.delete(id)) next.add(id);
+      return next;
+    });
   const complete = async (task: GTask) => {
     // The checked row leaves under the focus: hand it to the next row's box, the previous one's, or the capture.
     const boxes = [...(list.current?.querySelectorAll<HTMLButtonElement>("button[data-gtask-done]") ?? [])];
@@ -68,8 +94,9 @@ export default function GoogleTasksSection({ today, onError }: Props) {
   };
 
   return (
-    <section aria-label={t("gtasks.title")} className="wx-glass flex max-h-[38%] shrink-0 flex-col gap-1 overflow-y-auto p-2">
-      <h3>
+    <section aria-label={t("gtasks.title")} className={`wx-glass flex shrink-0 flex-col gap-1 overflow-y-auto p-2 ${view === "cards" ? "max-h-[62%]" : "max-h-[38%]"}`}>
+      <div className="flex items-center gap-1">
+      <h3 className="min-w-0 flex-1">
         <button
           type="button"
           aria-expanded={open}
@@ -92,6 +119,22 @@ export default function GoogleTasksSection({ today, onError }: Props) {
         </button>
       </h3>
       {open && (
+        <div role="group" aria-label={t("gtasks.view")} className="flex shrink-0 gap-0.5">
+          {(["list", "cards"] as const).map((v) => (
+            <button
+              key={v}
+              type="button"
+              aria-pressed={view === v}
+              onClick={() => pick(v)}
+              className={`canto-hit rounded-md px-1.5 text-[10px] ${view === v ? "bg-accent/15 text-accent" : "text-faint hover:text-fg"}`}
+            >
+              {t(v === "list" ? "gtasks.viewList" : "gtasks.viewCards")}
+            </button>
+          ))}
+        </div>
+      )}
+      </div>
+      {open && (
         <>
           <form
             onSubmit={(e) => {
@@ -112,28 +155,24 @@ export default function GoogleTasksSection({ today, onError }: Props) {
             />
           </form>
           {tasks.length === 0 && <p className="px-1 py-1 text-[11px] text-faint">{t("gtasks.empty")}</p>}
-          <ul ref={list}>
-            {tasks.map((task) => (
-              <li key={task.id} data-gtask={task.id} className="flex items-center gap-2 rounded-md px-1 py-1 text-xs hover:bg-hover">
-                <button
-                  type="button"
-                  data-gtask-done={task.id}
-                  onClick={() => void complete(task)}
-                  aria-label={t("gtasks.complete", { title: task.title })}
-                  className="canto-hit group grid shrink-0 place-items-center"
-                >
-                  <span aria-hidden="true" className="size-3.5 rounded-[4px] border-[1.5px] border-faint group-hover:border-accent" />
-                </button>
-                <span className="min-w-0 flex-1 truncate text-fg">{task.title}</span>
-                {task.due && (
-                  <span
-                    className={`rounded-md px-1.5 text-[10px] ${isLate(task.due, today) ? "bg-danger/15 text-danger" : "bg-edge/60 text-muted"}`}
-                  >
-                    {dueDay(task.due)}
-                  </span>
-                )}
-              </li>
-            ))}
+          <ul
+            ref={list}
+            className={view === "cards" ? "grid grid-cols-[repeat(auto-fill,minmax(11rem,1fr))] gap-1.5" : undefined}
+          >
+            {tasks.map((task) =>
+              view === "cards" ? (
+                <GoogleTaskCard key={task.id} task={task} today={today} onComplete={(x) => void complete(x)} />
+              ) : (
+                <GoogleTaskRow
+                  key={task.id}
+                  task={task}
+                  today={today}
+                  onComplete={(x) => void complete(x)}
+                  expanded={expanded.has(task.id)}
+                  onToggle={() => toggle(task.id)}
+                />
+              ),
+            )}
           </ul>
         </>
       )}

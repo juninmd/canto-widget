@@ -16,6 +16,8 @@ pub struct GTask {
     pub title: String,
     /// `YYYY-MM-DD`, or empty without a due date (Google keeps only the day).
     pub due: String,
+    /// The task's notes in full (Google caps them at 8192 characters), empty without any.
+    pub notes: String,
 }
 
 #[derive(Deserialize)]
@@ -34,6 +36,8 @@ pub(crate) struct RawTask {
     #[serde(default)]
     due: String,
     #[serde(default)]
+    notes: String,
+    #[serde(default)]
     status: String,
 }
 
@@ -41,7 +45,7 @@ pub(crate) struct RawTask {
 pub(crate) fn open_tasks(raw: Vec<RawTask>) -> Vec<GTask> {
     raw.into_iter()
         .filter(|t| t.status != "completed" && !t.title.trim().is_empty())
-        .map(|t| GTask { due: t.due.get(..10).unwrap_or("").to_string(), id: t.id, title: t.title })
+        .map(|t| GTask { due: t.due.get(..10).unwrap_or("").to_string(), id: t.id, title: t.title, notes: t.notes })
         .collect()
 }
 
@@ -75,7 +79,7 @@ pub fn list(token: &str) -> Result<Vec<GTask>> {
 pub fn add(token: &str, title: &str) -> Result<GTask> {
     let body = serde_json::json!({ "title": clean_title(title)? });
     let raw: RawTask = send("tasks", client()?.post(API).bearer_auth(token).json(&body))?;
-    Ok(GTask { due: String::new(), id: raw.id, title: raw.title })
+    Ok(GTask { due: String::new(), id: raw.id, title: raw.title, notes: String::new() })
 }
 
 pub fn complete(token: &str, id: &str) -> Result<()> {
@@ -111,8 +115,19 @@ mod tests {
         .unwrap();
         let tasks = open_tasks(list.items);
         assert_eq!(tasks.len(), 2);
-        assert_eq!(tasks[0], GTask { id: "a".into(), title: "Renovar seguro".into(), due: "2026-10-20".into() });
+        assert_eq!(
+            tasks[0],
+            GTask { id: "a".into(), title: "Renovar seguro".into(), due: "2026-10-20".into(), notes: String::new() }
+        );
         assert_eq!(tasks[1].due, "");
+    }
+
+    #[test]
+    fn the_notes_arrive_whole_with_their_line_breaks() {
+        let long = format!("linha 1\nlinha 2\n{}", "x".repeat(6000));
+        let json = serde_json::json!({"items": [{"id": "a", "title": "T", "notes": long, "status": "needsAction"}]});
+        let list: TaskList = serde_json::from_value(json).unwrap();
+        assert_eq!(open_tasks(list.items)[0].notes, long);
     }
 
     #[test]

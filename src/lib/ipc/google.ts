@@ -6,7 +6,8 @@ export type GmailSummary = { unread: number; important: GmailMail[] };
 export type GmailView = "important" | "unread" | "starred" | "inbox";
 export type GmailAction = "read" | "unread" | "star" | "unstar" | "archive" | "trash";
 /** An open Google Tasks task; `due` is `YYYY-MM-DD` or empty. */
-export type GTask = { id: string; title: string; due: string };
+/** `notes` is the task's full text, empty without any. */
+export type GTask = { id: string; title: string; due: string; notes: string };
 export type DriveFilter = "all" | "recent" | "starred" | "shared" | "mine";
 /** Empty for any kind. */
 export type DriveKind = "" | "doc" | "sheet" | "slide" | "pdf";

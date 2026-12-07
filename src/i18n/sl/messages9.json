@@ -1427,5 +1427,10 @@
   "forge.pr.threadsOpen": "{n} to resolve",
   "forge.pr.threadsDone": "all resolved",
   "forge.pr.threadsOf": "of {n} on the code",
-  "forge.pr.threadsSee": "see threads"
+  "forge.pr.threadsSee": "see threads",
+  "gtasks.view": "view",
+  "gtasks.viewList": "List",
+  "gtasks.viewCards": "Cards",
+  "gtasks.expand": "show full text of {title}",
+  "gtasks.collapse": "collapse {title}"
 }
