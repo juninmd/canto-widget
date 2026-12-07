@@ -256,6 +256,8 @@ export const integrations = {
   "forge.hideDrafts": "ocultar rascunhos",
   "forge.attention": "precisa de mim · {n}",
   "forge.attentionTitle": "revisões atrasadas e PRs meus parados: CI falhou, conflito ou mudanças pedidas",
+  "forge.why.title": "por que está em “precisa de mim”",
+  "forge.why.others": "PR de terceiro",
   "forge.item.approved": "✓ {n} aprov.",
   "forge.item.approvedTitle": "{n} aprovações e nenhum pedido de mudanças",
   "forge.item.changes": "mudanças pedidas",

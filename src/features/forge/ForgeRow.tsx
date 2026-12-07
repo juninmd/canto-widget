@@ -10,13 +10,14 @@ import { t } from "../../i18n";
 import { CiPill, LabelChip, Pill } from "./ForgePills";
 import { IssueIcon, PullIcon } from "../../components/Icons";
 import { prSize } from "./forgeSize";
+import type { AttentionReason } from "./forgeAttention";
 
 const STALE_DAYS = 7;
 // The icon's ring says the PR's state at a glance; the pills below spell it out, so color is never the only signal.
 const RING = { bad: "bg-danger/15 text-danger", info: "bg-cat-meet/15 text-cat-meet", ok: "bg-ok/15 text-ok", none: "" };
 const ACTION = "canto-hit rounded-md px-1.5 text-[11px] text-muted hover:bg-hover hover:text-fg active:bg-active";
 
-type Props = { item: ForgeItem; login: string; forge: Forge; waiting: boolean; ci?: ChecksStatus; conflict?: boolean; review?: ReviewInfo; news?: number; onOpen?: () => void; onPeek?: () => void; grid?: boolean; avatar?: string; onSnooze?: (kind: SnoozeKind) => void };
+type Props = { item: ForgeItem; login: string; forge: Forge; waiting: boolean; ci?: ChecksStatus; conflict?: boolean; review?: ReviewInfo; news?: number; onOpen?: () => void; onPeek?: () => void; grid?: boolean; avatar?: string; onSnooze?: (kind: SnoozeKind) => void; /** Why the item is in "precisa de mim"; names the one cause that put it there. */ reason?: AttentionReason | null };
 
 function DiffBar({ add, del }: { add: number; del: number }) {
   const total = add + del;
@@ -30,7 +31,7 @@ function DiffBar({ add, del }: { add: number; del: number }) {
 }
 
 /** One PR/MR/issue. The secondary actions appear on hover or focus-within; they stay in the tab order while hidden. */
-export default function ForgeRow({ item, login, forge, waiting, ci, conflict, review, news = 0, onOpen, onPeek, onSnooze, grid = false, avatar }: Props) {
+export default function ForgeRow({ item, login, forge, waiting, ci, conflict, review, news = 0, onOpen, onPeek, onSnooze, grid = false, avatar, reason = null }: Props) {
   const kind = item.is_pr ? (item.draft ? t("forge.item.draftPr") : t("forge.item.pr")) : t("forge.item.issue");
   const [checks, setChecks] = useState<ChecksStatus | "loading" | null>(null);
   const wait = waiting && item.is_pr ? waitHours(item) : null;
@@ -104,6 +105,12 @@ export default function ForgeRow({ item, login, forge, waiting, ci, conflict, re
             </span>
           )}
           <span className="mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-[11px] text-muted">
+            {/* The other causes already have their own pill (CI, conflict, changes, overdue wait); this one has none. */}
+            {reason === "others" && (
+              <Pill tone="warn" title={t("forge.why.title")}>
+                {t("forge.why.others")}
+              </Pill>
+            )}
             {conflict && !(grid && band) && (
               <Pill tone="bad" title={t("forge.item.conflictTitle")}>
                 ⚠ {t("forge.item.conflict")}

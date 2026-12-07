@@ -258,6 +258,8 @@ export const integrations: Record<keyof typeof source, string> = {
   "forge.hideDrafts": "ocultar borradores",
   "forge.attention": "me necesita · {n}",
   "forge.attentionTitle": "revisiones atrasadas y mis PR detenidos: CI fallido, conflicto o cambios pedidos",
+  "forge.why.title": "por qué está en “me necesita”",
+  "forge.why.others": "PR de terceros",
   "forge.item.approved": "✓ {n} aprob.",
   "forge.item.approvedTitle": "{n} aprobaciones y ningún pedido de cambios",
   "forge.item.changes": "cambios pedidos",

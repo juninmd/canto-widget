@@ -1409,5 +1409,7 @@
   "forge.pr.expandAll": "expand all",
   "forge.pr.collapseAll": "collapse all",
   "forge.pr.filesTotal": "{n} files",
-  "forge.pr.noMatch": "no file matches"
+  "forge.pr.noMatch": "no file matches",
+  "forge.why.title": "why it is in “needs me”",
+  "forge.why.others": "someone else's PR"
 }

@@ -258,6 +258,8 @@ export const integrations: Record<keyof typeof source, string> = {
   "forge.hideDrafts": "hide drafts",
   "forge.attention": "needs me · {n}",
   "forge.attentionTitle": "overdue reviews and my stalled PRs: CI failed, conflict or changes requested",
+  "forge.why.title": "why it is in “needs me”",
+  "forge.why.others": "someone else's PR",
   "forge.item.approved": "✓ {n} appr.",
   "forge.item.approvedTitle": "{n} approvals and no change requests",
   "forge.item.changes": "changes requested",
