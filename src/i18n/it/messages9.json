@@ -1427,5 +1427,13 @@
   "forge.pr.threadsOpen": "{n} to resolve",
   "forge.pr.threadsDone": "all resolved",
   "forge.pr.threadsOf": "of {n} on the code",
-  "forge.pr.threadsSee": "see threads"
+  "forge.pr.threadsSee": "see threads",
+  "forge.pr.queueJoin": "join the queue",
+  "forge.pr.queueAsk": "Join the merge queue for this {kind}?",
+  "forge.pr.queueYes": "confirm",
+  "forge.pr.queueLeave": "leave the queue",
+  "forge.pr.queuePos": "in the merge queue: position {n}",
+  "forge.pr.queueWaiting": "waiting for the pipeline to merge",
+  "forge.pr.did.queued": "joined the merge queue",
+  "forge.pr.did.dequeued": "left the queue"
 }

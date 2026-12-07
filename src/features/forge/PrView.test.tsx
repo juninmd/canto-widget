@@ -405,3 +405,44 @@ test("the overview says all resolved when none is open, and shows no row without
   await new Promise((r) => setTimeout(r, 50));
   expect(again.textContent?.includes("por resolver") || again.textContent?.includes("tudo resolvido")).toBe(false);
 });
+
+test("a branch with a merge queue offers to join it instead of merging, asking first", async () => {
+  responses.github_pr_act = () => Promise.resolve(null);
+  responses.github_pr_meta = () => Promise.resolve({ ...meta, queueable: true, queue: null });
+  const view = await mount();
+  await waitFor(() => expect(within(view).getByRole("button", { name: "entrar na fila" })).toBeTruthy());
+  expect(within(view).queryByRole("button", { name: "mesclar" }) === null).toBe(true);
+  expect(within(view).queryByLabelText("método de mesclagem") === null).toBe(true);
+  await act(async () => {
+    fireEvent.click(within(view).getByRole("button", { name: "entrar na fila" }));
+  });
+  expect(calls.some((c) => c.cmd === "github_pr_act")).toBe(false);
+  await act(async () => {
+    fireEvent.click(within(view).getByRole("button", { name: "confirmar entrada" }));
+  });
+  expect(calls.find((c) => c.cmd === "github_pr_act")?.args).toEqual({ repo: "acme/atlas", number: 7, action: { kind: "enqueue" } });
+  expect(within(view).getByRole("status").textContent).toBe("entrou na fila de merge");
+});
+
+test("a queued PR shows its place and can leave the queue", async () => {
+  responses.github_pr_act = () => Promise.resolve(null);
+  responses.github_pr_meta = () => Promise.resolve({ ...meta, queueable: true, queue: { position: 2, state: "queued" } });
+  const view = await mount();
+  await waitFor(() => expect(within(view).getByText("na fila de merge: posição 2")).toBeTruthy());
+  expect(within(view).queryByRole("button", { name: "mesclar" }) === null).toBe(true);
+  await act(async () => {
+    fireEvent.click(within(view).getByRole("button", { name: "sair da fila" }));
+  });
+  expect(calls.find((c) => c.cmd === "github_pr_act")?.args).toEqual({ repo: "acme/atlas", number: 7, action: { kind: "dequeue" } });
+});
+
+test("a GitLab MR waiting for its pipeline says so and can cancel", async () => {
+  responses.gitlab_mr_act = () => Promise.resolve(null);
+  responses.gitlab_mr_meta = () => Promise.resolve({ ...meta, merge_methods: ["merge", "squash"], queue: { position: 0, state: "waiting" } });
+  const view = await mount("gitlab");
+  await waitFor(() => expect(within(view).getByText("esperando o pipeline para mesclar")).toBeTruthy());
+  await act(async () => {
+    fireEvent.click(within(view).getByRole("button", { name: "sair da fila" }));
+  });
+  expect(calls.find((c) => c.cmd === "gitlab_mr_act")?.args).toMatchObject({ action: { kind: "dequeue" } });
+});

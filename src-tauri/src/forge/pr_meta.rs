@@ -76,6 +76,17 @@ pub struct PrMeta {
     /// What the merge button may offer: any of `merge`, `squash`, `rebase`.
     pub merge_methods: Vec<String>,
     pub reactions: Vec<PrReaction>,
+    /// Where the PR stands in the forge's merge queue (GitHub) or waits for its pipeline to merge (GitLab).
+    pub queue: Option<PrQueue>,
+    /// The base branch merges through a queue, so the button queues instead of merging.
+    pub queueable: bool,
+}
+
+/// `position` counts from 1 (0 when the forge does not say); `state` is the forge's own word, lower-cased.
+#[derive(Debug, Clone, Serialize, PartialEq)]
+pub struct PrQueue {
+    pub position: u32,
+    pub state: String,
 }
 
 /// One thing a user can do to a PR/MR; the webview sends it as `{ "kind": "merge", ... }`.
@@ -88,6 +99,10 @@ pub enum PrAction {
         #[serde(default)]
         auto: bool,
     },
+    /// Joins the merge queue (GitHub); GitLab uses `Merge` with `auto`.
+    Enqueue,
+    /// Leaves the queue, or cancels "merge when the pipeline succeeds".
+    Dequeue,
     Close,
     Reopen,
     Draft {
