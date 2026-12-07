@@ -609,3 +609,31 @@ test("in the device flow, a failed 'abrir' says so while the code stays on scree
   expect(screen.getByRole("alert").textContent).toBe("nenhum navegador padrão");
 });
 
+
+test("concluding a mention takes it off the list and marks it read; 'concluídas' brings it back to reopen, and new activity returns it by itself", async () => {
+  await openMentions([mention]);
+  responses.mention_read = () => Promise.resolve(0);
+  await act(async () => {
+    fireEvent.click(screen.getByRole("button", { name: "concluir" }));
+  });
+  expect(calls.find((c) => c.cmd === "mention_read")?.args).toEqual({ ids: [mention.id], read: true });
+  expect(screen.queryByText("Revisar o cofre") === null).toBe(true);
+  expect(JSON.parse(localStorage.getItem("canto.forge.mentionsConcluded") ?? "{}")).toEqual({ [mention.id]: mention.at });
+  await act(async () => {
+    fireEvent.click(screen.getByRole("button", { name: "concluídas (1)" }));
+  });
+  expect(screen.getByText("Revisar o cofre")).toBeTruthy();
+  await act(async () => {
+    fireEvent.click(screen.getByRole("button", { name: "reabrir" }));
+  });
+  expect(screen.queryByRole("button", { name: /concluídas/ }) === null).toBe(true);
+  expect(screen.getByText("Revisar o cofre")).toBeTruthy();
+  expect(localStorage.getItem("canto.forge.mentionsConcluded")).toBe("{}");
+});
+
+test("a concluded mention returns when its thread moves on", async () => {
+  localStorage.setItem("canto.forge.mentionsConcluded", JSON.stringify({ [mention.id]: "2020-01-01T00:00:00Z" }));
+  await openMentions([mention]);
+  expect(screen.getByText("Revisar o cofre")).toBeTruthy();
+  expect(screen.queryByRole("button", { name: /concluídas/ }) === null).toBe(true);
+});
