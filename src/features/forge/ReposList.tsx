@@ -1,6 +1,6 @@
 import { useDeferredValue, useMemo, useState } from "react";
 import type { Forge } from "./forge";
-import { buildRows, filterRepos, flatRows, groupCount, indexRepos, stars, type RepoSort, type RepoView } from "./repos";
+import { buildRows, filterRepos, flatRows, groupCount, indexRepos, stars, topTopics, withTopic, type RepoSort, type RepoView } from "./repos";
 import type { ReposState } from "./useRepos";
 import { clockLabel } from "../../lib/clockLabel";
 import { t } from "../../i18n";
@@ -57,12 +57,14 @@ export default function ReposList({ forge, repos, stats, onStats }: Props) {
   const [selected, setSelected] = useState<string | null>(null);
   const [pins, setPins] = useState(loadPins);
   const [onlyPinned, setOnlyPinned] = useState(false);
+  const [topic, setTopic] = useState<string | null>(null);
   const query = useDeferredValue(text);
   const searching = query.trim() !== "";
 
   const index = useMemo(() => indexRepos(all), [all]);
   const found = useMemo(() => filterRepos(index, query), [index, query]);
-  const shown = useMemo(() => (onlyPinned ? found.filter((r) => pins.has(repoKey(r))) : found), [found, onlyPinned, pins]);
+  const topics = useMemo(() => topTopics(all), [all]);
+  const shown = useMemo(() => withTopic(onlyPinned ? found.filter((r) => pins.has(repoKey(r))) : found, topic), [found, onlyPinned, pins, topic]);
   const rows = useMemo(
     () => (view === "flat" ? flatRows(shown, sort) : buildRows(shown, sort, (key) => (searching ? !shut.has(key) : open.has(key)))),
     [view, shown, sort, searching, shut, open],
@@ -93,7 +95,7 @@ export default function ReposList({ forge, repos, stats, onStats }: Props) {
     onStats(!stats);
   }
 
-  const summary = searching || onlyPinned
+  const summary = searching || onlyPinned || topic
     ? t("forge.repos.summaryFiltered", { shown: shown.length, repos: all.length })
     : t("forge.repos.summary", { repos: all.length, groups: groupCount(all) });
 
@@ -144,6 +146,21 @@ export default function ReposList({ forge, repos, stats, onStats }: Props) {
           <RepoViewSwitch value={view} onChange={chooseView} />
         </div>
       </div>
+      {topics.length > 0 && (
+        <div role="group" aria-label={t("forge.repos.topicStrip")} className="-mx-0.5 flex shrink-0 gap-1 overflow-x-auto px-0.5 pb-0.5 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          {topics.map((name) => (
+            <button
+              key={name}
+              type="button"
+              aria-pressed={topic === name}
+              onClick={() => setTopic(topic === name ? null : name)}
+              className={`canto-hit min-h-[24px] shrink-0 rounded-full px-2 text-[11px] transition-colors ${topic === name ? "bg-accent font-semibold text-on-accent" : "bg-accent/15 text-accent-text hover:bg-accent/25"}`}
+            >
+              {name}
+            </button>
+          ))}
+        </div>
+      )}
       {all.length > 0 && (
         <p role="status" className="m-0 flex flex-wrap items-center gap-x-2 text-[11px] text-muted">
           <span>{summary}</span>
@@ -176,6 +193,7 @@ export default function ReposList({ forge, repos, stats, onStats }: Props) {
           rows={rows}
           flat={view === "flat"}
           selected={selected}
+          topic={topic}
           label={t("forge.repos.tree")}
           onToggle={toggle}
           onSelect={(r) => setSelected(r.id || r.full_name)}

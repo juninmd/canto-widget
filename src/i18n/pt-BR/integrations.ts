@@ -188,6 +188,7 @@ export const integrations = {
   "forge.repos.detail.open": "abrir no navegador",
   "forge.repos.detail.close": "fechar detalhes",
   "forge.repos.topics": "tópicos",
+  "forge.repos.topicStrip": "filtrar por tópico",
   "forge.repos.issues": "{n} issues abertas",
   "forge.repos.updated": "atualizado {when}",
   "forge.repos.readme": "README",

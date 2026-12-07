@@ -190,6 +190,7 @@ export const integrations: Record<keyof typeof source, string> = {
   "forge.repos.detail.open": "abrir en el navegador",
   "forge.repos.detail.close": "cerrar detalles",
   "forge.repos.topics": "temas",
+  "forge.repos.topicStrip": "filtrar por tema",
   "forge.repos.issues": "{n} issues abiertas",
   "forge.repos.updated": "actualizado {when}",
   "forge.repos.readme": "README",

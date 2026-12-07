@@ -1409,5 +1409,6 @@
   "forge.pr.expandAll": "expand all",
   "forge.pr.collapseAll": "collapse all",
   "forge.pr.filesTotal": "{n} files",
-  "forge.pr.noMatch": "no file matches"
+  "forge.pr.noMatch": "no file matches",
+  "forge.repos.topicStrip": "filter by topic"
 }
