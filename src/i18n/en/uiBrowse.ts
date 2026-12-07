@@ -91,4 +91,5 @@ export const uiBrowse: Record<keyof typeof source, string> = {
   "fold.reads.feeds": "feeds",
   "fold.market.hero": "quote and chart",
   "fold.notes.tags": "tags",
+  "fold.forge.topics": "topics",
 };

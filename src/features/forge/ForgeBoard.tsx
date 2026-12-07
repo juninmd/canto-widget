@@ -11,6 +11,7 @@ import { useRepos } from "./useRepos";
 import { clockLabel } from "../../lib/clockLabel";
 import { t } from "../../i18n";
 import ErrorBanner from "../../components/ErrorBanner";
+import FoldBlock from "../../components/FoldBlock";
 import ForgeFilterBar from "./ForgeFilterBar";
 import ForgeHeader from "./ForgeHeader";
 import ForgeNextCard from "./ForgeNextCard";
@@ -123,7 +124,11 @@ export default function ForgeBoard({ forge, login, host, lists: gh, ci, conflict
         <MentionsList forge={forge} mentions={mentions} />
       ) : (
         <>
-          {next && <ForgeNextCard next={next} onOpen={() => (next.item.is_pr ? setPeeked(next.item) : void api.openLink(next.item.url))} />}
+          {next && (
+            <FoldBlock tab={forge} id="next" title={t("forge.next.title")} summary={next.item.title}>
+              <ForgeNextCard titled next={next} onOpen={() => (next.item.is_pr ? setPeeked(next.item) : void api.openLink(next.item.url))} />
+            </FoldBlock>
+          )}
           {lists && <ForgeSummary forge={forge} lists={lists} ci={ci} focus={focus} onFocus={setPressed} need={stuck} />}
 
           <div className="flex gap-1 rounded-xl bg-edge/60 p-0.5" role="tablist">

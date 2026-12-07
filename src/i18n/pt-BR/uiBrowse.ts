@@ -90,4 +90,5 @@ export const uiBrowse = {
   "fold.reads.feeds": "feeds",
   "fold.market.hero": "cotação e gráfico",
   "fold.notes.tags": "tags",
+  "fold.forge.topics": "tópicos",
 } as const;

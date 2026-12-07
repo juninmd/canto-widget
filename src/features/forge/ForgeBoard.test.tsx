@@ -384,9 +384,9 @@ test("Ctrl+K searches the loaded items and Enter opens the peek", async () => {
 
 test("the start-here card names my failing PR and opens its peek", async () => {
   await mountGithub();
-  const card = screen.getByText("Comece por aqui").parentElement as HTMLElement;
+  expect(screen.getByRole("button", { name: /Comece por aqui/ }).getAttribute("aria-expanded")).toBe("true");
+  const card = screen.getByText("seu PR não consegue avançar").parentElement as HTMLElement;
   expect(within(card).getByText("Meu PR vermelho")).toBeTruthy();
-  expect(within(card).getByText("seu PR não consegue avançar")).toBeTruthy();
 });
 
 test("a failing PR gets the red urgency stripe and its icon ring says why", async () => {
@@ -461,4 +461,11 @@ test("the summary folds on click, keeps the filter, and each forge remembers its
   fireEvent.click(head());
   expect(head().getAttribute("aria-expanded")).toBe("true");
   expect(localStorage.getItem("canto.forge.closedSections")).toBe("[]");
+});
+
+test("folding the start-here block keeps only its title and the choice is remembered", async () => {
+  await mountGithub();
+  fireEvent.click(screen.getByRole("button", { name: /Comece por aqui/ }));
+  expect(screen.getByRole("button", { name: /Comece por aqui/ }).getAttribute("aria-expanded")).toBe("false");
+  expect(localStorage.getItem("canto.fold.github")).toContain("next");
 });
