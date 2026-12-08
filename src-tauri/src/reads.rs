@@ -186,7 +186,7 @@ pub fn parse_feed(bytes: &[u8], feed_url: &str) -> Result<Vec<Article>, String> 
             url,
             host,
             source: source.clone(),
-            published_at: entry.published.or(entry.updated).map(|at| at.timestamp_millis()).unwrap_or(0),
+            published_at: entry.published.or(entry.updated).map(|at| at.timestamp().as_millisecond()).unwrap_or(0),
             summary,
             unread: true,
             has_image: image.is_some(),
