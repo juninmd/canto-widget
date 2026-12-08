@@ -32,11 +32,15 @@ async function show() {
 }
 
 beforeEach(() => {
+  localStorage.clear();
   calls.length = 0;
   watched = [];
   status = () => Promise.resolve([claude, aws, magalu]);
 });
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  localStorage.clear();
+});
 
 async function openAccordion(label: string) {
   await act(async () => {
@@ -89,7 +93,7 @@ test("services are listed by last incident and the ones with an incident in the 
   const recent = { ...claude, id: "gh", label: "GitHub", items: [{ ...claude.items[0], published_at: Date.now() - 60_000 }] };
   status = () => Promise.resolve([aws, claude, recent]);
   await show();
-  const labels = [...document.querySelectorAll("section")].map((s) => s.querySelector(".font-semibold")?.textContent);
+  const labels = [...document.querySelectorAll("section[data-level]")].map((s) => s.querySelector(".font-semibold")?.textContent);
   expect(labels).toEqual(["GitHub", "Claude", "AWS"]);
   expect(screen.getByText("GitHub").closest("section")?.hasAttribute("data-troubled")).toBe(true);
   expect(screen.getByText("Claude").closest("section")?.hasAttribute("data-troubled")).toBe(false);
@@ -117,7 +121,7 @@ test("services are a single column with a labeled state pill, and the header cou
 });
 
 const live = (indicator: string) => ({ indicator, description: indicator });
-const sections = () => [...document.querySelectorAll("section")].map((s) => s.querySelector(".font-semibold")?.textContent);
+const sections = () => [...document.querySelectorAll("section[data-level]")].map((s) => s.querySelector(".font-semibold")?.textContent);
 
 test("services are sorted by severity: down, degraded or recent, maintenance, ok", async () => {
   const recent = { ...claude, id: "recent", label: "Recente", items: [{ ...claude.items[0], published_at: Date.now() - 60_000 }] };
@@ -295,4 +299,26 @@ test("the search box narrows the services by name and says how many remain", asy
   expect(screen.queryByText("AWS")).toBeNull();
   expect(screen.getByText("Magalu Cloud")).toBeTruthy();
   expect(screen.getByText(/^1 de \d+$/)).toBeTruthy();
+});
+
+test("the grid view puts the services in two columns, and an open card takes the whole row", async () => {
+  await show();
+  const card = (name: string) => screen.getByText(name).closest("section[data-level]")!;
+  expect(card("Claude").parentElement!.className).not.toContain("grid-cols-2");
+  await act(async () => {
+    fireEvent.click(screen.getByRole("button", { name: "grade" }));
+  });
+  expect(card("Claude").parentElement!.className).toContain("grid-cols-2");
+  await openAccordion("Claude");
+  expect(card("Claude").className).toContain("col-span-2");
+  expect(card("AWS").className).not.toContain("col-span-2");
+});
+
+test("the summary folds to its title and keeps the services listed", async () => {
+  await show();
+  await act(async () => {
+    fireEvent.click(screen.getByRole("button", { name: /^resumo e filtros/ }));
+  });
+  expect(screen.getByRole("button", { name: /^resumo e filtros/ }).getAttribute("aria-expanded")).toBe("false");
+  expect(screen.getByText("Claude")).toBeTruthy();
 });

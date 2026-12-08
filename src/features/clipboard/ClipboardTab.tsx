@@ -19,6 +19,11 @@ import { useCopied } from "../../lib/useCopied";
 import { useWindowVisible } from "../../lib/useWindowVisible";
 import { IS_MOBILE } from "../../lib/platform";
 import { ClipboardIcon, SearchIcon } from "../../components/Icons";
+import ViewSwitch from "../../components/ViewSwitch";
+import FoldBlock from "../../components/FoldBlock";
+import { useViewPref } from "../../lib/useViewPref";
+
+const VIEWS = ["list", "grid"] as const;
 
 // A clip copied elsewhere drops in from above, where it came from, and pushes the list down.
 const DROP_CLASS = "motion-safe:animate-cair motion-reduce:animate-fade";
@@ -27,6 +32,7 @@ type Props = { privacy: boolean; initialQuery?: string; querySeq?: number; onErr
 
 export default function ClipboardTab({ privacy, initialQuery, querySeq, onError }: Props) {
   const [query, setQuery] = useState(initialQuery ?? "");
+  const [view, setView] = useViewPref("clipboard", VIEWS);
   useQuerySeed(initialQuery, querySeq, setQuery);
   const [kindFilter, setKindFilter] = useState<KindFilter>("all");
   const [items, setItems] = useState<ClipItem[]>([]);
@@ -131,7 +137,7 @@ export default function ClipboardTab({ privacy, initialQuery, querySeq, onError 
 
   // Up/Down (and Home/End) walk the cards; from the search box, Down enters the list. Enter on a card copies it.
   function onListKey(e: KeyboardEvent) {
-    const cards = Array.from(list.current?.querySelectorAll<HTMLElement>("[data-clip-copy]") ?? []);
+    const cards = Array.from(list.current?.querySelectorAll<HTMLElement>("[data-clip-copy]") ?? []).filter((c) => !c.closest("[inert],[hidden]"));
     if (cards.length === 0) return;
     const at = cards.indexOf(document.activeElement as HTMLElement);
     if (at < 0) return;
@@ -143,7 +149,7 @@ export default function ClipboardTab({ privacy, initialQuery, querySeq, onError 
   }
   function onSearchKey(e: KeyboardEvent) {
     if (e.key !== "ArrowDown") return;
-    const first = list.current?.querySelector<HTMLElement>("[data-clip-copy]");
+    const first = Array.from(list.current?.querySelectorAll<HTMLElement>("[data-clip-copy]") ?? []).find((c) => !c.closest("[inert],[hidden]"));
     if (!first) return;
     e.preventDefault();
     first.focus();
@@ -171,6 +177,7 @@ export default function ClipboardTab({ privacy, initialQuery, querySeq, onError 
             className="canto-field w-full py-2 pl-9 pr-3 text-sm"
           />
         </div>
+        <ViewSwitch value={view} options={VIEWS} onChange={setView} />
         <ClipAgendaMenu
           label={t("clipui.more")}
           actions={[{ label: t("clipui.clearMenu"), danger: true, disabled: clearable === 0, onSelect: () => setConfirmingClear(true) }]}
@@ -187,11 +194,14 @@ export default function ClipboardTab({ privacy, initialQuery, querySeq, onError 
           }}
         />
       )}
-      <ClipKindChips counts={counts} total={items.length} value={kindFilter} onChange={setKindFilter} />
+      <FoldBlock tab="clipboard" id="kinds" title={kindFilter === "all" ? t("fold.clip.kinds") : `${t("fold.clip.kinds")} •`}>
+        <ClipKindChips counts={counts} total={items.length} value={kindFilter} onChange={setKindFilter} />
+      </FoldBlock>
 
       <div ref={list} onKeyDown={onListKey} className="flex-1 space-y-3 overflow-y-auto pr-1">
         <ClipGroups
           items={visible}
+          grid={view === "grid"}
           card={(i) => (
             <ClipCard
               key={i.id}

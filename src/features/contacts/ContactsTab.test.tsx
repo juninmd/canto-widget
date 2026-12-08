@@ -36,6 +36,7 @@ mock.module("@tauri-apps/api/core", () => ({
 const { default: ContactsTab } = await import("./ContactsTab");
 
 beforeEach(() => {
+  localStorage.clear();
   calls.length = 0;
   reply = VIEW;
 });
@@ -204,4 +205,12 @@ test("the grid and the table list the filtered contacts and open the details of 
   fireEvent.change(screen.getByLabelText("buscar contato"), { target: { value: "" } });
   fireEvent.click(document.querySelector("[data-contact=\"c1\"] button, button[data-contact=\"c1\"]")!);
   expect(screen.getByRole("region", { name: "Marina Lopes" }).textContent).toContain("marina@exemplo.com");
+});
+
+test("the birthday block folds to its title with the names beside it, and the contacts stay", async () => {
+  render(<ContactsTab onNotice={() => {}} />);
+  await screen.findByRole("region", { name: "Aniversariantes de hoje" });
+  fireEvent.click(screen.getByRole("button", { name: /^aniversariantes de hoje/ }));
+  expect(screen.getByRole("button", { name: /^aniversariantes de hoje.*Marina Lopes/ }).getAttribute("aria-expanded")).toBe("false");
+  expect(screen.getByText("Ana Souza")).toBeTruthy();
 });

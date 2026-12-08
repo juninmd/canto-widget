@@ -1,4 +1,5 @@
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
+import FoldBlock from "../../components/FoldBlock";
 import { useQuerySeed } from "../../lib/useQuerySeed";
 import { api, errText, type AgendaItem, type Note, type Task } from "../../lib/api";
 import { useUndo } from "../../lib/useUndo";
@@ -200,6 +201,7 @@ ${lim}`);
       </div>
 
       {tagCensus && (
+        <FoldBlock tab="notes" id="tags" title={query.trim() === "" ? t("fold.notes.tags") : `${t("fold.notes.tags")} •`}>
         <NoteTagChips
           census={tagCensus}
           active={activeTag(query)}
@@ -207,6 +209,7 @@ ${lim}`);
           onTag={(tag) => setQuery(`#${tag}`)}
           onAll={() => setQuery("")}
         />
+        </FoldBlock>
       )}
       <NoteFilterChip query={query} total={total} onClear={() => setQuery("")} />
       <p

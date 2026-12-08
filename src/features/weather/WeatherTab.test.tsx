@@ -63,11 +63,15 @@ async function show() {
 }
 
 beforeEach(() => {
+  localStorage.clear();
   calls.length = 0;
   replies.length = 0;
   view = EMPTY;
 });
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  localStorage.clear();
+});
 
 test("without a city the tab hands the screen over to the search", async () => {
   await show();
@@ -222,4 +226,17 @@ test("a slow first read that arrives after a refresh does not bring the old city
   expect(screen.getByText("São Paulo · Brasil")).toBeTruthy();
   await act(async () => late(EMPTY));
   expect(screen.getByText("São Paulo · Brasil")).toBeTruthy();
+});
+
+test("a block folds to its title while the sky stays, and the fold survives a remount", async () => {
+  view = SAVED;
+  await show();
+  await act(async () => {
+    fireEvent.click(screen.getByRole("button", { name: /^detalhes/ }));
+  });
+  expect(screen.getByRole("button", { name: /^detalhes/ }).getAttribute("aria-expanded")).toBe("false");
+  expect(document.querySelector("[data-weather-now]")).toBeTruthy();
+  cleanup();
+  await show();
+  expect(screen.getByRole("button", { name: /^detalhes/ }).getAttribute("aria-expanded")).toBe("false");
 });

@@ -23,6 +23,8 @@ import TaskDoneHeader from "./TaskDoneHeader";
 import SearchField from "../../components/SearchField";
 import ResultsMeta from "../../components/ResultsMeta";
 import { fold, foldIncludes } from "../../lib/fold";
+import { useCompact } from "../../lib/useCompact";
+import FoldBlock from "../../components/FoldBlock";
 
 type Props = { today: string; version?: number; agenda?: AgendaItem[]; onError: (m: string) => void };
 
@@ -37,6 +39,7 @@ function refocusAfterDelete(list: HTMLElement | null, neighborId: string | undef
 
 export default function TasksTab({ today, version, agenda = [], onError }: Props) {
   const [tasks, setTasks] = useState<Task[]>([]);
+  const [compact, setCompact] = useCompact("tasks");
   const [editing, setEditing] = useState<{ id: string; title: string } | null>(null);
   // Ending the edit unmounts the still-focused input, and the webview fires a
   // blur on it with the previous render's closure. Without this guard, Esc would save
@@ -155,6 +158,7 @@ export default function TasksTab({ today, version, agenda = [], onError }: Props
       editing={editing}
       detailsOpen={details === task.id}
       draggable
+      compact={compact}
       dragging={reorder.dragging === task.id}
       dropTarget={reorder.dragging !== null && reorder.over === task.id && reorder.dragging !== task.id}
       onDragStart={() => reorder.start(task.id)}
@@ -212,7 +216,11 @@ export default function TasksTab({ today, version, agenda = [], onError }: Props
         <SearchField value={query} onChange={setQuery} label={t("tasks.find.label")} placeholder={t("tasks.find.placeholder")} />
       )}
 
-      {now && !filtering && <TaskNow task={now} />}
+      {now && !filtering && (
+        <FoldBlock tab="tasks" id="now" title={t("fold.tasks.now")} summary={now.title}>
+          <TaskNow task={now} titled />
+        </FoldBlock>
+      )}
 
       <TaskListHeader
         done={done}
@@ -222,6 +230,8 @@ export default function TasksTab({ today, version, agenda = [], onError }: Props
         onSummary={() => setSummary(true)}
         onCarryOver={() => void bulk.carryOver()}
         onClearDone={() => void bulk.clearDone()}
+        compact={compact}
+        onCompact={setCompact}
       />
 
       <ResultsMeta

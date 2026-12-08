@@ -2,6 +2,11 @@ import { afterEach, beforeEach, expect, mock, test } from "bun:test";
 import { act } from "react";
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 
+const openFilters = () => {
+  const b = screen.getByRole("button", { name: /^Filtros/ });
+  if (b.getAttribute("aria-expanded") === "false") fireEvent.click(b);
+};
+
 let calls: { cmd: string; args: unknown }[] = [];
 let responses: Record<string, () => Promise<unknown>> = {};
 
@@ -128,6 +133,7 @@ test("a tile works with the kind chips: a group the chip hides leaves an explain
   await mountGithub();
   responses.github_lists = () => Promise.resolve({ ...board, review_requested: { total: 0, items: [] } });
   await press(/revisões/);
+  openFilters();
   await act(async () => {
     fireEvent.click(screen.getByRole("button", { name: "issues" }));
   });
@@ -222,6 +228,7 @@ test("ocultar rascunhos hides draft PRs in place, remembers the choice and keeps
   const lists = { ...board, review_requested: empty, others_prs: empty, assigned: empty, my_issues: empty, my_prs: { total: 2, items: [pr(3, "Pronto"), pr(4, "Ainda rascunho", { draft: true })] } };
   await mountGithub(lists, []);
   expect(screen.getByText("Ainda rascunho")).toBeTruthy();
+  openFilters();
   const toggle = screen.getByRole("button", { name: "ocultar rascunhos" });
   fireEvent.click(toggle);
   expect(toggle.getAttribute("aria-pressed")).toBe("true");
@@ -230,6 +237,8 @@ test("ocultar rascunhos hides draft PRs in place, remembers the choice and keeps
   expect(localStorage.getItem("canto.forge.hideDrafts")).toBe("1");
   cleanup();
   await mountGithub(lists, []);
+  expect(screen.getByRole("button", { name: "Filtros · 1" })).toBeTruthy();
+  openFilters();
   expect(screen.getByRole("button", { name: "ocultar rascunhos" }).getAttribute("aria-pressed")).toBe("true");
   expect(screen.queryByText("Ainda rascunho")).toBeNull();
 });
@@ -271,6 +280,7 @@ test("precisa de mim narrows the board to overdue reviews and my stalled PRs, an
     assigned: { total: 1, items: [issue(2, "Atribuída a mim")] },
   };
   await mountGithub(lists, checks);
+  openFilters();
   const chip = screen.getByRole("button", { name: "precisa de mim · 3" });
   expect(chip.getAttribute("aria-pressed")).toBe("false");
   fireEvent.click(chip);
@@ -384,9 +394,9 @@ test("Ctrl+K searches the loaded items and Enter opens the peek", async () => {
 
 test("the start-here card names my failing PR and opens its peek", async () => {
   await mountGithub();
-  const card = screen.getByText("Comece por aqui").parentElement as HTMLElement;
+  expect(screen.getByRole("button", { name: /Comece por aqui/ }).getAttribute("aria-expanded")).toBe("true");
+  const card = screen.getByText("seu PR não consegue avançar").parentElement as HTMLElement;
   expect(within(card).getByText("Meu PR vermelho")).toBeTruthy();
-  expect(within(card).getByText("seu PR não consegue avançar")).toBeTruthy();
 });
 
 test("a failing PR gets the red urgency stripe and its icon ring says why", async () => {
@@ -461,4 +471,11 @@ test("the summary folds on click, keeps the filter, and each forge remembers its
   fireEvent.click(head());
   expect(head().getAttribute("aria-expanded")).toBe("true");
   expect(localStorage.getItem("canto.forge.closedSections")).toBe("[]");
+});
+
+test("folding the start-here block keeps only its title and the choice is remembered", async () => {
+  await mountGithub();
+  fireEvent.click(screen.getByRole("button", { name: /Comece por aqui/ }));
+  expect(screen.getByRole("button", { name: /Comece por aqui/ }).getAttribute("aria-expanded")).toBe("false");
+  expect(localStorage.getItem("canto.fold.github")).toContain("next");
 });
