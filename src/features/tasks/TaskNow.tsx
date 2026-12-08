@@ -6,7 +6,7 @@ import { useRunning, useTick } from "./useFocus";
 import { PauseIcon, PlayIcon } from "../../components/Icons";
 
 /** Top of the list: what is running now, or the next open task with a one-click start. */
-export default function TaskNow({ task }: { task: Task }) {
+export default function TaskNow({ task, titled = false }: { task: Task; /** Something above already says "next task": the card then names only the running state. */ titled?: boolean }) {
   const run = useRunning();
   const mine = run?.id === task.id;
   useTick(mine);
@@ -18,7 +18,7 @@ export default function TaskNow({ task }: { task: Task }) {
   return (
     <section aria-label={t("tasks.now.label")} className={`rounded-xl border bg-panel p-3 ${mine ? "border-accent" : "border-edge"}`}>
       <div className="flex items-center gap-2 text-[11px] uppercase tracking-wider text-faint">
-        <span className="flex-1">{t(mine ? "tasks.now.running" : "tasks.now.next")}</span>
+        <span className="flex-1">{mine || !titled ? t(mine ? "tasks.now.running" : "tasks.now.next") : null}</span>
         {task.hora && <span className="tabular-nums normal-case tracking-normal">{task.hora}</span>}
         {task.priority && (
           <span className="flex items-center gap-1 normal-case tracking-normal">

@@ -8,6 +8,8 @@ import { t } from "../../i18n";
 import { loadSeen, markSeen, newComments, rememberItems } from "./forgeSeen";
 import ForgeRow from "./ForgeRow";
 import { useRepoAvatars } from "./useRepoAvatars";
+import Accordion from "../../components/Accordion";
+import { loadClosed, toggleClosed } from "./forgeClosed";
 
 type Props = {
   title: string;
@@ -42,6 +44,8 @@ export default function ForgeSection({ title, section, forge, list, login, filte
   const [snoozed, setSnoozed] = useState(loadSnoozes);
   const [showSnoozed, setShowSnoozed] = useState(false);
   const [seen, setSeen] = useState(loadSeen);
+  const [closed, setClosed] = useState(loadClosed);
+  const foldKey = `${forge}:${section}`;
   useEffect(() => setSeen(rememberItems(list.items)), [list.items]);
   const ordered = radar ? oldestFirst(list.items) : list.items;
   const now = Date.now();
@@ -53,11 +57,21 @@ export default function ForgeSection({ title, section, forge, list, login, filte
   const photo = useRepoAvatars(forge, rows.map((it) => it.author_avatar ?? "").filter(Boolean));
   const onlyDrafts = rows.length === 0 && shown.length > 0;
   return (
-    <section aria-label={title}>
-      <h3 className="sticky top-0 z-10 -mx-0.5 mb-1.5 flex items-center gap-1.5 bg-panel px-0.5 py-1 text-xs font-semibold text-fg">
-        {title}
-        <span className="rounded-full bg-edge px-1.5 text-[10px] font-medium tabular-nums text-muted">{list.total}</span>
-      </h3>
+    <Accordion
+      id={`forge-${foldKey.replace(":", "-")}`}
+      level={3}
+      label={title}
+      open={!closed.has(foldKey)}
+      onToggle={() => setClosed(toggleClosed(closed, foldKey))}
+      headingClassName="sticky top-0 z-10 -mx-0.5 mb-1.5 bg-panel"
+      buttonClassName="min-h-[28px] gap-1.5 rounded-md px-0.5 py-1 text-xs font-semibold text-fg hover:bg-hover"
+      title={
+        <>
+          {title}
+          <span className="rounded-full bg-edge px-1.5 text-[10px] font-medium tabular-nums text-muted">{list.total}</span>
+        </>
+      }
+    >
       {radar && hidden.length > 0 && (
         <button
           type="button"
@@ -85,7 +99,7 @@ export default function ForgeSection({ title, section, forge, list, login, filte
               review={reviews?.[checkKey(it.repo, it.number)]}
               pinned={pins?.has(it.url)}
               onPin={onPin ? () => onPin(it) : undefined}
-              reason={attentionReason(section, it, new Date(now), { ci, conflicts, reviews })}
+              reason={section === "pinned" ? null : attentionReason(section, it, new Date(now), { ci, conflicts, reviews })}
               news={newComments(seen, it)}
               onOpen={() => setSeen(markSeen(it))}
               onPeek={onPeek && it.is_pr ? () => onPeek(it) : undefined}
@@ -104,6 +118,6 @@ export default function ForgeSection({ title, section, forge, list, login, filte
           {loadingMore ? t("forge.loadingMore") : t("forge.showMore", { n: rest })}
         </button>
       )}
-    </section>
+    </Accordion>
   );
 }

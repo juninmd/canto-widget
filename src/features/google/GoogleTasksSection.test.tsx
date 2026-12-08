@@ -26,7 +26,10 @@ beforeEach(() => {
     { id: "b", title: "Comprar presente da Lia", due: "", notes: LONG },
   ];
 });
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  localStorage.clear();
+});
 
 test("open Google tasks show under the day's, a past due day stands out, and one can be checked off", async () => {
   render(<GoogleTasksSection today="2026-10-21" onError={() => {}} />);
@@ -88,8 +91,8 @@ test("the section folds to its header and remembers it", async () => {
   localStorage.removeItem("canto.gtasksOpen");
 });
 
-test("the notes open in full in the list and are always whole in the cards, and the view is remembered", async () => {
-  localStorage.removeItem("canto.gtasksView");
+test("the notes open in full in the list and are always whole in the grid, and the view is remembered", async () => {
+  localStorage.removeItem("canto.view.gtasks");
   render(<GoogleTasksSection today="2026-10-21" onError={() => {}} />);
   const row = await screen.findByRole("button", { name: "ver texto completo de Comprar presente da Lia" });
   expect(row.getAttribute("aria-expanded")).toBe("false");
@@ -99,16 +102,16 @@ test("the notes open in full in the list and are always whole in the cards, and 
   fireEvent.click(screen.getByRole("button", { name: "recolher Comprar presente da Lia" }));
   expect(document.querySelector("[data-gtask-notes]") === null).toBe(true);
 
-  fireEvent.click(screen.getByRole("button", { name: "Cards" }));
-  expect(localStorage.getItem("canto.gtasksView")).toBe("cards");
+  fireEvent.click(screen.getByRole("button", { name: "grade" }));
+  expect(localStorage.getItem("canto.view.gtasks")).toBe("grid");
   expect(document.querySelector("[data-gtask-notes]")?.textContent).toBe(LONG);
   fireEvent.click(screen.getByRole("button", { name: "concluir Comprar presente da Lia" }));
   await waitFor(() => expect(document.querySelector("[data-gtask-notes]") === null).toBe(true));
   expect(calls).toContainEqual({ cmd: "gtasks_complete", args: { id: "b" } });
   cleanup();
   render(<GoogleTasksSection today="2026-10-21" onError={() => {}} />);
-  expect((await screen.findByRole("button", { name: "Cards" })).getAttribute("aria-pressed")).toBe("true");
-  localStorage.removeItem("canto.gtasksView");
+  expect((await screen.findByRole("button", { name: "grade" })).getAttribute("aria-pressed")).toBe("true");
+  localStorage.removeItem("canto.view.gtasks");
 });
 
 test("a task is created with notes, and its title and notes can be edited in place", async () => {

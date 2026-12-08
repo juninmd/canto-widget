@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import FoldBlock from "../../components/FoldBlock";
 import { api, errText, type MarketGroup, type MarketQuote, type MarketView } from "../../lib/api";
 import { formatPrice, marketState, quoteLabel, visibleQuotes, type MarketSort } from "./market";
 import { useRefreshEvent } from "../../lib/useRefreshEvent";
@@ -123,7 +124,9 @@ export default function MarketTab() {
         <ViewSwitch value={layout} options={VIEWS} onChange={setLayout} />
       </div>
       <ResultsMeta shown={shown.length} total={inGroup.length} filtering={needle !== ""} onClear={() => setQuery("")} />
-      <MarketHero key={hero.symbol} quote={hero} />
+      <FoldBlock tab="market" id="hero" title={t("fold.market.hero")} summary={hero.symbol}>
+        <MarketHero key={hero.symbol} quote={hero} />
+      </FoldBlock>
       <div className="flex shrink-0 items-center justify-between px-0.5 text-[11px] text-faint">
         <h3>{t("protos.market.watching")}</h3>
         <button

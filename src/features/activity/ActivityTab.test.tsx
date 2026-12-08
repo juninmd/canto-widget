@@ -55,7 +55,10 @@ beforeEach(() => {
   calls.length = 0;
   status = { supported: true, enabled: false };
 });
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  localStorage.clear();
+});
 
 async function turnOn() {
   status = { supported: true, enabled: true };
@@ -242,4 +245,12 @@ test("the week chart labels each day's total and highlights today", async () => 
   expect(todayCol).toHaveLength(1);
   expect(todayCol[0].textContent).toContain("2h30");
   expect(todayCol[0].querySelector("title")!.textContent).toContain("(hoje)");
+});
+
+test("the timeline folds to its title and the app list stays", async () => {
+  status = { supported: true, enabled: true };
+  await mount();
+  await click(screen.getByRole("button", { name: /^linha do tempo/ }));
+  expect(screen.getByRole("button", { name: /^linha do tempo/ }).getAttribute("aria-expanded")).toBe("false");
+  expect(screen.getByRole("button", { name: /Código/ })).toBeTruthy();
 });

@@ -20,6 +20,8 @@ type Props = {
   editing: Editing;
   detailsOpen: boolean;
   draggable: boolean;
+  /** One line per task: the chips sit beside the title and the row is thinner. */
+  compact?: boolean;
   onToggleDone: () => void;
   onCheckAnimationEnd: () => void;
   onStartEdit: () => void;
@@ -47,6 +49,7 @@ type Props = {
 export default function TaskRow({
   task,
   isNew,
+  compact = false,
   isLeaving,
   checking,
   editing,
@@ -99,7 +102,7 @@ export default function TaskRow({
             onMove(arrow);
           }
         }}
-        className={`group relative flex items-start gap-3 rounded-xl py-2 pl-7 pr-2.5 hover:bg-hover focus-within:bg-hover ${isNew ? ENTER_CLASS : ""} ${
+        className={`group relative flex items-start gap-3 rounded-xl ${compact ? "py-1" : "py-2"} pl-7 pr-2.5 hover:bg-hover focus-within:bg-hover ${isNew ? ENTER_CLASS : ""} ${
           isLeaving ? EXIT_CLASS : ""
         } ${dragging ? "opacity-50" : ""} ${dropTarget ? "ring-1 ring-accent" : ""}`}
       >
@@ -153,7 +156,7 @@ export default function TaskRow({
             className="flex-1 rounded border border-accent bg-ink px-1 py-0.5 text-sm text-fg outline-none"
           />
         ) : (
-          <span className="flex min-w-0 flex-1 flex-col pr-20">
+          <span className={`flex min-w-0 flex-1 pr-20 ${compact ? "flex-row flex-wrap items-center gap-x-2" : "flex-col"}`}>
             <span
               data-fresh={checking && task.done ? "" : undefined}
               className={`whitespace-pre-wrap break-words text-sm leading-snug ${task.done ? "canto-strike text-faint line-through" : "text-fg"}`}
@@ -162,7 +165,7 @@ export default function TaskRow({
             >
               {task.title}
             </span>
-            <TaskMeta task={task} />
+            <TaskMeta task={task} compact={compact} />
           </span>
         )}
         {/* Floats over the right edge; the title reserves that strip (pr-20) so long text never runs under it. */}

@@ -138,14 +138,14 @@ export function TaskBadge({ task, open, onToggle, onPriority }: BadgeProps) {
 }
 
 /** Time, ↻, subtask count and PR under the title: on the right they left a narrow window almost no room for it. */
-export function TaskMeta({ task }: { task: Task }) {
+export function TaskMeta({ task, compact = false }: { task: Task; compact?: boolean }) {
   const timed = task.hora || task.repetir || task.extended_repeat;
   const subtasks = task.subtasks && task.subtasks.length > 0;
   const running = useRunning()?.id === task.id;
   const focused = running || !!task.estimate_min || (task.tracked_secs ?? 0) >= 60;
   if (!task.priority && !timed && !subtasks && !task.pr_url && !focused && !task.context) return null;
   return (
-    <span className="mt-1 flex flex-wrap items-center gap-1">
+    <span className={`${compact ? "" : "mt-1"} flex flex-wrap items-center gap-1`}>
       {task.priority && (
         <span
           title={t("priority.dot", { label: PRIORITY_LABEL[task.priority] })}

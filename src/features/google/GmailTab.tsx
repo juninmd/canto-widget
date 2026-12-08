@@ -13,6 +13,9 @@ import GmailRow, { MINI } from "./GmailRow";
 import GoogleGate from "./GoogleGate";
 import { SearchIcon } from "../../components/Icons";
 import Skeleton from "../../components/Skeleton";
+import CompactToggle from "../../components/CompactToggle";
+import { useCompact } from "../../lib/useCompact";
+import FoldBlock from "../../components/FoldBlock";
 
 type Props = { onNotice: (message: string) => void };
 
@@ -30,6 +33,7 @@ const DONE: Partial<Record<GmailAction, "gmail.done.read" | "gmail.done.archive"
 /** The inbox's unread count and one view of it (important, unread, starred, all), searchable, with single and batch actions. */
 export default function GmailTab({ onNotice }: Props) {
   const [view, setView] = useState<GmailView>("inbox");
+  const [compact, setCompact] = useCompact("gmail");
   const [search, setSearch] = useState("");
   const [summary, setSummary] = useState<GmailSummary | null>(null);
   const [error, setError] = useState("");
@@ -182,41 +186,36 @@ export default function GmailTab({ onNotice }: Props) {
   return (
     <div className="flex h-full flex-col gap-2 overflow-y-auto pr-0.5">
       {error && <ErrorBanner message={error} busy={loading} onRetry={() => void load(view, search)} />}
-      <section className="wx-glass wx-rise flex items-center justify-between gap-2 bg-gradient-to-br from-accent/15 via-accent/5 to-transparent p-3">
-        <div className="flex items-center gap-3">
-          <span aria-hidden="true" className="canto-float grid size-10 place-items-center rounded-xl bg-accent/15 text-xl">✉️</span>
-          <div>
-            <span className="text-[11px] text-muted">{t("gmail.inbox")}</span>
-            <p key={summary.unread} data-gmail-unread className="canto-roll text-3xl font-semibold leading-none tabular-nums tracking-tight text-fg">{summary.unread}</p>
-            <span className="text-[11px] text-muted">{t("gmail.unread")}</span>
-          </div>
-        </div>
-        <span className="flex flex-col items-end gap-1.5">
-          <span className="flex items-center gap-1">
-            <button type="button" onClick={() => openLink(composeLink())} className={`${MINI} bg-accent text-ink hover:opacity-90`}>
-              ✎ {t("gmail.compose")}
-            </button>
-            <button type="button" onClick={() => openLink(INBOX)} aria-label={t("gmail.openInbox")} className={`${MINI} bg-edge/60 hover:bg-hover`}>
-              ↗
-            </button>
-            <button
-              type="button"
-              onClick={() => void load(view, search)}
-              disabled={loading}
-              aria-label={t("google.refresh")}
-              className="canto-hit flex size-6 items-center justify-center rounded-full text-muted hover:bg-hover hover:text-fg disabled:opacity-60"
-            >
-              <span aria-hidden="true" className={`inline-block text-sm leading-none ${loading ? "wx-spin" : ""}`}>↻</span>
-            </button>
-          </span>
+      <section className="wx-glass wx-rise flex items-center justify-between gap-2 px-3 py-1.5">
+        <p className="min-w-0 truncate text-xs text-muted">
+          <span key={summary.unread} data-gmail-unread className="canto-roll mr-1 text-base font-semibold tabular-nums text-fg">{summary.unread}</span>
+          {t("gmail.unread")}
+        </p>
+        <span className="flex shrink-0 items-center gap-1.5">
           {view === "important" && (
             <span key={mails.length} className="canto-pop rounded-full bg-warn/15 px-2 py-0.5 text-[11px] font-semibold text-warn">
               {t("gmail.important", { n: mails.length })}
             </span>
           )}
+          <button type="button" onClick={() => openLink(composeLink())} className={`${MINI} bg-accent text-ink hover:opacity-90`}>
+            ✎ {t("gmail.compose")}
+          </button>
+          <button type="button" onClick={() => openLink(INBOX)} aria-label={t("gmail.openInbox")} className={`${MINI} bg-edge/60 hover:bg-hover`}>
+            ↗
+          </button>
+          <button
+            type="button"
+            onClick={() => void load(view, search)}
+            disabled={loading}
+            aria-label={t("google.refresh")}
+            className="canto-hit flex size-6 items-center justify-center rounded-full text-muted hover:bg-hover hover:text-fg disabled:opacity-60"
+          >
+            <span aria-hidden="true" className={`inline-block text-sm leading-none ${loading ? "wx-spin" : ""}`}>↻</span>
+          </button>
         </span>
       </section>
-      <div role="group" className="flex flex-wrap gap-1.5">
+      <div className="flex items-start gap-1.5">
+      <div role="group" className="flex flex-1 flex-wrap gap-1.5">
         {VIEWS.map((id) => (
           <button
             key={id}
@@ -229,7 +228,9 @@ export default function GmailTab({ onNotice }: Props) {
           </button>
         ))}
       </div>
-      <label className="canto-field flex items-center gap-2 rounded-lg border border-edge bg-ink px-2.5 text-xs">
+      </div>
+      <div className="flex items-center gap-1.5">
+      <label className="canto-field flex min-w-0 flex-1 items-center gap-2 rounded-lg border border-edge bg-ink px-2.5 text-xs">
         <span aria-hidden="true" className="text-faint [&>svg]:size-3.5"><SearchIcon /></span>
         <input
           type="search"
@@ -242,6 +243,8 @@ export default function GmailTab({ onNotice }: Props) {
           className="min-w-0 flex-1 bg-transparent py-1.5 text-fg outline-none placeholder:text-faint"
         />
       </label>
+      <CompactToggle on={compact} onChange={setCompact} />
+      </div>
       <div aria-busy={stale} inert={stale} className={`flex flex-col gap-2 transition-opacity ${stale ? "opacity-60" : ""}`}>
       {failed ? null : mails.length === 0 ? (
         <p key={view} className="wx-glass wx-rise flex items-center gap-2 p-3 text-xs text-muted">
@@ -263,6 +266,7 @@ export default function GmailTab({ onNotice }: Props) {
               onAct={(action) => act([mail.id], action)}
               onTask={() => toTask(mail)}
               onOpen={() => openLink(mail.link)}
+              compact={compact}
             />
           ))}
         </ul>
@@ -277,6 +281,7 @@ export default function GmailTab({ onNotice }: Props) {
           onAct={(action) => act([...selected], action)}
         />
       )}
+      <FoldBlock tab="gmail" id="alerts" title={t("fold.gmail.alerts")}>
       <label className="wx-glass flex cursor-pointer items-start gap-3 p-3 text-xs">
         <span className="flex-1">
           <span className="block text-fg">{t("gmail.alerts")}</span>
@@ -296,6 +301,7 @@ export default function GmailTab({ onNotice }: Props) {
           className="mt-0.5 size-4 accent-[var(--color-accent)]"
         />
       </label>
+      </FoldBlock>
     </div>
   );
 }

@@ -4,7 +4,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { notesFor, planReleases } from "./release";
-import { canTag, foldedDetails, readCommits, workflowsTree } from "./release-git";
+import { canTag, ciFailed, foldedDetails, readCommits, workflowsTree } from "./release-git";
 
 const dirs: string[] = [];
 afterEach(() => {
@@ -92,4 +92,11 @@ test("a release that folded nothing keeps the notes of its own commit", () => {
   git("tag", "v0.1.0");
   const only = commit("feat: single change (#80)", ci("one"));
   expect(foldedDetails("v0.1.0", only, dir)).toEqual([]);
+});
+
+test("a commit whose gating CI went red on main is folded, a red optional check is not", () => {
+  expect(ciFailed([{ name: "frontend", conclusion: "failure" }])).toBe(true);
+  expect(ciFailed([{ name: "frontend", conclusion: "success" }, { name: "scan / scan", conclusion: "failure" }])).toBe(false);
+  expect(ciFailed([{ name: "frontend", conclusion: "cancelled" }])).toBe(true);
+  expect(ciFailed([{ name: "e2e", conclusion: null }])).toBe(false);
 });

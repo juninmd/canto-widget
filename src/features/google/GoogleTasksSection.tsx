@@ -6,16 +6,11 @@ import { t } from "../../i18n";
 
 type Props = { today: string; onError: (message: string) => void };
 
+import ViewSwitch from "../../components/ViewSwitch";
+import { useViewPref } from "../../lib/useViewPref";
+
+const VIEWS = ["list", "grid"] as const;
 const OPEN_KEY = "canto.gtasksOpen";
-const VIEW_KEY = "canto.gtasksView";
-type View = "list" | "cards";
-const savedView = (): View => {
-  try {
-    return localStorage.getItem(VIEW_KEY) === "cards" ? "cards" : "list";
-  } catch {
-    return "list";
-  }
-};
 const savedOpen = () => {
   try {
     return localStorage.getItem(OPEN_KEY) !== "0";
@@ -34,8 +29,8 @@ export default function GoogleTasksSection({ today, onError }: Props) {
   const [editing, setEditing] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [open, setOpen] = useState(savedOpen);
-  const [view, setView] = useState<View>(savedView);
   const [expanded, setExpanded] = useState<ReadonlySet<string>>(new Set());
+  const [view, setView] = useViewPref("gtasks", VIEWS);
   const field = useRef<HTMLInputElement>(null);
   const list = useRef<HTMLUListElement>(null);
 
@@ -82,14 +77,6 @@ export default function GoogleTasksSection({ today, onError }: Props) {
       setBusy(false);
     }
   };
-  const pick = (next: View) => {
-    setView(next);
-    try {
-      localStorage.setItem(VIEW_KEY, next);
-    } catch {
-      // A blocked storage only forgets the choice.
-    }
-  };
   const edit = (task: GTask) => ({
     editing: editing === task.id,
     busy,
@@ -118,7 +105,7 @@ export default function GoogleTasksSection({ today, onError }: Props) {
   };
 
   return (
-    <section aria-label={t("gtasks.title")} className={`wx-glass flex shrink-0 flex-col gap-1 overflow-y-auto p-2 ${view === "cards" ? "max-h-[62%]" : "max-h-[38%]"}`}>
+    <section aria-label={t("gtasks.title")} className={`wx-glass flex shrink-0 flex-col gap-1 overflow-y-auto p-2 ${view === "grid" ? "max-h-[62%]" : "max-h-[38%]"}`}>
       <div className="flex items-center gap-1">
       <h3 className="min-w-0 flex-1">
         <button
@@ -142,21 +129,7 @@ export default function GoogleTasksSection({ today, onError }: Props) {
           </span>
         </button>
       </h3>
-      {open && (
-        <div role="group" aria-label={t("gtasks.view")} className="flex shrink-0 gap-0.5">
-          {(["list", "cards"] as const).map((v) => (
-            <button
-              key={v}
-              type="button"
-              aria-pressed={view === v}
-              onClick={() => pick(v)}
-              className={`canto-hit rounded-md px-1.5 text-[10px] ${view === v ? "bg-accent/15 text-accent" : "text-faint hover:text-fg"}`}
-            >
-              {t(v === "list" ? "gtasks.viewList" : "gtasks.viewCards")}
-            </button>
-          ))}
-        </div>
-      )}
+      {open && <ViewSwitch value={view} options={VIEWS} onChange={setView} />}
       </div>
       {open && (
         <>
@@ -210,10 +183,10 @@ export default function GoogleTasksSection({ today, onError }: Props) {
           {tasks.length === 0 && <p className="px-1 py-1 text-[11px] text-faint">{t("gtasks.empty")}</p>}
           <ul
             ref={list}
-            className={view === "cards" ? "grid grid-cols-[repeat(auto-fill,minmax(11rem,1fr))] gap-1.5" : undefined}
+            className={view === "grid" ? "grid grid-cols-[repeat(auto-fill,minmax(11rem,1fr))] gap-1.5" : undefined}
           >
             {tasks.map((task) =>
-              view === "cards" ? (
+              view === "grid" ? (
                 <GoogleTaskCard key={task.id} task={task} today={today} onComplete={(x) => void complete(x)} {...edit(task)} />
               ) : (
                 <GoogleTaskRow
