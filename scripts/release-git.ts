@@ -13,9 +13,9 @@ export function canTag(commitWorkflows: string, tipWorkflows: string): boolean {
 
 const GATING_CHECKS = ["frontend", "e2e", "rust (ubuntu-22.04)"];
 
-/** A commit whose own CI on main went red cannot pass the release's verify job, so folding it into the next release unblocks the queue. */
+/** A commit whose own CI on main did not go green (red or superseded) cannot reliably pass the release's verify job, so folding it into the next release unblocks the queue. */
 export function ciFailed(checks: { name: string; conclusion: string | null }[]): boolean {
-  return checks.some((check) => GATING_CHECKS.includes(check.name) && check.conclusion === "failure");
+  return checks.some((check) => GATING_CHECKS.includes(check.name) && (check.conclusion === "failure" || check.conclusion === "cancelled"));
 }
 
 /** A failed lookup counts as green: a flaky API must not fold a good commit away. */
