@@ -1,0 +1,10 @@
+/* Only the sonido pieces Canto renders: the full bundle is ~360 kB of CSS that every window parses at boot. */
+@import "@juninmd/sonido/css/base.css";
+@import "@juninmd/sonido/css/Button.css";
+@import "@juninmd/sonido/css/ConfirmButton.css";
+@import "@juninmd/sonido/css/EmptyState.css";
+@import "@juninmd/sonido/css/ScrollArea.css";
+@import "@juninmd/sonido/css/Skeleton.css";
+@import "@juninmd/sonido/css/Spinner.css";
+@import "@juninmd/sonido/css/SubTabs.css";
+@import "@juninmd/sonido/css/Surface.css";
