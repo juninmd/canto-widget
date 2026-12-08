@@ -5,6 +5,7 @@ import type { ReposState } from "./useRepos";
 import { clockLabel } from "../../lib/clockLabel";
 import { t } from "../../i18n";
 import ErrorBanner from "../../components/ErrorBanner";
+import FoldBlock from "../../components/FoldBlock";
 import RepoHeatmap from "./RepoHeatmap";
 import RepoDetail from "./RepoDetail";
 import RepoTree from "./RepoTree";
@@ -147,6 +148,7 @@ export default function ReposList({ forge, repos, stats, onStats }: Props) {
         </div>
       </div>
       {topics.length > 0 && (
+        <FoldBlock tab={`${forge}.repos`} id="topics" title={t("fold.forge.topics")} summary={topic ?? undefined}>
         <div role="group" aria-label={t("forge.repos.topicStrip")} className="-mx-0.5 flex shrink-0 gap-1 overflow-x-auto px-0.5 pb-0.5 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           {topics.map((name) => (
             <button
@@ -160,6 +162,7 @@ export default function ReposList({ forge, repos, stats, onStats }: Props) {
             </button>
           ))}
         </div>
+        </FoldBlock>
       )}
       {all.length > 0 && (
         <p role="status" className="m-0 flex flex-wrap items-center gap-x-2 text-[11px] text-muted">

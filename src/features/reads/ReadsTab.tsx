@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import FoldBlock from "../../components/FoldBlock";
 import { api, errText, type ReadArticle, type ReadsView } from "../../lib/api";
 import { useRefreshEvent } from "../../lib/useRefreshEvent";
 import { t } from "../../i18n";
@@ -143,13 +144,18 @@ export default function ReadsTab({ onError }: { onError: (message: string) => vo
           {error}
         </p>
       )}
-      {view.feeds.length > 0 && <FeedList view={view} onChanged={setView} onError={onError} />}
+      {view.feeds.length > 0 && (
+        <FoldBlock tab="reads" id="feeds" title={t("fold.reads.feeds")} summary={String(view.feeds.length)}>
+          <FeedList view={view} onChanged={setView} onError={onError} />
+        </FoldBlock>
+      )}
       {view.items.length > 0 && (
         <>
           <div className="flex gap-2">
             <SearchField className="flex-1" value={query} onChange={setQuery} label={t("reads.find.label")} placeholder={t("reads.find.placeholder")} />
             <ViewSwitch value={layout} options={VIEWS} onChange={setLayout} />
           </div>
+          <FoldBlock tab="reads" id="filters" title={seen === null && source === null ? t("fold.filters") : `${t("fold.filters")} •`}>
           <FilterChips
             allLabel={t("browse.noFilter")}
             allCount={view.items.length}
@@ -163,6 +169,7 @@ export default function ReadsTab({ onError }: { onError: (message: string) => vo
           {sources.length > 1 && (
             <FilterChips label={t("reads.filter.source")} caption={t("reads.filter.source")} chips={sources.map((name) => ({ key: name, label: name }))} value={source} onChange={setSource} />
           )}
+          </FoldBlock>
           <ResultsMeta
             shown={visible.length}
             total={view.items.length}

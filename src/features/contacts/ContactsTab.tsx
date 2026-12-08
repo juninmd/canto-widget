@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState, type CSSProperties } from "react";
+import FoldBlock from "../../components/FoldBlock";
 import { api, errText, type Contact, type ContactsView } from "../../lib/api";
 import { birthdaysToday, contactCard, isBirthday, upcomingBirthdays } from "./contactExtras";
 import { filterContacts, groupByLetter, subtitle, type ContactFilter } from "./contacts";
@@ -141,8 +142,16 @@ export default function ContactsTab({ onNotice }: Props) {
           </button>
         </span>
       </section>
-      <ContactBirthdays people={birthdays} photos={photos} today={today} onOpen={openLink} onShow={show} />
-      <ContactUpcoming people={upcoming} photos={photos} onShow={show} />
+      {birthdays.length > 0 && (
+        <FoldBlock tab="contacts" id="birthdays" title={t("fold.contacts.birthdays")} summary={birthdays.map((p) => p.name).join(", ")}>
+          <ContactBirthdays people={birthdays} photos={photos} today={today} onOpen={openLink} onShow={show} />
+        </FoldBlock>
+      )}
+      {upcoming.length > 0 && (
+        <FoldBlock tab="contacts" id="upcoming" title={t("fold.contacts.upcoming")} summary={upcoming.map((p) => p.contact.name).join(", ")}>
+          <ContactUpcoming people={upcoming} photos={photos} onShow={show} />
+        </FoldBlock>
+      )}
       <div className="flex gap-2">
       <label className="canto-field flex min-w-0 flex-1 items-center gap-2 rounded-lg border border-edge bg-ink px-2.5 text-xs">
         <span aria-hidden="true" className="text-faint [&>svg]:size-3.5"><SearchIcon /></span>
@@ -159,6 +168,7 @@ export default function ContactsTab({ onNotice }: Props) {
       </label>
       <ViewSwitch value={layout} options={VIEWS} onChange={setLayout} />
       </div>
+      <FoldBlock tab="contacts" id="filters" title={filter === "all" ? t("fold.filters") : `${t("fold.filters")} •`}>
       <div className="flex flex-wrap gap-1.5">
         {FILTERS.map((id) => (
           <button
@@ -172,6 +182,7 @@ export default function ContactsTab({ onNotice }: Props) {
           </button>
         ))}
       </div>
+      </FoldBlock>
       {shown > 0 && layout === "list" && <ContactLetters letters={groups.map((g) => g.letter)} onJump={jump} />}
       {shown === 0 ? (
         <p className="wx-glass p-3 text-xs text-muted">{items.length === 0 ? t("contacts.empty") : t("contacts.noMatch")}</p>

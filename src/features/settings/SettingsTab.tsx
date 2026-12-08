@@ -123,7 +123,6 @@ export default function SettingsTab({ onError, hiddenTabs, onHiddenTabs, layout,
             title={t(`settings.group.${g.id}`)}
             open={searching || open.includes(g.id)}
             onToggle={() => toggle(g.id)}
-            onHover={() => setOpen((cur) => (cur.includes(g.id) ? cur : [...cur, g.id]))}
           >
             {g.sections.map((s) => (
               <div key={s} data-settings-section={s} hidden={!visible(s, g.id)}>

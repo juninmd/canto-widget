@@ -125,10 +125,10 @@ test("Status API: services sorted by severity in one column, filter chips, and i
   await mockTauri(page, { hiddenTabs: ["gitlab"], statuses });
   await page.goto("/");
   await goTab(page, "Status API");
-  const names = page.locator("section .font-semibold");
+  const names = page.locator("section[data-level] .font-semibold");
   await expect(names).toHaveText(["Aurora Cloud", "Pelagic DB", "Stratos Auth", "Forja CI"]);
   await expect(page.getByText("2 com problema · 2 operacionais")).toBeVisible();
-  const boxes = await page.locator("section").evaluateAll((els) => els.map((e) => e.getBoundingClientRect().left));
+  const boxes = await page.locator("section[data-level]").evaluateAll((els) => els.map((e) => e.getBoundingClientRect().left));
   expect(new Set(boxes.map(Math.round)).size).toBe(1);
 
   await page.getByRole("button", { name: /Com problema/ }).click();

@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import { goTab, mockTauri } from "./mock";
 
 /** Fictitious data only (public repository). */
@@ -36,6 +36,11 @@ const fixed = {
   mentions_unread: 0,
 };
 
+async function openFilters(page: Page) {
+  const b = page.getByRole("button", { name: /^Filtros/ });
+  if ((await b.getAttribute("aria-expanded")) === "false") await b.click();
+}
+
 test("a PR with new comments shows a badge, and ocultar rascunhos hides the drafts for good", async ({ page }) => {
   // The user looked at the review request when it had 2 comments, and at "Cache de relatórios" when it had 2.
   await page.addInitScript((seen) => localStorage.setItem("canto.forge.seen", JSON.stringify(seen)), {
@@ -47,11 +52,13 @@ test("a PR with new comments shows a badge, and ocultar rascunhos hides the draf
   await goTab(page, "GitHub");
   await expect(page.getByText("+3 comentários")).toBeVisible();
   await expect(page.getByText("Rascunho: painel da frota")).toBeVisible();
+  await openFilters(page);
   await page.getByRole("button", { name: "ocultar rascunhos" }).click();
   await expect(page.getByText("Rascunho: painel da frota")).toHaveCount(0);
   if (process.env.SHOT) await page.screenshot({ path: process.env.SHOT });
   await page.reload();
   await goTab(page, "GitHub");
+  await openFilters(page);
   await expect(page.getByRole("button", { name: "ocultar rascunhos" })).toHaveAttribute("aria-pressed", "true");
   await expect(page.getByText("Rascunho: painel da frota")).toHaveCount(0);
 });
@@ -99,6 +106,7 @@ test("each PR shows its approvals, change requests and diff size, and precisa de
   await expect(page.getByText("✓ 2 aprov.")).toBeVisible();
   await expect(page.getByText("mudanças pedidas")).toBeVisible();
   await expect(page.getByText("+540")).toBeVisible();
+  await openFilters(page);
   await page.getByRole("button", { name: "precisa de mim · 2" }).click();
   await expect(page.getByText("Ajusta o texto do onboarding")).toHaveCount(0);
   await expect(page.getByText("Cache de relatórios por período")).toHaveCount(0);

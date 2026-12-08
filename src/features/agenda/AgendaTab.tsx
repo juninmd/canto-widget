@@ -27,6 +27,7 @@ import { readPicked, savePicked } from "./agendaPicked";
 import { notConnected } from "./agendaState";
 import { testEvent } from "./agendaTestEvent";
 import { clockLabel } from "../../lib/clockLabel";
+import FoldBlock from "../../components/FoldBlock";
 
 const systemNow = () => new Date();
 
@@ -160,8 +161,12 @@ export default function AgendaTab({
         <div key={`today-${day}`} className="flex-1 space-y-3 overflow-y-auto pr-1 motion-safe:animate-aba">
           {hasDay && (
             <>
-              <AgendaHero items={items} now={at} relative={isToday} clashes={clashes} onDetails={setOpen} onOpen={openLink} />
-              <AgendaRibbon items={items} tasks={tasks} now={at} />
+              <FoldBlock tab="agenda" id="hero" title={t("fold.agenda.hero")}>
+                <AgendaHero items={items} now={at} relative={isToday} clashes={clashes} onDetails={setOpen} onOpen={openLink} />
+              </FoldBlock>
+              <FoldBlock tab="agenda" id="ribbon" title={t("fold.agenda.ribbon")}>
+                <AgendaRibbon items={items} tasks={tasks} now={at} />
+              </FoldBlock>
               {allDay.length > 0 && (
                 <ul className="flex flex-wrap gap-1.5">
                   {allDay.map((e) => (

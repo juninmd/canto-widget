@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState, type CSSProperties } from "react";
+import FoldBlock from "../../components/FoldBlock";
 import { api, errText, type DriveFile, type DriveFilter, type DriveKind, type DriveQuota } from "../../lib/api";
 import { NEW_FILE, formatBytes, groupByDay, quotaShare } from "./driveExtras";
 import { googleGate } from "./google";
@@ -136,6 +137,7 @@ export default function GDriveTab({ onNotice }: Props) {
       </label>
       <ViewSwitch value={layout} options={VIEWS} onChange={setLayout} />
       </div>
+      <FoldBlock tab="gdrive" id="filters" title={filter === "all" && !kind && !folder ? t("fold.filters") : `${t("fold.filters")} •`}>
       <div className="flex flex-wrap gap-1.5">
         {FILTERS.map((id) => (
           <button key={id} type="button" aria-pressed={filter === id && !folder} onClick={() => choose(id)} className={CHIP}>
@@ -157,6 +159,7 @@ export default function GDriveTab({ onNotice }: Props) {
           </button>
         ))}
       </div>
+      </FoldBlock>
       {browsing && (
         <nav aria-label={t("gdrive.path")} className="flex min-w-0 flex-wrap items-center gap-0.5 text-[11px] text-muted">
           {[{ id: "", name: t("gdrive.myDrive") }, ...path].map((crumb, i, all) => (

@@ -20,10 +20,12 @@ type Props = {
   onAct: (action: GmailAction) => void;
   onTask: () => void;
   onOpen: () => void;
+  /** No snippet, and the actions open only for the row under the pointer or the keyboard (or a selected one). */
+  compact?: boolean;
 };
 
 /** One mail: tap the avatar to select it, the star toggles in place, and the actions sit under the snippet. */
-export default function GmailRow({ mail, index, now, selected, busy, leaving, onSelect, onAct, onTask, onOpen }: Props) {
+export default function GmailRow({ mail, index, now, selected, busy, leaving, onSelect, onAct, onTask, onOpen, compact = false }: Props) {
   const exit = leaving ? (EXIT[leaving] ?? "canto-swipe") : "";
   const label = mail.subject || mail.from;
   // aria-disabled rather than disabled: a disabled button drops the keyboard focus, and with it the list's shortcuts.
@@ -36,7 +38,7 @@ export default function GmailRow({ mail, index, now, selected, busy, leaving, on
       data-flip={mail.id}
       data-selected={selected || undefined}
       aria-busy={busy || undefined}
-      className={`wx-rise grid ${exit ? `${exit} pointer-events-none` : ""} grid-cols-[2rem_1fr_auto] gap-x-2 p-2.5 transition-colors ${selected ? "bg-accent/10" : ""}`}
+      className={`group wx-rise grid ${exit ? `${exit} pointer-events-none` : ""} grid-cols-[2rem_1fr_auto] gap-x-2 p-2.5 transition-colors ${selected ? "bg-accent/10" : ""}`}
       style={{ "--i": Math.min(index + 1, 12) } as CSSProperties}
     >
       <button
@@ -70,8 +72,16 @@ export default function GmailRow({ mail, index, now, selected, busy, leaving, on
         </button>
       </span>
       <span title={mail.subject || undefined} className={`col-span-2 truncate text-xs ${mail.unread ? "text-fg" : "text-muted"}`}>{mail.subject}</span>
-      <span className="col-span-2 truncate text-[11px] text-muted">{mail.snippet}</span>
-      <span role="group" aria-label={label} className="col-span-2 col-start-2 mt-1 flex flex-wrap gap-1">
+      {!compact && <span className="col-span-2 truncate text-[11px] text-muted">{mail.snippet}</span>}
+      <span
+        role="group"
+        aria-label={label}
+        className={`col-span-2 col-start-2 flex flex-wrap gap-1 ${
+          compact
+            ? `overflow-hidden transition-[max-height] [@media(hover:none)]:max-h-20 group-focus-within:mt-1 group-focus-within:max-h-20 group-hover:mt-1 group-hover:max-h-20 ${selected ? "mt-1 max-h-20" : "max-h-0"}`
+            : "mt-1"
+        }`}
+      >
         {mail.link && (
           <button type="button" className={`${MINI} bg-accent/15 text-accent-text hover:bg-accent/25`} onClick={onOpen}>
             {t("gmail.open")}

@@ -10,7 +10,7 @@ import {
 
 export { createReleaseManifest, hasRequiredAssets, verifyReleaseManifest } from "./release-manifest";
 export { releaseNotes, type Detail } from "./release-notes";
-import { foldedDetails, mergedCommits, readCommits, run } from "./release-git";
+import { ciFailedOnMain, foldedDetails, mergedCommits, readCommits, run } from "./release-git";
 import { releaseNotes } from "./release-notes";
 
 export type Candidate = { sha: string; tag: string; version: string; previousTag: string };
@@ -126,7 +126,9 @@ function plan(): void {
   const previousRelease = releases.get(previousTag)!;
   if (!hasRequiredAssets(previousRelease.assets, previousTag.slice(1))) throw new Error(`${previousTag} foi publicada sem os instaladores completos`);
   const history = run("git", ["rev-list", "--first-parent", "--reverse", `${previousTag}..origin/main`]);
-  const commits = readCommits(history ? history.split("\n") : [], "origin/main");
+  const commits = readCommits(history ? history.split("\n") : [], "origin/main").map((commit) =>
+    commit.taggable !== false && releaseBump(commit.message) && ciFailedOnMain(repository, commit.sha) ? { ...commit, taggable: false } : commit,
+  );
   const pending = planReleases(commits, tags, releases, previousTag);
   if (process.env.GITHUB_OUTPUT) {
     appendFileSync(process.env.GITHUB_OUTPUT, `candidate=${JSON.stringify(pending[0] ?? {})}\n`);

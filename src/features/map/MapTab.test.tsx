@@ -63,7 +63,10 @@ beforeEach(() => {
   calls.length = 0;
   failGet = "";
 });
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  localStorage.clear();
+});
 
 test("without a starting point the tab asks for one and offers the Clima city", async () => {
   view = NO_PLACE;
@@ -150,4 +153,17 @@ test("a double click on a trip's remove button asks Rust once", async () => {
   expect(x.disabled).toBe(false);
   expect(document.activeElement === x).toBe(true);
   await act(async () => removeGate!());
+});
+
+test("the map block folds to its title while the traffic numbers stay, and the fold is remembered", async () => {
+  view = LIVE;
+  await show();
+  await act(async () => {
+    fireEvent.click(screen.getByRole("button", { name: /^mapa/ }));
+  });
+  expect(screen.getByRole("button", { name: /^mapa/ }).getAttribute("aria-expanded")).toBe("false");
+  expect(screen.getByText("38%")).toBeTruthy();
+  cleanup();
+  await show();
+  expect(screen.getByRole("button", { name: /^mapa/ }).getAttribute("aria-expanded")).toBe("false");
 });

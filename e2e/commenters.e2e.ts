@@ -1,5 +1,10 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import { goTab, mockTauri } from "./mock";
+
+async function openFilters(page: Page) {
+  const b = page.getByRole("button", { name: /^Filtros/ });
+  if ((await b.getAttribute("aria-expanded")) === "false") await b.click();
+}
 
 test("render and capture commenters catalog", async ({ page }) => {
   const item = {
@@ -56,6 +61,7 @@ test("render and capture commenters catalog", async ({ page }) => {
   await expect(page.getByText("Catálogo de comentaristas", { exact: false })).toBeHidden();
 
   // Click on "Comentários (1)" tab
+  await openFilters(page);
   const commentersTab = page.getByRole("tab", { name: "Comentários (1)" });
   await expect(commentersTab).toBeVisible();
   await commentersTab.click();
@@ -103,6 +109,7 @@ test("picking a commenter shows their GitHub profile", async ({ page }) => {
   });
   await page.goto("/");
   await goTab(page, "GitHub");
+  await openFilters(page);
   await page.getByRole("tab", { name: "Comentários (1)" }).click();
   await page.getByRole("button", { name: /@ana/ }).click();
   const card = page.getByRole("region", { name: "perfil de @ana" });

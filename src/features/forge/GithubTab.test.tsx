@@ -2,6 +2,11 @@ import { afterEach, beforeEach, expect, mock, test } from "bun:test";
 import { act } from "react";
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 
+const openFilters = () => {
+  const b = screen.getByRole("button", { name: /^Filtros/ });
+  if (b.getAttribute("aria-expanded") === "false") fireEvent.click(b);
+};
+
 let calls: { cmd: string; args: unknown }[] = [];
 let responses: Record<string, () => Promise<unknown>> = {};
 
@@ -146,6 +151,7 @@ test("the filter goes to the search and the issues chip hides PR-only sections",
   responses.github_lists = () => Promise.resolve(lists());
   await mount();
   fireEvent.change(screen.getByLabelText("Filtrar issues e PRs"), { target: { value: " repo:acme/atlas " } });
+  openFilters();
   await act(async () => {
     fireEvent.click(screen.getByText("issues"));
   });
@@ -188,7 +194,8 @@ test("sorting and the text filter live on one row with the kind chips, behind a 
   await mount();
   expect(screen.queryByLabelText("ordenar por")).toBeNull();
   const row = screen.getByRole("search").parentElement as HTMLElement;
-  expect(within(row).getByRole("group", { name: "Tipo" })).toBeTruthy();
+  openFilters();
+  expect(screen.getByRole("group", { name: "Tipo" })).toBeTruthy();
   expect(within(row).getByRole("button", { name: "ordenar por: atualização" })).toBeTruthy();
   await act(async () => {
     fireEvent.click(within(row).getByRole("button", { name: "ordenar por: atualização" }));
@@ -226,6 +233,7 @@ test("a slow answer for an old filter never replaces the current list", async ()
   responses.github_lists = () => new Promise((r) => (releaseOld = r));
   await mount();
   responses.github_lists = () => Promise.resolve(lists({ my_issues: { total: 1, items: [{ ...item, title: "Atual" }] } }));
+  openFilters();
   await act(async () => {
     fireEvent.click(screen.getByText("issues"));
   });
@@ -322,6 +330,7 @@ test("a failed filter change keeps the previous filter as the applied one", asyn
   responses.github_lists = () => Promise.resolve(lists({ my_prs: { total: 3, items: [item] } }));
   await mount();
   responses.github_lists = () => Promise.reject("github: limite de requisicoes atingido");
+  openFilters();
   await act(async () => {
     fireEvent.click(screen.getByText("issues"));
   });
@@ -575,6 +584,7 @@ test("switching to the commenters view loads comments and displays the catalog",
       },
     ]);
   await mount();
+  openFilters();
   const commentersTab = screen.getByRole("tab", { name: "Comentários (1)" });
   expect(commentersTab).toBeTruthy();
 

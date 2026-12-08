@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState, type CSSProperties } from "react";
+import FoldBlock from "../../components/FoldBlock";
 import { api, errText, type HarnessView } from "../../lib/api";
 import { installedCount } from "./agents";
 import { useRefreshEvent } from "../../lib/useRefreshEvent";
@@ -68,6 +69,7 @@ export default function AgentsTab({ onError }: { onError: (m: string) => void })
 
   return (
     <div className="flex h-full flex-col gap-2">
+      <FoldBlock tab="agents" id="summary" title={t("fold.agents.summary")} summary={t("agents.header", { installed: installedCount(views), total: views.length })}>
       <div className="rounded-xl border border-edge/60 bg-gradient-to-br from-accent/10 via-panel/40 to-panel/40 p-2.5">
         <div className="flex items-center justify-between gap-2 text-[11px]">
           <span className="min-w-0 truncate font-medium text-fg">
@@ -99,6 +101,7 @@ export default function AgentsTab({ onError }: { onError: (m: string) => void })
           />
         </div>
       </div>
+      </FoldBlock>
       {error && (
         <p role="alert" className="text-xs text-danger">
           {error}
@@ -110,6 +113,7 @@ export default function AgentsTab({ onError }: { onError: (m: string) => void })
             <SearchField className="flex-1" value={query} onChange={setQuery} label={t("agents.find.label")} placeholder={t("agents.find.placeholder")} />
             <ViewSwitch value={view} options={VIEWS} onChange={setView} />
           </div>
+          <FoldBlock tab="agents" id="filters" title={state === null ? t("fold.filters") : `${t("fold.filters")} •`}>
           <FilterChips
             allLabel={t("browse.noFilter")}
             allCount={views.length}
@@ -120,6 +124,7 @@ export default function AgentsTab({ onError }: { onError: (m: string) => void })
             value={state}
             onChange={setState}
           />
+          </FoldBlock>
           <ResultsMeta
             shown={visible.length}
             total={views.length}

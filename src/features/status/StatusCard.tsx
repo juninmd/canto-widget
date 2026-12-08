@@ -22,10 +22,14 @@ type Props = {
   watched: boolean;
   onToggle: () => void;
   onWatch: () => void;
+  /** In the grid, an open card takes both columns so its incidents have room. */
+  wide?: boolean;
+  /** In the grid the name gets a line of its own so it is never cut to one letter. */
+  compact?: boolean;
 };
 
 /** One service: the row expands to its recent incidents; the bell is a separate button so the two never share a click. */
-export default function StatusCard({ result, open, watched, onToggle, onWatch }: Props) {
+export default function StatusCard({ result, open, watched, onToggle, onWatch, wide = false, compact = false }: Props) {
   const bodyId = useId();
   const state = level(result, Date.now());
   const tone = TONE[state];
@@ -39,7 +43,7 @@ export default function StatusCard({ result, open, watched, onToggle, onWatch }:
       : t("status.alertOn", { name: result.label });
 
   return (
-    <section data-troubled={troubled || undefined} data-level={state} className={`rounded-xl border transition-colors ${tone.card}`}>
+    <section data-troubled={troubled || undefined} data-level={state} className={`min-w-0 rounded-xl border transition-colors ${tone.card} ${wide ? "col-span-2" : ""}`}>
       <div className="flex items-start">
         <button
           type="button"
@@ -48,8 +52,8 @@ export default function StatusCard({ result, open, watched, onToggle, onWatch }:
           aria-controls={bodyId}
           className="canto-hit flex min-w-0 flex-1 flex-col gap-0.5 rounded-xl p-2.5 text-left hover:bg-edge/40"
         >
-          <span className="flex min-w-0 items-center gap-2">
-            <span className="truncate text-xs font-semibold text-fg">{result.label}</span>
+          <span className={`flex min-w-0 items-center gap-x-2 gap-y-0.5 ${compact ? "flex-wrap" : ""}`}>
+            <span className={`truncate text-xs font-semibold text-fg ${compact ? "max-w-[calc(100%-1.25rem)]" : ""}`}>{result.label}</span>
             <StatePill tone={tone.tone} pulse={tone.pulse}>
               {t(`status.level.${state}`)}
             </StatePill>

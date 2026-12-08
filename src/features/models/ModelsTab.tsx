@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import FoldBlock from "../../components/FoldBlock";
 import { useFlip } from "../../lib/useFlip";
 import { api, errText, type ModelRow, type ModelsView } from "../../lib/api";
 import { SORTS, availableFilters, withSheet, filterModels, sortModels, type ModelFilter, type ModelSort } from "./models";
@@ -168,6 +169,7 @@ export default function ModelsTab() {
         </>
       )}
       {tab === "rank" && offered.length > 0 && (
+        <FoldBlock tab="models" id="filters" title={filters.length === 0 ? t("fold.filters") : `${t("fold.filters")} •`}>
         <div role="group" aria-label={t("models.filterLabel")} className="flex flex-wrap items-center gap-1.5 text-[11px]">
           <span className="text-faint">{t("models.filterLabel")}</span>
           {offered.map((f) => {
@@ -185,6 +187,7 @@ export default function ModelsTab() {
             );
           })}
         </div>
+        </FoldBlock>
       )}
       {view.throttled && (
         <p role="status" className="text-[11px] text-faint">

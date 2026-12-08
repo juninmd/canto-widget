@@ -14,6 +14,13 @@ import WeatherHours from "./WeatherHours";
 import WeatherAstro from "./WeatherAstro";
 import WeatherNowcast from "./WeatherNowcast";
 import WeatherAlerts from "./WeatherAlerts";
+import FoldBlock from "../../components/FoldBlock";
+
+const fold = (id: string, node: React.ReactNode) => (
+  <FoldBlock tab="weather" id={id} title={t(`fold.weather.${id}` as "fold.weather.nowcast")}>
+    {node}
+  </FoldBlock>
+);
 
 /** The weather of one city: the sky now, the next two hours, the details, the hours of the picked day, the days, sun and moon. */
 export default function WeatherTab() {
@@ -76,8 +83,10 @@ export default function WeatherTab() {
       {forecast ? (
         <>
           <WeatherHero place={place} forecast={forecast} loading={loading} onRefresh={() => void load(true)} onChange={() => setChanging(true)} />
-          {(forecast.next_rain?.length ?? 0) > 0 && <WeatherNowcast quarters={forecast.next_rain!} index={1} />}
-          <WeatherDetails now={forecast.now} today={forecast.days[0]} air={forecast.air ?? null} first={2} />
+          {(forecast.next_rain?.length ?? 0) > 0 && fold("nowcast", <WeatherNowcast quarters={forecast.next_rain!} index={1} />)}
+          {fold("details", <WeatherDetails now={forecast.now} today={forecast.days[0]} air={forecast.air ?? null} first={2} />)}
+          {fold(
+            "hours",
           <WeatherHours
             key={day}
             hours={dayHours(forecast.hours, forecast.days, day)}
@@ -85,10 +94,11 @@ export default function WeatherTab() {
             title={day === 0 ? t("weather.hours") : t("weather.hoursOf", { day: weekday(forecast.days[day]?.date ?? "") })}
             isToday={day === 0}
             index={10}
-          />
-          {forecast.days.length > 0 && <WeatherDays days={forecast.days} selected={day} onPick={setDay} index={11} />}
-          <WeatherAstro today={forecast.days[0]} nowAt={forecast.hours[0]?.at ?? ""} lat={place.lat} index={12} />
-          <WeatherAlerts index={13} />
+          />,
+          )}
+          {forecast.days.length > 0 && fold("days", <WeatherDays days={forecast.days} selected={day} onPick={setDay} index={11} />)}
+          {fold("astro", <WeatherAstro today={forecast.days[0]} nowAt={forecast.hours[0]?.at ?? ""} lat={place.lat} index={12} />)}
+          {fold("alerts", <WeatherAlerts index={13} />)}
         </>
       ) : (
         <FailedCard place={place} loading={loading} onRefresh={() => void load(true)} onChange={() => setChanging(true)} />
