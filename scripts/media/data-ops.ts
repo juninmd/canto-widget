@@ -270,9 +270,9 @@ export const GOOGLE = {
   },
   gmail_alerts_get: true,
   gtasks_list: [
-    { id: "g1", title: "Renovar seguro do carro", due: "2026-10-07" },
-    { id: "g2", title: "Comprar presente da Lia", due: "2026-10-11" },
-    { id: "g3", title: "Agendar revisão do notebook", due: "" },
+    { id: "g1", title: "Renovar seguro do carro e comparar as três cotações antes do vencimento", due: "2026-10-07", notes: "Cotar com três seguradoras antes de renovar.\nPedir desconto de bom condutor e conferir a cobertura de vidros.\nO vencimento da apólice é dia 12 e o boleto chega por e-mail." },
+    { id: "g2", title: "Comprar presente da Lia", due: "2026-10-11", notes: "" },
+    { id: "g3", title: "Agendar revisão do notebook", due: "", notes: "" },
   ],
   contacts_list: {
     total: 9,

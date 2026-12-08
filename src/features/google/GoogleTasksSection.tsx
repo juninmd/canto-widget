@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { api, errText, type GTask } from "../../lib/api";
-import { dueDay, googleGate, isLate } from "./google";
+import { googleGate } from "./google";
+import { GoogleTaskCard, GoogleTaskRow } from "./GoogleTaskItem";
 import { t } from "../../i18n";
 
 type Props = { today: string; onError: (message: string) => void };
@@ -23,8 +24,12 @@ const savedOpen = () => {
 export default function GoogleTasksSection({ today, onError }: Props) {
   const [tasks, setTasks] = useState<GTask[] | null>(null);
   const [draft, setDraft] = useState("");
+  const [draftNotes, setDraftNotes] = useState("");
+  const [withNotes, setWithNotes] = useState(false);
+  const [editing, setEditing] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [open, setOpen] = useState(savedOpen);
+  const [expanded, setExpanded] = useState<ReadonlySet<string>>(new Set());
   const [view, setView] = useViewPref("gtasks", VIEWS);
   const field = useRef<HTMLInputElement>(null);
   const list = useRef<HTMLUListElement>(null);
@@ -49,15 +54,42 @@ export default function GoogleTasksSection({ today, onError }: Props) {
     if (!title || busy) return;
     setBusy(true);
     try {
-      const task = await api.gtasksAdd(title);
+      const task = await api.gtasksAdd(title, draftNotes.trim());
       setTasks((list) => [...(list ?? []), task]);
       setDraft("");
+      setDraftNotes("");
     } catch (e) {
       onError(errText(e));
     } finally {
       setBusy(false);
     }
   };
+  const save = async (task: GTask, title: string, notes: string) => {
+    if (busy) return;
+    setBusy(true);
+    try {
+      const saved = await api.gtasksUpdate(task.id, title, notes);
+      setTasks((list) => list?.map((x) => (x.id === task.id ? saved : x)) ?? null);
+      setEditing(null);
+    } catch (e) {
+      onError(errText(e));
+    } finally {
+      setBusy(false);
+    }
+  };
+  const edit = (task: GTask) => ({
+    editing: editing === task.id,
+    busy,
+    onEdit: () => setEditing(task.id),
+    onCancel: () => setEditing(null),
+    onSave: (title: string, notes: string) => void save(task, title, notes),
+  });
+  const toggle = (id: string) =>
+    setExpanded((prev) => {
+      const next = new Set(prev);
+      if (!next.delete(id)) next.add(id);
+      return next;
+    });
   const complete = async (task: GTask) => {
     // The checked row leaves under the focus: hand it to the next row's box, the previous one's, or the capture.
     const boxes = [...(list.current?.querySelectorAll<HTMLButtonElement>("button[data-gtask-done]") ?? [])];
@@ -73,7 +105,7 @@ export default function GoogleTasksSection({ today, onError }: Props) {
   };
 
   return (
-    <section aria-label={t("gtasks.title")} className="wx-glass flex max-h-[38%] shrink-0 flex-col gap-1 overflow-y-auto p-2">
+    <section aria-label={t("gtasks.title")} className={`wx-glass flex shrink-0 flex-col gap-1 overflow-y-auto p-2 ${view === "grid" ? "max-h-[62%]" : "max-h-[38%]"}`}>
       <div className="flex items-center gap-1">
       <h3 className="min-w-0 flex-1">
         <button
@@ -106,42 +138,68 @@ export default function GoogleTasksSection({ today, onError }: Props) {
               e.preventDefault();
               void add();
             }}
+            className="flex flex-col gap-1"
           >
-            <input
-              value={draft}
-              ref={field}
-              onChange={(e) => setDraft(e.target.value)}
-              readOnly={busy}
-              aria-busy={busy}
-              maxLength={1024}
-              placeholder={t("gtasks.add")}
-              aria-label={t("gtasks.add")}
-              className="canto-field w-full rounded-lg border border-edge bg-panel px-2.5 py-1.5 text-xs text-fg outline-none placeholder:text-faint focus:border-accent"
-            />
+            <div className="flex items-center gap-1">
+              <input
+                value={draft}
+                ref={field}
+                onChange={(e) => setDraft(e.target.value)}
+                readOnly={busy}
+                aria-busy={busy}
+                maxLength={1024}
+                placeholder={t("gtasks.add")}
+                aria-label={t("gtasks.add")}
+                className="canto-field w-full rounded-lg border border-edge bg-panel px-2.5 py-1.5 text-xs text-fg outline-none placeholder:text-faint focus:border-accent"
+              />
+              <button
+                type="button"
+                aria-pressed={withNotes}
+                onClick={() => setWithNotes(!withNotes)}
+                className={`canto-hit shrink-0 rounded-md px-1.5 text-[11px] ${withNotes ? "bg-accent/15 text-accent" : "text-faint hover:text-fg"}`}
+              >
+                {t("gtasks.notesToggle")}
+              </button>
+            </div>
+            {withNotes && (
+              <textarea
+                value={draftNotes}
+                onChange={(e) => setDraftNotes(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) {
+                    e.preventDefault();
+                    void add();
+                  }
+                }}
+                readOnly={busy}
+                maxLength={8192}
+                rows={3}
+                placeholder={t("gtasks.notes")}
+                aria-label={t("gtasks.notes")}
+                className="canto-field w-full resize-y rounded-lg border border-edge bg-panel px-2.5 py-1.5 text-xs text-fg outline-none placeholder:text-faint focus:border-accent"
+              />
+            )}
           </form>
           {tasks.length === 0 && <p className="px-1 py-1 text-[11px] text-faint">{t("gtasks.empty")}</p>}
-          <ul ref={list} className={view === "grid" ? "grid grid-cols-2 gap-1.5" : undefined}>
-            {tasks.map((task) => (
-              <li key={task.id} data-gtask={task.id} className={`flex min-w-0 gap-2 rounded-md px-1 py-1 text-xs hover:bg-hover ${view === "grid" ? "flex-wrap items-start border border-edge bg-ink/60 p-2" : "items-center"}`}>
-                <button
-                  type="button"
-                  data-gtask-done={task.id}
-                  onClick={() => void complete(task)}
-                  aria-label={t("gtasks.complete", { title: task.title })}
-                  className="canto-hit group grid shrink-0 place-items-center"
-                >
-                  <span aria-hidden="true" className="size-3.5 rounded-[4px] border-[1.5px] border-faint group-hover:border-accent" />
-                </button>
-                <span className={`min-w-0 flex-1 text-fg ${view === "grid" ? "line-clamp-3 basis-[calc(100%-2.25rem)] break-words" : "truncate"}`}>{task.title}</span>
-                {task.due && (
-                  <span
-                    className={`rounded-md px-1.5 text-[10px] ${view === "grid" ? "ml-[22px]" : ""} ${isLate(task.due, today) ? "bg-danger/15 text-danger" : "bg-edge/60 text-muted"}`}
-                  >
-                    {dueDay(task.due)}
-                  </span>
-                )}
-              </li>
-            ))}
+          <ul
+            ref={list}
+            className={view === "grid" ? "grid grid-cols-[repeat(auto-fill,minmax(11rem,1fr))] gap-1.5" : undefined}
+          >
+            {tasks.map((task) =>
+              view === "grid" ? (
+                <GoogleTaskCard key={task.id} task={task} today={today} onComplete={(x) => void complete(x)} {...edit(task)} />
+              ) : (
+                <GoogleTaskRow
+                  key={task.id}
+                  task={task}
+                  today={today}
+                  onComplete={(x) => void complete(x)}
+                  expanded={expanded.has(task.id)}
+                  onToggle={() => toggle(task.id)}
+                  {...edit(task)}
+                />
+              ),
+            )}
           </ul>
         </>
       )}

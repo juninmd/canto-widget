@@ -37,12 +37,17 @@ pub async fn gtasks_list(app: AppHandle) -> Result<Vec<GTask>> {
 }
 
 #[tauri::command]
-pub async fn gtasks_add(app: AppHandle, title: String) -> Result<GTask> {
+pub async fn gtasks_add(app: AppHandle, title: String, notes: Option<String>) -> Result<GTask> {
     run(move || {
         gtasks::clean_title(&title)?;
-        gtasks::add(&token(&app)?, &title)
+        gtasks::add(&token(&app)?, &title, notes.as_deref().unwrap_or(""))
     })
     .await
+}
+
+#[tauri::command]
+pub async fn gtasks_update(app: AppHandle, id: String, title: String, notes: String) -> Result<GTask> {
+    run(move || gtasks::update(&token(&app)?, &id, &title, &notes)).await
 }
 
 #[tauri::command]
