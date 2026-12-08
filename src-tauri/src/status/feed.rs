@@ -82,7 +82,7 @@ fn parse_all(bytes: &[u8]) -> Result<Vec<StatusItem>, String> {
         .map(|e| StatusItem {
             title: e.title.map(|t| t.content).unwrap_or_default(),
             link: e.links.first().map(|l| l.href.clone()).unwrap_or_else(|| channel_link.clone()),
-            published_at: e.published.or(e.updated).map(|d| d.timestamp_millis()).unwrap_or(0),
+            published_at: e.published.or(e.updated).map(|d| d.timestamp().as_millisecond()).unwrap_or(0),
         })
         .collect();
     items.sort_by_key(|i| std::cmp::Reverse(i.published_at));

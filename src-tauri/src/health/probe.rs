@@ -128,6 +128,8 @@ impl ServerCertVerifier for AnyCert {
 }
 
 fn leaf_expiry(host: &str, addr: &SocketAddr) -> Result<i64, String> {
+    // Same deliberate ring choice as net.rs; this probe only reads the cert expiry, so no post-quantum need.
+    #[allow(deprecated)]
     let provider = Arc::new(ring::default_provider());
     let config = ClientConfig::builder_with_provider(provider.clone())
         .with_safe_default_protocol_versions()
