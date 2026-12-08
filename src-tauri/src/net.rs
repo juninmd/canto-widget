@@ -5,6 +5,8 @@ use reqwest::blocking::Client;
 
 /// Idempotent: the first call installs ring for the process, later ones (or the updater's own) are no-ops.
 pub fn client_builder() -> reqwest::blocking::ClientBuilder {
+    // ring is deliberate (no aws-lc build); rustls 0.23.48 deprecates it only for lacking post-quantum suites.
+    #[allow(deprecated)]
     let _ = rustls::crypto::ring::default_provider().install_default();
     reqwest::blocking::Client::builder()
 }
