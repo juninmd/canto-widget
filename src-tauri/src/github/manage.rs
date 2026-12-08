@@ -7,7 +7,7 @@ use serde_json::{json, Value};
 use crate::error::{AppError, Result};
 use crate::forge::pr_meta::{
     clean_color, emoji_name, emoji_of, encode_segment, valid_label, valid_method, valid_target, PrAction, PrLabel,
-    PrMeta, PrReaction, MAX_DESCRIPTION, MAX_LABELS,
+    PrMeta, PrQueue, PrReaction, MAX_DESCRIPTION, MAX_LABELS,
 };
 use crate::github::detail::{check_target, clip};
 use crate::github::{client, network, response, API};
@@ -87,7 +87,7 @@ fn labels_of(raw: Vec<RawLabel>) -> Vec<PrLabel> {
     raw.into_iter().take(MAX_LABELS).map(|l| PrLabel { color: clean_color(&l.color), name: l.name }).collect()
 }
 
-fn convert(p: Pull, rules: RepoRules, reactions: Vec<RawReaction>) -> PrMeta {
+fn convert(p: Pull, rules: RepoRules, reactions: Vec<RawReaction>, queue: (bool, Option<PrQueue>)) -> PrMeta {
     let methods = [
         ("merge", rules.allow_merge_commit),
         ("squash", rules.allow_squash_merge),
@@ -114,6 +114,8 @@ fn convert(p: Pull, rules: RepoRules, reactions: Vec<RawReaction>) -> PrMeta {
         assignees: p.assignees.into_iter().map(|u| u.login).collect(),
         milestone: p.milestone.map(|m| m.title).unwrap_or_default(),
         merge_methods: methods.iter().filter(|m| m.1).map(|m| m.0.to_string()).collect(),
+        queue: queue.1,
+        queueable: queue.0,
         reactions: reactions
             .into_iter()
             .filter_map(|r| {
@@ -131,7 +133,34 @@ pub fn fetch_meta(token: &str, repo: &str, number: u64) -> Result<PrMeta> {
     let rules: RepoRules = response(get(format!("{API}/repos/{repo}"))?)?;
     let reactions: Vec<RawReaction> =
         response(get(format!("{API}/repos/{repo}/issues/{number}/reactions?per_page=100"))?)?;
-    Ok(convert(pull, rules, reactions))
+    let queue = queue_info(&http, token, repo, number);
+    Ok(convert(pull, rules, reactions, queue))
+}
+
+/// Whether the base branch merges through a queue, and the PR's place in it. Best effort: a GraphQL refusal (a token
+/// without access, a GitHub Enterprise without queues) just means no queue.
+fn queue_info(http: &reqwest::blocking::Client, token: &str, repo: &str, number: u64) -> (bool, Option<PrQueue>) {
+    let Some((owner, name)) = repo.split_once('/') else { return (false, None) };
+    let query = "query($o: String!, $n: String!, $num: Int!) { repository(owner: $o, name: $n) { pullRequest(number: $num) { mergeQueue { id } mergeQueueEntry { position state } } } }";
+    let sent = http
+        .post(format!("{API}/graphql"))
+        .bearer_auth(token)
+        .json(&json!({ "query": query, "variables": { "o": owner, "n": name, "num": number } }))
+        .send();
+    let Ok(res) = sent else { return (false, None) };
+    let Ok(answer) = response::<Value>(res) else { return (false, None) };
+    parse_queue(&answer)
+}
+
+pub fn parse_queue(answer: &Value) -> (bool, Option<PrQueue>) {
+    let pull = &answer["data"]["repository"]["pullRequest"];
+    let queueable = pull["mergeQueue"].is_object();
+    let entry = &pull["mergeQueueEntry"];
+    let queue = entry.is_object().then(|| PrQueue {
+        position: entry["position"].as_u64().unwrap_or(0) as u32,
+        state: entry["state"].as_str().unwrap_or("queued").to_lowercase(),
+    });
+    (queueable || queue.is_some(), queue)
 }
 
 /// Every label the repository has, for the picker.
@@ -162,6 +191,10 @@ pub enum Step {
     Draft {
         on: bool,
     },
+    /// Joining or leaving the merge queue needs the PR's GraphQL id, read when the step runs.
+    Queue {
+        on: bool,
+    },
 }
 
 fn reactions_path(repo: &str, number: u64, target: &str, id: u64) -> String {
@@ -183,6 +216,8 @@ pub fn plan(repo: &str, number: u64, action: &PrAction) -> Result<Step> {
         PrAction::Close => rest(Verb::Patch, pull, Some(json!({ "state": "closed" }))),
         PrAction::Reopen => rest(Verb::Patch, pull, Some(json!({ "state": "open" }))),
         PrAction::Draft { on } => Ok(Step::Draft { on: *on }),
+        PrAction::Enqueue => Ok(Step::Queue { on: true }),
+        PrAction::Dequeue => Ok(Step::Queue { on: false }),
         PrAction::LabelAdd { name } => rest(
             Verb::Post,
             format!("repos/{repo}/issues/{number}/labels"),
@@ -263,9 +298,35 @@ fn draft(token: &str, repo: &str, number: u64, on: bool) -> Result<()> {
     }
 }
 
+fn graphql(token: &str, query: &str, id: &str, refused: &str) -> Result<()> {
+    let res = client()?
+        .post(format!("{API}/graphql"))
+        .bearer_auth(token)
+        .json(&json!({ "query": query, "variables": { "id": id } }))
+        .send()
+        .map_err(network)?;
+    let answer: Value = response(res)?;
+    match answer.get("errors").and_then(Value::as_array).and_then(|e| e.first()) {
+        Some(e) => Err(AppError::Github(e.get("message").and_then(Value::as_str).unwrap_or(refused).to_string())),
+        None => Ok(()),
+    }
+}
+
+fn queue(token: &str, repo: &str, number: u64, on: bool) -> Result<()> {
+    let res = client()?.get(format!("{API}/repos/{repo}/pulls/{number}")).bearer_auth(token).send().map_err(network)?;
+    let pull: Pull = response(res)?;
+    let query = if on {
+        "mutation($id: ID!) { enqueuePullRequest(input: { pullRequestId: $id }) { mergeQueueEntry { id } } }"
+    } else {
+        "mutation($id: ID!) { dequeuePullRequest(input: { id: $id }) { mergeQueueEntry { id } } }"
+    };
+    graphql(token, query, &pull.node_id, "o GitHub recusou a fila de merge")
+}
+
 pub fn run_step(token: &str, repo: &str, number: u64, step: &Step) -> Result<()> {
     match step {
         Step::Draft { on } => draft(token, repo, number, *on),
+        Step::Queue { on } => queue(token, repo, number, *on),
         Step::Rest { verb, path, json } => {
             let mut req = request(*verb, format!("{API}/{path}"))?.bearer_auth(token);
             if let Some(body) = json {

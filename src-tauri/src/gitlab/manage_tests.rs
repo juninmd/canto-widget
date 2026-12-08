@@ -83,3 +83,21 @@ fn a_refused_write_names_the_scope() {
     assert!(refused(403).unwrap().to_string().contains("api"));
     assert!(refused(405).unwrap().to_string().contains("mesclar"));
 }
+
+#[test]
+fn leaving_the_queue_cancels_merge_when_the_pipeline_succeeds() {
+    let (put, del, path, _) = call(plan("g/p", 3, &act(r#"{"kind":"dequeue"}"#)));
+    assert!(!put && !del);
+    assert_eq!(path, "projects/g%2Fp/merge_requests/3/cancel_merge_when_pipeline_succeeds");
+    assert!(plan("g/p", 3, &act(r#"{"kind":"enqueue"}"#)).is_err());
+}
+
+#[test]
+fn an_mr_set_to_merge_when_the_pipeline_succeeds_shows_as_queued() {
+    let mr: Mr = serde_json::from_str(r#"{"title":"t","state":"opened","merge_when_pipeline_succeeds":true}"#).unwrap();
+    let meta = convert("https://gitlab.com", mr, vec![]);
+    assert_eq!(meta.queue, Some(PrQueue { position: 0, state: "waiting".into() }));
+    assert!(!meta.queueable);
+    let idle: Mr = serde_json::from_str(r#"{"title":"t","state":"opened"}"#).unwrap();
+    assert_eq!(convert("https://gitlab.com", idle, vec![]).queue, None);
+}

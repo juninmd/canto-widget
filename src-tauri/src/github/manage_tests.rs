@@ -85,7 +85,7 @@ fn the_meta_reads_state_conflict_methods_and_drops_unknown_reactions() {
         { "id": 2, "content": "weird", "user": { "login": "ana" } }
     ]))
     .unwrap();
-    let m = convert(pull, rules, reactions);
+    let m = convert(pull, rules, reactions, (false, None));
     assert_eq!((m.state.as_str(), m.conflict, m.author.as_str()), ("merged", true, "ana"));
     assert_eq!(m.merge_methods, ["merge", "squash"]);
     assert_eq!(
@@ -102,4 +102,24 @@ fn a_refused_write_explains_itself() {
     assert!(refused(405).unwrap().to_string().contains("mesclar"));
     assert!(refused(403).unwrap().to_string().contains("escrita"));
     assert!(refused(500).is_none());
+}
+
+#[test]
+fn joining_and_leaving_the_queue_are_graphql_steps_resolved_later() {
+    assert_eq!(plan("a/b", 7, &act(r#"{"kind":"enqueue"}"#)).unwrap(), Step::Queue { on: true });
+    assert_eq!(plan("a/b", 7, &act(r#"{"kind":"dequeue"}"#)).unwrap(), Step::Queue { on: false });
+    assert!(plan("../x", 7, &act(r#"{"kind":"enqueue"}"#)).is_err());
+}
+
+#[test]
+fn the_queue_answer_gives_the_place_and_whether_the_branch_has_a_queue() {
+    let queued = json!({ "data": { "repository": { "pullRequest": { "mergeQueue": { "id": "q" }, "mergeQueueEntry": { "position": 2, "state": "AWAITING_CHECKS" } } } } });
+    let (on, entry) = parse_queue(&queued);
+    assert!(on);
+    assert_eq!(entry, Some(PrQueue { position: 2, state: "awaiting_checks".into() }));
+    let idle = json!({ "data": { "repository": { "pullRequest": { "mergeQueue": { "id": "q" }, "mergeQueueEntry": null } } } });
+    assert_eq!(parse_queue(&idle), (true, None));
+    let none = json!({ "data": { "repository": { "pullRequest": { "mergeQueue": null, "mergeQueueEntry": null } } } });
+    assert_eq!(parse_queue(&none), (false, None));
+    assert_eq!(parse_queue(&json!({ "errors": [{ "message": "no" }] })), (false, None));
 }

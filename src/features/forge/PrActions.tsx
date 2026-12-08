@@ -51,10 +51,25 @@ export default function PrActions({ back, meta, checks, onDone }: { back: PrBack
               </button>
             ) : (
               <>
+                {meta.queue ? (
+                  <>
+                    <span className="text-[11px] font-semibold text-accent-text">{meta.queue.position > 0 ? t("forge.pr.queuePos", { n: meta.queue.position }) : t("forge.pr.queueWaiting")}</span>
+                    <button type="button" disabled={busy} onClick={() => void run({ kind: "dequeue" }, "forge.pr.did.dequeued")} className={BTN}>
+                      {t("forge.pr.queueLeave")}
+                    </button>
+                  </>
+                ) : meta.queueable ? (
+                  <ConfirmButton ask={t("forge.pr.queueAsk", { kind })} yes={t("forge.pr.queueYes")} disabled={busy || blocked !== ""} ariaLabel={blocked || t("forge.pr.queueJoin")} onConfirm={() => void run({ kind: "enqueue" }, "forge.pr.did.queued")} className={`${BTN} border-accent bg-accent font-semibold text-on-accent hover:bg-accent hover:text-on-accent`}>
+                    {t("forge.pr.queueJoin")}
+                  </ConfirmButton>
+                ) : (
+                  <>
                 <ConfirmButton ask={t("forge.pr.mergeAsk", { kind, method: t(`forge.pr.method.${chosen}` as MessageKey) })} yes={t("forge.pr.mergeYes")} disabled={busy || blocked !== ""} ariaLabel={blocked || t("forge.pr.merge")} onConfirm={() => void run({ kind: "merge", method: chosen, auto: back.autoMerge && auto && checks === "running" }, "forge.pr.did.merge")} className={`${BTN} border-accent bg-accent font-semibold text-on-accent hover:bg-accent hover:text-on-accent`}>
                   {t("forge.pr.merge")}
                 </ConfirmButton>
-                {methods.length > 1 && (
+                  </>
+                )}
+                {methods.length > 1 && !meta.queue && !meta.queueable && (
                   <select value={chosen} aria-label={t("forge.pr.methodLabel")} onChange={(e) => setMethod(e.target.value as PrMergeMethod)} className="canto-field min-h-[28px] px-1.5 text-xs">
                     {methods.map((m) => (
                       <option key={m} value={m}>

@@ -66,11 +66,15 @@ export type PrReaction = { id: number; emoji: string; user: string };
 export type PrMeta = {
   title: string; state: "open" | "closed" | "merged"; draft: boolean; conflict: boolean; author: string; author_avatar: string; created_at: string; body: string;
   labels: PrLabel[]; assignees: string[]; milestone: string; merge_methods: string[]; reactions: PrReaction[];
+  /** Place in the merge queue (`position` 0 when the forge does not say); `queueable` when merging goes through a queue. */
+  queue?: { position: number; state: string } | null; queueable?: boolean;
 };
 export type PrMergeMethod = "merge" | "squash" | "rebase";
 /** What a user can do to a PR/MR; `target` is `pr`, `comment` (a general one) or `review` (an inline one). */
 export type PrAction =
   | { kind: "merge"; method: PrMergeMethod; auto?: boolean }
+  | { kind: "enqueue" }
+  | { kind: "dequeue" }
   | { kind: "close" }
   | { kind: "reopen" }
   | { kind: "draft"; on: boolean }

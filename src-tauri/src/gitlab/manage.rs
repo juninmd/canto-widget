@@ -7,7 +7,7 @@ use crate::blocking::run;
 use crate::error::{AppError, Result};
 use crate::forge::pr_meta::{
     clean_color, drafted, emoji_name, emoji_of, valid_label, valid_method, valid_target, PrAction, PrLabel, PrMeta,
-    PrReaction, MAX_DESCRIPTION, MAX_LABELS,
+    PrQueue, PrReaction, MAX_DESCRIPTION, MAX_LABELS,
 };
 use crate::github::detail::clip;
 use crate::gitlab::cmd::account;
@@ -56,6 +56,8 @@ struct Mr {
     assignees: Vec<User>,
     #[serde(default)]
     milestone: Option<Milestone>,
+    #[serde(default)]
+    merge_when_pipeline_succeeds: bool,
 }
 
 #[derive(Deserialize)]
@@ -99,6 +101,8 @@ fn convert(base: &str, m: Mr, awards: Vec<Award>) -> PrMeta {
         milestone: m.milestone.map(|x| x.title).unwrap_or_default(),
         // `rebase` is a separate endpoint (and a project setting) on GitLab, so only these two are offered.
         merge_methods: vec!["merge".into(), "squash".into()],
+        queue: m.merge_when_pipeline_succeeds.then(|| PrQueue { position: 0, state: "waiting".into() }),
+        queueable: false,
         reactions: awards
             .into_iter()
             .filter_map(|a| {
@@ -139,6 +143,8 @@ pub fn plan(project: &str, iid: u64, action: &PrAction) -> Result<Step> {
             }
             call(true, false, format!("{mr}/merge"), json!({ "squash": squash, "merge_when_pipeline_succeeds": auto }))
         }
+        PrAction::Enqueue => Err(AppError::Format("no GitLab, use mesclar quando o pipeline passar".into())),
+        PrAction::Dequeue => call(false, false, format!("{mr}/cancel_merge_when_pipeline_succeeds"), json!({})),
         PrAction::Close => call(true, false, mr, json!({ "state_event": "close" })),
         PrAction::Reopen => call(true, false, mr, json!({ "state_event": "reopen" })),
         PrAction::Draft { on } => Ok(Step::Draft { on: *on }),
