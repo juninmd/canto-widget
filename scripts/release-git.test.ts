@@ -97,5 +97,6 @@ test("a release that folded nothing keeps the notes of its own commit", () => {
 test("a commit whose gating CI went red on main is folded, a red optional check is not", () => {
   expect(ciFailed([{ name: "frontend", conclusion: "failure" }])).toBe(true);
   expect(ciFailed([{ name: "frontend", conclusion: "success" }, { name: "scan / scan", conclusion: "failure" }])).toBe(false);
+  expect(ciFailed([{ name: "frontend", conclusion: "cancelled" }])).toBe(true);
   expect(ciFailed([{ name: "e2e", conclusion: null }])).toBe(false);
 });
