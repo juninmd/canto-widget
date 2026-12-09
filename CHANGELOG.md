@@ -28,6 +28,7 @@ versões em [SemVer](https://semver.org/lang/pt-BR/).
 
 ### Desempenho
 
+- **CSS 62% menor**: cada janela carregava as ~360 kB de estilo de todo o design system; agora só entram os componentes que o Canto usa (510 → 193 kB, 82 → 34 kB com gzip). Um teste avisa se um componente novo for importado sem o seu CSS.
 - **Menos trabalho em segundo plano e menos memória**: o resumo de Atividade fica ~13× mais rápido com muitos apps (6,3 → 0,5 ms em 4 000 trechos), miniaturas/ícones de Leituras e curvas do Mercado têm teto e saem da memória ao bloquear, a faixa lateral deixa de reler a configuração a cada 2 s, a lista de tarefas não redesenha todo minuto com o timer ligado, e a cópia diária do cofre espera 1 min depois de abrir.
 - **Editor de notas carrega 40 kB a menos**: o editor usava uma segunda cópia do `marked` (17.x); agora compartilha a 18.x do app (chunk do editor 498 → 458 kB, 157 → 145 kB gzip).
 - **Abas abrem mais rápido**: os pedaços de cada aba passam a ser baixados em segundo plano quando a janela fica ociosa, e uma aba já carregada abre direto, sem esperar o ~300 ms que o React segura atrás do esqueleto (medido com 80 ms de latência por arquivo: primeira abertura de 730 ms para 440 ms e 0 pedidos de arquivo em vez de 2–6).
