@@ -26,11 +26,12 @@ export default function FoldBlock({ tab, id, title, summary, className, children
       onToggle={toggle}
       className={className}
       headingClassName="mb-1"
-      buttonClassName="rounded px-0.5 text-[10.5px] font-semibold uppercase tracking-wide text-faint hover:text-fg"
+      buttonClassName="rounded px-0.5 text-[10.5px] font-bold uppercase tracking-[0.12em] text-muted hover:text-fg"
       title={
         <>
-          <span className="shrink-0 whitespace-nowrap">{title}</span>
+          <span className="canto-fold-title flex shrink-0 items-center gap-1.5 whitespace-nowrap">{title}</span>
           {!open && summary ? <span className="min-w-0 truncate text-[11px] font-normal normal-case tracking-normal text-muted">{summary}</span> : null}
+          <span aria-hidden="true" className="h-px min-w-4 flex-1 bg-edge" />
         </>
       }
     >

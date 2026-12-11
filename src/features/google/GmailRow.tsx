@@ -42,7 +42,7 @@ export default function GmailRow({ mail, index, now, selected, busy, leaving, on
       aria-busy={busy || undefined}
       className={`group wx-rise relative grid ${exit ? `${exit} pointer-events-none` : ""} grid-cols-[2.25rem_1fr] gap-x-3 px-3 py-2.5 transition-colors hover:bg-hover ${
         selected ? "bg-accent/10" : ""
-      } ${mail.unread ? "before:absolute before:inset-y-2 before:left-0 before:w-[3px] before:rounded-r-full before:bg-accent before:shadow-[0_0_8px_var(--color-accent)]" : ""}`}
+      } ${mail.unread ? "before:absolute before:inset-y-0 before:left-0 before:w-[2px] before:bg-accent" : ""}`}
       style={{ "--i": Math.min(index + 1, 12) } as CSSProperties}
     >
       <button
@@ -52,7 +52,7 @@ export default function GmailRow({ mail, index, now, selected, busy, leaving, on
         aria-keyshortcuts="J K X S U E # O"
         data-gmail-focus
         onClick={onSelect}
-        className={`canto-hit row-span-3 grid size-9 place-items-center self-start rounded-full text-[11px] font-bold text-fg shadow-[0_0_0_2px_var(--color-panel),0_0_0_3px_var(--color-edge)] transition-transform ${selected ? "bg-accent text-ink" : avatarTone(mail.from)}`}
+        className={`canto-hit row-span-3 grid size-9 place-items-center self-start rounded-full text-[11px] font-bold text-fg transition-transform ${selected ? "bg-accent text-ink" : avatarTone(mail.from)}`}
       >
         {selected ? <span key="on" className="canto-pop">✓</span> : initials(mail.from)}
       </button>
@@ -79,7 +79,7 @@ export default function GmailRow({ mail, index, now, selected, busy, leaving, on
       <span
         role="group"
         aria-label={label}
-        className={`flex items-center gap-0.5 rounded-lg border border-edge bg-panel p-0.5 shadow-raised transition-opacity duration-150 [@media(hover:hover)]:absolute [@media(hover:hover)]:right-2 [@media(hover:hover)]:top-1.5 [@media(hover:hover)]:bg-panel/95 [@media(hover:hover)]:backdrop-blur [@media(hover:none)]:col-start-2 [@media(hover:none)]:mt-1.5 [@media(hover:none)]:w-fit ${
+        className={`flex items-center gap-0.5 rounded-md border border-edge bg-panel p-0.5 transition-opacity duration-150 [@media(hover:hover)]:absolute [@media(hover:hover)]:right-2 [@media(hover:hover)]:top-1.5 [@media(hover:none)]:col-start-2 [@media(hover:none)]:mt-1.5 [@media(hover:none)]:w-fit ${
           selected ? "" : "[@media(hover:hover)]:opacity-0 group-focus-within:opacity-100 group-hover:opacity-100"
         }`}
       >

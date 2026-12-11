@@ -116,10 +116,10 @@ export default function ContactsTab({ onNotice }: Props) {
   return (
     <div className="flex h-full flex-col gap-2 overflow-y-auto pr-0.5">
       {error && <ErrorBanner message={error} busy={loading} onRetry={() => void load()} />}
-      <section className="wx-glass wx-rise flex items-center justify-between gap-2 bg-gradient-to-br from-accent/15 via-accent/5 to-transparent p-3">
-        <div>
-          <p key={view.total} data-contacts-total className="canto-roll text-3xl font-semibold tabular-nums tracking-tight text-fg">{view.total}</p>
-          <span className="text-[11px] text-muted">{t("contacts.total")}</span>
+      <section className="wx-rise flex items-end justify-between gap-2 px-0.5 pb-1 pt-0.5">
+        <div className="flex items-baseline gap-1.5">
+          <p key={view.total} data-contacts-total className="canto-roll text-[34px] font-semibold leading-none tracking-tighter tabular-nums text-fg">{view.total}</p>
+          <span className="text-xs text-muted">{t("contacts.total")}</span>
         </div>
         <span className="flex items-center gap-1">
           <button type="button" onClick={() => openLink(NEW)} className={`${MINI} bg-accent text-ink hover:opacity-90`}>

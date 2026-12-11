@@ -26,14 +26,14 @@ export default function SteamConnect({ onConnected }: { onConnected: (status: St
   }
 
   const step = (n: number) => (
-    <span aria-hidden="true" className="grid size-5 shrink-0 place-items-center rounded-full bg-accent/15 text-[10px] font-bold text-accent-text ring-1 ring-accent/40">
+    <span aria-hidden="true" className="grid size-5 shrink-0 place-items-center rounded-full border border-accent/60 text-[10px] font-bold tabular-nums text-accent-text">
       {n}
     </span>
   );
   return (
     <form onSubmit={save} className="wx-rise flex flex-col gap-3 overflow-hidden rounded-2xl border border-edge bg-panel text-xs text-muted">
-      <header className="relative flex items-center gap-3 bg-gradient-to-br from-[#1b2838] via-[#2a475e]/70 to-transparent px-4 py-4">
-        <span aria-hidden="true" className="grid size-11 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-[#66c0f4] to-[#1b2838] text-xl shadow-[0_8px_20px_-8px_#66c0f4]">
+      <header className="relative flex items-center gap-3 border-b border-edge bg-[#1b2838]/60 px-4 py-4">
+        <span aria-hidden="true" className="grid size-11 shrink-0 place-items-center rounded-xl border border-[#66c0f4]/40 bg-[#1b2838] text-xl">
           🎮
         </span>
         <span className="flex min-w-0 flex-col gap-0.5">
@@ -85,7 +85,7 @@ export default function SteamConnect({ onConnected }: { onConnected: (status: St
         <button
           type="submit"
           disabled={busy || !id.trim()}
-          className="canto-hit min-h-9 rounded-xl bg-accent px-3 text-[13px] font-semibold text-on-accent transition-opacity disabled:opacity-40"
+          className="canto-hit min-h-9 rounded-lg bg-accent px-3 text-[13px] font-semibold text-on-accent transition-opacity disabled:opacity-40"
         >
           {busy ? t("steam.connect.working") : t("steam.connect.submit")}
         </button>

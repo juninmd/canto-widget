@@ -244,7 +244,7 @@ export default function TasksTab({ today, version, agenda = [], onError }: Props
         }}
       />
 
-      <ul ref={listRef} className={`min-h-[6.5rem] flex-1 space-y-1.5 overflow-y-auto pr-1 ${reorder.dragging ? "cursor-grabbing select-none" : ""}`}>
+      <ul ref={listRef} className={`min-h-[6.5rem] flex-1 overflow-y-auto pr-1 ${reorder.dragging ? "cursor-grabbing select-none" : ""}`}>
         {openRows.length > 0 && (
           <li aria-hidden="true" className="px-1 pb-0.5 pt-1.5 text-[11px] uppercase tracking-wider text-faint">
             {t("tasks.group.open", { n: openRows.length })}

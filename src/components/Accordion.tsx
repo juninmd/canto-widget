@@ -39,7 +39,7 @@ export default function Accordion({ id, open, onToggle, title, level = 2, label,
           className={`canto-hit flex w-full items-center gap-2 text-left ${buttonClassName}`}
         >
           {title}
-          <span aria-hidden="true" className={`ml-auto text-muted transition-transform ${open ? "rotate-90" : ""}`}>
+          <span aria-hidden="true" className={`ml-auto shrink-0 text-muted transition-transform ${open ? "rotate-90" : ""}`}>
             <ChevronIcon dir="right" />
           </span>
         </button>
