@@ -7,7 +7,8 @@ import { t } from "../../i18n";
 import { bytes } from "../system/system";
 import ConfirmButton from "../../components/ConfirmButton";
 import ErrorBanner from "../../components/ErrorBanner";
-import { CrossIcon, MoreIcon, PlusIcon } from "../../components/Icons";
+import EmptyState from "../../components/EmptyState";
+import { CrossIcon, MoreIcon, PlusIcon, PulseIcon } from "../../components/Icons";
 import type { PortEntry } from "./devTypes";
 import { Chip, CopyLine, IconButton, Panel, Row, SearchField, Sub } from "./DevBits";
 import { filterPorts, freedWatches, groupByProject, portCommands, portQuery, projectOf, siblings, sortPorts, type PortSort, type PortWatch, type Proto } from "./ports";
@@ -235,7 +236,7 @@ export default function DevPorts() {
       )}
       <ul className="flex flex-col">
         {list === null ? null : shown.length === 0 ? (
-          <li className="px-2 py-8 text-center text-[12px] text-faint">{t("dev.ports.empty")}</li>
+          <EmptyState icon={<PulseIcon />} title={t("dev.ports.empty")} />
         ) : group ? (
           groupByProject(shown).map(([name, items]) => (
             <li key={name} className="contents">

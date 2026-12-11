@@ -156,7 +156,6 @@
   "forge.cacheTitle": "لیست ها به مدت 5 دقیقه در حافظه پنهان ذخیره می شوند تا محدودیت نرخ API ذخیره شود",
   "forge.updatedAgo": "به روز شد {ago}",
   "forge.sub.label": "account view",
-  "forge.sub.lists": "{pr} and issues",
   "forge.sub.mentions": "mentions",
   "forge.mentions.loading": "looking for mentions",
   "forge.mentions.empty": "nobody mentioned you in an open thread",

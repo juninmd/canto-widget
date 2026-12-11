@@ -65,6 +65,6 @@ test("the mentions subtab shows who mentioned me, a preview of the text and the 
   expect(sent.find((c) => c.cmd === "open_link")?.args).toEqual({ url: mentions[0].url });
   expect(sent.find((c) => c.cmd === "mention_read")?.args).toEqual({ ids: [mentions[0].id], read: true });
 
-  await page.getByRole("tab", { name: "PRs e issues" }).click();
-  await expect(page.getByRole("tab", { name: "PRs e issues" })).toHaveAttribute("aria-selected", "true");
+  await page.getByRole("tab", { name: "PRs", exact: true }).click();
+  await expect(page.getByRole("tab", { name: "PRs", exact: true })).toHaveAttribute("aria-selected", "true");
 });

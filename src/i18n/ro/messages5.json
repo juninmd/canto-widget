@@ -156,7 +156,6 @@
   "forge.cacheTitle": "listele sunt stocate în cache timp de 5 minute pentru a salva limita de rată API",
   "forge.updatedAgo": "actualizat {ago}",
   "forge.sub.label": "account view",
-  "forge.sub.lists": "{pr} and issues",
   "forge.sub.mentions": "mentions",
   "forge.mentions.loading": "looking for mentions",
   "forge.mentions.empty": "nobody mentioned you in an open thread",

@@ -135,6 +135,19 @@ export default function ActivityTab({ today, onError }: { today: string; onError
         period={period}
         onPeriod={setPeriod}
         dayLabel={dayLabel(sel)}
+        days={[...week].reverse().map((d, k) => {
+          const i = week.length - 1 - k;
+          const date = new Date(d.day);
+          return {
+            weekday: date.toLocaleDateString(LOCALE, { weekday: "short" }).replace(/\.$/, ""),
+            num: date.toLocaleDateString(LOCALE, { day: "2-digit" }),
+            secs: d.apps.reduce((s, a) => s + a.secs, 0),
+            label: dayLabel(i),
+            today: i === 0,
+            selected: i === sel,
+            onPick: () => setSel(i),
+          };
+        })}
         canPrev={sel < week.length - 1}
         canNext={sel > 0}
         onPrev={() => setSel(sel + 1)}

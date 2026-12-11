@@ -2,10 +2,10 @@ import { expect, test } from "@playwright/test";
 import { calls, goTab, mockTauri } from "./mock";
 
 export const ALL_TABS = [
-  "tasks", "notes", "clipboard", "agenda", "github", "gitlab", "steam", "status", "models", "agents",
+  "tasks", "notes", "clipboard", "agenda", "github", "gitlab", "steam", "status", "models",
   "weather", "market", "reads", "activity",
 ];
-const HIDDEN = ["gitlab", "status", "activity", "steam", "agents", "market", "reads"];
+const HIDDEN = ["gitlab", "status", "activity", "steam", "market", "reads"];
 
 /** Fictitious city and reading: a real forecast would read as a fact. */
 export const WEATHER_FIXED = {

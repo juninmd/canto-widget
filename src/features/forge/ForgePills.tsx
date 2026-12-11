@@ -4,18 +4,20 @@ import { t, type MessageKey } from "../../i18n";
 
 export type PillTone = "ok" | "bad" | "warn" | "info" | "neutral";
 
+// Flat: a dot in the tone and the word, no filled capsule.
 const TONE: Record<PillTone, string> = {
-  ok: "bg-ok/15 text-ok",
-  bad: "bg-danger/15 text-danger",
-  warn: "bg-warn/15 text-warn",
-  info: "bg-cat-meet/15 text-cat-meet",
-  neutral: "bg-edge text-muted",
+  ok: "text-ok before:bg-ok",
+  bad: "text-danger before:bg-danger",
+  warn: "text-warn before:bg-warn",
+  info: "text-cat-meet before:bg-cat-meet",
+  neutral: "text-muted before:bg-faint",
 };
+const DOT = "before:size-1.5 before:shrink-0 before:rounded-full before:content-['']";
 
-/** A small rounded label: the word carries the meaning, the tone only reinforces it. */
+/** A small label: the word carries the meaning, the tone's dot only reinforces it. */
 export function Pill({ tone, title, children }: { tone: PillTone; title?: string; children: ReactNode }) {
   return (
-    <span title={title} className={`shrink-0 whitespace-nowrap rounded-full px-1.5 text-[10.5px] font-medium leading-[18px] ${TONE[tone]}`}>
+    <span title={title} className={`inline-flex shrink-0 items-center gap-1 whitespace-nowrap text-[10.5px] font-medium leading-[18px] ${DOT} ${TONE[tone]}`}>
       {children}
     </span>
   );
@@ -40,7 +42,7 @@ export function CiPill({ status }: { status: ChecksStatus }) {
       role="img"
       aria-label={text}
       title={text}
-      className={`inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full px-1.5 text-[10.5px] font-medium leading-[18px] ${TONE[tone]}`}
+      className={`inline-flex shrink-0 items-center gap-1 whitespace-nowrap text-[10.5px] font-medium leading-[18px] ${TONE[tone]}`}
     >
       {status === "running" && <i aria-hidden="true" data-ci-spin className="canto-ci-spin size-2 rounded-full border-[1.5px] border-current border-t-transparent" />}
       {settled && <i key={status} aria-hidden="true" data-ci-settled={status} className={`size-1.5 rounded-full bg-current ${status === "success" ? "canto-ci-pass" : "canto-ci-fail"}`} />}
@@ -56,8 +58,8 @@ export function LabelChip({ name }: { name: string }) {
   const h = hueOf(name);
   return (
     <span
-      className="max-w-full truncate rounded-md px-1.5 text-[10px] font-medium leading-4"
-      style={{ backgroundColor: `hsl(${h} 70% 55% / .16)`, color: `color-mix(in srgb, hsl(${h} 70% 55%) 65%, var(--color-fg))` }}
+      className="max-w-full truncate rounded-sm border px-1 text-[10px] font-medium leading-4"
+      style={{ borderColor: `hsl(${h} 70% 55% / .45)`, color: `color-mix(in srgb, hsl(${h} 70% 55%) 65%, var(--color-fg))` }}
     >
       {name}
     </span>

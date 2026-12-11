@@ -2,10 +2,10 @@ import { expect, test } from "@playwright/test";
 import { calls, goTab, mockTauri } from "./mock";
 
 const ALL_TABS = [
-  "tasks", "notes", "clipboard", "agenda", "github", "gitlab", "steam", "status", "models", "agents",
+  "tasks", "notes", "clipboard", "agenda", "github", "gitlab", "steam", "status", "models",
   "weather", "map", "market", "system", "dev", "reads", "activity", "gmail", "gdrive", "contacts",
 ];
-const HIDDEN = ["gitlab", "status", "activity", "steam", "agents", "weather", "market", "reads", "gmail", "gdrive", "contacts"];
+const HIDDEN = ["gitlab", "status", "activity", "steam", "weather", "market", "reads", "gmail", "gdrive", "contacts"];
 const ORIGIN = { name: "Rua das Acácias, 120", detail: "Aurora", lat: -23.5, lon: -46.6 };
 const TRIP = { id: "t1", name: "Trabalho", icon: "work", to: { name: "Av. Central, 900", detail: "", lat: -23.49, lon: -46.59 } };
 

@@ -134,3 +134,17 @@ fn live_leaderboard() {
     assert!(models.len() >= 30, "only {} scored models", models.len());
     assert!(page.index.is_some(), "no Intelligence Index version on the page");
 }
+
+#[test]
+fn variants_take_their_release_date_from_the_family_list_and_read_the_new_speed_key() {
+    let body = page(
+        r#"{"releases":[{"slug":"aurora-4","name":"Aurora 4","releaseDate":"2026-11-09"}],"models":[
+        {"id":"u1","name":"Aurora 4 (High)","suffix":"High","release":{"slug":"aurora-4","name":"Aurora 4"},
+         "intelligenceIndex":60,"outputSpeed":84.5},
+        {"id":"u2","name":"Solo","release":{"slug":"solo","name":"Solo"},"intelligenceIndex":40}]}"#,
+    );
+    let models = parse_page(&body).unwrap();
+    assert_eq!(models[0].details.released.as_deref(), Some("2026-11-09"));
+    assert_eq!((models[0].speed, models[0].details.effort.as_deref()), (Some(84.5), Some("High")));
+    assert_eq!(models[1].details.released, None, "a family the list doesn't name stays undated");
+}

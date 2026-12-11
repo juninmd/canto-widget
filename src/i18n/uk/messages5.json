@@ -156,7 +156,6 @@
   "forge.cacheTitle": "списки кешуються протягом 5 хвилин, щоб зберегти обмеження швидкості API",
   "forge.updatedAgo": "оновлено {ago}",
   "forge.sub.label": "account view",
-  "forge.sub.lists": "{pr} and issues",
   "forge.sub.mentions": "mentions",
   "forge.mentions.loading": "looking for mentions",
   "forge.mentions.empty": "nobody mentioned you in an open thread",

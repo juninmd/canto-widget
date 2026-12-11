@@ -33,10 +33,11 @@ export default function ModelDetails({ row, rows, picked, onPick }: { row: Model
         <Fact label={t("models.sheet.weights")} value={weights} />
         <Fact label={t("models.sheet.input")} value={usd(row.input_price)} unit={t("models.perM")} />
         <Fact label={t("models.sheet.output")} value={usd(row.output_price)} unit={t("models.perM")} />
+        <Fact label={t("models.sheet.cache")} value={usd(row.cache_price)} unit={t("models.perM")} />
         <Fact label={t("models.sheet.blended")} value={usd(row.price)} unit={t("models.perM")} />
         <Fact label={t("models.sheet.speed")} value={row.speed === null ? "—" : formatSpeed(row.speed)} unit="tok/s" />
         <Fact label={t("models.sheet.ttft")} value={row.ttft === null ? "—" : t("models.seconds", { n: formatSeconds(row.ttft) })} />
-        <Fact label={t("models.sheet.reasoning")} value={yesNo(row.reasoning)} />
+        <Fact label={t("models.sheet.reasoning")} value={row.effort ?? yesNo(row.reasoning)} />
       </dl>
       <div className="flex flex-col gap-1.5">
         {indexes.map((i) => (
@@ -71,7 +72,7 @@ export default function ModelDetails({ row, rows, picked, onPick }: { row: Model
         </button>
         <button
           type="button"
-          onClick={() => void api.openLink(modelUrl(row.id)).catch(() => {})}
+          onClick={() => void api.openLink(modelUrl(row)).catch(() => {})}
           title={t("models.openTitle", { name: row.name })}
           className="canto-hit min-h-7 flex-1 rounded-lg border border-edge text-muted hover:bg-hover hover:text-fg"
         >

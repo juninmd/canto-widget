@@ -51,21 +51,22 @@ test("GitHub: summary tiles filter the board, the sort sits in a menu, and row a
   await goTab(page, "GitHub");
 
   const strip = page.getByRole("group", { name: "resumo" });
-  await expect(page.getByRole("region")).toHaveCount(5);
+  // PRs and issues sit in sub-tabs of their own: the PRs tab holds the four PR sections, issues wait in theirs.
+  await expect(page.getByRole("region")).toHaveCount(4);
   await strip.getByRole("button", { name: /CI falhou/ }).click();
   await expect(strip.getByRole("button", { name: /CI falhou/ })).toHaveAttribute("aria-pressed", "true");
   await expect(page.getByRole("region")).toHaveCount(1);
   await expect(page.getByRole("region").getByText("Extrair o cliente de status")).toBeVisible();
   await expect(page.getByText("Guia de contribuição")).toHaveCount(0);
   await strip.getByRole("button", { name: /CI falhou/ }).click();
-  await expect(page.getByRole("region")).toHaveCount(5);
+  await expect(page.getByRole("region")).toHaveCount(4);
 
   await strip.getByRole("button", { name: /de terceiros/ }).click();
   await expect(page.getByRole("region")).toHaveCount(1);
   await expect(page.getByRole("region", { name: "PRs de terceiros" })).toContainText("Adiciona agent-qa às ferramentas");
   await expect(page.getByText("@pranshu")).toBeVisible();
   await strip.getByRole("button", { name: /de terceiros/ }).click();
-  await expect(page.getByRole("region")).toHaveCount(5);
+  await expect(page.getByRole("region")).toHaveCount(4);
 
   await page.getByRole("button", { name: "ordenar por: atualização" }).click();
   await expect(page.getByRole("menuitemradio", { name: "atualização" })).toBeFocused();

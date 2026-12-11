@@ -6,7 +6,7 @@ import { t } from "../i18n";
 import TabMore, { TabBadge } from "./TabMore";
 
 export type Tab =
-  | "tasks" | "notes" | "clipboard" | "agenda" | "github" | "gitlab" | "steam" | "status" | "models" | "agents"
+  | "tasks" | "notes" | "clipboard" | "agenda" | "github" | "gitlab" | "steam" | "status" | "models"
   | "weather" | "map" | "market" | "system" | "dev" | "reads" | "activity" | "gmail" | "gdrive" | "contacts" | "settings";
 
 /** Grouped as the vertical bar shows them; Alt+1 to Alt+4 stay on the four oldest tabs. */
@@ -21,7 +21,6 @@ export const TABS: { id: Tab; label: string }[] = [
   { id: "github", label: "GitHub" },
   { id: "gitlab", label: "GitLab" },
   { id: "status", label: t("tabs.status") },
-  { id: "agents", label: t("agents.tab") },
   { id: "models", label: t("tabs.models") },
   { id: "activity", label: t("tabs.activity") },
   { id: "weather", label: t("weather.tab") },

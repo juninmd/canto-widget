@@ -57,19 +57,38 @@ export const HEALTH: HealthView[] = [
 
 // [id, name, creator, score, input $, output $, tok/s, badge, context, released, open weights, reasoning, coding, math, ttft]
 const MODEL_ROWS = [
-  ["aurora", "Aurora 4", "Lumen Labs", 73.2, 2, 8, 142, "new", 1_000_000, "2026-09-30", false, true, 68.4, 91.2, 1.9],
-  ["nimbus", "Nimbus Ultra", "Stratos", 71.8, 3.75, 13.75, 88, "up", 2_000_000, "2026-08-12", false, true, 64.1, 93.5, 6.1],
+  ["aurora-high", "Aurora 4 (High)", "Lumen Labs", 73.2, 2, 8, 142, "new", 1_000_000, "2026-09-30", false, true, 68.4, 91.2, 1.9],
+  ["nimbus-high", "Nimbus Ultra (High)", "Stratos", 71.8, 3.75, 13.75, 88, "up", 2_000_000, "2026-08-12", false, true, 64.1, 93.5, 6.1],
   ["orca", "Orca Think", "Pelagic AI", 70.4, 0.6, 2.6, 205, null, 262_144, "2026-07-22", true, true, 61.7, 88.0, 0.9],
+  ["aurora-low", "Aurora 4 (Low)", "Lumen Labs", 69.6, 2, 8, 158, null, 1_000_000, "2026-09-30", false, true, 63.0, 84.5, 1.2],
   ["kestrel", "Kestrel Pro", "Altitude", 68.9, 1.5, 6.5, 121, null, 400_000, "2026-05-18", false, true, 59.2, 86.3, 2.4],
+  ["nimbus-low", "Nimbus Ultra (Low)", "Stratos", 67.1, 3.75, 13.75, 96, null, 2_000_000, "2026-08-12", false, true, 58.8, 85.0, 3.2],
   ["tide", "Tide 3 Large", "Maré Labs", 66.3, 0.35, 1.43, 176, null, 131_072, "2026-04-09", true, false, 55.0, 71.8, 0.6],
   ["ember", "Ember Reason", "Forja AI", 64.0, 2.4, 12, 64, "up", 200_000, "2026-03-02", false, true, 52.6, 84.1, 3.8],
   ["quill", "Quill Flash", "Papiro", 60.7, 0.1, 0.42, 312, null, 1_000_000, "2026-01-27", false, false, 44.9, 62.5, 0.4],
   ["basalt", "Basalt 2", "Rochedo", 58.1, null, null, 97, null, 128_000, "2025-11-04", true, false, 41.3, null, null],
 ] as const;
 
+/** Invented creators get a drawn monogram, the way the app embeds a creator's logo as a `data:` URL. */
+const mark = (letter: string, color: string) =>
+  `data:image/svg+xml;base64,${btoa(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><rect width="24" height="24" rx="5" fill="${color}"/><text x="12" y="17" font-family="Arial" font-size="14" font-weight="700" fill="#fff" text-anchor="middle">${letter}</text></svg>`)}`;
+const CREATOR_COLORS: Record<string, string> = {
+  "Lumen Labs": "#d97706", Stratos: "#2563eb", "Pelagic AI": "#0891b2", Altitude: "#7c3aed",
+  "Maré Labs": "#059669", "Forja AI": "#dc2626", Papiro: "#a16207", Rochedo: "#475569",
+};
+const logoPath = (creator: string) => `/img/logos/${creator.toLowerCase().replace(/[^a-z]+/g, "-")}.svg`;
+const family = (id: string, name: string) => {
+  const effort = /\(([^)]+)\)$/.exec(name)?.[1] ?? null;
+  return { family_id: id.replace(/-(high|low)$/, ""), family: name.replace(/ \([^)]+\)$/, ""), effort };
+};
+
 export const MODELS = {
   alerts: true,
+  logos: Object.fromEntries(Object.entries(CREATOR_COLORS).map(([creator, color]) => [logoPath(creator), mark(creator[0], color)])),
   models: MODEL_ROWS.map(([id, name, creator, score, input, output, speed, badge, context, released, open, reasoning, coding, math, ttft], i) => ({
+    ...family(id, name),
+    logo: logoPath(creator),
+    cache_price: input === null ? null : input / 10,
     id,
     name,
     creator,
@@ -154,47 +173,6 @@ const steamGame = (
   saved_cents,
   art: steamArtUrl(appid),
 });
-
-const agent = (
-  id: string,
-  name: string,
-  installTool: string,
-  installCommand: string,
-  installed: boolean,
-  release: { tag: string; published_at: string; notes: string } | null,
-) => ({
-  id,
-  name,
-  repo: `acme/${id}`,
-  site: `https://github.com/acme/${id}`,
-  install_tool: installTool,
-  install_command: installCommand,
-  installed,
-  path: installed ? `D:\\tools\\npm\\${id}.cmd` : null,
-  release: release && { ...release, name: release.tag, url: `https://github.com/acme/${id}/releases/tag/${release.tag}` },
-  error: null,
-});
-
-const agentRelease = (tag: string, days: number, notes: string) => ({
-  tag,
-  published_at: new Date(NOW.getTime() - days * 86_400_000).toISOString(),
-  notes,
-});
-
-/** Real CLI names with invented versions and notes: the real tags change every week and would drift. */
-export const AGENTS = {
-  harness_list: [
-    agent("claude", "Claude Code", "npm", "npm install -g @anthropic-ai/claude-code", true,
-      agentRelease("v2.4.0", 2, "## O que mudou\n\n- corrige o modo plano em terminais estreitos\n- novo comando /agents\n")),
-    agent("codex", "Codex CLI", "npm", "npm install -g @openai/codex", false, null),
-    agent("gemini", "Gemini CLI", "npm", "npm install -g @google/gemini-cli", true,
-      agentRelease("v0.9.1", 9, "## O que mudou\n\n- sessões retomáveis por projeto\n")),
-    agent("opencode", "OpenCode", "npm", "npm install -g opencode-ai", false, null),
-    agent("copilot", "GitHub Copilot CLI", "npm", "npm install -g @github/copilot", true,
-      agentRelease("v1.2.7", 16, "## O que mudou\n\n- pedidos em lote no mesmo repositório\n")),
-    agent("aider", "Aider", "pipx", "pipx install aider-chat", false, null),
-  ],
-};
 
 /** Invented city and forecast: a real one would read as a fact. */
 const SKY = ["cloudy", "cloudy", "clear", "clear", "cloudy", "clear", "clear", "cloudy"] as const;

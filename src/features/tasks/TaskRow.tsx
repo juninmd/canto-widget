@@ -102,7 +102,7 @@ export default function TaskRow({
             onMove(arrow);
           }
         }}
-        className={`group relative flex items-start gap-3 rounded-xl ${compact ? "py-1" : "py-2"} pl-7 pr-2.5 hover:bg-hover focus-within:bg-hover ${isNew ? ENTER_CLASS : ""} ${
+        className={`group relative flex items-start gap-3 rounded-none border-b border-edge/60 ${compact ? "py-1" : "py-2.5"} pl-7 pr-2.5 hover:bg-hover focus-within:bg-hover ${isNew ? ENTER_CLASS : ""} ${
           isLeaving ? EXIT_CLASS : ""
         } ${dragging ? "opacity-50" : ""} ${dropTarget ? "ring-1 ring-accent" : ""}`}
       >

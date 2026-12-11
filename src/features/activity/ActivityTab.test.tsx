@@ -153,6 +153,16 @@ test("the previous day is one tap away, and an empty day says so", async () => {
   expect(screen.getByText("Ainda sem registros")).toBeTruthy();
 });
 
+test("the day strip shows the week with today picked, and a tap on another column opens that day", async () => {
+  await turnOn();
+  const today = screen.getByRole("button", { name: /^Hoje, / });
+  expect(today.getAttribute("aria-pressed")).toBe("true");
+  await click(screen.getByRole("button", { name: /^Ontem, / }));
+  expect(screen.getByRole("button", { name: /^Ontem, / }).getAttribute("aria-pressed")).toBe("true");
+  expect(screen.getByRole("button", { name: /^Hoje, / }).getAttribute("aria-pressed")).toBe("false");
+  expect(screen.getByText("Ainda sem registros")).toBeTruthy();
+});
+
 test("the goal compares code time with the chosen goal, and the choice is remembered", async () => {
   await turnOn();
   expect(screen.getByText("de 4h")).toBeTruthy();

@@ -12,7 +12,7 @@ import ErrorBanner from "../../components/ErrorBanner";
 import { IssueIcon, PullIcon } from "../../components/Icons";
 import Skeleton from "../../components/Skeleton";
 
-const CHIP = "canto-hit min-h-[24px] rounded-full border px-2 text-[11px] transition-colors";
+const CHIP = "canto-hit min-h-[24px] rounded-sm border px-2 text-[11px] transition-colors";
 const LINK = "canto-hit min-h-[24px] rounded-md px-1.5 text-[11px] text-muted hover:bg-hover hover:text-fg active:bg-active";
 
 /** Who mentioned the user, in which thread and what they wrote; a click opens the thread in the browser. */
@@ -76,15 +76,15 @@ export default function MentionsList({ forge, mentions }: { forge: Forge; mentio
         </p>
       )}
       {error && <ErrorBanner message={error} onRetry={() => void load(true)} busy={loading} />}
-      <div className="flex-1 space-y-1.5 overflow-y-auto pr-1">
+      <div className="flex-1 overflow-y-auto pr-1">
         {!rows && loading && <Skeleton label={t("forge.mentions.loading")} rows={4} />}
         {rows && shown.length === 0 && (
-          <p className="rounded-xl border border-dashed border-edge px-3 py-3 text-center text-[11px] text-faint">
+          <p className="border-y border-dashed border-edge px-3 py-3 text-center text-[11px] text-faint">
             {rows.length > 0 ? t("forge.mentions.emptyFiltered") : t(gitlab ? "forge.mentions.emptyGitlab" : "forge.mentions.empty")}
           </p>
         )}
         {shown.length > 0 && (
-          <ul className="space-y-1.5" aria-label={t("forge.sub.mentions")}>
+          <ul className="border-t border-edge/60" aria-label={t("forge.sub.mentions")}>
             {shown.map((r) => (
               <Row key={r.id} row={r} mentions={mentions} concluded={showConcluded} onConclude={() => setConcluded(conclude(concluded, r))} onReopen={() => setConcluded(reopen(concluded, r.id))} />
             ))}
@@ -116,7 +116,7 @@ function Row({ row, mentions, concluded, onConclude, onReopen }: { row: MentionR
   }
 
   return (
-    <li className={`rounded-xl border bg-ink/60 transition-colors hover:border-line hover:bg-ink ${row.unread ? "border-accent-text/50" : "border-edge"} ${tone}`}>
+    <li className={`relative border-b border-edge/60 transition-colors hover:bg-hover ${row.unread ? "before:absolute before:inset-y-0 before:left-0 before:w-0.5 before:bg-accent" : ""} ${tone}`}>
       <button
         type="button"
         onClick={openThread}
@@ -137,8 +137,8 @@ function Row({ row, mentions, concluded, onConclude, onReopen }: { row: MentionR
               <span className="block text-[11px] text-faint">{t("forge.mentions.noPreview")}</span>
             )}
           </span>
-          {row.done && <span className="shrink-0 self-start rounded-full bg-edge px-1.5 text-[10px] text-muted">{t("forge.mentions.doneTag")}</span>}
-          {row.muted && <span className="shrink-0 self-start rounded-full bg-edge px-1.5 text-[10px] text-muted">{t("forge.mentions.mutedTag")}</span>}
+          {row.done && <span className="shrink-0 self-start rounded-sm border border-edge px-1 text-[10px] text-muted">{t("forge.mentions.doneTag")}</span>}
+          {row.muted && <span className="shrink-0 self-start rounded-sm border border-edge px-1 text-[10px] text-muted">{t("forge.mentions.mutedTag")}</span>}
           <span className="shrink-0 self-start text-[11px] text-faint">{row.at && timeAgo(row.at)}</span>
           <span aria-hidden="true" title={t("forge.openExternal")} className="shrink-0 self-start text-[11px] text-faint">
             ↗
@@ -157,7 +157,7 @@ function Row({ row, mentions, concluded, onConclude, onReopen }: { row: MentionR
           <span className="ml-auto shrink-0 truncate text-faint">{row.reference}</span>
         </span>
       </button>
-      <div className="flex flex-wrap items-center gap-x-1 border-t border-edge/60 px-1.5 py-0.5">
+      <div className="flex flex-wrap items-center gap-x-1 px-1.5 pb-1">
         {!row.sender && (
           <span onKeyDown={(e) => e.key === "Escape" && setWhy(false)}>
             <button type="button" aria-expanded={why} aria-describedby={why ? `why-${row.id}` : undefined} aria-label={t("forge.mentions.whyLabel")} onClick={() => setWhy(!why)} className={`${LINK} text-accent-text`}>

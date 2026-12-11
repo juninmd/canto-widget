@@ -39,6 +39,12 @@ versões em [SemVer](https://semver.org/lang/pt-BR/).
 
 - **Componentes do Sonido**: spinner, skeleton, contador animado, botão de confirmação em dois passos, estado vazio e as sub-abas passam a vir do design system @juninmd/sonido, no lugar das cópias locais. A skin escolhida também define o data-theme do Sonido (padrão, Hueco Mundo, Drácula, Glass, Aurora e claro), então as duas camadas andam juntas. Comparações lado a lado em docs/sonido-migration/.
 - **Sub-abas e confirmação com o desenho original**: o controle segmentado volta a ter contador laranja de novidade, modo denso e modo só-ícone, e o botão de confirmação volta a ser um chip compacto com a pergunta em uma linha e as duas ações de texto. As duas variações agora vivem no Sonido (`SubTabs` e `ConfirmButton appearance="inline"`), então o app não precisa mais de CSS de ponte.
+- **PRs/MRs e issues separados no GitHub e GitLab**: a primeira sub-aba passa a se chamar "PRs" ("MRs" no GitLab) e só lista pull/merge requests; as issues ganham a sub-aba "Issues" própria. Os números do resumo levam à sub-aba certa.
+- **Seletor de dias na Atividade**: no modo Dia, uma faixa com os 7 dias da semana (dia da semana, número e uma barra com o tempo de uso) substitui as setas sozinhas; as setas seguem nas pontas.
+
+### Removido
+
+- **Aba Agentes**: a lista de CLIs de agentes saiu do app. O servidor MCP continua oferecendo `list_agents`.
 
 ### Corrigido
 

@@ -14,7 +14,7 @@ vão para uma barra embaixo e o que só existe num computador sai de cena.
 ## O que é igual
 
 Tarefas (com lembrete, recorrência, subtarefas, foco), Notas, Clipboard, Agenda, GitHub, GitLab, Status API,
-Modelos de IA, Agentes, Clima, Mercado, Steam, Leituras, Gmail, Drive, Contatos e Ajustes; a senha mestra, o
+Modelos de IA, Clima, Mercado, Steam, Leituras, Gmail, Drive, Contatos e Ajustes; a senha mestra, o
 bloqueio automático, o modo privacidade, o backup `.canto` (e a mesma mesclagem entre aparelhos), os avisos como
 notificações do sistema e os 45 idiomas.
 

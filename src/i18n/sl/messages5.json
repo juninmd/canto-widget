@@ -156,7 +156,6 @@
   "forge.cacheTitle": "seznami so predpomnjeni za 5 minut, da se shrani omejitev hitrosti API",
   "forge.updatedAgo": "posodobljeno {ago}",
   "forge.sub.label": "account view",
-  "forge.sub.lists": "{pr} and issues",
   "forge.sub.mentions": "mentions",
   "forge.mentions.loading": "looking for mentions",
   "forge.mentions.empty": "nobody mentioned you in an open thread",

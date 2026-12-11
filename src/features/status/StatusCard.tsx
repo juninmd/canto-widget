@@ -8,9 +8,9 @@ import StatePill, { type StateTone } from "./StatePill";
 
 /** Color by state; the pill's word says the same for who can't tell colors apart. */
 const TONE: Record<Level, { tone: StateTone; pulse: boolean; text: string; card: string }> = {
-  down: { tone: "bad", pulse: true, text: "text-danger", card: "border-danger/60 bg-danger/10" },
-  degraded: { tone: "warn", pulse: true, text: "text-warn", card: "border-warn/60 bg-warn/10" },
-  recent: { tone: "warn", pulse: false, text: "text-warn", card: "border-warn/50 bg-warn/5" },
+  down: { tone: "bad", pulse: true, text: "text-danger", card: "border-edge border-l-2 border-l-danger bg-ink/40" },
+  degraded: { tone: "warn", pulse: true, text: "text-warn", card: "border-edge border-l-2 border-l-warn bg-ink/40" },
+  recent: { tone: "warn", pulse: false, text: "text-warn", card: "border-edge border-l-2 border-l-warn/60 bg-ink/40" },
   maintenance: { tone: "violet", pulse: false, text: "text-muted", card: "border-edge bg-ink/60" },
   ok: { tone: "ok", pulse: false, text: "text-ok", card: "border-edge bg-ink/60" },
   unknown: { tone: "neutral", pulse: false, text: "text-faint", card: "border-edge bg-ink/40" },

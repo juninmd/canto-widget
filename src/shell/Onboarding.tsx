@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import { Kbd } from "@juninmd/sonido";
 import { MOD_KEY, TOGGLE_LABEL } from "../lib/platform";
 import { t } from "../i18n";
 
@@ -46,9 +47,7 @@ export default function Onboarding({ onClose }: { onClose: () => void }) {
       <ul className="-mx-1 min-h-0 flex-1 divide-y divide-edge overflow-y-auto rounded-lg border border-edge bg-ink/40 px-1">
         {TIPS.map(([keys, text]) => (
           <li key={text} className="flex items-center gap-3 px-2.5 py-2">
-            <kbd className="shrink-0 rounded-md border border-b-2 border-line bg-ink px-1.5 py-0.5 font-sans text-[11px] leading-none text-fg">
-              {keys}
-            </kbd>
+            <Kbd className="shrink-0">{keys}</Kbd>
             <span className="text-xs text-muted">{text}</span>
           </li>
         ))}

@@ -156,7 +156,6 @@
   "forge.cacheTitle": "Listen werden 5 Minuten lang zwischengespeichert, um das Ratenlimit API zu speichern",
   "forge.updatedAgo": "aktualisiert {ago}",
   "forge.sub.label": "account view",
-  "forge.sub.lists": "{pr} and issues",
   "forge.sub.mentions": "mentions",
   "forge.mentions.loading": "looking for mentions",
   "forge.mentions.empty": "nobody mentioned you in an open thread",

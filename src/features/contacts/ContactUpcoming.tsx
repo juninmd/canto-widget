@@ -10,7 +10,6 @@ export default function ContactUpcoming({ people, photos, onShow }: Props) {
   if (people.length === 0) return null;
   return (
     <section aria-label={t("contacts.upcoming.title")} data-upcoming className="wx-glass wx-rise shrink-0 p-3">
-      <h3 className="pb-1.5 text-[10px] font-semibold uppercase tracking-widest text-muted">{t("contacts.upcoming.title")}</h3>
       <ul className="flex gap-2 overflow-x-auto pb-0.5">
         {people.map(({ contact, in: days }, i) => (
           <li key={contact.id} className="canto-stack shrink-0" style={{ "--i": i } as CSSProperties}>

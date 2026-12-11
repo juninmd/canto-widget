@@ -21,6 +21,8 @@ pub(crate) fn refresh_and_save(app: &AppHandle, mut cfg: ModelsConfig, force: bo
     let tried = cfg.tried_at;
     let out = state::refresh(&mut cfg, now_ms(), force, models::feed::fetch);
     if cfg.tried_at != tried {
+        // Same 3 h floor as the page: a logo that failed is retried with the next reading, not on every open.
+        models::logos::fill(&cfg.models, &mut cfg.logos, models::logos::download);
         app.state::<AppState>().save_models(&cfg)?;
     }
     if cfg.alerts {

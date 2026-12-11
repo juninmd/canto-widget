@@ -1,6 +1,5 @@
 import { app } from "./app";
 import { mcp } from "./mcp";
-import { agents } from "./agents";
 import { content } from "./content";
 import { focus } from "./focus";
 import { health } from "./health";
@@ -22,5 +21,5 @@ import { uiModelsActivity } from "./uiModelsActivity";
 import { uiFormats } from "./uiFormats";
 import { uiBrowse } from "./uiBrowse";
 
-export const es = { ...app, ...tasks, ...focus, ...content, ...integrations, ...models, ...health, ...steam, ...agents, ...protos, ...weather, ...system, ...map, ...dev, ...reads, ...uiModelsActivity, ...uiForgeStatus, ...uiClipAgenda, ...uiTasksNotes, ...google, ...uiFormats, ...uiBrowse, ...mcp };
+export const es = { ...app, ...tasks, ...focus, ...content, ...integrations, ...models, ...health, ...steam, ...protos, ...weather, ...system, ...map, ...dev, ...reads, ...uiModelsActivity, ...uiForgeStatus, ...uiClipAgenda, ...uiTasksNotes, ...google, ...uiFormats, ...uiBrowse, ...mcp };
 export const messages = es;

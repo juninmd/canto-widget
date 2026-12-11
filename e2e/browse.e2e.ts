@@ -2,18 +2,11 @@ import { expect, test } from "@playwright/test";
 import { goTab, mockTauri } from "./mock";
 
 const ALL_TABS = [
-  "tasks", "notes", "clipboard", "agenda", "github", "gitlab", "steam", "status", "models", "agents",
+  "tasks", "notes", "clipboard", "agenda", "github", "gitlab", "steam", "status", "models",
   "weather", "map", "market", "system", "dev", "reads", "activity", "gmail", "gdrive", "contacts",
 ];
 const day = new Date().toLocaleDateString("sv");
 const task = (id: string, title: string) => ({ id, title, done: false, day, created_at: 1, updated_at: 1 });
-
-const agent = (id: string, name: string, installed: boolean, tag: string | null) => ({
-  id, name, repo: `acme/${id}`, site: `https://github.com/acme/${id}`, install_tool: "npm", install_command: `npm install -g ${id}`, installed,
-  path: installed ? `/usr/local/bin/${id}` : null,
-  release: tag ? { tag, name: tag, published_at: "2026-10-16T20:53:06Z", url: `https://github.com/acme/${id}/releases/tag/${tag}`, notes: "" } : null,
-  error: null,
-});
 
 const file = (id: string, name: string, kind: string, starred = false) => ({ id, name, kind, link: `https://docs.example.test/${id}`, modified: new Date().toISOString(), starred, editor: "", folder: "", size: 0 });
 
@@ -28,23 +21,6 @@ test("Tarefas: a busca filtra o dia e mostra quantas sobram", async ({ page }) =
   await expect(page.getByText("1 de 3").first()).toBeVisible();
   await page.waitForTimeout(800);
   await page.screenshot({ path: "docs/prints/app/159-tarefas-busca.png" });
-});
-
-test("Agentes: busca, filtro e visão em tabela", async ({ page }) => {
-  await page.setViewportSize({ width: 420, height: 580 });
-  await mockTauri(page, {
-    hiddenTabs: [], knownTabs: ALL_TABS,
-    fixed: { harness_list: [agent("claude", "Claude Code", true, "v2.4.0"), agent("codex", "Codex CLI", false, "v0.9.1"), agent("gemini", "Gemini CLI", true, "v1.8.2")] },
-  });
-  await page.goto("/");
-  await goTab(page, "Agentes");
-  await page.getByRole("button", { name: "tabela" }).click();
-  const table = page.getByRole("table", { name: "Agentes" });
-  await expect(table.locator("tbody tr")).toHaveCount(3);
-  await page.getByRole("button", { name: /^instalados/ }).click();
-  await expect(table.locator("tbody tr")).toHaveCount(2);
-  await page.waitForTimeout(800);
-  await page.screenshot({ path: "docs/prints/app/160-agentes-tabela.png" });
 });
 
 test("Drive: grade de arquivos com a escolha lembrada", async ({ page }) => {

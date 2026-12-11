@@ -156,7 +156,6 @@
   "forge.cacheTitle": "lister cachelagres i 5 minutter for at gemme API hastighedsgrænsen",
   "forge.updatedAgo": "opdateret {ago}",
   "forge.sub.label": "account view",
-  "forge.sub.lists": "{pr} and issues",
   "forge.sub.mentions": "mentions",
   "forge.mentions.loading": "looking for mentions",
   "forge.mentions.empty": "nobody mentioned you in an open thread",

@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 import type { ModelRow } from "../../lib/api";
-import { availableFilters, barWidth, filterModels, formatContext, formatPrice, formatReleased, formatScore, formatSpeed, placeBy, sortModels } from "./models";
+import { availableFilters, barWidth, filterModels, formatContext, formatPrice, formatReleased, formatScore, formatSpeed, groupModels, modelUrl, placeBy, sortModels } from "./models";
 import { modelRow } from "./modelsTestRow";
 
 const row = (id: string, rank: number, price: number | null, speed: number | null): ModelRow =>
@@ -71,4 +71,23 @@ test("place counts only the models that have the index", () => {
   const list = [modelRow({ id: "a", coding: 40 }), modelRow({ id: "b", coding: null }), modelRow({ id: "c", coding: 60 })];
   expect(placeBy(list, "a", "coding")).toBe(2);
   expect(placeBy(list, "b", "coding")).toBe(null);
+});
+
+test("grouping keeps every reasoning level of a model together, led by its best-placed one, in list order", () => {
+  const list = [
+    modelRow({ id: "s-high", family_id: "sonnet", family: "Sonnet", effort: "High", rank: 1 }),
+    modelRow({ id: "solo", rank: 2 }),
+    modelRow({ id: "s-low", family_id: "sonnet", family: "Sonnet", effort: "Low", rank: 3 }),
+  ];
+  const groups = groupModels(list);
+  expect(groups.map((g) => [g.id, g.name, g.rows.map((r) => r.id)])).toEqual([
+    ["sonnet", "Sonnet", ["s-high", "s-low"]],
+    ["solo", "solo", ["solo"]],
+  ]);
+  expect(groupModels([])).toEqual([]);
+});
+
+test("the model page uses the family slug: variant ids are UUIDs the site doesn't route", () => {
+  expect(modelUrl(modelRow({ id: "0121-uuid", family_id: "claude-sonnet-5-5" }))).toBe("https://artificialanalysis.ai/models/claude-sonnet-5-5");
+  expect(modelUrl(modelRow({ id: "aurora 4" }))).toBe("https://artificialanalysis.ai/models/aurora%204");
 });

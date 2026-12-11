@@ -98,4 +98,9 @@ export const models = {
   "models.v.cheapest": "{name} é o mais barato: {times}× menos que {other}.",
   "models.v.fastest": "{name} é o mais rápido: {times}× a velocidade de {other}.",
   "models.v.unmeasured": "{names}: ainda sem preço nem velocidade medidos.",
+  "models.sheet.cache": "Cache",
+  "models.cache": "cache ${price}",
+  "models.groupLevels": "agrupar níveis",
+  "models.groupLevelsTitle": "um modelo por bloco, com todos os níveis de raciocínio",
+  "models.levels": "{n} níveis",
 } as const;

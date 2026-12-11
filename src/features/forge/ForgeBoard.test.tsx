@@ -83,13 +83,14 @@ test("the summary tiles are toggles that keep their numbers and narrow the board
   const strip = screen.getByRole("group", { name: "resumo" });
   const tiles = within(strip).getAllByRole("button");
   expect(tiles.map((b) => b.getAttribute("aria-pressed"))).toEqual(["false", "false", "false", "false", "false"]);
-  expect(regions()).toHaveLength(5);
+  // The PRs sub-tab opens first: the issues-only section waits in its own sub-tab.
+  expect(regions()).toHaveLength(4);
 
   await press(/de terceiros/);
   expect(regions()).toEqual(["PRs de terceiros"]);
   expect(strip.textContent).toContain("1de terceiros");
   await press(/de terceiros/);
-  expect(regions()).toHaveLength(5);
+  expect(regions()).toHaveLength(4);
 
   await press(/revisões/);
   expect(tile(/revisões/).getAttribute("aria-pressed")).toBe("true");
@@ -106,7 +107,8 @@ test("the summary tiles are toggles that keep their numbers and narrow the board
 
   await press(/minhas issues/);
   expect(tile(/minhas issues/).getAttribute("aria-pressed")).toBe("false");
-  expect(regions()).toHaveLength(5);
+  // The issues tile moved the board to the issues sub-tab: assigned and my issues.
+  expect(regions()).toEqual(["Atribuídos a mim", "Issues que eu abri"]);
 });
 
 test("pressing a tile filters in place, without asking GitHub again", async () => {
@@ -326,6 +328,9 @@ test("clicking a PR opens its view over the window; espiar does the same and ←
 test("an issue row still opens the browser; only PRs and MRs get the view", async () => {
   await mountGithub({ ...board, my_issues: { total: 1, items: [issue(9, "Issue do cofre")] } });
   await act(async () => {
+    fireEvent.click(screen.getByRole("tab", { name: "issues" }));
+  });
+  await act(async () => {
     fireEvent.click(screen.getByText("Issue do cofre"));
   });
   expect(calls.find((c) => c.cmd === "open_link")?.args).toEqual({ url: "https://github.com/acme/atlas/issues/9" });
@@ -366,7 +371,7 @@ test("a card's top band spells the state out and the radar counts what needs me"
   await mountGithub();
   const card = within(screen.getByRole("region", { name: "PRs que eu abri" })).getByText("Meu PR vermelho").closest("button") as HTMLElement;
   expect(within(card).getByRole("img", { name: "✗ CI falhou" })).toBeTruthy();
-  expect(screen.getByRole("img", { name: /\d+ de \d+ pedem você/ })).toBeTruthy();
+  expect(screen.getByRole("progressbar", { name: /\d+ de \d+ pedem você/ })).toBeTruthy();
 });
 
 test("the queue shows one PR at a time and J and K move through it", async () => {
@@ -397,13 +402,15 @@ test("the start-here card names my failing PR and opens its peek", async () => {
   expect(screen.getByRole("button", { name: /Comece por aqui/ }).getAttribute("aria-expanded")).toBe("true");
   const card = screen.getByText("seu PR não consegue avançar").parentElement as HTMLElement;
   expect(within(card).getByText("Meu PR vermelho")).toBeTruthy();
+  fireEvent.click(screen.getByRole("tab", { name: "issues" }));
+  expect(screen.queryByRole("button", { name: /Comece por aqui/ })).toBeNull();
 });
 
 test("a failing PR gets the red urgency stripe and its icon ring says why", async () => {
   await mountGithub();
   const row = within(screen.getByRole("region", { name: "PRs que eu abri" })).getByText("Meu PR vermelho").closest("li") as HTMLElement;
-  expect(row.querySelector("span.bg-danger\\/80")).toBeTruthy();
-  expect(within(row).getByRole("img", { name: "PR" }).className).toContain("bg-danger/15");
+  expect(row.querySelector("span.w-0\\.5.bg-danger")).toBeTruthy();
+  expect(within(row).getByRole("img", { name: "PR" }).className).toContain("text-danger");
 });
 
 test("the author's real picture replaces nothing but sits beside @login once Rust embeds it", async () => {

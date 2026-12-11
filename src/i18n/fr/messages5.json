@@ -156,7 +156,6 @@
   "forge.cacheTitle": "les listes sont mises en cache pendant 5 minutes pour enregistrer la limite de débit API",
   "forge.updatedAgo": "mis à jour {ago}",
   "forge.sub.label": "account view",
-  "forge.sub.lists": "{pr} and issues",
   "forge.sub.mentions": "mentions",
   "forge.mentions.loading": "looking for mentions",
   "forge.mentions.empty": "nobody mentioned you in an open thread",

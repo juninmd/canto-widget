@@ -178,22 +178,6 @@ update of your games ring an OS notification once each. The public lists only ne
 </td>
 </tr>
 <tr>
-<td><img src="docs/prints/app/90-agentes.png" alt="Agents tab: provider logos with an installed count and progress bar, then one card per CLI with the latest version, its age and a summary of what changed"><img src="docs/prints/app/91-agentes-claro.png" alt="Agents tab on the light skin with all six CLIs installed"></td>
-<td>
-
-### 🤖 The agent CLIs, installed or not
-
-The coding-agent harnesses in one list: **Claude Code**, **Codex CLI**, **Gemini CLI**, **OpenCode**,
-**GitHub Copilot CLI**, **Aider**, **Antigravity CLI**, **VS Code** and **Grok Build**, each with its **provider logo** and brand color. A header strip shows how many
-are installed as a row of logos and a progress bar. Each card says whether the CLI is installed **on this machine** (and where),
-shows the **latest GitHub release** with its date and a summary of what changed, and — when the CLI is missing —
-brings the **install command ready to copy**. Canto only copies: **nothing is installed or executed** by the
-widget. Public data, no account or key, with a 30-minute cache. The tab starts off by default, one checkbox away
-in Settings.
-
-</td>
-</tr>
-<tr>
 <td><img src="docs/prints/app/92-clima.png" alt="Weather tab: a rainy sky card with slanted drops and splashes at 20 °C, the next 2 hours as rain bars and tiles for feels like, humidity, wind with gusts and pressure"><img src="docs/prints/app/93-clima-previsao.png" alt="Weather tab scrolled: the hourly chart with the rainy hours shaded and each hour's rain chance, seven day cards with today picked, the sun's arc and the moon phase"><img src="docs/prints/app/97-clima-busca.png" alt="Picking a city: results listed while typing, each with its state and country, the first one highlighted"><img src="docs/prints/app/99-clima-cidades.png" alt="Picking a city before typing: popular cities as one-click chips"></td></td>
 <td>
 

@@ -100,4 +100,9 @@ export const models: Record<keyof typeof source, string> = {
   "models.v.cheapest": "{name} is the cheapest: {times}× less than {other}.",
   "models.v.fastest": "{name} is the fastest: {times}× the speed of {other}.",
   "models.v.unmeasured": "{names}: no price or speed measured yet.",
+  "models.sheet.cache": "Cache",
+  "models.cache": "cache ${price}",
+  "models.groupLevels": "group levels",
+  "models.groupLevelsTitle": "one block per model, with every reasoning level",
+  "models.levels": "{n} levels",
 };

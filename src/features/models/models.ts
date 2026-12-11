@@ -16,6 +16,11 @@ const NO_SHEET = {
   coding: null,
   math: null,
   inputs: [],
+  cache_price: null,
+  effort: null,
+  family_id: null,
+  family: null,
+  logo: null,
 } satisfies Partial<ModelRow>;
 
 /** Fills the sheet with "unknown" for rows that came without it (an older backend), so no field reads `undefined`. */
@@ -96,5 +101,19 @@ export function placeBy(rows: readonly ModelRow[], id: string, key: "score" | "c
   return i < 0 ? null : i + 1;
 }
 
-/** The model's page on the leaderboard's site; the id is that site's own slug. */
-export const modelUrl = (id: string) => `https://artificialanalysis.ai/models/${encodeURIComponent(id)}`;
+/** The model's page on the leaderboard's site: the family slug, since variant ids became UUIDs. */
+export const modelUrl = (row: Pick<ModelRow, "id" | "family_id">) => `https://artificialanalysis.ai/models/${encodeURIComponent(row.family_id ?? row.id)}`;
+
+export type ModelGroup = { id: string; name: string; rows: ModelRow[] };
+
+/** Every reasoning level of a model under one entry, in the order the list already has: the best-placed level leads. */
+export function groupModels(rows: readonly ModelRow[]): ModelGroup[] {
+  const groups = new Map<string, ModelGroup>();
+  for (const r of rows) {
+    const id = r.family_id ?? r.id;
+    const g = groups.get(id);
+    if (g) g.rows.push(r);
+    else groups.set(id, { id, name: r.family ?? r.name, rows: [r] });
+  }
+  return [...groups.values()];
+}
