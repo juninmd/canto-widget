@@ -14,7 +14,7 @@ import type { AttentionReason } from "./forgeAttention";
 
 const STALE_DAYS = 7;
 // The icon's ring says the PR's state at a glance; the pills below spell it out, so color is never the only signal.
-const RING = { bad: "bg-danger/15 text-danger", info: "bg-cat-meet/15 text-cat-meet", ok: "bg-ok/15 text-ok", none: "" };
+const RING = { bad: "text-danger", info: "text-cat-meet", ok: "text-ok", none: "" };
 const ACTION = "canto-hit rounded-md px-1.5 text-[11px] text-muted hover:bg-hover hover:text-fg active:bg-active";
 
 type Props = { item: ForgeItem; login: string; forge: Forge; waiting: boolean; ci?: ChecksStatus; conflict?: boolean; review?: ReviewInfo; news?: number; onOpen?: () => void; onPeek?: () => void; grid?: boolean; avatar?: string; onSnooze?: (kind: SnoozeKind) => void; pinned?: boolean; onPin?: () => void; /** Why the item is in "precisa de mim"; names the one cause that put it there. */ reason?: AttentionReason | null };
@@ -51,13 +51,13 @@ export default function ForgeRow({ item, login, forge, waiting, ci, conflict, re
   const band = !item.is_pr
     ? null
     : conflict
-      ? { label: `⚠ ${t("forge.item.conflict")}`, cls: "bg-danger/15 text-danger", title: t("forge.item.conflictTitle") }
+      ? { label: `⚠ ${t("forge.item.conflict")}`, cls: "text-danger", top: "border-t-danger", title: t("forge.item.conflictTitle") }
       : badge === "failure"
-        ? { label: t("forge.checks.failure"), cls: "bg-danger/15 text-danger", title: undefined }
+        ? { label: t("forge.checks.failure"), cls: "text-danger", top: "border-t-danger", title: undefined }
         : badge === "running"
-          ? { label: t("forge.checks.running"), cls: "bg-cat-meet/15 text-cat-meet", title: undefined }
+          ? { label: t("forge.checks.running"), cls: "text-cat-meet", top: "border-t-cat-meet", title: undefined }
           : badge === "success"
-            ? { label: t("forge.checks.success"), cls: "bg-ok/15 text-ok", title: undefined }
+            ? { label: t("forge.checks.success"), cls: "text-ok", top: "border-t-ok", title: undefined }
             : null;
 
   async function loadChecks() {
@@ -79,16 +79,18 @@ export default function ForgeRow({ item, login, forge, waiting, ci, conflict, re
           else void api.openLink(item.url);
         }}
         title={item.url}
-        className={`relative flex w-full overflow-hidden rounded-xl border bg-ink/60 p-2.5 text-left transition-colors hover:bg-ink ${grid ? "h-full flex-col gap-1.5" : "gap-2.5"} ${conflict ? "border-danger/60" : "border-edge hover:border-line"}`}
+        className={`relative flex w-full overflow-hidden text-left transition-colors hover:bg-hover ${
+          grid ? `h-full flex-col gap-1.5 rounded-sm border border-edge/70 p-2.5 ${band ? `border-t-2 ${band.top}` : ""}` : "gap-2.5 border-b border-edge/60 px-1.5 py-2.5"
+        } ${conflict ? "border-danger/60" : ""}`}
       >
         {grid && band && (
-          <span role="img" aria-label={band.label} className={`-mx-2.5 -mt-2.5 mb-0.5 flex items-center gap-1.5 px-2.5 py-1 text-[10.5px] font-semibold ${band.cls}`} title={band.title}>
+          <span role="img" aria-label={band.label} className={`flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.1em] ${band.cls}`} title={band.title}>
             {band.label}
           </span>
         )}
-        {urgent && <span aria-hidden="true" className="absolute inset-y-0 left-0 w-[3px] bg-danger/80" />}
+        {urgent && <span aria-hidden="true" className="absolute inset-y-0 left-0 w-0.5 bg-danger" />}
         <span
-          className={`${grid ? "" : "mt-0.5"} grid size-5 shrink-0 place-items-center rounded-full ${RING[ring]} ${ring === "none" ? (item.draft ? "text-faint" : "text-accent-text") : ""}`}
+          className={`${grid ? "" : "mt-0.5"} grid size-5 shrink-0 place-items-center ${RING[ring]} ${ring === "none" ? (item.draft ? "text-faint" : "text-accent-text") : ""}`}
           aria-label={kind}
           role="img"
         >
@@ -179,7 +181,7 @@ export default function ForgeRow({ item, login, forge, waiting, ci, conflict, re
         )}
       </button>
       {(onSnooze || canCheck || onPeek || canWatch || onPin) && (
-        <div className={`absolute top-1.5 flex items-center gap-0.5 rounded-lg border border-edge bg-panel p-0.5 opacity-0 shadow-raised transition-opacity group-focus-within:opacity-100 group-hover:opacity-100 motion-reduce:transition-none ${grid ? "inset-x-1.5 flex-wrap justify-end" : "right-7 whitespace-nowrap"}`}>
+        <div className={`absolute top-1.5 flex items-center gap-0.5 rounded-md border border-edge bg-panel p-0.5 opacity-0 transition-opacity group-focus-within:opacity-100 group-hover:opacity-100 motion-reduce:transition-none ${grid ? "inset-x-1.5 flex-wrap justify-end" : "right-7 whitespace-nowrap"}`}>
           {onPeek && (
             <button type="button" onClick={onPeek} aria-label={t("forge.peek.openOf", { title: item.title })} className={ACTION}>
               {t("forge.peek.open")}

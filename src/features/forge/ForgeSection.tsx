@@ -64,11 +64,12 @@ export default function ForgeSection({ title, section, forge, list, login, filte
       open={!closed.has(foldKey)}
       onToggle={() => setClosed(toggleClosed(closed, foldKey))}
       headingClassName="sticky top-0 z-10 -mx-0.5 mb-1.5 bg-panel"
-      buttonClassName="min-h-[28px] gap-1.5 rounded-md px-0.5 py-1 text-xs font-semibold text-fg hover:bg-hover"
+      buttonClassName="min-h-[28px] gap-1.5 rounded px-0.5 py-1 text-[10.5px] font-bold uppercase tracking-[0.12em] text-muted hover:text-fg"
       title={
         <>
-          {title}
-          <span className="rounded-full bg-edge px-1.5 text-[10px] font-medium tabular-nums text-muted">{list.total}</span>
+          <span className="canto-fold-title flex items-center gap-1.5">{title}</span>
+          <span className="text-[10px] font-medium normal-case tracking-normal tabular-nums text-faint">{list.total}</span>
+          <span aria-hidden="true" className="h-px min-w-4 flex-1 bg-edge" />
         </>
       }
     >
@@ -82,9 +83,9 @@ export default function ForgeSection({ title, section, forge, list, login, filte
         </button>
       )}
       {list.items.length === 0 || onlyDrafts ? (
-        <p className="rounded-xl border border-dashed border-edge px-3 py-3 text-center text-[11px] text-faint">{filtered || onlyDrafts ? t("forge.emptyFiltered") : t("forge.empty")}</p>
+        <p className="border-y border-dashed border-edge px-3 py-3 text-center text-[11px] text-faint">{filtered || onlyDrafts ? t("forge.emptyFiltered") : t("forge.empty")}</p>
       ) : (
-        <ul className={grid ? "grid grid-cols-2 gap-1.5 max-[420px]:grid-cols-1" : "space-y-1.5"}>
+        <ul className={grid ? "grid grid-cols-2 gap-1.5 max-[420px]:grid-cols-1" : ""}>
           {rows.map((it) => (
             <ForgeRow
               key={it.url}

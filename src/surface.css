@@ -107,3 +107,51 @@
     background: transparent;
   }
 }
+
+/*
+ * Varredura plana do app inteiro. Fora de @layer de proposito: vence os utilitarios do Tailwind (rounded-*, bg-*),
+ * entao cada tela segue a linguagem sem reescrever cada className.
+ */
+
+/* Filtros e etiquetas: de pastilha (rounded-full com borda) para etiqueta reta de canto curto. Botoes redondos de icone (size-*) ficam. */
+button[class~="rounded-full"][class~="border"]:not([class*="size-"]),
+[role="radio"][class~="rounded-full"][class~="border"]:not([class*="size-"]),
+span[class~="rounded-full"][class~="border"]:not([class*="size-"]),
+button[class~="rounded-full"][aria-pressed]:not([class*="size-"]) {
+  border-radius: 0.25rem;
+}
+
+/* Caixas: cantos curtos e sem brilho; a borda fina faz o trabalho da sombra. */
+[class~="rounded-2xl"][class~="border"],
+[class~="rounded-xl"][class~="border"] {
+  border-radius: 0.375rem;
+}
+.wx-glass {
+  border-radius: 0.375rem;
+  background: color-mix(in oklab, var(--color-ink) 45%, transparent);
+}
+
+/* Seletores segmentados (caixa com botoes dentro): viram abas de texto sublinhado sobre uma linha fina, como as sub-abas. */
+[class~="p-0.5"][class~="flex"]:is([class~="bg-ink/60"], [class~="bg-ink"], [class~="bg-edge/50"], [class~="bg-edge/60"]):has(> :is([aria-pressed], [aria-selected], [role="radio"])) {
+  gap: 0.625rem;
+  padding: 0;
+  border: 0;
+  border-bottom: 1px solid var(--color-edge);
+  border-radius: 0;
+  background: transparent;
+}
+[class~="p-0.5"][class~="flex"]:is([class~="bg-ink/60"], [class~="bg-ink"], [class~="bg-edge/50"], [class~="bg-edge/60"]):has(> :is([aria-pressed], [aria-selected], [role="radio"]))
+  > :is(button, [role="tab"], [role="radio"], a) {
+  margin-bottom: -1px;
+  padding-inline: 0.125rem;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+[class~="p-0.5"][class~="flex"]:is([class~="bg-ink/60"], [class~="bg-ink"], [class~="bg-edge/50"], [class~="bg-edge/60"]):has(> :is([aria-pressed], [aria-selected], [role="radio"]))
+  > :is([aria-pressed="true"], [aria-selected="true"], [aria-checked="true"]) {
+  border-bottom-color: var(--color-accent);
+  color: var(--color-fg);
+}

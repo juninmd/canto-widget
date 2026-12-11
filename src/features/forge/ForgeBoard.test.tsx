@@ -402,8 +402,8 @@ test("the start-here card names my failing PR and opens its peek", async () => {
 test("a failing PR gets the red urgency stripe and its icon ring says why", async () => {
   await mountGithub();
   const row = within(screen.getByRole("region", { name: "PRs que eu abri" })).getByText("Meu PR vermelho").closest("li") as HTMLElement;
-  expect(row.querySelector("span.bg-danger\\/80")).toBeTruthy();
-  expect(within(row).getByRole("img", { name: "PR" }).className).toContain("bg-danger/15");
+  expect(row.querySelector("span.w-0\\.5.bg-danger")).toBeTruthy();
+  expect(within(row).getByRole("img", { name: "PR" }).className).toContain("text-danger");
 });
 
 test("the author's real picture replaces nothing but sits beside @login once Rust embeds it", async () => {

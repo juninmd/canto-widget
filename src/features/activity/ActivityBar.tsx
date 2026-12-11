@@ -29,9 +29,9 @@ export default function ActivityBar({ period, onPeriod, dayLabel, canPrev, canNe
   const day = period === "today";
   return (
     <div className="sticky top-0 z-10 -mx-1 flex flex-wrap items-center gap-x-2 gap-y-1 bg-ink/90 px-1 pb-2 pt-1 backdrop-blur">
-      <div role="group" aria-label={t("activity.periodLabel")} className="flex overflow-hidden rounded-lg border border-edge bg-panel text-xs">
+      <div role="group" aria-label={t("activity.periodLabel")} className="flex gap-2.5 border-b border-edge text-xs">
         {(["today", "week"] as const).map((p) => (
-          <button key={p} type="button" aria-pressed={period === p} onClick={() => onPeriod(p)} className={`canto-hit min-h-[28px] px-3 ${period === p ? "bg-active font-semibold text-fg" : "text-muted hover:text-fg"}`}>
+          <button key={p} type="button" aria-pressed={period === p} onClick={() => onPeriod(p)} className={`canto-hit -mb-px min-h-[28px] border-b-2 px-0.5 ${period === p ? "border-accent font-semibold text-fg" : "border-transparent text-muted hover:text-fg"}`}>
             {t(p === "today" ? "activity.day" : "activity.week")}
           </button>
         ))}

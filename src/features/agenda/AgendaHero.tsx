@@ -36,7 +36,7 @@ export default function AgendaHero({ items, now, relative = true, clashes, onDet
       aria-label={live ? t("agenda.hero.now") : t("agenda.hero.next")}
       data-soon={soon ? "" : undefined}
       data-surface={live ? "now" : undefined}
-      className={`rounded-2xl border p-3 ${live ? "border-accent bg-accent/10" : soon ? "canto-halo border-accent/60 bg-ink/60" : "border-edge bg-ink/60"}`}
+      className={`rounded-2xl border border-l-2 p-3 ${live ? "border-edge border-l-accent bg-ink/40" : soon ? "border-edge border-l-accent/60 bg-ink/40" : "border-edge bg-ink/40"}`}
     >
       <div className="flex items-start gap-3">
         {live && <AgendaRing left={hero.left} pct={hero.pct} label={endsIn} />}
