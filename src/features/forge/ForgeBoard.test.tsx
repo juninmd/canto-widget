@@ -366,7 +366,7 @@ test("a card's top band spells the state out and the radar counts what needs me"
   await mountGithub();
   const card = within(screen.getByRole("region", { name: "PRs que eu abri" })).getByText("Meu PR vermelho").closest("button") as HTMLElement;
   expect(within(card).getByRole("img", { name: "✗ CI falhou" })).toBeTruthy();
-  expect(screen.getByRole("img", { name: /\d+ de \d+ pedem você/ })).toBeTruthy();
+  expect(screen.getByRole("progressbar", { name: /\d+ de \d+ pedem você/ })).toBeTruthy();
 });
 
 test("the queue shows one PR at a time and J and K move through it", async () => {

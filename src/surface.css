@@ -1,0 +1,148 @@
+/*
+ * Camada de superficie: profundidade, luz e vidro sobre os mesmos tokens das skins.
+ * Nada aqui escolhe cor: tudo deriva de --color-* (accent, fg, panel, edge), entao cada skin herda sozinha.
+ * Fica em @layer components: um utilitario de Tailwind na mesma tag (shadow-*, bg-*) continua vencendo.
+ */
+
+@layer components {
+  /* Janela: aurora suave do accent no canto e um segundo foco frio embaixo; o conteudo fica acima (z -1 so dentro do contexto da janela). */
+  .canto-shell {
+    isolation: isolate;
+  }
+  .canto-shell::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background:
+      radial-gradient(120% 55% at 0% -8%, color-mix(in oklab, var(--color-accent) 17%, transparent), transparent 62%),
+      radial-gradient(90% 45% at 100% 112%, color-mix(in oklab, var(--color-cat-meet) 11%, transparent), transparent 66%);
+  }
+
+  /* Cabecalho de vidro: linha de luz embaixo em vez de uma borda chapada. */
+  .canto-header {
+    background: linear-gradient(180deg, color-mix(in oklab, var(--color-fg) 5%, transparent), transparent);
+    border-bottom-color: transparent;
+    box-shadow: 0 1px 0 color-mix(in oklab, var(--color-fg) 8%, transparent);
+  }
+
+  /* Aba ativa vira pastilha: o indicador deslizante (sublinhado) ganha um corpo que acompanha o mesmo movimento. */
+  .canto-tabs .canto-indicator::before {
+    content: "";
+    position: absolute;
+    inset: auto -8px 0 -8px;
+    height: 2rem;
+    z-index: -1;
+    border-radius: 0.6rem;
+    background: linear-gradient(180deg, color-mix(in oklab, var(--color-accent) 20%, transparent), color-mix(in oklab, var(--color-accent) 7%, transparent));
+    box-shadow:
+      0 0 0 1px color-mix(in oklab, var(--color-accent) 34%, transparent) inset,
+      0 4px 14px -4px color-mix(in oklab, var(--color-accent) 55%, transparent);
+  }
+  .canto-tabs .canto-indicator {
+    box-shadow: 0 0 10px var(--color-accent);
+  }
+  .canto-tabs [role="tab"][aria-selected="true"] {
+    color: var(--color-accent-text);
+  }
+
+  /* Cartoes: toda caixa "borda + painel" ganha luz no topo, sombra curta e resposta ao ponteiro. */
+  [class~="border-edge"][class~="bg-panel"]:not([class~="shadow-raised"]),
+  [class~="border-edge"][class~="bg-ink/60"],
+  [class~="border-edge"][class~="bg-ink/40"] {
+    background-image: linear-gradient(180deg, color-mix(in oklab, var(--color-fg) 4.5%, transparent), transparent 55%);
+    box-shadow:
+      0 1px 0 color-mix(in oklab, var(--color-fg) 7%, transparent) inset,
+      0 6px 16px -10px rgb(0 0 0 / 0.55);
+  }
+  [class~="rounded-2xl"][class~="border-edge"][class~="bg-panel"],
+  [class~="rounded-xl"][class~="border-edge"][class~="bg-panel"] {
+    transition:
+      border-color 160ms var(--ease-entrar),
+      box-shadow 160ms var(--ease-entrar);
+  }
+  [class~="rounded-2xl"][class~="border-edge"][class~="bg-panel"]:hover,
+  [class~="rounded-xl"][class~="border-edge"][class~="bg-panel"]:hover {
+    border-color: color-mix(in oklab, var(--color-accent) 28%, var(--color-edge));
+  }
+
+  /* Campo: o foco acende um halo em vez de so trocar a cor da borda. */
+  .canto-field:focus,
+  .canto-field:focus-within {
+    box-shadow:
+      inset 0 1px 2px rgb(0 0 0 / 0.25),
+      0 0 0 3px color-mix(in oklab, var(--color-accent) 22%, transparent);
+  }
+
+  /* Botao primario (preenchido de accent): gradiente sutil e brilho que sobe no hover. */
+  button[class~="bg-accent"]:not(:disabled) {
+    background-image: linear-gradient(180deg, color-mix(in oklab, #fff 22%, transparent), transparent 70%);
+    box-shadow:
+      0 1px 0 color-mix(in oklab, #fff 35%, transparent) inset,
+      0 6px 16px -6px color-mix(in oklab, var(--color-accent) 70%, transparent);
+  }
+  button[class~="bg-accent"]:not(:disabled):hover {
+    filter: brightness(1.08) saturate(1.05);
+  }
+}
+
+/* Entrada em cascata: os blocos de cada aba entram um apos o outro (so transform/opacity). */
+@media (prefers-reduced-motion: no-preference) {
+  main[role="tabpanel"] > * > * {
+    animation: canto-entrar 260ms var(--ease-entrar) backwards;
+  }
+  main[role="tabpanel"] > * > :nth-child(2) { animation-delay: 40ms; }
+  main[role="tabpanel"] > * > :nth-child(3) { animation-delay: 80ms; }
+  main[role="tabpanel"] > * > :nth-child(4) { animation-delay: 120ms; }
+  main[role="tabpanel"] > * > :nth-child(5) { animation-delay: 160ms; }
+  main[role="tabpanel"] > * > :nth-child(n + 6) { animation-delay: 200ms; }
+}
+
+/*
+ * Ponte Sonido <-> skins do Canto. Fora de @layer de proposito: vence os tokens do tema escuro do Sonido (periwinkle),
+ * entao Button, SubTabs, EmptyState e tudo que vier do Sonido pintam com o accent da skin ativa.
+ */
+:root {
+  --sn-font: ui-sans-serif, system-ui, "Segoe UI", sans-serif;
+  --sn-text-xs: 0.75rem;
+  --sn-text-sm: 0.8125rem;
+  --sn-text-md: 0.8125rem;
+  --sn-radius: 0.75rem;
+  --sn-radius-control: 0.625rem;
+  --sn-radius-sm: 0.5rem;
+  --sn-color-bg: var(--color-ink);
+  --sn-color-surface: var(--color-panel);
+  --sn-color-surface-2: color-mix(in oklab, var(--color-panel) 92%, var(--color-fg));
+  --sn-color-surface-hover: color-mix(in oklab, var(--color-panel) 86%, var(--color-fg));
+  --sn-color-border: var(--color-edge);
+  --sn-color-border-soft: color-mix(in oklab, var(--color-edge) 70%, transparent);
+  --sn-color-border-control: var(--color-line);
+  --sn-color-text: var(--color-fg);
+  --sn-color-text-dim: var(--color-muted);
+  --sn-color-text-faint: var(--color-faint);
+  --sn-color-on-accent: var(--color-on-accent);
+  --sn-color-accent: var(--color-accent-text);
+  --sn-color-accent-solid: var(--color-accent);
+  --sn-color-accent-2: var(--color-cat-meet);
+  --sn-color-success: var(--color-ok);
+  --sn-color-warning: var(--color-warn);
+  --sn-color-danger: var(--color-danger);
+  --sn-color-btn-primary-bg: var(--color-accent);
+  --sn-color-btn-primary-fg: var(--color-on-accent);
+  --sn-color-btn-primary-border: var(--color-accent);
+  --sn-color-btn-primary-press: color-mix(in oklab, var(--color-accent) 80%, #000);
+  --sn-color-btn-secondary-bg: color-mix(in oklab, var(--color-panel) 90%, var(--color-fg));
+  --sn-color-btn-secondary-fg: var(--color-fg);
+  --sn-color-btn-secondary-border: var(--color-edge);
+  --sn-color-btn-secondary-hover: color-mix(in oklab, var(--color-panel) 82%, var(--color-fg));
+  --sn-color-btn-ghost-fg: var(--color-muted);
+  --sn-color-btn-ghost-hover: var(--color-hover);
+}
+
+/* Anel e graficos do Sonido: a assinatura vira accent -> azul -> violeta da skin, em vez do periwinkle de fabrica. */
+:root {
+  --sn-sig-1: var(--color-accent);
+  --sn-sig-2: var(--color-cat-meet);
+  --sn-sig-3: var(--color-cat-chat);
+}

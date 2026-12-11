@@ -243,7 +243,7 @@ function Canto() {
 
   return (
     <div
-      className={`relative flex flex-col overflow-hidden text-fg ${
+      className={`canto-shell relative flex flex-col overflow-hidden text-fg ${
         IS_MOBILE
           ? "h-dvh bg-panel pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] pt-[env(safe-area-inset-top)]"
           : `h-screen bg-panel/95 backdrop-blur ${mode === "max" ? "" : "rounded-2xl border border-edge shadow-2xl"}`

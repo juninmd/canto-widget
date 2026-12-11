@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { t } from "../../i18n";
+import { ProgressRing } from "@juninmd/sonido";
 import Accordion from "../../components/Accordion";
+import CountUp from "../../components/CountUp";
 import { loadClosed, toggleClosed } from "./forgeClosed";
 import type { ForgeLists } from "../../lib/api";
 import type { Forge } from "./forge";
@@ -8,9 +10,9 @@ import type { CiMap } from "./forgeChecks";
 import type { SummaryFocus } from "./forgeFocus";
 import { summarize } from "./forgeTotals";
 
-type Props = { forge: Forge; lists: ForgeLists; ci?: CiMap; focus: SummaryFocus | null; onFocus: (f: SummaryFocus | null) => void; /** Items that ask for me right now; drawn as the ring on the left. */ need?: number };
+const whole = (n: number) => String(Math.round(n));
 
-const CIRCLE = 2 * Math.PI * 36;
+type Props = { forge: Forge; lists: ForgeLists; ci?: CiMap; focus: SummaryFocus | null; onFocus: (f: SummaryFocus | null) => void; /** Items that ask for me right now; drawn as the ring on the left. */ need?: number };
 
 /** Four numbers that say what needs attention; each is also a toggle that narrows the lists to its group. */
 export default function ForgeSummary({ forge, lists, ci, focus, onFocus, need = 0 }: Props) {
@@ -48,16 +50,14 @@ export default function ForgeSummary({ forge, lists, ci, focus, onFocus, need = 
       }
     >
     <div data-surface="summary" className="flex items-center gap-3 rounded-2xl border border-edge bg-gradient-to-br from-accent/10 to-cat-meet/10 p-2.5">
-      <div role="img" aria-label={t("forge.radar.label", { n: need, total })} className="relative size-[88px] shrink-0">
-        <svg viewBox="0 0 92 92" className="size-full -rotate-90" aria-hidden="true">
-          <circle cx="46" cy="46" r="36" fill="none" strokeWidth="9" className="stroke-edge" />
-          <circle cx="46" cy="46" r="36" fill="none" strokeWidth="9" strokeLinecap="round" className="stroke-danger" strokeDasharray={`${CIRCLE * share} ${CIRCLE}`} />
-        </svg>
-        <span className="absolute inset-0 grid place-content-center text-center" aria-hidden="true">
-          <b className="text-xl leading-none tabular-nums text-fg">{need}</b>
+      <ProgressRing value={share} size={88} thickness={9} label={t("forge.radar.label", { n: need, total })} className="shrink-0">
+        <span className="grid place-content-center text-center" aria-hidden="true">
+          <b className="text-xl leading-none tabular-nums text-fg">
+            <CountUp value={need} format={whole} />
+          </b>
           <small className="text-[9px] leading-tight text-muted">{t("forge.radar.center")}</small>
         </span>
-      </div>
+      </ProgressRing>
     <div role="group" aria-label={t("forge.summary.label")} className="grid min-w-0 flex-1 gap-1.5" style={{ gridTemplateColumns: `repeat(${tiles.length > 4 ? 3 : 2}, minmax(0, 1fr))` }}>
       {tiles.map((x) => {
         const on = focus === x.key;
@@ -72,7 +72,9 @@ export default function ForgeSummary({ forge, lists, ci, focus, onFocus, need = 
               on ? "border-accent bg-accent/10" : "border-edge bg-panel hover:bg-hover active:bg-active"
             }`}
           >
-            <span className={`block text-base font-semibold tabular-nums ${x.hot || "text-fg"}`}>{x.n}</span>
+            <span className={`block text-base font-semibold tabular-nums ${x.hot || "text-fg"}`}>
+              <CountUp value={x.n} format={whole} />
+            </span>
             <span className="block truncate text-[10px] text-muted">{x.label}</span>
           </button>
         );

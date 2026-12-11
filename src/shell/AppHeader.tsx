@@ -36,7 +36,7 @@ export default function AppHeader(p: Props) {
   return (
     <header
       data-tauri-drag-region
-      className="@container flex items-center justify-between gap-2 border-b border-edge px-3 py-1.5"
+      className="canto-header @container flex items-center justify-between gap-2 border-b border-edge px-3 py-1.5"
     >
       <span data-tauri-drag-region className="flex min-w-0 flex-1 items-center gap-2 text-xs font-semibold tracking-wide text-fg">
         <span aria-hidden="true" className="size-2 shrink-0 rounded-full bg-accent shadow-[0_0_10px_var(--color-accent)]" />
