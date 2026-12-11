@@ -5,7 +5,7 @@
     "": {
       "name": "canto-widget",
       "dependencies": {
-        "@juninmd/sonido": "^2.54.0",
+        "@juninmd/sonido": "^3.19.1",
         "@tauri-apps/api": "^2.13.0",
         "@tiptap/core": "^3.35.2",
         "@tiptap/extension-hard-break": "^3.35.2",
@@ -65,7 +65,7 @@
 
     "@jridgewell/trace-mapping": ["@jridgewell/trace-mapping@0.3.31", "", { "dependencies": { "@jridgewell/resolve-uri": "^3.1.0", "@jridgewell/sourcemap-codec": "^1.4.14" } }, "sha512-zzNR+SdQSDJzc8joaeP8QQoCQr8NuYx2dIIytl1QeBEZHJ9uW6hebsrYgbz8hJwUQao3TWCMtmfV8Nu1twOLAw=="],
 
-    "@juninmd/sonido": ["@juninmd/sonido@2.54.0", "", { "peerDependencies": { "react": ">=18", "react-dom": ">=18" }, "bin": { "sonido": "cli/sonido.mjs", "sonido-mcp": "mcp/server.mjs" } }, "sha512-V79uUulyzJmHE1e3W3y5+QuNk9ZG4BQG5ZSzxt+aGo/82M0zzbMD8BBLH7LXNOVEeo8qxSg0QjjmB0WKGR+6rA=="],
+    "@juninmd/sonido": ["@juninmd/sonido@3.19.1", "", { "peerDependencies": { "react": ">=19", "react-dom": ">=19" }, "bin": { "sonido": "cli/sonido.mjs", "sonido-mcp": "mcp/server.mjs" } }, "sha512-Xo9Mlwim9kP4DrxhCtgBBizykK6sVBYCT7STIyCrUiJ+72DQVnKXB+lH2OKrP4IwIa4HjFEC2oHe3P6YVsTaUQ=="],
 
     "@oxc-project/types": ["@oxc-project/types@0.161.0", "", {}, "sha512-9vJdwWhmlmA/bqykS4fdREI7aDvCjoYucXAB8ARsIZWFLx/1NeNXhTPgQab6ZuDp99exJXBlY1mY/oJf7rXYqg=="],
 

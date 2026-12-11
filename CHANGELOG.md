@@ -35,6 +35,8 @@ versões em [SemVer](https://semver.org/lang/pt-BR/).
 
 ### Alterado
 
+- **Sonido 3.19**: o design system @juninmd/sonido sobe da 2.54 para a 3.19 (spinner, skeleton, contador, confirmação, estado vazio, sub-abas e botões). Sem mudança de API para o Canto; só pequenos ajustes de espaçamento nas sub-abas e botões. Comparações em docs/sonido-3/.
+
 - **Componentes do Sonido**: spinner, skeleton, contador animado, botão de confirmação em dois passos, estado vazio e as sub-abas passam a vir do design system @juninmd/sonido, no lugar das cópias locais. A skin escolhida também define o data-theme do Sonido (padrão, Hueco Mundo, Drácula, Glass, Aurora e claro), então as duas camadas andam juntas. Comparações lado a lado em docs/sonido-migration/.
 - **Sub-abas e confirmação com o desenho original**: o controle segmentado volta a ter contador laranja de novidade, modo denso e modo só-ícone, e o botão de confirmação volta a ser um chip compacto com a pergunta em uma linha e as duas ações de texto. As duas variações agora vivem no Sonido (`SubTabs` e `ConfirmButton appearance="inline"`), então o app não precisa mais de CSS de ponte.
 
