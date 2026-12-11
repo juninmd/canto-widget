@@ -12,7 +12,7 @@
     "tauri": "tauri"
   },
   "dependencies": {
-    "@juninmd/sonido": "^2.54.0",
+    "@juninmd/sonido": "^3.19.1",
     "@tauri-apps/api": "^2.13.0",
     "@tiptap/core": "^3.35.2",
     "@tiptap/extension-hard-break": "^3.35.2",
