@@ -156,7 +156,6 @@
   "forge.cacheTitle": "목록은 API 속도 제한을 저장하기 위해 5분 동안 캐시됩니다.",
   "forge.updatedAgo": "{ago} 업데이트됨",
   "forge.sub.label": "account view",
-  "forge.sub.lists": "{pr} and issues",
   "forge.sub.mentions": "mentions",
   "forge.mentions.loading": "looking for mentions",
   "forge.mentions.empty": "nobody mentioned you in an open thread",

@@ -92,7 +92,7 @@ fn model(v: &Value) -> Option<Model> {
         creator: text(&v["modelCreatorName"]).unwrap_or_default(),
         score,
         price: blended(v),
-        speed: positive(&v["medianOutputTokensPerSecond"]),
+        speed: positive(&v["medianOutputTokensPerSecond"]).or_else(|| positive(&v["outputSpeed"])),
         details: fields::details(v),
         id,
         name,
@@ -136,7 +136,11 @@ pub fn parse_page(html: &str) -> std::result::Result<Vec<Model>, FetchError> {
         .max_by_key(|l| l.len());
     match list {
         Some(list) => {
-            let models: Vec<Model> = list.iter().filter_map(model).collect();
+            let dates = release_dates(&data);
+            let mut models: Vec<Model> = list.iter().filter_map(model).collect();
+            for m in models.iter_mut().filter(|m| m.details.released.is_none()) {
+                m.details.released = m.details.family_id.as_ref().and_then(|f| dates.get(f)).cloned();
+            }
             // A scored list nobody could read means the item format changed, not that there are no models.
             let scored = list
                 .iter()
@@ -149,6 +153,22 @@ pub fn parse_page(html: &str) -> std::result::Result<Vec<Model>, FetchError> {
         }
         None => Err(FetchError::Format),
     }
+}
+
+/// The page lists release dates once per model family (`"releases":[{"slug","releaseDate"}]`), not per variant.
+fn release_dates(data: &str) -> std::collections::HashMap<String, String> {
+    let mut out = std::collections::HashMap::new();
+    for (i, m) in data.match_indices("\"releases\":[") {
+        let mut items = serde_json::Deserializer::from_str(&data[i + m.len() - 1..]).into_iter::<Vec<Value>>();
+        let Some(Ok(list)) = items.next() else { continue };
+        for v in &list {
+            let date = fields::date(v, &["releaseDate", "release_date"]);
+            if let (Some(slug), Some(date)) = (text(&v["slug"]), date) {
+                out.entry(slug).or_insert(date);
+            }
+        }
+    }
+    out
 }
 
 /// The highest `Intelligence Index vX.Y` the page names; `None` when it names none.

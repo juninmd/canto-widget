@@ -156,7 +156,6 @@
   "forge.cacheTitle": "API दर सीमा को बचाने के लिए सूचियों को 5 मिनट के लिए कैश किया जाता है",
   "forge.updatedAgo": "अद्यतन {ago}",
   "forge.sub.label": "account view",
-  "forge.sub.lists": "{pr} and issues",
   "forge.sub.mentions": "mentions",
   "forge.mentions.loading": "looking for mentions",
   "forge.mentions.empty": "nobody mentioned you in an open thread",

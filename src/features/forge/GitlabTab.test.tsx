@@ -159,7 +159,7 @@ test("the GitLab mentions subtab lists the pending to-dos with their author and 
       unread: 1,
     });
   await mount();
-  expect(screen.getByRole("tab", { name: "MRs e issues" })).toBeTruthy();
+  expect(screen.getByRole("tab", { name: "MRs" })).toBeTruthy();
   expect(calls.some((c) => c.cmd === "gitlab_mentions")).toBe(false);
   await act(async () => {
     fireEvent.click(screen.getByRole("tab", { name: "menções" }));

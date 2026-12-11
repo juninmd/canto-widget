@@ -156,7 +156,6 @@
   "forge.cacheTitle": "daftar di-cache selama 5 menit untuk menyimpan batas kecepatan API",
   "forge.updatedAgo": "diperbarui {ago}",
   "forge.sub.label": "account view",
-  "forge.sub.lists": "{pr} and issues",
   "forge.sub.mentions": "mentions",
   "forge.mentions.loading": "looking for mentions",
   "forge.mentions.empty": "nobody mentioned you in an open thread",

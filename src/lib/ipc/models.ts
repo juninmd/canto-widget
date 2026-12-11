@@ -24,6 +24,15 @@ export type ModelRow = {
   coding: number | null;
   math: number | null;
   inputs: string[];
+  /** USD per 1M cached input tokens. */
+  cache_price: number | null;
+  /** Reasoning level of this variant ("High", "Non-reasoning"...); null for a single-mode model. */
+  effort: string | null;
+  /** The model every level belongs to. */
+  family_id: string | null;
+  family: string | null;
+  /** Key into `ModelsView.logos`. */
+  logo: string | null;
 };
 /** `throttled`: a manual refresh inside the 3 h floor, answered from the cache until `next_fetch_at`. */
 export type ModelsView = {
@@ -36,6 +45,8 @@ export type ModelsView = {
   error: string | null;
   /** Intelligence Index version the ranking follows, e.g. `5.0`. */
   index: string;
+  /** Creator logo path → `data:` URL. */
+  logos?: Record<string, string>;
 };
 
 export const modelsApi = {

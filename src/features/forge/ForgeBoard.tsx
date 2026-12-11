@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { api, type ForgeItem } from "../../lib/api";
+import { api, type ForgeItem, type ForgeList } from "../../lib/api";
 import { freshness, isFiltered, visibleSections, type Forge } from "./forge";
 import type { ForgeListsState } from "./useForgeLists";
 import { useMentions } from "./useMentions";
@@ -35,7 +35,7 @@ import SubTabs from "../../components/SubTabs";
 
 type Props = { forge: Forge; login: string; host?: string; lists: ForgeListsState; ci?: CiMap; conflicts?: ConflictMap; reviews?: ReviewMap; onDisconnect: () => void };
 
-type Sub = "lists" | "mentions" | "repos";
+type Sub = "lists" | "issues" | "mentions" | "repos";
 
 /** Connected forge: header, subtabs (lists vs mentions), PR/issue lists or commenters catalog. */
 export default function ForgeBoard({ forge, login, host, lists: gh, ci, conflicts, reviews, onDisconnect }: Props) {
@@ -87,15 +87,24 @@ export default function ForgeBoard({ forge, login, host, lists: gh, ci, conflict
   const signals = { ci, conflicts, reviews };
   const stuck = lists ? attentionCount(lists, new Date(), signals) : 0;
   const attending = attention && stuck > 0;
-  const next = lists ? nextAction(lists, ci, conflicts) : null;
-  const base = lists ? focusSections(visibleSections(forge, gh.filter.kind), focus) : [];
+  // PRs/MRs and issues live in sub-tabs of their own; a section that holds both shows only the open tab's kind.
+  const tabKind = sub === "issues" ? "issue" : "pr";
+  const ofKind = (it: ForgeItem) => it.is_pr === (tabKind === "pr");
+  const first = lists ? nextAction(lists, ci, conflicts) : null;
+  const next = first && ofKind(first.item) ? first : null;
+  const kindList = (list: ForgeList): ForgeList => {
+    const items = list.items.filter(ofKind);
+    return items.length === list.items.length ? list : { ...list, total: items.length, items };
+  };
+  const base = lists ? focusSections(visibleSections(forge, gh.filter.kind).filter((s) => s.kinds.includes(tabKind)), focus) : [];
+  const shape = tabKind === "issue" && layout === "queue" ? "grid" : layout;
   const queueItems = lists
     ? [...(next ? [next.item] : []), ...base.flatMap(({ key }) => focusList(lists, key, focus, ci).items)].filter((it, k, all) => it.is_pr && !it.draft && all.findIndex((x) => x.url === it.url) === k)
     : [];
   const allItems = lists ? Object.values(lists).flatMap((l) => l.items) : [];
-  const pinnedItems = allItems.filter((it, k, all) => pins.has(it.url) && all.findIndex((x) => x.url === it.url) === k);
+  const pinnedItems = allItems.filter((it, k, all) => ofKind(it) && pins.has(it.url) && all.findIndex((x) => x.url === it.url) === k);
   // Pinned items lead the lists only while nothing narrows them; a filter or focus keeps every item in its own section.
-  const showPinned = pinnedItems.length > 0 && !attending && focus === null && !isFiltered(gh.filter) && layout !== "queue";
+  const showPinned = pinnedItems.length > 0 && !attending && focus === null && !isFiltered(gh.filter) && shape !== "queue";
   // The sheet holds the view tabs, so it stays open while the commenters view is on.
   const sheetOpen = filtersOpen || view === "commenters";
   const activeFilters = Number(gh.filter.kind !== "all") + Number(hideDrafts) + Number(attending) + Number(view === "commenters");
@@ -117,7 +126,8 @@ export default function ForgeBoard({ forge, login, host, lists: gh, ci, conflict
         value={sub}
         onChange={setSub}
         tabs={[
-          { key: "lists", label: t("forge.sub.lists", { pr: forge === "gitlab" ? "MRs" : "PRs" }) },
+          { key: "lists", label: forge === "gitlab" ? "MRs" : "PRs" },
+          { key: "issues", label: t("forge.kind.issues") },
           { key: "mentions", label: unread > 0 ? t("forge.sub.mentionsCount", { n: unread }) : t("forge.sub.mentions") },
           { key: "repos", label: t("forge.sub.repos") },
         ]}
@@ -133,7 +143,10 @@ export default function ForgeBoard({ forge, login, host, lists: gh, ci, conflict
               <ForgeNextCard titled next={next} onOpen={() => (next.item.is_pr ? setPeeked(next.item) : void api.openLink(next.item.url))} />
             </FoldBlock>
           )}
-          {lists && <ForgeSummary forge={forge} lists={lists} ci={ci} focus={focus} onFocus={setPressed} need={stuck} />}
+          {lists && <ForgeSummary forge={forge} lists={lists} ci={ci} focus={focus} onFocus={(f) => {
+                setPressed(f);
+                if (f) setSub(f === "issues" ? "issues" : "lists");
+              }} need={stuck} />}
 
           {view === "items" && (
             <ForgeFilterBar
@@ -183,7 +196,10 @@ export default function ForgeBoard({ forge, login, host, lists: gh, ci, conflict
               id={`forge-${forge}-filters`}
               forge={forge}
               filter={gh.filter}
-              onKind={(kind) => void gh.load({ ...gh.filter, text: text.trim(), kind }, false)}
+              onKind={(kind) => {
+                if (kind !== "all") setSub(kind === "issue" ? "issues" : "lists");
+                void gh.load({ ...gh.filter, text: text.trim(), kind }, false);
+              }}
               view={view}
               onView={setView}
               commenters={commenters.count}
@@ -208,7 +224,7 @@ export default function ForgeBoard({ forge, login, host, lists: gh, ci, conflict
               )}
               {gh.error && <ErrorBanner message={gh.error} onRetry={() => void gh.load(gh.filter, true, true)} busy={gh.loading} />}
               <div className="flex-1 space-y-3 overflow-y-auto pr-1">
-                {lists && layout === "queue" && (
+                {lists && shape === "queue" && (
                   <ForgeQueue
                     items={queueItems}
                     onPeek={setPeeked}
@@ -244,21 +260,21 @@ export default function ForgeBoard({ forge, login, host, lists: gh, ci, conflict
                     conflicts={conflicts}
                     reviews={reviews}
                     hideDrafts={hideDrafts}
-                    grid={layout !== "list"}
+                    grid={shape !== "list"}
                     onPeek={setPeeked}
                     pins={pins}
                     onPin={(it) => setPins(togglePin(pins, it.url))}
                   />
                 )}
                 {lists &&
-                  layout !== "queue" &&
+                  shape !== "queue" &&
                   shown.map(({ key, title }) => (
                     <ForgeSection
                       key={key}
                       title={title}
                       section={key}
                       forge={forge}
-                      list={focusList(lists, key, focus, ci)}
+                      list={kindList(focusList(lists, key, focus, ci))}
                       login={login}
                       filtered={isFiltered(gh.filter) || focus === "failing"}
                       loadingMore={gh.loadingMore.includes(key)}
@@ -267,7 +283,7 @@ export default function ForgeBoard({ forge, login, host, lists: gh, ci, conflict
                       conflicts={conflicts}
                       reviews={reviews}
                       hideDrafts={hideDrafts}
-                      grid={layout !== "list"}
+                      grid={shape !== "list"}
                       onPeek={setPeeked}
                       pins={pins}
                       onPin={(it) => setPins(togglePin(pins, it.url))}

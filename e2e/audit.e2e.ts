@@ -48,28 +48,13 @@ const models = { alerts: false, total: 3, fetched_at: now, next_fetch_at: now + 
   { id: "m2", name: "Boreal 2 Pro", creator: "Acme AI", rank: 2, score: 70.1, price: 2.1, speed: 95, new_until: 0 },
   { id: "m3", name: "Cedro Mini", creator: "Verde Co", rank: 3, score: 64.8, price: 0.4, speed: 210, new_until: 0 },
 ] };
-/** One installed and one missing, so the sweep checks the path line, the copy button and the GitHub link. */
-const agents = [
-  {
-    id: "claude", name: "Claude Code", repo: "anthropics/claude-code", site: "https://github.com/anthropics/claude-code",
-    install_tool: "npm", install_command: "npm install -g @anthropic-ai/claude-code",
-    installed: true, path: "D:\\tools\\npm\\claude.cmd",
-    release: { tag: "v2.1.302", name: "2.1.302", published_at: new Date(now - 7_200_000).toISOString(), url: "https://github.com/anthropics/claude-code/releases/tag/v2.1.302", notes: "## O que mudou\n\n- corrige o modo plano\n\n## ⬇️ Downloads\n" },
-    error: null,
-  },
-  {
-    id: "aider", name: "Aider", repo: "Aider-AI/aider", site: "https://github.com/Aider-AI/aider",
-    install_tool: "pipx", install_command: "pipx install aider-chat",
-    installed: false, path: null, release: null, error: null,
-  },
-];
 
 
-const TABS = ["Tarefas", "Notas", "Clipboard", "Agenda", "GitHub", "Status API", "Modelos IA", "Steam", "Agentes", "Clima", "Mercado", "Leituras", "Ajustes"];
+const TABS = ["Tarefas", "Notas", "Clipboard", "Agenda", "GitHub", "Status API", "Modelos IA", "Steam", "Clima", "Mercado", "Leituras", "Ajustes"];
 /** Hidden by default: the sweep shows them and tells the app they were already known, so they don't auto-hide. */
-const HIDDEN_BY_DEFAULT = ["Status API", "Steam", "Agentes", "Clima", "Mercado", "Leituras"];
+const HIDDEN_BY_DEFAULT = ["Status API", "Steam", "Clima", "Mercado", "Leituras"];
 const ALL_TABS = [
-  "tasks", "notes", "clipboard", "agenda", "github", "gitlab", "steam", "status", "models", "agents",
+  "tasks", "notes", "clipboard", "agenda", "github", "gitlab", "steam", "status", "models",
   "weather", "market", "reads", "activity",
 ];
 const MIN = 24;
@@ -161,7 +146,6 @@ for (const density of ["compacta", "padrao"]) {
             items: [{ rank: 1, appid: 900003, name: "Nimbus Racer", art: "", players: 1000, peak: 2000, moved: 1, mine: true }],
           },
           steam_wishlist: { total: 1, on_sale: 0, hot: 0, pages: 2, currency: "BRL", items: [] },
-          harness_list: agents,
           weather_get: {
             place: { city: "Aurora", country: "Brasil", lat: -23.5, lon: -46.6 },
             forecast: {

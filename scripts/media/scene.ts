@@ -4,20 +4,19 @@ import { CLIPS } from "./data-clip";
 import { seedActivity } from "./data-activity";
 import { seedAgenda } from "./data-agenda";
 import { GITHUB_FIXED, GITLAB_FIXED } from "./data-forge";
-import { AGENTS, GOOGLE, HEALTH, MARKET, MODELS, READS, STATUS, WEATHER } from "./data-ops";
+import { GOOGLE, HEALTH, MARKET, MODELS, READS, STATUS, WEATHER } from "./data-ops";
 import { NOTES, TASKS } from "./data-vault";
 import { SYSTEM } from "./data-system";
 import { openScene, settle, type SceneOptions } from "./stage";
 import { seedVault } from "./vault";
 
-const TABS = ["tasks", "notes", "clipboard", "agenda", "github", "gitlab", "steam", "status", "models", "agents", "weather", "map", "market", "system", "dev", "reads", "activity", "gmail", "gdrive", "contacts", "settings"];
+const TABS = ["tasks", "notes", "clipboard", "agenda", "github", "gitlab", "steam", "status", "models", "weather", "map", "market", "system", "dev", "reads", "activity", "gmail", "gdrive", "contacts", "settings"];
 
 /** Every answer a tab asks Rust for, so any of them can be opened from the same scene. */
 export const FIXED = {
   clip_list: { items: CLIPS, max_pinned: 100 },
   ...GITHUB_FIXED,
   ...GITLAB_FIXED,
-  ...AGENTS,
   ...WEATHER,
   ...MARKET,
   ...SYSTEM,

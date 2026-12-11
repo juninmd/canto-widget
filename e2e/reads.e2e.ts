@@ -2,10 +2,10 @@ import { expect, test } from "@playwright/test";
 import { calls, goTab, mockTauri } from "./mock";
 
 const ALL_TABS = [
-  "tasks", "notes", "clipboard", "agenda", "github", "gitlab", "steam", "status", "models", "agents",
+  "tasks", "notes", "clipboard", "agenda", "github", "gitlab", "steam", "status", "models",
   "weather", "market", "reads", "activity",
 ];
-const HIDDEN = ["gitlab", "status", "activity", "steam", "agents", "market", "weather"];
+const HIDDEN = ["gitlab", "status", "activity", "steam", "market", "weather"];
 
 const article = (id: string, title: string, unread = true, has_image = false) => ({
   id,

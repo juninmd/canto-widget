@@ -243,3 +243,28 @@ test("a first load that fails shows the shared banner with a retry that loads th
   await act(async () => {});
   expect(screen.getAllByText("Aurora 4").length > 0).toBe(true);
 });
+
+test("agrupar níveis puts each reasoning level under its model, shows logos and the cache price, and is remembered", async () => {
+  localStorage.clear();
+  const fam = { family_id: "aurora", family: "Aurora 4", logo: "/img/logos/lumen.svg" };
+  view = connected({
+    models: [
+      row("a-high", "Aurora 4 (High)", "Lumen Labs", 1, 73.2, 3.44, 142.7, null, { ...fam, effort: "High", cache_price: 0.25, released: "2026-11-09" }),
+      row("n", "Nimbus Ultra", "Stratos", 2, 70, 0.9, 310),
+      row("a-low", "Aurora 4 (Low)", "Lumen Labs", 3, 61.5, 3.44, 150, null, { ...fam, effort: "Low" }),
+    ],
+    logos: { "/img/logos/lumen.svg": "data:image/svg+xml;base64,PHN2Zy8+" },
+  });
+  await show();
+  expect(screen.getByText(/cache \$0,25/)).toBeTruthy();
+  expect(document.querySelector('img[src^="data:image/svg+xml"]')).not.toBeNull();
+  fireEvent.click(screen.getByRole("button", { name: "agrupar níveis" }));
+  const group = screen.getByRole("list", { name: "Aurora 4" });
+  expect([...group.querySelectorAll("[data-model]")].map((li) => li.getAttribute("data-model"))).toEqual(["a-high", "a-low"]);
+  expect(screen.getByText("High")).toBeTruthy();
+  expect(screen.getByText(/2 níveis/)).toBeTruthy();
+  expect(names()).toEqual(["a-high", "a-low", "n"]);
+  expect(localStorage.getItem("canto.models.group")).toBe("1");
+  fireEvent.click(screen.getByRole("button", { name: "agrupar níveis" }));
+  expect(names()).toEqual(["a-high", "n", "a-low"]);
+});

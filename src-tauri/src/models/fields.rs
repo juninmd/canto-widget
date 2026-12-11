@@ -23,6 +23,15 @@ pub struct Details {
     pub math: Option<f64>,
     /// Input modalities among `MODALITIES`, in that order.
     pub inputs: Vec<String>,
+    /// USD per 1M cached input tokens (cache hit).
+    pub cache_price: Option<f64>,
+    /// Reasoning level the page tests this variant at ("High", "Non-reasoning"...); empty for single-mode models.
+    pub effort: Option<String>,
+    /// The model every effort level belongs to: its slug and display name.
+    pub family_id: Option<String>,
+    pub family: Option<String>,
+    /// The creator's logo path on the page's site, `/img/logos/<name>.<ext>`.
+    pub logo: Option<String>,
 }
 
 fn first<'a>(v: &'a Value, keys: &[&str]) -> Option<&'a Value> {
@@ -43,7 +52,7 @@ fn flag(v: &Value, keys: &[&str]) -> Option<bool> {
 }
 
 /// Keeps the date part of `2026-09-30` or `2026-09-30T00:00:00Z`; anything else is dropped rather than shown wrong.
-fn date(v: &Value, keys: &[&str]) -> Option<String> {
+pub(crate) fn date(v: &Value, keys: &[&str]) -> Option<String> {
     let s = first(v, keys)?.as_str()?.get(..10)?;
     let b = s.as_bytes();
     let ok = b.iter().enumerate().all(|(i, c)| if i == 4 || i == 7 { *c == b'-' } else { c.is_ascii_digit() });
@@ -72,7 +81,12 @@ pub fn details(v: &Value) -> Details {
         output_price: positive(v, &["price1mOutputTokens", "price_1m_output_tokens"]),
         ttft: positive(
             v,
-            &["medianTimeToFirstTokenSeconds", "timeToFirstTokenSeconds", "median_time_to_first_token_seconds"],
+            &[
+                "medianTimeToFirstTokenSeconds",
+                "timeToFirstTokenSeconds",
+                "median_time_to_first_token_seconds",
+                "timeToFirstToken",
+            ],
         ),
         context: positive(v, &["contextWindowTokens", "contextWindow", "context_window_tokens"])
             .map(|n| n.round() as u64),
@@ -82,7 +96,35 @@ pub fn details(v: &Value) -> Details {
         coding: index(v, &["codingIndex", "artificialAnalysisCodingIndex", "coding_index"]),
         math: index(v, &["mathIndex", "artificialAnalysisMathIndex", "math_index"]),
         inputs: inputs(v),
+        cache_price: positive(v, &["cacheHitPrice", "cache_hit_price"]),
+        effort: effort(v),
+        family_id: short(&v["release"]["slug"]),
+        family: short(&v["release"]["name"]),
+        logo: logo(v),
     }
+}
+
+fn short(v: &Value) -> Option<String> {
+    let s = v.as_str()?.trim();
+    (!s.is_empty() && s.chars().count() <= 80).then(|| s.to_string())
+}
+
+/// `"Medium, Default Fallback"` keeps only the level; the rest is a footnote of the page.
+fn effort(v: &Value) -> Option<String> {
+    let s = v["suffix"].as_str()?.split(',').next()?.trim();
+    (!s.is_empty() && s.chars().count() <= 24).then(|| s.to_string())
+}
+
+/// Only a plain file under `/img/logos/`: the path is later fetched from the page's own host.
+fn logo(v: &Value) -> Option<String> {
+    let s = v["modelCreatorLogo"].as_str()?;
+    let name = s.strip_prefix("/img/logos/")?;
+    let (stem, ext) = name.rsplit_once('.')?;
+    let ok = !stem.is_empty()
+        && stem.len() <= 60
+        && stem.bytes().all(|c| c.is_ascii_alphanumeric() || c == b'-' || c == b'_')
+        && matches!(ext, "svg" | "png" | "jpg" | "jpeg" | "webp");
+    ok.then(|| s.to_string())
 }
 
 #[cfg(test)]

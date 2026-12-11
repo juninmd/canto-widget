@@ -156,7 +156,6 @@
   "forge.cacheTitle": "senarai dicache selama 5 minit untuk menyimpan had kadar API",
   "forge.updatedAgo": "dikemas kini {ago}",
   "forge.sub.label": "account view",
-  "forge.sub.lists": "{pr} and issues",
   "forge.sub.mentions": "mentions",
   "forge.mentions.loading": "looking for mentions",
   "forge.mentions.empty": "nobody mentioned you in an open thread",

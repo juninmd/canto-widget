@@ -156,7 +156,6 @@
   "forge.cacheTitle": "API கட்டண வரம்பைச் சேமிக்க, பட்டியல்கள் 5 நிமிடங்களுக்கு தற்காலிகமாக சேமிக்கப்படும்",
   "forge.updatedAgo": "புதுப்பிக்கப்பட்டது {ago}",
   "forge.sub.label": "account view",
-  "forge.sub.lists": "{pr} and issues",
   "forge.sub.mentions": "mentions",
   "forge.mentions.loading": "looking for mentions",
   "forge.mentions.empty": "nobody mentioned you in an open thread",

@@ -156,7 +156,6 @@
   "forge.cacheTitle": "listy są buforowane przez 5 minut, aby zapisać limit szybkości API",
   "forge.updatedAgo": "zaktualizowano {ago}",
   "forge.sub.label": "account view",
-  "forge.sub.lists": "{pr} and issues",
   "forge.sub.mentions": "mentions",
   "forge.mentions.loading": "looking for mentions",
   "forge.mentions.empty": "nobody mentioned you in an open thread",

@@ -5,6 +5,7 @@ import { t } from "../../i18n";
 import CountUp from "../../components/CountUp";
 import { CheckIcon, PlusIcon } from "../../components/Icons";
 import ModelDetails from "./ModelDetails";
+import CreatorLogo from "./CreatorLogo";
 
 type Props = {
   row: ModelRow;
@@ -16,22 +17,31 @@ type Props = {
   picked: boolean;
   onToggle: () => void;
   onPick: () => void;
+  /** `data:` URL of the creator's mark. */
+  logo?: string;
+  /** Inside a model group only the reasoning level is named; the group header carries the rest. */
+  level?: boolean;
 };
 
 /** One ranked model: the bar is relative to the best score on screen, the sorted metric lights up, and a tap opens its sheet. */
-export default function ModelItem({ row, rows, max, sort, index = 0, open, picked, onToggle, onPick }: Props) {
+export default function ModelItem({ row, rows, max, sort, index = 0, open, picked, onToggle, onPick, logo, level = false }: Props) {
   const leader = row.rank === 1;
   const top = row.rank <= 3;
   const score = formatScore(row.score);
   const on = (metric: ModelSort) => (sort === metric ? "font-semibold text-accent-text" : "");
-  const sub = [row.creator, row.released && formatReleased(row.released)].filter(Boolean).join(" · ");
+  const sub = level ? "" : [row.creator, row.released && formatReleased(row.released)].filter(Boolean).join(" · ");
+  const title = level ? (row.effort ?? row.name) : row.name;
   const pick = picked ? t("models.compareRemove", { name: row.name }) : t("models.compareAdd", { name: row.name });
   return (
     <li
       data-model={row.id}
       data-flip={row.id}
       style={{ "--i": Math.min(index, 10) } as CSSProperties}
-      className={`overflow-hidden rounded-xl border bg-panel transition-colors ${open ? "border-accent/50" : "border-edge"}`}
+      className={
+        level
+          ? "overflow-hidden border-t border-edge first:border-t-0"
+          : `overflow-hidden rounded-xl border bg-panel transition-colors ${open ? "border-accent/50" : "border-edge"}`
+      }
     >
       <div className="flex items-start">
         <button
@@ -49,7 +59,8 @@ export default function ModelItem({ row, rows, max, sort, index = 0, open, picke
           </span>
           <div className="min-w-0">
             <div className="flex min-w-0 items-center gap-1.5">
-              <span className="truncate text-xs font-semibold text-fg">{row.name}</span>
+              {!level && <CreatorLogo src={logo} name={row.creator || row.name} size={16} />}
+              <span className="truncate text-xs font-semibold text-fg">{title}</span>
               {row.badge && (
                 <span className="shrink-0 rounded-full bg-accent/15 px-1.5 text-[9px] font-semibold tracking-wide text-accent-text uppercase">
                   {t(`models.badge.${row.badge}`)}
@@ -66,6 +77,7 @@ export default function ModelItem({ row, rows, max, sort, index = 0, open, picke
             <div className="mt-1 flex flex-wrap gap-x-3 text-[10.5px] text-muted tabular-nums">
               <span className={on("price")}>{row.price === null ? t("models.noPrice") : t("models.price", { price: formatPrice(row.price) })}</span>
               {row.speed !== null && <span className={on("speed")}>{t("models.speed", { n: formatSpeed(row.speed) })}</span>}
+              {row.cache_price !== null && <span>{t("models.cache", { price: formatPrice(row.cache_price) })}</span>}
               {row.context !== null && <span className={on("context")}>{t("models.ctx", { n: formatContext(row.context) })}</span>}
             </div>
           </div>

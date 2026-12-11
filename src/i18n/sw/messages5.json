@@ -156,7 +156,6 @@
   "forge.cacheTitle": "orodha zimehifadhiwa kwa dakika 5 ili kuokoa API kiwango cha juu cha bei",
   "forge.updatedAgo": "imesasishwa {ago}",
   "forge.sub.label": "account view",
-  "forge.sub.lists": "{pr} and issues",
   "forge.sub.mentions": "mentions",
   "forge.mentions.loading": "looking for mentions",
   "forge.mentions.empty": "nobody mentioned you in an open thread",

@@ -113,7 +113,6 @@ export const integrations = {
   "forge.cacheTitle": "as listas ficam guardadas por 5 min para poupar o limite da API",
   "forge.updatedAgo": "atualizado {ago}",
   "forge.sub.label": "visão da conta",
-  "forge.sub.lists": "{pr} e issues",
   "forge.sub.mentions": "menções",
   "forge.mentions.loading": "buscando menções",
   "forge.mentions.empty": "ninguém mencionou você em threads abertos",

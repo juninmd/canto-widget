@@ -22,11 +22,18 @@ fn list(n: usize) -> Vec<Model> {
 #[test]
 fn the_first_fetch_seeds_the_top_10_and_bounds_the_list() {
     let mut cfg = ModelsConfig::default();
-    let out = refresh(&mut cfg, T0, false, || Ok(list(80)));
+    let out = refresh(&mut cfg, T0, false, || Ok(list(MAX_LIST + 30)));
     assert_eq!(out, Outcome::default(), "no changes, no alert on the first run");
-    assert_eq!((cfg.models.len(), cfg.total, cfg.fetched_at), (MAX_LIST, 80, T0));
+    assert_eq!((cfg.models.len(), cfg.total, cfg.fetched_at), (MAX_LIST, MAX_LIST + 30, T0));
     assert_eq!(cfg.top.as_ref().unwrap().len(), 10);
     assert!(cfg.badges.is_empty());
+}
+
+#[test]
+fn a_full_leaderboard_is_kept_whole_not_cut_to_the_top_50() {
+    let mut cfg = ModelsConfig::default();
+    refresh(&mut cfg, T0, false, || Ok(list(140)));
+    assert_eq!((cfg.models.len(), cfg.total), (140, 140));
 }
 
 #[test]

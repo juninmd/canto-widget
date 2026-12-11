@@ -33,3 +33,25 @@ fn missing_zero_or_malformed_values_stay_empty() {
     }));
     assert_eq!(d, Details::default());
 }
+
+#[test]
+fn reads_the_cache_price_effort_family_and_logo() {
+    let d = details(&json!({
+        "cacheHitPrice": 0.1, "suffix": "Medium, Default Fallback", "timeToFirstToken": 1.5,
+        "release": {"slug": "claude-sonnet-5-5", "name": "Claude Sonnet 5.5"}, "modelCreatorLogo": "/img/logos/anthropic.svg"
+    }));
+    assert_eq!((d.cache_price, d.ttft), (Some(0.1), Some(1.5)));
+    assert_eq!(d.effort.as_deref(), Some("Medium"), "the footnote after the comma is dropped");
+    assert_eq!((d.family_id.as_deref(), d.family.as_deref()), (Some("claude-sonnet-5-5"), Some("Claude Sonnet 5.5")));
+    assert_eq!(d.logo.as_deref(), Some("/img/logos/anthropic.svg"));
+}
+
+#[test]
+fn a_logo_outside_the_logo_folder_or_with_odd_characters_is_dropped() {
+    for path in
+        ["https://evil.test/a.svg", "/img/logos/../x.svg", "/img/logos/a b.png", "/img/logos/a.html", "/img/a.svg"]
+    {
+        assert_eq!(details(&json!({ "modelCreatorLogo": path })).logo, None, "{path}");
+    }
+    assert_eq!(details(&json!({ "suffix": "" })).effort, None);
+}

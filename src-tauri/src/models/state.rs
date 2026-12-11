@@ -1,5 +1,7 @@
 //! Sealed `modelos_ia.json`: the alert choice, the last ranking and the top 10 seen, plus the 3 h floor that
 //! keeps the public page from being hammered, whoever asks: the tab, "atualizar" or the watcher.
+use std::collections::BTreeMap;
+
 use serde::{Deserialize, Serialize};
 
 use crate::error::Result;
@@ -11,10 +13,10 @@ use crate::vault::AppState;
 pub const FLOOR_MS: i64 = 3 * 3_600_000;
 pub const BADGE_MS: i64 = 7 * 86_400_000;
 /// Bounds what is sealed and sent to the webview; the rest of the list only counts toward `total`.
-pub const MAX_LIST: usize = 50;
+pub const MAX_LIST: usize = 400;
 /// Bumped when the page reader changes: a ranking read by an older build is refetched at once instead of
 /// waiting out its floor (an update that fixes the reader must not keep showing the stale list for 3 h).
-pub const READER: u32 = 2;
+pub const READER: u32 = 3;
 
 #[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
@@ -58,6 +60,9 @@ pub struct ModelsConfig {
     /// Intelligence Index version the stored `top` was ranked under, as the page names it; empty until known.
     #[serde(default)]
     pub index: String,
+    /// Creator logo path → `data:` URL, only for logos the stored ranking uses.
+    #[serde(default)]
+    pub logos: BTreeMap<String, String>,
 }
 
 impl AppState {
@@ -161,6 +166,7 @@ pub struct ModelsView {
     pub throttled: bool,
     pub error: Option<String>,
     pub index: String,
+    pub logos: BTreeMap<String, String>,
 }
 
 pub fn view(cfg: &ModelsConfig, now: i64, outcome: Outcome) -> ModelsView {
@@ -179,6 +185,7 @@ pub fn view(cfg: &ModelsConfig, now: i64, outcome: Outcome) -> ModelsView {
         throttled: outcome.throttled,
         error: outcome.error.or_else(|| cfg.error.clone()),
         index: cfg.index.clone(),
+        logos: cfg.logos.clone(),
     }
 }
 

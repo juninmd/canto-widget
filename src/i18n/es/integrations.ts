@@ -115,7 +115,6 @@ export const integrations: Record<keyof typeof source, string> = {
   "forge.cacheTitle": "las listas se guardan en caché 5 min para ahorrar el límite de la API",
   "forge.updatedAgo": "actualizado {ago}",
   "forge.sub.label": "vista de cuentas",
-  "forge.sub.lists": "{pr} e issues",
   "forge.sub.mentions": "menciones",
   "forge.mentions.loading": "buscando menciones",
   "forge.mentions.empty": "nadie te mencionó en un hilo abierto",

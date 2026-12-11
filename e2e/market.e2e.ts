@@ -2,10 +2,10 @@ import { expect, test } from "@playwright/test";
 import { calls, goTab, mockTauri } from "./mock";
 
 const ALL_TABS = [
-  "tasks", "notes", "clipboard", "agenda", "github", "gitlab", "steam", "status", "models", "agents",
+  "tasks", "notes", "clipboard", "agenda", "github", "gitlab", "steam", "status", "models",
   "weather", "market", "reads", "activity",
 ];
-const HIDDEN = ["gitlab", "status", "activity", "steam", "agents", "weather", "reads"];
+const HIDDEN = ["gitlab", "status", "activity", "steam", "weather", "reads"];
 
 const BASE = { times: [1, 2, 3], currency: "BRL", open: null, day_low: null, day_high: null, year_low: null, year_high: null, market_time: null, session: null };
 const MARKET = {

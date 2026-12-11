@@ -2,13 +2,14 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import FoldBlock from "../../components/FoldBlock";
 import { useFlip } from "../../lib/useFlip";
 import { api, errText, type ModelRow, type ModelsView } from "../../lib/api";
-import { SORTS, availableFilters, withSheet, filterModels, sortModels, type ModelFilter, type ModelSort } from "./models";
+import { SORTS, availableFilters, withSheet, filterModels, formatReleased, groupModels, sortModels, type ModelFilter, type ModelSort } from "./models";
 import { loadPicked, savePicked, togglePick } from "./compareMetrics";
 import { timeAgo } from "../../lib/time";
 import { clockOrDay } from "../../lib/clockLabel";
 import { LOCALE, t } from "../../i18n";
 import { BellIcon } from "../../components/Icons";
 import ModelItem from "./ModelItem";
+import ModelGroups from "./ModelGroups";
 import ModelsCompare from "./ModelsCompare";
 import ModelsTray from "./ModelsTray";
 import ErrorBanner from "../../components/ErrorBanner";
@@ -30,7 +31,18 @@ const COLUMNS: Column<Row>[] = [
   { key: "score", label: t("models.col.score"), align: "right", render: (m) => m.score.toLocaleString(LOCALE, { minimumFractionDigits: 1, maximumFractionDigits: 1 }), sort: (m) => m.score },
   { key: "price", label: t("models.col.price"), align: "right", render: (m) => (m.price === null ? "—" : m.price.toLocaleString(LOCALE, { minimumFractionDigits: 2, maximumFractionDigits: 2 })), sort: (m) => m.price ?? Infinity },
   { key: "speed", label: t("models.col.speed"), align: "right", render: (m) => (m.speed === null ? "—" : Math.round(m.speed)), sort: (m) => m.speed ?? -1 },
+  { key: "cache", label: t("models.col.cache"), align: "right", render: (m) => (m.cache_price === null ? "—" : m.cache_price.toLocaleString(LOCALE, { minimumFractionDigits: 2, maximumFractionDigits: 3 })), sort: (m) => m.cache_price ?? Infinity },
+  { key: "released", label: t("models.col.released"), render: (m) => (m.released ? formatReleased(m.released) : "—"), sort: (m) => m.released ?? "" },
 ];
+
+const GROUP_KEY = "canto.models.group";
+const loadGroup = () => {
+  try {
+    return localStorage.getItem(GROUP_KEY) === "1";
+  } catch {
+    return false;
+  }
+};
 
 const SITE = "https://artificialanalysis.ai/";
 const LINK = "canto-hit min-h-[24px] rounded-md px-1.5 hover:bg-hover hover:text-fg active:bg-active";
@@ -49,6 +61,15 @@ export default function ModelsTab() {
   const [query, setQuery] = useState("");
   const [layout, setLayout] = useViewPref("models", VIEWS);
   const [picked, setPickedState] = useState<string[]>(loadPicked);
+  const [grouped, setGroupedState] = useState(loadGroup);
+  const setGrouped = (on: boolean) => {
+    setGroupedState(on);
+    try {
+      localStorage.setItem(GROUP_KEY, on ? "1" : "0");
+    } catch {
+      // A full or blocked storage only loses the preference.
+    }
+  };
   const list = useRef<HTMLOListElement>(null);
   // Re-sorting glides each model to its new rank instead of reshuffling the list in one frame.
   useFlip(list, `${sort}|${filters.join()}|${view?.models.length ?? 0}`);
@@ -83,6 +104,24 @@ export default function ModelsTab() {
   const rows = useMemo(() => (needle ? ranked.filter((m) => foldIncludes(m.name, needle) || foldIncludes(m.creator, needle)) : ranked), [ranked, needle]);
   const marked = useMemo(() => (all ? picked.filter((id) => all.some((m) => m.id === id)) : []), [all, picked]);
   const max = useMemo(() => Math.max(0, ...(all ?? []).map((m) => m.score)), [all]);
+  const groups = useMemo(() => (grouped ? groupModels(rows) : []), [grouped, rows]);
+  const logos = view?.logos ?? {};
+  const item = (r: ModelRow, i: number, level = false) => (
+    <ModelItem
+      key={r.id}
+      row={r}
+      rows={view?.models ?? []}
+      max={max}
+      sort={sort}
+      index={i}
+      open={open === r.id}
+      picked={marked.includes(r.id)}
+      onToggle={() => setOpen(open === r.id ? null : r.id)}
+      onPick={() => setPicked(togglePick(marked, r.id))}
+      logo={r.logo ? logos[r.logo] : undefined}
+      level={level}
+    />
+  );
 
   async function toggleAlerts() {
     if (!view) return;
@@ -149,6 +188,15 @@ export default function ModelsTab() {
           </div>
           <button
             type="button"
+            aria-pressed={grouped}
+            onClick={() => setGrouped(!grouped)}
+            title={t("models.groupLevelsTitle")}
+            className={`${CHIP} shrink-0 ${grouped ? "border-accent bg-accent font-semibold text-on-accent" : "border-edge text-muted hover:bg-hover hover:text-fg"}`}
+          >
+            {t("models.groupLevels")}
+          </button>
+          <button
+            type="button"
             onClick={() => void toggleAlerts()}
             aria-pressed={view.alerts}
             aria-label={bell}
@@ -206,22 +254,11 @@ export default function ModelsTab() {
           <p className="text-xs text-faint">{needle ? t("browse.noResultsFor", { query: query.trim() }) : t("models.empty")}</p>
         ) : layout === "table" ? (
           <DataTable label={t("models.view.rank")} columns={COLUMNS} rows={rows} rowKey={(m) => m.id} />
+        ) : grouped ? (
+          <ModelGroups groups={groups} logos={logos} item={item} />
         ) : (
           <ol ref={list} className="flex flex-col gap-2">
-            {rows.map((r, i) => (
-              <ModelItem
-                key={r.id}
-                row={r}
-                rows={view.models}
-                max={max}
-                sort={sort}
-                index={i}
-                open={open === r.id}
-                picked={marked.includes(r.id)}
-                onToggle={() => setOpen(open === r.id ? null : r.id)}
-                onPick={() => setPicked(togglePick(marked, r.id))}
-              />
-            ))}
+            {rows.map((r, i) => item(r, i))}
           </ol>
         )}
         {tab === "rank" && <p className="mt-3 text-[10px] leading-snug text-faint">{t("models.alertsHint")}</p>}

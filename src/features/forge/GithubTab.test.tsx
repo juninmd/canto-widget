@@ -78,9 +78,11 @@ test("connected shows all five lists with totals; a PR opens its view and the ar
   responses.github_lists = () =>
     Promise.resolve({ others_prs: empty, assigned: empty, my_prs: empty, review_requested: { total: 3, items: [item] }, my_issues: empty });
   await mount();
-  for (const t of ["Revisão pedida a mim", "PRs de terceiros", "Atribuídos a mim", "PRs que eu abri", "Issues que eu abri"]) {
+  for (const t of ["Revisão pedida a mim", "PRs de terceiros", "Atribuídos a mim", "PRs que eu abri"]) {
     expect(screen.getByRole("region", { name: t })).toBeTruthy();
   }
+  // Issues have a sub-tab of their own.
+  expect(screen.queryByRole("region", { name: "Issues que eu abri" })).toBeNull();
   const region = screen.getByRole("region", { name: "Revisão pedida a mim" });
   expect(region.querySelector("h3")?.textContent).toBe("Revisão pedida a mim3");
   expect(screen.getByText("octo/canto#42")).toBeTruthy();
@@ -110,9 +112,11 @@ test("the card names who opened it only when it isn't me, and marks PR vs issue"
   responses.github_lists = () =>
     Promise.resolve({ others_prs: empty, assigned: { total: 2, items: [item, theirs] }, my_prs: empty, review_requested: empty, my_issues: empty });
   await mount();
-  expect(screen.getByText("@hubot")).toBeTruthy();
-  expect(screen.getAllByText("@octocat")).toHaveLength(1);
   expect(screen.getByRole("img", { name: "PR rascunho" })).toBeTruthy();
+  await act(async () => {
+    fireEvent.click(screen.getByRole("tab", { name: "issues" }));
+  });
+  expect(screen.getByText("@hubot")).toBeTruthy();
   expect(screen.getByRole("img", { name: "issue" })).toBeTruthy();
 });
 
@@ -153,7 +157,7 @@ test("the filter goes to the search and the issues chip hides PR-only sections",
   fireEvent.change(screen.getByLabelText("Filtrar issues e PRs"), { target: { value: " repo:acme/atlas " } });
   openFilters();
   await act(async () => {
-    fireEvent.click(screen.getByText("issues"));
+    fireEvent.click(within(screen.getByRole("group", { name: "Tipo" })).getByText("issues"));
   });
   for (let i = 0; i < 3; i++) await act(async () => {});
   expect(calls.filter((c) => c.cmd === "github_lists").at(-1)?.args).toEqual({
@@ -232,12 +236,12 @@ test("a slow answer for an old filter never replaces the current list", async ()
   let releaseOld: (v: unknown) => void = () => {};
   responses.github_lists = () => new Promise((r) => (releaseOld = r));
   await mount();
-  responses.github_lists = () => Promise.resolve(lists({ my_issues: { total: 1, items: [{ ...item, title: "Atual" }] } }));
+  responses.github_lists = () => Promise.resolve(lists({ my_issues: { total: 1, items: [{ ...item, is_pr: false, title: "Atual" }] } }));
   openFilters();
   await act(async () => {
-    fireEvent.click(screen.getByText("issues"));
+    fireEvent.click(within(screen.getByRole("group", { name: "Tipo" })).getByText("issues"));
   });
-  await act(async () => releaseOld(lists({ my_issues: { total: 1, items: [{ ...item, title: "Velho" }] } })));
+  await act(async () => releaseOld(lists({ my_issues: { total: 1, items: [{ ...item, is_pr: false, title: "Velho" }] } })));
   expect(screen.getByText("Atual")).toBeTruthy();
   expect(screen.queryByText("Velho")).toBeNull();
 });
@@ -332,11 +336,15 @@ test("a failed filter change keeps the previous filter as the applied one", asyn
   responses.github_lists = () => Promise.reject("github: limite de requisicoes atingido");
   openFilters();
   await act(async () => {
-    fireEvent.click(screen.getByText("issues"));
+    fireEvent.click(within(screen.getByRole("group", { name: "Tipo" })).getByText("issues"));
   });
   expect(screen.getByRole("alert").textContent).toContain("limite");
   expect(screen.getByRole("button", { name: "tudo" }).getAttribute("aria-pressed")).toBe("true");
   expect(screen.getByRole("button", { name: "issues" }).getAttribute("aria-pressed")).toBe("false");
+  // The chip moved to the issues sub-tab; the PRs the board already had are still there.
+  await act(async () => {
+    fireEvent.click(screen.getByRole("tab", { name: "PRs" }));
+  });
   expect(screen.getByText("Revisar o cofre")).toBeTruthy();
 });
 
@@ -427,7 +435,7 @@ test("the mentions subtab is fetched only when opened, and shows who wrote what 
   responses.github_lists = () => Promise.resolve({ others_prs: empty, assigned: empty, my_prs: empty, review_requested: empty, my_issues: empty });
   await mount();
   expect(calls.some((c) => c.cmd === "github_mentions")).toBe(false);
-  expect(screen.getByRole("tab", { name: "PRs e issues" }).getAttribute("aria-selected")).toBe("true");
+  expect(screen.getByRole("tab", { name: "PRs" }).getAttribute("aria-selected")).toBe("true");
   responses.github_mentions = () => Promise.resolve(reply([mention]));
   calls = [];
   await act(async () => {
@@ -483,7 +491,7 @@ test("a failed mentions lookup is an alert with a retry, and going back to the l
   for (let i = 0; i < 3; i++) await act(async () => {});
   expect(screen.getByRole("alert").textContent).toContain("limite de requisições");
   await act(async () => {
-    fireEvent.click(screen.getByRole("tab", { name: "PRs e issues" }));
+    fireEvent.click(screen.getByRole("tab", { name: "PRs" }));
   });
   expect(screen.getByText("octo/canto#42")).toBeTruthy();
 });

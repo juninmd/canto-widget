@@ -22,7 +22,6 @@ visíveis. Todas as telas abaixo usam dados fictícios.
 | [GitHub](#github-e-gitlab) | visível | token ou login pelo navegador | |
 | [GitLab](#github-e-gitlab) | oculta | token `read_api` | |
 | [Status API](#status-api) | oculta | nada | |
-| [Agentes](#agentes) | oculta | nada | |
 | [Modelos IA](#modelos-ia) | visível | nada | |
 | [Atividade](#atividade) | oculta | nada | ✔ |
 | [Clima](#clima) | oculta | nada | |
@@ -119,15 +118,6 @@ Configuração: [Integrações → GitHub](integracoes.html#github-opcional) e [
 Status de serviços públicos ordenados por gravidade (caídos, degradados, em manutenção, operacionais) e **seus endpoints**: latência, limite, dias de validade do certificado e verificação de DNS, com sino para avisar quando algo piora.
 
 ![Status API]({{ p }}111-status-servicos.png) ![Endpoints]({{ p }}112-status-endpoints.png)
-
-## Agentes
-
-Os agentes de código numa lista: Claude Code, Codex CLI, Gemini CLI, OpenCode, GitHub Copilot CLI, Aider,
-Antigravity CLI, VS Code e Grok Build. Cada card diz se está instalado nesta máquina, a **última versão** do GitHub
-com resumo do que mudou e, se não estiver instalado, o **comando de instalação pronto para copiar**. O Canto só
-copia: nada é instalado nem executado. Dados públicos, sem chave, cache de 30 min.
-
-![Agentes]({{ p }}90-agentes.png)
 
 ## Modelos IA
 
