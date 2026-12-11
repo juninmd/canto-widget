@@ -18,7 +18,7 @@ type Props = {
 
 export default function TaskListHeader({ done, total, priorityFilter, onPriorityFilter, onSummary, onCarryOver, onClearDone, compact = false, onCompact }: Props) {
   return (
-    <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+    <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-2xl border border-edge bg-gradient-to-r from-accent/12 via-panel/60 to-transparent px-2.5 py-1.5">
       <TaskProgress done={done} total={total} />
       <div className="ml-auto flex items-center gap-1">
         {onCompact && <CompactToggle on={compact} onChange={onCompact} />}

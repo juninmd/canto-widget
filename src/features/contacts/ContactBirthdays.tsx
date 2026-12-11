@@ -16,11 +16,6 @@ export default function ContactBirthdays({ people, photos, today, onOpen, onShow
       data-birthdays
       className="wx-glass wx-rise shrink-0 bg-gradient-to-br from-warn/15 via-warn/5 to-transparent p-3"
     >
-      <h3 className="flex items-center gap-1.5 pb-1.5 text-[10px] font-semibold uppercase tracking-widest text-warn">
-        <span aria-hidden="true" className="canto-wiggle inline-block text-sm">🎂</span>
-        {t("contacts.birthdays.title")}
-        <span className="tabular-nums opacity-70">{people.length}</span>
-      </h3>
       <ul className="flex flex-col gap-1.5">
         {people.map((contact, i) => {
           const age = ageToday(contact, today);

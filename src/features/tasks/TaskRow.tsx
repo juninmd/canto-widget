@@ -102,12 +102,12 @@ export default function TaskRow({
             onMove(arrow);
           }
         }}
-        className={`group relative flex items-start gap-3 rounded-xl ${compact ? "py-1" : "py-2"} pl-7 pr-2.5 hover:bg-hover focus-within:bg-hover ${isNew ? ENTER_CLASS : ""} ${
+        className={`group relative flex items-start gap-3 rounded-xl ${compact ? "py-1" : "border border-edge/70 bg-panel/70 py-2.5 shadow-[0_1px_0_color-mix(in_oklab,var(--color-fg)_5%,transparent)_inset] transition-colors hover:border-line/60"} pl-7 pr-2.5 hover:bg-hover focus-within:bg-hover ${isNew ? ENTER_CLASS : ""} ${
           isLeaving ? EXIT_CLASS : ""
         } ${dragging ? "opacity-50" : ""} ${dropTarget ? "ring-1 ring-accent" : ""}`}
       >
         {task.priority && (
-          <span aria-hidden="true" className={`canto-rail absolute inset-y-2.5 left-0 w-0.5 rounded-full ${PRIORITY_DOT[task.priority]}`} />
+          <span aria-hidden="true" className={`canto-rail absolute inset-y-2.5 left-0 w-[3px] rounded-r-full ${PRIORITY_DOT[task.priority]}`} />
         )}
         {draggable && (
           <button

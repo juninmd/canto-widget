@@ -186,9 +186,9 @@ export default function GmailTab({ onNotice }: Props) {
   return (
     <div className="flex h-full flex-col gap-2 overflow-y-auto pr-0.5">
       {error && <ErrorBanner message={error} busy={loading} onRetry={() => void load(view, search)} />}
-      <section className="wx-glass wx-rise flex items-center justify-between gap-2 px-3 py-1.5">
-        <p className="min-w-0 truncate text-xs text-muted">
-          <span key={summary.unread} data-gmail-unread className="canto-roll mr-1 text-base font-semibold tabular-nums text-fg">{summary.unread}</span>
+      <section className="wx-rise relative flex items-center justify-between gap-2 overflow-hidden rounded-2xl border border-edge bg-gradient-to-br from-accent/15 via-panel to-cat-meet/10 px-3.5 py-2.5">
+        <p className="flex min-w-0 items-baseline gap-1.5 truncate text-xs text-muted">
+          <span key={summary.unread} data-gmail-unread className="canto-roll text-[26px] font-bold leading-none tracking-tight tabular-nums text-fg">{summary.unread}</span>
           {t("gmail.unread")}
         </p>
         <span className="flex shrink-0 items-center gap-1.5">
@@ -197,7 +197,7 @@ export default function GmailTab({ onNotice }: Props) {
               {t("gmail.important", { n: mails.length })}
             </span>
           )}
-          <button type="button" onClick={() => openLink(composeLink())} className={`${MINI} bg-accent text-ink hover:opacity-90`}>
+          <button type="button" onClick={() => openLink(composeLink())} className="canto-hit rounded-full bg-accent px-3 py-1 text-[11.5px] font-semibold text-ink hover:opacity-90">
             ✎ {t("gmail.compose")}
           </button>
           <button type="button" onClick={() => openLink(INBOX)} aria-label={t("gmail.openInbox")} className={`${MINI} bg-edge/60 hover:bg-hover`}>
@@ -215,14 +215,14 @@ export default function GmailTab({ onNotice }: Props) {
         </span>
       </section>
       <div className="flex items-start gap-1.5">
-      <div role="group" className="flex flex-1 flex-wrap gap-1.5">
+      <div role="group" className="flex flex-1 gap-0.5 rounded-xl border border-edge bg-ink/60 p-0.5">
         {VIEWS.map((id) => (
           <button
             key={id}
             type="button"
             aria-pressed={view === id}
             onClick={() => setView(id)}
-            className="canto-hit rounded-full border border-edge px-2.5 py-0.5 text-[11px] text-muted aria-pressed:border-accent/50 aria-pressed:bg-accent/15 aria-pressed:text-accent-text"
+            className="canto-hit flex-1 whitespace-nowrap rounded-lg px-2 py-1 text-[11px] font-medium text-muted transition-colors hover:text-fg aria-pressed:bg-panel aria-pressed:text-accent-text aria-pressed:shadow-raised"
           >
             {t(`gmail.view.${id}`)}
           </button>
@@ -252,7 +252,7 @@ export default function GmailTab({ onNotice }: Props) {
           {search ? t("gmail.noMatch") : t(EMPTY[view])}
         </p>
       ) : (
-        <ul ref={list} key={view} onKeyDown={onListKey} className="wx-glass shrink-0 divide-y divide-edge overflow-hidden">
+        <ul ref={list} key={view} onKeyDown={onListKey} className="shrink-0 divide-y divide-edge/70 overflow-hidden rounded-2xl border border-edge bg-panel">
           {mails.map((mail, index) => (
             <GmailRow
               key={mail.id}
