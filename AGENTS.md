@@ -66,6 +66,7 @@ src-tauri/src/            core modules at the root, one folder per feature with 
                           feeds, sealed state and opt-in alerts of each tab
   steam/                  the four sub-tabs (lists) and their commands (cmd, cmd_more); storefront and url read the
                           store, region picks the storefront, review words the buckets, alert rings on a price drop
+  leave/                  "leave at" alert: pure leave_at and prefs (mod), commands (cmd), 60 s watcher over the meeting cache
   sysmon/                 Sistema tab (desktop only): one snapshot of CPU, GPU, memory, disks, network, battery and
                           apps (sysinfo + starship-battery); hints and alert ring opt-in system alerts
 src-tauri/tests/          integration tests (backup, envelope, merge, routine, trash)
