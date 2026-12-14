@@ -72,7 +72,17 @@ export type SteamNews = { items: NewsItem[]; unread: number };
 export type TopGame = { rank: number; appid: number; name: string; art: string; players: number; peak: number; moved: number; mine: boolean };
 export type SteamTop = { items: TopGame[]; players: number; pages: number; updated: number };
 export type WishSort = "discount" | "price" | "order";
-export type SteamWishlist = { items: SteamRow[]; total: number; on_sale: number; hot: number; pages: number; currency: string };
+export type SteamWishlist = {
+  items: SteamRow[];
+  total: number;
+  on_sale: number;
+  hot: number;
+  pages: number;
+  currency: string;
+  /** The price wanted per game and the price now of each game on this page, both in the storefront's cents. */
+  targets: Record<number, number>;
+  cents: Record<number, number>;
+};
 
 export const steamApi = {
   /** Only the SteamID64 (and an optional Web API key) is stored; every list is fetched in Rust. */
@@ -104,6 +114,8 @@ export const steamApi = {
   /** The whole wishlist, 20 per page, sorted by discount, price or Steam's own order. */
   steamWishlist: (page = 0, sort: WishSort = "discount", force = false) =>
     invoke<SteamWishlist>("steam_wishlist", { page, sort, force }),
+  /** The price wanted for a wishlist game, in the storefront's cents; 0 clears it. The bell rings when it is reached. */
+  steamTarget: (appid: number, cents: number) => invoke<void>("steam_target_set", { appid, cents }),
   /** One capsule as a `data:` URL, cached in Rust; empty when Steam has no art for the app. */
   steamImage: (url: string) => invoke<string>("steam_image", { url }),
 };

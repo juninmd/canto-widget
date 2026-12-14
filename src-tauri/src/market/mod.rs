@@ -1,6 +1,7 @@
 //! Mercado tab: the symbols we follow and how a Yahoo Finance chart answer becomes a quote or a curve.
 pub mod cmd;
 pub mod net;
+pub mod wallet;
 
 use serde::{Deserialize, Serialize};
 

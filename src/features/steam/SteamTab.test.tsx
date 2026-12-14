@@ -212,6 +212,8 @@ beforeEach(() => {
     hot: 2,
     pages: 3,
     currency: "BRL",
+    targets: {},
+    cents: { 814380: 4599, 1850570: 3749 },
     items: [
       game(814380, "Sekiro", "R$ 45,99", { original: "R$ 229,90", discount: 80, saved_cents: 18391 }),
       game(1850570, "Death Stranding", "R$ 37,49", { original: "R$ 149,99", discount: 75, saved_cents: 11250 }),
@@ -597,6 +599,25 @@ test("desejos lists the whole wishlist, sets 75% sales on fire and pages", async
   expect(calls.filter((c) => c.cmd === "steam_wishlist").at(-1)?.args).toEqual({ page: 0, sort: "price", force: false });
   await click(screen.getByRole("button", { name: "página 3" }));
   expect(calls.filter((c) => c.cmd === "steam_wishlist").at(-1)?.args).toEqual({ page: 2, sort: "price", force: false });
+});
+
+test("desejos sets a target price, shows it as a chip and clears it", async () => {
+  await show();
+  await click(screen.getByRole("tab", { name: "desejos" }));
+  const first = rows()[0];
+  const openEditor = () => screen.getAllByText("definir preço-alvo")[0];
+  await click(openEditor());
+  const field = screen.getAllByLabelText(/^Preço-alvo de/)[0] as HTMLInputElement;
+  await act(async () => {
+    fireEvent.change(field, { target: { value: "79,90" } });
+  });
+  await click(screen.getByRole("button", { name: "salvar" }));
+  const set = calls.filter((c) => c.cmd === "steam_target_set").at(-1);
+  expect(set?.args).toEqual({ appid: Number(first), cents: 7990 });
+  expect(document.querySelector(`[data-steam="${first}"]`)?.textContent).toContain("alvo");
+  await click(screen.getByRole("button", { name: /^Editar preço-alvo/ }));
+  await click(screen.getByRole("button", { name: "remover" }));
+  expect(calls.filter((c) => c.cmd === "steam_target_set").at(-1)?.args).toEqual({ appid: Number(first), cents: 0 });
 });
 
 test("mais jogados ranks by players now, shows the movement and filters to my games", async () => {

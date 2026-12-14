@@ -130,3 +130,14 @@ export function mergeGames(current: SteamRow[], next: SteamRow[]): SteamRow[] {
 export function count(value: number): string {
   return new Intl.NumberFormat(LOCALE).format(Math.max(0, Math.trunc(value)));
 }
+
+/** What the user typed as a price ("79,90", "R$ 80", "1.299,90") in cents; null for anything that isn't a positive amount. */
+export function parseMoney(text: string): number | null {
+  const digits = text.replace(/[^\d.,]/g, "");
+  if (!digits) return null;
+  const last = Math.max(digits.lastIndexOf(","), digits.lastIndexOf("."));
+  const decimals = last >= 0 && digits.length - last - 1 <= 2 ? digits.slice(last + 1) : "";
+  const whole = (last >= 0 && decimals ? digits.slice(0, last) : digits).replace(/[.,]/g, "");
+  const cents = Number(whole || "0") * 100 + Number(decimals.padEnd(2, "0") || "0");
+  return Number.isFinite(cents) && cents > 0 && cents <= 100_000_000 ? cents : null;
+}

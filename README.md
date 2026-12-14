@@ -376,6 +376,26 @@ picks horizontal or vertical tabs and turns on **auto close** (5 s to 5 min, pau
 locks and `?` lists the shortcuts. `Ctrl+Shift+P` (`Cmd+Shift+P` on macOS) opens a **command palette** with every
 action by name: go to a tab, new task or note, join the next meeting, copy the day's summary, switch skin, lock.
 
+## 🧭 Smaller helpers that add up
+
+Five opt-in additions, each one small and sealed or kept on this computer:
+
+- **Leave-by alert.** With an address on the meeting and your TomTom key, the Agenda says *"leave at 12:00 · 28 min by car"* and rings when it is time (Map → leave alert, off by default, 5 to 30 min of margin). The address goes to TomTom only while the alert is on.
+- **Focus cycles.** Settings → Focus: a 25, 45 or 50 minute block, then a 5 or 10 minute break (15 after every fourth block of the day). The timer pauses by itself, saves the time and opens a break bar.
+- **Profiles.** Settings → Appearance saves the visible tabs, the skin and do-not-disturb as *Work*, *Home* or *Focus*; bind one to a Wi-Fi network and Canto switches when you join it, with an undo.
+- **Wallet.** In Market, positions (asset, quantity, average price) in a sealed file give the day's result and the total per currency, with no conversion between currencies. Not investment advice.
+- **Target price.** In the Steam wishlist, set a price per game; with the bell on you get one notification when it reaches it, even below a 75% discount.
+
+| Leave-by alert | Focus cycles | Profiles |
+|---|---|---|
+| <img src="docs/prints/novidades/agenda-saia-as.png" alt="Agenda hero card with the chip: leave at 12:00, 28 minutes by car" width="260"> | <img src="docs/prints/novidades/foco-ciclos.png" alt="Settings focus section with cycles on, a 25 minute block and a 5 minute break" width="260"> | <img src="docs/prints/novidades/ajustes-perfis.png" alt="Settings appearance section listing the Work profile as active and bound to a Wi-Fi network, and a Focus profile" width="260"> |
+
+| Map setting | Wallet | Target price |
+|---|---|---|
+| <img src="docs/prints/novidades/mapa-aviso-de-saida.png" alt="Map tab with the leave alert switched on and a 10 minute margin" width="260"> | <img src="docs/prints/novidades/mercado-carteira.png" alt="Market wallet with the total and the day's result in dollars and reais" width="260"> | <img src="docs/prints/novidades/steam-preco-alvo.png" alt="Steam wishlist with a target price of R$ 20,00 on one game" width="260"> |
+
+<sub>All screenshots use fictitious data.</sub>
+
 ## 🎨 Seven skins
 
 <table>

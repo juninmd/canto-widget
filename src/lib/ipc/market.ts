@@ -30,9 +30,15 @@ export type MarketView = {
   error: string | null;
 };
 
+/** What the user holds of one followed asset; `avg` 0 means the price paid is unknown. Sealed in the vault. */
+export type WalletPosition = { symbol: string; qty: number; avg: number };
+
 export const marketApi = {
   /** Mercado: Yahoo Finance quotes; Rust keeps them for 15 min. */
   marketGet: (force = false) => invoke<MarketView>("market_get", { force }),
+  walletGet: () => invoke<WalletPosition[]>("wallet_get"),
+  /** Replaces the whole list and answers it as saved. */
+  walletSet: (positions: WalletPosition[]) => invoke<WalletPosition[]>("wallet_set", { positions }),
   /** One asset over a longer period, for the spotlight; also cached for 15 min. */
   marketHistory: (symbol: string, range: MarketRange) => invoke<MarketHistory>("market_history", { symbol, range }),
 };

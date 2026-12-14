@@ -26,6 +26,8 @@ export const alertsApi = {
   mainShow: () => invoke<void>("main_show"),
   alertSnooze: (id: string, minutes: number) => invoke<void>("alert_snooze", { id, minutes }),
   openLink: (url: string) => invoke<void>("open_link", { url }),
+  /** The Wi-Fi network the computer is on; null when unknown. Used only on this computer, to switch profiles. */
+  wifiCurrent: () => invoke<string | null>("wifi_current"),
   dndGet: () => invoke<DndState>("dnd_get"),
   /** `untilMs: null` keeps it on until turned off; the UI computes the end (local timezone). */
   dndSet: (untilMs: number | null) => invoke<DndState>("dnd_set", { untilMs }),

@@ -13,6 +13,7 @@ import MapLeave from "./MapLeave";
 import MapPlacePicker from "./MapPlacePicker";
 import MapPulse from "./MapPulse";
 import MapTrips from "./MapTrips";
+import MapLeaveSetting from "./MapLeaveSetting";
 import MapView from "./MapView";
 import Skeleton from "../../components/Skeleton";
 
@@ -139,6 +140,7 @@ export default function MapTab() {
       {status.has_key && (
         <MapTrips status={status} routes={reading?.routes ?? []} selected={trip?.id ?? null} onSelect={setSelected} onChanged={changed} live={live} />
       )}
+      {status.has_key && <MapLeaveSetting status={status} onChanged={changed} />}
       {live && trip && (
         <FoldBlock tab="map" id="leave" title={t("fold.map.leave")}>
           <MapLeave trip={trip} free={route?.free_minutes ?? 0} stamp={view.fetched_at} />

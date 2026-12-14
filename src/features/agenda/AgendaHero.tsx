@@ -4,6 +4,8 @@ import { hour, status } from "./agenda";
 import { heroOf } from "./railEntries";
 import { t } from "../../i18n";
 import AgendaRing from "./AgendaRing";
+import { useLeaveEstimate } from "./useLeaveEstimate";
+import { LOCALE } from "../../i18n";
 
 // The halo starts when there is still time to wrap up and join, not one minute before.
 const SOON_MS = 15 * 60_000;
@@ -13,6 +15,8 @@ type Props = { items: AgendaItem[]; now: Date; /** False on other days: "in 1h30
 /** The one thing to look at: the meeting in progress, else the next one, else how the day went. */
 export default function AgendaHero({ items, now, relative = true, clashes, onDetails, onOpen }: Props) {
   const hero = heroOf(items, now);
+  const next = hero?.kind === "next" ? hero.item : null;
+  const leave = useLeaveEstimate(next, relative);
   if (!hero) return null;
   if (hero.kind === "done") {
     return (
@@ -53,6 +57,15 @@ export default function AgendaHero({ items, now, relative = true, clashes, onDet
           </p>
         </div>
       </div>
+      {leave && (
+        <p className="mt-2 inline-flex max-w-full items-center gap-1 rounded-full bg-accent/15 px-2.5 py-0.5 text-xs text-accent-text" data-leave="">
+          <span className="truncate">
+            {leave.leave_at <= now.getTime()
+              ? t("agenda.leave.now", { min: leave.minutes })
+              : t("agenda.leave.at", { time: new Date(leave.leave_at).toLocaleTimeString(LOCALE, { hour: "2-digit", minute: "2-digit" }), min: leave.minutes })}
+          </span>
+        </p>
+      )}
       {other && (
         <p role="alert" className="mt-2 inline-flex max-w-full items-center gap-1 rounded-full bg-danger/15 px-2.5 py-0.5 text-xs text-danger">
           <span aria-hidden="true">⚠</span>

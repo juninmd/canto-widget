@@ -84,4 +84,7 @@ export const map = {
   "map.filter.hazard": "Alertas",
   "map.source.tomtom": "trânsito: TomTom · mapa: © TomTom, © OpenStreetMap",
   "map.source.osm": "mapa: © OpenStreetMap",
+  "map.leaveAlert.title": "Avisar a hora de sair",
+  "map.leaveAlert.buffer": "Chegar com folga de",
+  "map.leaveAlert.hint": "Para reunião com endereço, o aviso toca na hora de sair, pelo tempo de carro com o trânsito de agora. O endereço é procurado na TomTom e nada disso sai do cofre aberto.",
 } as const;

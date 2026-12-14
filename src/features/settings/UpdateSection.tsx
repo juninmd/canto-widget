@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { listen } from "@tauri-apps/api/event";
-import { api, errText, UPDATE_PROGRESS_EVENT, type UpdateInfo, type UpdateProgress } from "../../lib/api";
+import { api, errText, UPDATE_PROGRESS_EVENT, type UpdateFailure, type UpdateInfo, type UpdateProgress } from "../../lib/api";
 import { LOCALE, t } from "../../i18n";
 import { plainNotes } from "../../lib/releaseNotes";
 import { SettingsSection } from "./SettingsSection";
@@ -20,20 +20,29 @@ function percent(p: UpdateProgress | null): string {
   return p.total ? ` ${Math.min(100, Math.round((p.downloaded / p.total) * 100))}%` : "";
 }
 
+/** The backend rejects with `{ kind, detail }`; anything else (a plain string, a crash) is shown as it is. */
+function asFailure(e: unknown): UpdateFailure {
+  if (typeof e === "object" && e !== null && "kind" in e && "detail" in e) return e as UpdateFailure;
+  return { kind: "other", detail: errText(e) };
+}
+
 export default function UpdateSection() {
   const [info, setInfo] = useState<UpdateInfo | null>(null);
-  const [error, setError] = useState("");
+  const [failure, setFailure] = useState<{ phase: "check" | "install"; why: UpdateFailure } | null>(null);
+  // One opt-in covers a single update flow: any plain "check now" goes back to validating the certificate.
+  const [insecure, setInsecure] = useState(false);
   const [checking, setChecking] = useState(false);
   const [installing, setInstalling] = useState(false);
   const [progress, setProgress] = useState<UpdateProgress | null>(null);
 
-  async function check() {
+  async function check(skipCertificate = false) {
     setChecking(true);
-    setError("");
+    setFailure(null);
+    setInsecure(skipCertificate);
     try {
-      setInfo(await api.updateCheck());
+      setInfo(await api.updateCheck(skipCertificate));
     } catch (e) {
-      setError(t("update.checkFailed", { error: errText(e) }));
+      setFailure({ phase: "check", why: asFailure(e) });
     } finally {
       setChecking(false);
     }
@@ -51,13 +60,14 @@ export default function UpdateSection() {
     };
   }, [installing]);
 
-  async function install() {
+  async function install(skipCertificate = insecure) {
     setInstalling(true);
-    setError("");
+    setFailure(null);
+    setInsecure(skipCertificate);
     try {
-      await api.updateInstall();
+      await api.updateInstall(skipCertificate);
     } catch (e) {
-      setError(t("update.installFailed", { error: errText(e) }));
+      setFailure({ phase: "install", why: asFailure(e) });
       setInstalling(false);
       setProgress(null);
     }
@@ -74,12 +84,33 @@ export default function UpdateSection() {
           {info?.date && <span className="font-sans text-faint"> · {formatDate(info.date)}</span>}
         </dd>
       </dl>
-      {error && (
-        <p role="alert" className="text-[11px] text-danger">
-          {error}
-        </p>
+      {failure && (
+        <div role="alert" className="flex flex-col gap-1.5 text-[11px]">
+          <p className="text-danger">
+            {t(failure.phase === "check" ? "update.checkFailed" : "update.installFailed", { error: t(`update.fail.${failure.why.kind}`) })}
+          </p>
+          {failure.why.detail && (
+            <details className="text-faint">
+              <summary className="cursor-pointer">{t("update.fail.details")}</summary>
+              <p className="mt-1 break-words font-mono">{failure.why.detail}</p>
+            </details>
+          )}
+          {failure.why.kind === "certificate" && (
+            <div className="flex flex-col gap-1.5 rounded-lg border border-danger/60 p-2">
+              <p className="text-muted">{t("update.insecure.warning")}</p>
+              <button
+                type="button"
+                onClick={() => void (failure.phase === "check" ? check(true) : install(true))}
+                disabled={checking || installing}
+                className="self-start rounded-lg bg-edge px-3 py-1.5 text-xs text-fg disabled:opacity-60"
+              >
+                {t("update.insecure.retry")}
+              </button>
+            </div>
+          )}
+        </div>
       )}
-      {info && !info.available && !error && <p className="text-[11px] text-faint">{t("update.upToDate")}</p>}
+      {info && !info.available && !failure && <p className="text-[11px] text-faint">{t("update.upToDate")}</p>}
       {info?.available && (
         <div className="flex flex-col gap-2 rounded-lg border border-accent/60 p-2">
           {info.notes && <p className="line-clamp-8 whitespace-pre-line text-[11px] text-muted">{plainNotes(info.notes)}</p>}
@@ -94,11 +125,12 @@ export default function UpdateSection() {
           <p role="status" className="text-[11px] text-faint">
             {installing ? t("update.installingNote") : t("update.signatureNote")}
           </p>
+          {insecure && <p className="text-[11px] text-danger">{t("update.insecure.note")}</p>}
         </div>
       )}
       <button
         type="button"
-        onClick={() => void check()}
+        onClick={() => void check(false)}
         disabled={checking || installing}
         className="self-start rounded-lg bg-edge px-3 py-1.5 text-xs text-fg disabled:opacity-60"
       >

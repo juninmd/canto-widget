@@ -67,6 +67,30 @@ impl SteamAlerts {
         self.flush(state)
     }
 
+    /// The targets that count for `region`: ones typed for another storefront are in another currency.
+    pub fn targets(&self, state: &AppState, region: &str) -> HashMap<u32, i64> {
+        self.with(state, |watch| if watch.targets_region == region { watch.targets.clone() } else { HashMap::new() })
+            .unwrap_or_default()
+    }
+
+    /// Sets (cents > 0) or clears (0) the price wanted for one game. Targets of another storefront are dropped.
+    pub fn set_target(&self, state: &AppState, region: &str, appid: u32, cents: i64) -> Result<()> {
+        self.with(state, |watch| {
+            if watch.targets_region != region {
+                watch.targets.clear();
+                watch.targets_region = region.to_string();
+            }
+            if cents > 0 {
+                watch.targets.insert(appid, cents);
+            } else {
+                watch.targets.remove(&appid);
+            }
+            // The next scan rings anew for a game whose goalposts moved.
+            watch.hot.remove(&appid);
+        })?;
+        self.flush(state)
+    }
+
     fn flush(&self, state: &AppState) -> Result<()> {
         let inner = self.0.lock_safe();
         match inner.watch.as_ref() {
@@ -177,6 +201,23 @@ pub fn steam_watch_set(app: AppHandle, enabled: bool) -> Result<bool> {
     alerts.set_watching(&state, enabled)?;
     state.touch();
     Ok(enabled)
+}
+
+/// The price wanted for a game (0 clears it), in the storefront's cents. Works with the bell off: the
+/// target is kept and only rings once the bell is on.
+#[tauri::command(async)]
+pub fn steam_target_set(app: AppHandle, appid: u32, cents: i64) -> Result<()> {
+    if appid == 0 || !(0..=100_000_000).contains(&cents) {
+        return Err(AppError::Config("preço-alvo inválido".into()));
+    }
+    let state = app.state::<AppState>();
+    if !state.is_unlocked() {
+        return Err(AppError::Locked);
+    }
+    let cfg = crate::steam::cmd::connected(&state)?;
+    app.state::<SteamAlerts>().set_target(&state, region_of(&cfg).code, appid, cents)?;
+    state.touch();
+    Ok(())
 }
 
 pub fn watch(app: AppHandle) {

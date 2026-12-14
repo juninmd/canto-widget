@@ -62,6 +62,7 @@ pub mod hello_mac;
 pub mod invites;
 pub mod keep_import;
 pub mod lang;
+pub mod leave;
 pub mod market;
 pub mod mcp;
 pub mod meet;
@@ -117,6 +118,7 @@ pub mod unlock_log;
 pub mod unlock_throttle;
 #[cfg(desktop)]
 pub mod updater;
+pub mod updater_failure;
 pub mod vault;
 pub mod weather;
 pub mod web_url;
@@ -326,6 +328,9 @@ pub fn run() {
             status::cmd::api_status,
             harness::cmd::harness_list,
             market::cmd::market_get,
+            wifi_os::wifi_current,
+            market::wallet::wallet_get,
+            market::wallet::wallet_set,
             market::cmd::market_history,
             google::cmd::gmail_summary,
             google::cmd::gmail_modify,
@@ -454,7 +459,10 @@ pub fn run() {
             traffic::cmd_setup::traffic_set_origin,
             traffic::cmd_setup::traffic_add_trip,
             traffic::cmd_setup::traffic_remove_trip,
+            leave::cmd::traffic_set_leave,
+            leave::cmd::leave_estimate,
             steam::alert::steam_watch_set,
+            steam::alert::steam_target_set,
             do_not_disturb::dnd_get,
             do_not_disturb::dnd_set,
             do_not_disturb::dnd_clear,
