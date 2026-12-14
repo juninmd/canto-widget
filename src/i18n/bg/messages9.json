@@ -1507,5 +1507,17 @@
   "agenda.leave.now": "leave now · {min} min by car",
   "map.leaveAlert.title": "Warn me when to leave",
   "map.leaveAlert.buffer": "Arrive ahead by",
-  "map.leaveAlert.hint": "For a meeting with an address, the notice rings when it is time to leave, from the drive time in today's traffic. The address is searched on TomTom and none of it is kept once the vault locks."
+  "map.leaveAlert.hint": "For a meeting with an address, the notice rings when it is time to leave, from the drive time in today's traffic. The address is searched on TomTom and none of it is kept once the vault locks.",
+  "market.wallet.title": "My wallet",
+  "market.wallet.today": "today {value}",
+  "market.wallet.overall": "overall {value} ({pct}%)",
+  "market.wallet.empty": "Enter how much you hold of each asset to see the day's gain or loss.",
+  "market.wallet.qty": "{qty} units",
+  "market.wallet.remove": "remove {name} from the wallet",
+  "market.wallet.asset": "Asset",
+  "market.wallet.quantity": "Quantity",
+  "market.wallet.average": "Average price",
+  "market.wallet.add": "Save",
+  "market.wallet.hint": "Encrypted in the vault, on this computer. Each currency is summed apart, with no conversion. Without an average price there is no total. Not investment advice.",
+  "fold.market.wallet": "wallet"
 }

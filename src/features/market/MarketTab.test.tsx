@@ -6,6 +6,7 @@ type Call = { cmd: string; args: Record<string, unknown> };
 const calls: Call[] = [];
 let view: MarketView;
 let history: unknown;
+let wallet: { symbol: string; qty: number; avg: number }[] = [];
 
 const quote = (over: Partial<MarketQuote>): MarketQuote => ({
   symbol: "USD/BRL", group: "fx", price: 1, change: 0, points: [1], times: [1], currency: "BRL",
@@ -28,6 +29,8 @@ mock.module("@tauri-apps/api/core", () => ({
   invoke: (cmd: string, args: Record<string, unknown> = {}) => {
     calls.push({ cmd, args });
     if (cmd === "market_history") return history instanceof Error ? Promise.reject(history) : Promise.resolve(history);
+    if (cmd === "wallet_get") return Promise.resolve(wallet);
+    if (cmd === "wallet_set") return Promise.resolve((wallet = args.positions as typeof wallet));
     return Promise.resolve(cmd === "market_get" ? view : null);
   },
 }));
@@ -37,6 +40,7 @@ const { default: MarketTab } = await import("./MarketTab");
 beforeEach(() => {
   calls.length = 0;
   view = LIVE;
+  wallet = [];
   history = { points: [5.0, 5.2, 5.4237], times: [1, 2, 3] };
 });
 afterEach(cleanup);
@@ -58,7 +62,7 @@ test("the spotlight shows the price with its unit, the move in value and percent
   expect(screen.getByText("▲ 2 em alta")).toBeTruthy();
   expect(screen.getByText("2 em baixa ▼")).toBeTruthy();
   expect(screen.getByText(/dados: Yahoo Finance · atualizado às .* · até 15 min de atraso/)).toBeTruthy();
-  expect(calls).toEqual([{ cmd: "market_get", args: { force: false } }]);
+  expect(calls.filter((c) => c.cmd !== "wallet_get")).toEqual([{ cmd: "market_get", args: { force: false } }]);
 });
 
 test("picking a row moves it to the spotlight; an index reads in points and coins never close", async () => {
@@ -152,4 +156,38 @@ test("the search narrows the watchlist by name or ticker and the table view keep
   expect(document.querySelectorAll("[data-market-quote]")).toHaveLength(0);
   fireEvent.click(screen.getByText("Ibovespa"));
   expect(hero()).toBe("IBOV");
+});
+
+test("the wallet turns what the user holds into the day's result and the total, per currency, and saves it sealed", async () => {
+  wallet = [{ symbol: "BTC/USD", qty: 0.5, avg: 100000 }];
+  render(<MarketTab />);
+  const total = await waitFor(() => {
+    const el = document.querySelector('[data-wallet-total="USD"]');
+    expect(el).toBeTruthy();
+    return el as Element;
+  });
+  expect(total.textContent).toMatch(/\$\s59\.201,00/);
+  expect(total.textContent).toMatch(/hoje \+\$\s726,00/);
+  expect(total.textContent).toMatch(/total \+\$\s9\.201,00 \(18[.,]4%\)/);
+
+  fireEvent.change(screen.getByLabelText("Quantidade"), { target: { value: "1000" } });
+  fireEvent.change(screen.getByLabelText("Preço médio"), { target: { value: "5,10" } });
+  fireEvent.change(screen.getByLabelText("Ativo"), { target: { value: "EUR/BRL" } });
+  fireEvent.click(screen.getByRole("button", { name: "Salvar" }));
+  await waitFor(() => expect(calls.some((c) => c.cmd === "wallet_set")).toBe(true));
+  expect(calls.filter((c) => c.cmd === "wallet_set").at(-1)?.args).toEqual({
+    positions: [{ symbol: "BTC/USD", qty: 0.5, avg: 100000 }, { symbol: "EUR/BRL", qty: 1000, avg: 5.1 }],
+  });
+  await waitFor(() => expect(document.querySelector('[data-wallet-total="BRL"]')).toBeTruthy());
+
+  fireEvent.click(screen.getByRole("button", { name: "remover Euro da carteira" }));
+  await waitFor(() => expect(calls.filter((c) => c.cmd === "wallet_set").at(-1)?.args).toEqual({ positions: [{ symbol: "BTC/USD", qty: 0.5, avg: 100000 }] }));
+});
+
+test("a wallet with nothing in it explains itself and offers no total", async () => {
+  render(<MarketTab />);
+  await screen.findByText(/Informe quanto você tem de cada ativo/);
+  expect(document.querySelector("[data-wallet-total]")).toBeNull();
+  const save = screen.getByRole("button", { name: "Salvar" }) as HTMLButtonElement;
+  expect(save.disabled).toBe(true);
 });

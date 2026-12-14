@@ -327,6 +327,8 @@ pub fn run() {
             status::cmd::api_status,
             harness::cmd::harness_list,
             market::cmd::market_get,
+            market::wallet::wallet_get,
+            market::wallet::wallet_set,
             market::cmd::market_history,
             google::cmd::gmail_summary,
             google::cmd::gmail_modify,

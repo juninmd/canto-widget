@@ -142,6 +142,11 @@ pub fn traffic_path(dir: &Path) -> PathBuf {
     dir.join("transito.json")
 }
 
+/// What the user holds of the followed assets: symbol, quantity and average price.
+pub fn wallet_path(dir: &Path) -> PathBuf {
+    dir.join("carteira.json")
+}
+
 pub fn steam_path(dir: &Path) -> PathBuf {
     dir.join("steam.json")
 }
