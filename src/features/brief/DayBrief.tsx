@@ -1,0 +1,139 @@
+import { useMemo, useState } from "react";
+import { LOCALE, t } from "../../i18n";
+import { api, errText, type AgendaItem, type Task } from "../../lib/api";
+import FoldBlock from "../../components/FoldBlock";
+import { duration, meetingMinutes } from "../tasks/summary";
+import { whenLabel } from "../agenda/agenda";
+import { clock, greetingFor, pendingInvites, rainRuns } from "./briefModel";
+import { CodeBlock, MailBlock, MarketBlock, Stat, TaskList, WeatherBlock, YesterdayBlock } from "./BriefBlocks";
+import BriefTimeline from "./BriefTimeline";
+import { useBrief } from "./useBrief";
+
+const TAB = "brief";
+const PLURAL = (n: number, one: Parameters<typeof t>[0], many: Parameters<typeof t>[0]) => t(n === 1 ? one : many, { n });
+
+/** The morning screen: a sentence for the day, four numbers, then one block per source that has something to say. */
+export default function DayBrief({
+  day,
+  agenda,
+  now = new Date(),
+  onClose,
+  onError,
+  onChanged,
+}: {
+  day: string;
+  agenda: AgendaItem[];
+  now?: Date;
+  onClose: () => void;
+  onError: (message: string) => void;
+  onChanged: () => void;
+}) {
+  const { data, ready } = useBrief(day);
+  const [toggled, setToggled] = useState<Record<string, boolean>>({});
+  const tasks = data.tasks.map((task) => (task.id in toggled ? { ...task, done: toggled[task.id] } : task));
+  const open = tasks.filter((task) => !task.done);
+  const attended = agenda.filter((e) => e.response !== "declined");
+  const invites = pendingInvites(agenda);
+  const minutes = meetingMinutes(attended.filter((e) => !e.all_day));
+  const forecast = data.weather?.forecast ?? null;
+  const rain = useMemo(() => rainRuns(forecast?.hours ?? [], day), [forecast, day]);
+  const meetings = attended.filter((e) => !e.all_day).length;
+  const unread = data.mail?.unread ?? 0;
+  const hasAgenda = meetings > 0 || invites.length > 0;
+
+  async function toggle(task: Task) {
+    setToggled((s) => ({ ...s, [task.id]: !task.done }));
+    try {
+      await api.taskToggle(task.id);
+      onChanged();
+    } catch (e) {
+      setToggled((s) => ({ ...s, [task.id]: task.done }));
+      onError(errText(e));
+    }
+  }
+
+  const lead = [
+    meetings > 0 && `${PLURAL(meetings, "brief.lead.meetings.one", "brief.lead.meetings")}${minutes > 0 ? ` (${duration(minutes)})` : ""}`,
+    rain[0] && t("brief.lead.rain", { time: clock(rain[0].start) }),
+    data.reviews.length > 0 && PLURAL(data.reviews.length, "brief.lead.reviews.one", "brief.lead.reviews"),
+    data.ciFailing.length > 0 && t("brief.lead.ci"),
+  ].filter(Boolean);
+
+  const jump = (id: string) => document.getElementById(`fold-${TAB}-${id}`)?.scrollIntoView({ block: "start", behavior: "smooth" });
+  const stats: [string, number, string, boolean?][] = [
+    ["agenda", meetings, t("brief.n.meetings")],
+    ["tasks", open.length, t("brief.n.tasks")],
+    ["code", data.reviews.length, t("brief.n.reviews"), data.ciFailing.length > 0],
+    ["mail", unread, t("brief.n.mail")],
+  ];
+  const quiet = !hasAgenda && open.length === 0 && !forecast && data.reviews.length === 0 && unread === 0 && data.mine.length === 0;
+
+  return (
+    <section aria-label={t("brief.title")} onKeyDown={(e) => e.key === "Escape" && onClose()} className="flex h-full min-h-0 flex-col">
+      <div className="min-h-0 flex-1 overflow-y-auto pr-1">
+        <p className="text-[11px] font-semibold uppercase tracking-[0.1em] text-faint">
+          {new Date(now).toLocaleDateString(LOCALE, { weekday: "long", day: "numeric", month: "long" })}
+        </p>
+        <h2 className="mb-1 mt-1 text-[26px] font-bold leading-tight tracking-tight">{t(`brief.greeting.${greetingFor(now)}`)}</h2>
+        <p className="mb-4 max-w-[44ch] text-[13.5px] text-muted">{lead.length > 0 ? lead.join(" · ") : ready ? t("brief.lead.empty") : t("brief.loading")}</p>
+        <div className="mb-5 grid grid-cols-4" role="group" aria-label={t("brief.shortcuts")}>
+          {stats.map(([id, n, label, danger]) => (
+            <button key={id} type="button" onClick={() => jump(id)} className="text-left hover:[&>div]:border-accent" disabled={n === 0}>
+              <Stat n={n} label={label} danger={danger} />
+            </button>
+          ))}
+        </div>
+
+        {hasAgenda && (
+          <FoldBlock tab={TAB} id="agenda" title={t("brief.agenda")} summary={String(meetings)} className="mb-3">
+            <BriefTimeline agenda={attended} tasks={open} rain={rain} now={now} onJoin={(url) => void api.openLink(url).catch((e) => onError(errText(e)))} />
+            {invites.map((e) => (
+              <p key={e.id} className="mt-2 flex items-baseline gap-2 border-t border-edge pt-2 text-[12.5px]">
+                <span className="text-faint">{whenLabel(e)}</span>
+                <b className="min-w-0 flex-1 truncate font-medium">{e.title}</b>
+                <span className="text-[10.5px] font-bold uppercase tracking-wider text-warn">{t("brief.invite")}</span>
+              </p>
+            ))}
+          </FoldBlock>
+        )}
+        {tasks.length > 0 && (
+          <FoldBlock tab={TAB} id="tasks" title={t("brief.tasks")} summary={String(open.length)} className="mb-3">
+            <TaskList tasks={tasks} onToggle={(task) => void toggle(task)} />
+          </FoldBlock>
+        )}
+        {data.weather?.forecast && (
+          <FoldBlock tab={TAB} id="weather" title={t("brief.weather")} summary={`${data.weather.forecast.now.temp.toFixed(0)}°`} className="mb-3">
+            <WeatherBlock view={data.weather} rain={rain} day={day} />
+          </FoldBlock>
+        )}
+        {(data.reviews.length > 0 || data.ciFailing.length > 0 || data.mine.length > 0 || data.mentions > 0) && (
+          <FoldBlock tab={TAB} id="code" title={t("brief.code")} summary={String(data.reviews.length)} className="mb-3">
+            <CodeBlock reviews={data.reviews} mine={data.mine.length} mentions={data.mentions} failing={data.ciFailing} />
+          </FoldBlock>
+        )}
+        {data.mail && unread > 0 && (
+          <FoldBlock tab={TAB} id="mail" title={t("brief.mail")} summary={String(unread)} className="mb-3">
+            <MailBlock mail={data.mail} />
+          </FoldBlock>
+        )}
+        {data.market.length > 0 && (
+          <FoldBlock tab={TAB} id="market" title={t("brief.market")} className="mb-3">
+            <MarketBlock quotes={data.market} />
+          </FoldBlock>
+        )}
+        {data.yesterday.some((task) => task.done || (task.tracked_secs ?? 0) > 0) && (
+          <FoldBlock tab={TAB} id="yesterday" title={t("brief.yesterday")} className="mb-3">
+            <YesterdayBlock tasks={data.yesterday} />
+          </FoldBlock>
+        )}
+        {quiet && ready && <p className="text-[12.5px] text-faint">{t("brief.quiet")}</p>}
+      </div>
+      <div className="flex shrink-0 items-center gap-3 border-t border-edge pt-3">
+        <button type="button" autoFocus onClick={onClose} title="Esc" className="rounded-md bg-accent px-3.5 py-1.5 text-[12.5px] font-semibold text-on-accent">
+          {t("brief.start")}
+        </button>
+        {!ready && <span role="status" className="text-[11px] text-faint">{t("brief.loading")}</span>}
+      </div>
+    </section>
+  );
+}

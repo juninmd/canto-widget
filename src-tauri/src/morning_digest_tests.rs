@@ -148,3 +148,10 @@ fn day_bounds_survives_a_spring_forward_skipped_midnight() {
     assert_eq!(from, "2026-10-12T03:00:00+00:00");
     assert_eq!(to, "2026-10-13T02:00:00+00:00");
 }
+
+#[test]
+fn the_summary_opens_its_screen_unless_mini_or_a_full_screen_app_needs_the_alert() {
+    assert_eq!(delivery(false, false), Delivery::Screen);
+    assert_eq!(delivery(true, false), Delivery::Alert, "mini mode keeps the dock's alert");
+    assert_eq!(delivery(false, true), Delivery::Alert, "a game in front keeps the foreground");
+}

@@ -3,6 +3,7 @@ import { api, type MorningDigest } from "../../lib/api";
 import { useSectionError } from "./useSectionError";
 import { t } from "../../i18n";
 import { SettingsSection } from "./SettingsSection";
+import { DAY_BRIEF_LOCAL } from "../brief/briefEvents";
 
 const HOURS = [6, 7, 8, 9, 10, 11, 12];
 
@@ -69,6 +70,9 @@ export default function DigestSection({ onError }: { onError: (m: string) => voi
         {t("settings.digest.weekdays")}
       </label>
       <p className="text-[11px] text-faint">{t("settings.digest.hint")}</p>
+      <button type="button" onClick={() => window.dispatchEvent(new Event(DAY_BRIEF_LOCAL))} className="self-start text-xs font-semibold text-accent-text hover:underline">
+        {t("brief.preview")}
+      </button>
     </SettingsSection>
   );
 }
