@@ -118,6 +118,7 @@ pub mod unlock_log;
 pub mod unlock_throttle;
 #[cfg(desktop)]
 pub mod updater;
+pub mod updater_failure;
 pub mod vault;
 pub mod weather;
 pub mod web_url;
