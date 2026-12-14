@@ -8,6 +8,7 @@ import { t } from "../../i18n";
 import ErrorBanner from "../../components/ErrorBanner";
 import MarketHero from "./MarketHero";
 import MarketRow from "./MarketRow";
+import MarketWallet from "./MarketWallet";
 import Skeleton from "../../components/Skeleton";
 import EmptyRetry from "../../components/EmptyRetry";
 import { PulseIcon } from "../../components/Icons";
@@ -151,6 +152,7 @@ export default function MarketTab() {
           ))}
         </ul>
       )}
+      <MarketWallet quotes={view.quotes} />
       <p className="mt-auto pb-1 text-center text-[10px] text-faint">
         {t("protos.market.source")}
         {view.fetched_at > 0 && ` · ${t("weather.updated", { time: fetchedClock(view.fetched_at) })}`}

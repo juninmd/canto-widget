@@ -1,5 +1,5 @@
 import { useCallback, useState } from "react";
-import { api, type WishSort } from "../../lib/api";
+import { api, errText, type WishSort } from "../../lib/api";
 import { useSteamView } from "./useSteamView";
 import { t } from "../../i18n";
 import ErrorBanner from "../../components/ErrorBanner";
@@ -8,6 +8,7 @@ import SteamChips from "./SteamChips";
 import SteamCountUp from "./SteamCountUp";
 import SteamPager from "./SteamPager";
 import SteamRowItem from "./SteamRowItem";
+import SteamTarget from "./SteamTarget";
 
 /** "Desejos": the whole wishlist with prices, in pages. The 75%+ sales burn, and those are what the
  *  bell rings for, once per sale. */
@@ -23,6 +24,15 @@ export default function SteamWishlist({ watching, onHot }: { watching: boolean; 
     [page, sort, onHot],
   );
   const { data, error, busy, run } = useSteamView(load);
+  const [mine, setMine] = useState<Record<number, number>>({});
+  const [targetError, setTargetError] = useState("");
+  const setTarget = (appid: number, cents: number) => {
+    setTargetError("");
+    api
+      .steamTarget(appid, cents)
+      .then(() => setMine((m) => ({ ...m, [appid]: cents })))
+      .catch((e: unknown) => setTargetError(errText(e)));
+  };
 
   if (!data) {
     return error ? <ErrorBanner message={error} onRetry={() => void run(true)} busy={busy} /> : <Skeleton label={t("steam.loading")} rows={6} />;
@@ -77,12 +87,27 @@ export default function SteamWishlist({ watching, onHot }: { watching: boolean; 
         </button>
       </div>
       {error && <ErrorBanner message={error} onRetry={() => void run(true)} busy={busy} />}
+      {targetError && <p role="alert" className="text-xs text-danger">{targetError}</p>}
       {data.items.length === 0 ? (
         <p className="text-xs text-faint">{t("steam.wish.empty")}</p>
       ) : (
         <ul key={`${sort}:${page}`} className="steam-swap min-h-0 flex-1 space-y-1 overflow-y-auto pr-1">
           {data.items.map((row, i) => (
-            <SteamRowItem key={row.appid} row={row.price ? row : { ...row, price: t("steam.wish.unpriced") }} currency={data.currency} index={i} />
+            <SteamRowItem
+              key={row.appid}
+              row={row.price ? row : { ...row, price: t("steam.wish.unpriced") }}
+              currency={data.currency}
+              index={i}
+              footer={
+                <SteamTarget
+                  name={row.name || `#${row.appid}`}
+                  target={mine[row.appid] ?? data.targets?.[row.appid] ?? 0}
+                  cents={data.cents?.[row.appid]}
+                  currency={data.currency}
+                  onSet={(c) => setTarget(row.appid, c)}
+                />
+              }
+            />
           ))}
         </ul>
       )}

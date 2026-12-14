@@ -28,6 +28,12 @@ pub struct SteamWatch {
     /// When the user last marked the updates as read, in ms.
     #[serde(default)]
     pub news_read_at: i64,
+    /// The price the user wants per wishlist game, in the cents of `targets_region`'s currency.
+    #[serde(default)]
+    pub targets: HashMap<u32, i64>,
+    /// The storefront the targets were typed for: another store prices in another currency, so they stop counting.
+    #[serde(default)]
+    pub targets_region: String,
 }
 
 /// What a deals scan writes back: never the switch, so a click during the fetch survives.
@@ -38,9 +44,14 @@ pub struct HotBaseline {
     pub hot: HashMap<u32, u32>,
 }
 
+/// Whether a game's price is at or under what the user asked for. A free game or an unset target never is.
+pub fn target_hit(price: &Price, target: Option<&i64>) -> bool {
+    !price.is_free && price.final_cents > 0 && target.is_some_and(|t| *t > 0 && price.final_cents <= *t)
+}
+
 /// The wishlist games to announce now and what to remember. A game rings once per sale: again only
-/// when the discount grows, and after the sale ends (below 75%) the next one rings anew. Another
-/// store or account starts from nothing, since its sales were never announced.
+/// when the discount grows, and after the sale ends (below 75% and above the user's target) the next
+/// one rings anew. Another store or account starts from nothing, since its sales were never announced.
 pub fn hot_deals(
     state: &SteamWatch,
     prices: &HashMap<u32, Price>,
@@ -49,10 +60,12 @@ pub fn hot_deals(
 ) -> (Vec<u32>, HotBaseline) {
     let none = HashMap::new();
     let known = if state.region == region && state.steamid == steamid { &state.hot } else { &none };
+    let no_targets = HashMap::new();
+    let targets = if state.targets_region == region { &state.targets } else { &no_targets };
     let mut next = HashMap::new();
     let mut ring = Vec::new();
     for (id, price) in prices {
-        if price.discount < HOT || price.is_free {
+        if price.is_free || (price.discount < HOT && !target_hit(price, targets.get(id))) {
             continue;
         }
         if known.get(id).is_none_or(|was| price.discount > *was) {
@@ -78,7 +91,12 @@ pub fn new_updates(seen: &HashMap<u32, String>, latest: &HashMap<u32, String>) -
 
 /// The toast for a hot sale: the store's own price strings, so no money is reformatted here.
 pub fn deal_message(name: &str, price: &Price) -> (String, String) {
-    let title = crate::lang::tr("Promoção na lista de desejos", "Wishlist sale").to_string();
+    let title = if price.discount >= HOT {
+        crate::lang::tr("Promoção na lista de desejos", "Wishlist sale")
+    } else {
+        crate::lang::tr("Preço-alvo atingido", "Target price reached")
+    }
+    .to_string();
     let mut body = format!("{name} · -{}% · {}", price.discount, price.wording());
     if !price.initial_formatted.is_empty() {
         body.push_str(&format!(" ({} {})", crate::lang::tr("era", "was"), price.initial_formatted));

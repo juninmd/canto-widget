@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { count, mergeGames, money, playtime, reviewLabelKey, reviewTone, steamUrl } from "./steam";
+import { count, mergeGames, money, parseMoney, playtime, reviewLabelKey, reviewTone, steamUrl } from "./steam";
 import type { SteamRow } from "../../lib/api";
 
 test("a row opens the store page of its app", () => {
@@ -121,4 +121,17 @@ test("the pager shows the ends and the neighbours, with a gap between", async ()
   expect(pageList(0, 1)).toEqual([0]);
   expect(pageList(0, 5)).toEqual([0, 1, "gap", 4]);
   expect(pageList(5, 10)).toEqual([0, "gap", 4, 5, 6, "gap", 9]);
+});
+
+test("a typed target price reads as cents in either decimal style and refuses what is not an amount", () => {
+  expect(parseMoney("79,90")).toBe(7990);
+  expect(parseMoney("R$ 80")).toBe(8000);
+  expect(parseMoney("1.299,90")).toBe(129990);
+  expect(parseMoney("1,299.90")).toBe(129990);
+  expect(parseMoney("12.5")).toBe(1250);
+  expect(parseMoney("1.299")).toBe(129900);
+  expect(parseMoney("0")).toBeNull();
+  expect(parseMoney("abc")).toBeNull();
+  expect(parseMoney("")).toBeNull();
+  expect(parseMoney("9999999999")).toBeNull();
 });

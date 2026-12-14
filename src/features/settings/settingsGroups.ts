@@ -3,7 +3,7 @@ import { IS_MOBILE } from "../../lib/platform";
 export type GroupId = "appearance" | "notifications" | "privacy" | "data" | "app";
 
 export type SectionId =
-  | "skin" | "density" | "language" | "tabs"
+  | "skin" | "density" | "language" | "tabs" | "profiles"
   | "reminders" | "digest" | "dnd" | "focusRules" | "fullscreen" | "reviewAlerts" | "myPrAlerts" | "alertDisplay"
   | "activity" | "focus" | "security"
   | "google" | "clipboard" | "backup" | "sync"
@@ -23,7 +23,7 @@ export function forPlatform(groups: Group[], mobile: boolean): Group[] {
 
 /** Password, backup and sync sit apart in each group, under "Zona sensível". */
 const DESKTOP_GROUPS: Group[] = [
-  { id: "appearance", sections: ["skin", "density", "language", "tabs"], sensitive: [] },
+  { id: "appearance", sections: ["profiles", "skin", "density", "language", "tabs"], sensitive: [] },
   { id: "notifications", sections: ["reminders", "digest", "dnd", "focusRules", "fullscreen", "reviewAlerts", "myPrAlerts", "alertDisplay"], sensitive: [] },
   { id: "privacy", sections: ["activity", "focus"], sensitive: ["security"] },
   { id: "data", sections: ["google", "clipboard"], sensitive: ["backup", "sync"] },
@@ -38,6 +38,7 @@ const KEYWORDS: Record<SectionId, string> = {
   density: "densidade compacto espaçamento tamanho density compact spacing size",
   language: "idioma língua português inglês language english",
   tabs: "abas esconder ocultar tabs hide layout vertical horizontal lateral barra",
+  profiles: "perfil perfis trabalho casa foco wi-fi wifi rede trocar profile profiles work home network switch",
   reminders: "lembrete lembretes antecedência reminders lead",
   digest: "resumo do dia manhã bom dia reuniões tarefas revisões menções digest summary morning",
   dnd: "não perturbe silêncio silenciar foco do not disturb silence mute",

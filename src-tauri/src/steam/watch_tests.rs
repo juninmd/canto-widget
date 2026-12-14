@@ -92,3 +92,37 @@ fn the_toasts_use_the_stores_own_price_and_the_posts_title() {
     );
     assert_eq!(summary_message(4).1, "+4 avisos na aba Steam");
 }
+
+fn wanting(targets: &[(u32, i64)]) -> SteamWatch {
+    SteamWatch { targets: targets.iter().copied().collect(), targets_region: "br".into(), ..seen(&[]) }
+}
+
+#[test]
+fn a_game_at_the_price_the_user_wants_rings_without_a_deep_sale() {
+    let state = wanting(&[(1, 8000), (2, 8000)]);
+    let (ring, next) = scan(&state, &[(1, price(33, 7990)), (2, price(10, 8001)), (3, price(30, 100))]);
+    assert_eq!(ring, vec![1], "only the game at or under its own target rings; 33% alone stays quiet");
+    assert_eq!(next.hot, HashMap::from([(1, 33)]));
+    let (title, _) = deal_message("Sekiro", &price(33, 7990));
+    assert!(title.contains("Preço-alvo") || title.contains("Target"), "a target hit is not called a sale");
+}
+
+#[test]
+fn a_target_rings_once_then_again_after_the_price_climbs_back() {
+    let state = wanting(&[(1, 8000)]);
+    let (_, next) = scan(&state, &[(1, price(33, 7990))]);
+    let after = SteamWatch { hot: next.hot, ..wanting(&[(1, 8000)]) };
+    assert!(scan(&after, &[(1, price(33, 7990))]).0.is_empty(), "the same price twice is one alert");
+    let (_, risen) = scan(&after, &[(1, price(0, 11990))]);
+    assert!(risen.hot.is_empty());
+    let again = SteamWatch { hot: risen.hot, ..wanting(&[(1, 8000)]) };
+    assert_eq!(scan(&again, &[(1, price(33, 7990))]).0, vec![1]);
+}
+
+#[test]
+fn targets_typed_for_another_storefront_do_not_count() {
+    let state = SteamWatch { targets_region: "us".into(), ..wanting(&[(1, 8000)]) };
+    assert!(scan(&state, &[(1, price(33, 7990))]).0.is_empty());
+    assert!(!target_hit(&Price { is_free: true, ..price(100, 0) }, Some(&8000)), "free is never a target hit");
+    assert!(!target_hit(&price(50, 5000), Some(&0)), "0 means no target");
+}

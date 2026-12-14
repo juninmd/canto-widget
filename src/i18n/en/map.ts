@@ -85,4 +85,7 @@ export const map: Record<keyof typeof source, string> = {
   "map.filter.hazard": "Hazards",
   "map.source.tomtom": "traffic: TomTom · map: © TomTom, © OpenStreetMap",
   "map.source.osm": "map: © OpenStreetMap",
+  "map.leaveAlert.title": "Warn me when to leave",
+  "map.leaveAlert.buffer": "Arrive ahead by",
+  "map.leaveAlert.hint": "For a meeting with an address, the notice rings when it is time to leave, from the drive time in today's traffic. The address is searched on TomTom and none of it is kept once the vault locks.",
 };

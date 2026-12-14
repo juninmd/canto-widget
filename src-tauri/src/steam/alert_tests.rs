@@ -51,3 +51,21 @@ fn clock_jump_backward_keeps_alerts_due() {
     assert!(!alerts.due(10_000 + CHECK_MS - 1));
     assert!(alerts.due(5_000), "clock moving backward must not stall scans");
 }
+
+#[test]
+fn targets_are_sealed_per_storefront_and_clearable() {
+    let dir = std::env::temp_dir().join(format!("canto-steam-target-{}-{}", std::process::id(), now_ms()));
+    let st = AppState::new(dir);
+    st.create("senha-velha-forte").unwrap();
+    let alerts = SteamAlerts::default();
+    alerts.set_target(&st, "br", 10, 8000).unwrap();
+    alerts.set_target(&st, "br", 20, 3000).unwrap();
+    assert_eq!(SteamAlerts::default().targets(&st, "br").len(), 2, "another process reads them back");
+    assert!(SteamAlerts::default().targets(&st, "us").is_empty(), "another currency never sees them");
+    alerts.set_target(&st, "br", 10, 0).unwrap();
+    assert_eq!(alerts.targets(&st, "br").keys().copied().collect::<Vec<_>>(), vec![20]);
+    alerts.set_target(&st, "us", 30, 999).unwrap();
+    assert_eq!(alerts.targets(&st, "us").len(), 1);
+    assert!(alerts.targets(&st, "br").is_empty(), "typing a target in a new store drops the old store's");
+    let _ = std::fs::remove_dir_all(&st.dir);
+}

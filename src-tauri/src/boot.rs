@@ -13,7 +13,7 @@ pub fn setup(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
         app.set_dock_visibility(false);
     }
     let dir = app.path().app_data_dir()?;
-    std::fs::create_dir_all(&dir)?;
+    store::create_private_dir(&dir)?;
     app.manage(AppState::new(dir.clone()));
     app.manage(prefs::PrefsLock::default());
     app.manage(mcp::McpState::load(&dir));
@@ -39,6 +39,7 @@ pub fn setup(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
     app.manage(activity::watch::ActivityState::load(&dir));
     app.manage(meeting_alert::Alerted::default());
     app.manage(meeting_cache::Upcoming::default());
+    app.manage(leave::LeaveState::default());
     app.manage(alert_log::AlertLog::default());
     app.manage(fullscreen_guard::FullscreenHold::load(&dir));
     app.manage(task_reminder::ReminderLead::default());
@@ -66,6 +67,7 @@ pub fn setup(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
     sysmon::alert::watch(app.handle().clone());
     mcp::start_if_enabled(app.handle());
     meeting_alert::watch(app.handle().clone());
+    leave::watch::watch(app.handle().clone());
     invites::watch(app.handle().clone());
     task_reminder::watch(app.handle().clone());
     context_reminder::watch(app.handle().clone());

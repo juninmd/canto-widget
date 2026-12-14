@@ -543,4 +543,6 @@ export const integrations: Record<keyof typeof source, string> = {
   "status.noIncidents": "no incidents",
   "status.unavailableWithError": "unavailable: {error}",
   "status.noRecentIncidents": "no recent incidents",
+  "agenda.leave.at": "leave at {time} · {min} min by car",
+  "agenda.leave.now": "leave now · {min} min by car",
 };

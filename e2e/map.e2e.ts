@@ -12,7 +12,7 @@ const TRIP = { id: "t1", name: "Trabalho", icon: "work", to: { name: "Av. Centra
 /** Fictitious place and reading; the tiles come back empty, the map frame and overlays still render. */
 const LIVE = {
   traffic_get: {
-    status: { has_key: true, origin: ORIGIN, trips: [TRIP] },
+    status: { has_key: true, origin: ORIGIN, trips: [TRIP], leave: { on: false, buffer_min: 10 } },
     suggested: null,
     reading: {
       slowdown: 22,
@@ -53,7 +53,7 @@ test("without a key the map asks for one and saves only on submit", async ({ pag
   await mockTauri(page, {
     hiddenTabs: HIDDEN,
     knownTabs: ALL_TABS,
-    fixed: { ...LIVE, traffic_get: { ...LIVE.traffic_get, status: { has_key: false, origin: ORIGIN, trips: [] }, reading: null }, traffic_set_key: { has_key: true, origin: ORIGIN, trips: [] } },
+    fixed: { ...LIVE, traffic_get: { ...LIVE.traffic_get, status: { has_key: false, origin: ORIGIN, trips: [], leave: { on: false, buffer_min: 10 } }, reading: null }, traffic_set_key: { has_key: true, origin: ORIGIN, trips: [], leave: { on: false, buffer_min: 10 } } },
   });
   await page.goto("/");
   await goTab(page, "Mapa");
