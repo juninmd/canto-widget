@@ -327,6 +327,7 @@ pub fn run() {
             status::cmd::api_status,
             harness::cmd::harness_list,
             market::cmd::market_get,
+            wifi_os::wifi_current,
             market::wallet::wallet_get,
             market::wallet::wallet_set,
             market::cmd::market_history,

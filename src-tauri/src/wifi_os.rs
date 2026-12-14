@@ -26,6 +26,12 @@ pub fn current_ssid() -> Option<String> {
     imp::current_ssid()
 }
 
+/// For switching profiles by network. The probe runs a system tool, so the command is async to stay off the main thread.
+#[tauri::command(async)]
+pub fn wifi_current() -> Option<String> {
+    current_ssid()
+}
+
 #[cfg(windows)]
 mod imp {
     use std::os::windows::process::CommandExt;

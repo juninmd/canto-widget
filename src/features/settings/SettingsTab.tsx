@@ -16,6 +16,7 @@ import UpdateSection from "./UpdateSection";
 import TabsSection from "./TabsSection";
 import RemindersSection from "../alerts/RemindersSection";
 import FocusSection from "../tasks/FocusSection";
+import ProfilesSection from "../profiles/ProfilesSection";
 import ActivitySection from "../activity/ActivitySection";
 import DoNotDisturbSection from "../alerts/DoNotDisturbSection";
 import AlertDisplaySection from "../alerts/AlertDisplaySection";
@@ -55,6 +56,7 @@ export default function SettingsTab({ onError, hiddenTabs, onHiddenTabs, layout,
   const searching = query.trim() !== "";
 
   const sections: Record<SectionId, ReactNode> = {
+    profiles: <ProfilesSection hidden={hiddenTabs} onHidden={onHiddenTabs} onError={onError} />,
     skin: <SkinPicker />,
     density: <DensityPicker />,
     language: <LanguagePicker />,

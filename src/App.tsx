@@ -39,6 +39,7 @@ import FocusedAlert from "./features/alerts/FocusedAlert";
 import { preloadTabs } from "./shell/lazyTabs";
 import { CommandPalette, GlobalSearch, NotificationsPanel, Onboarding, ShortcutsHelp, preloadOverlays } from "./shell/lazyOverlays";
 import { ToastProvider, useToast } from "./lib/toast";
+import { useWifiProfile } from "./features/profiles/useWifiProfile";
 import { useFocusSummary } from "./features/alerts/focusMode";
 import { LANGUAGE, t } from "./i18n";
 import { saveView } from "./features/agenda/agendaView";
@@ -94,6 +95,7 @@ function Canto() {
     void api.languageSet(LANGUAGE).catch(() => {});
   }, []);
   useUpdateNotice(notify, openUpdateSettings);
+  useWifiProfile(hiddenTabs, setHiddenTabs);
   const [helpOpen, setHelpOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [paletteOpen, setPaletteOpen] = useState(false);
