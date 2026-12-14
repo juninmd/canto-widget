@@ -85,4 +85,7 @@ export const map: Record<keyof typeof source, string> = {
   "map.filter.hazard": "Alertas",
   "map.source.tomtom": "tráfico: TomTom · mapa: © TomTom, © OpenStreetMap",
   "map.source.osm": "mapa: © OpenStreetMap",
+  "map.leaveAlert.title": "Avisar de la hora de salir",
+  "map.leaveAlert.buffer": "Llegar con margen de",
+  "map.leaveAlert.hint": "Para una reunión con dirección, el aviso suena a la hora de salir, según el tiempo en coche con el tráfico de ahora. La dirección se busca en TomTom y nada de esto se guarda al bloquear la bóveda.",
 };

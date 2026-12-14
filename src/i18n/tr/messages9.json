@@ -1502,5 +1502,10 @@
   "focus.cycle.restLongBadge": "long break",
   "focus.cycle.over": "over",
   "focus.cycle.resume": "Back to focus",
-  "focus.cycle.skip": "Skip break"
+  "focus.cycle.skip": "Skip break",
+  "agenda.leave.at": "leave at {time} · {min} min by car",
+  "agenda.leave.now": "leave now · {min} min by car",
+  "map.leaveAlert.title": "Warn me when to leave",
+  "map.leaveAlert.buffer": "Arrive ahead by",
+  "map.leaveAlert.hint": "For a meeting with an address, the notice rings when it is time to leave, from the drive time in today's traffic. The address is searched on TomTom and none of it is kept once the vault locks."
 }

@@ -62,6 +62,7 @@ pub mod hello_mac;
 pub mod invites;
 pub mod keep_import;
 pub mod lang;
+pub mod leave;
 pub mod market;
 pub mod mcp;
 pub mod meet;
@@ -454,6 +455,8 @@ pub fn run() {
             traffic::cmd_setup::traffic_set_origin,
             traffic::cmd_setup::traffic_add_trip,
             traffic::cmd_setup::traffic_remove_trip,
+            leave::cmd::traffic_set_leave,
+            leave::cmd::leave_estimate,
             steam::alert::steam_watch_set,
             steam::alert::steam_target_set,
             do_not_disturb::dnd_get,

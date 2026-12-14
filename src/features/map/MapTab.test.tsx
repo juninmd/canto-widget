@@ -13,7 +13,7 @@ let removeGate: (() => void) | null = null;
 const ORIGIN = { name: "Rua Fictícia, 100", detail: "Aurora", lat: -23.5, lon: -46.6 };
 const TRIP = { id: "t1", name: "Trabalho", icon: "work" as const, to: { name: "Av. Aurora, 900", detail: "", lat: -23.45, lon: -46.55 } };
 const NO_PLACE: TrafficView = {
-  status: { has_key: false, origin: null, trips: [] },
+  status: { has_key: false, origin: null, trips: [], leave: { on: false, buffer_min: 10 } },
   suggested: { name: "Aurora", detail: "SP, Brasil", lat: -23.5, lon: -46.6 },
   reading: null,
   fetched_at: 0,
@@ -21,7 +21,7 @@ const NO_PLACE: TrafficView = {
   error: null,
 };
 const LIVE: TrafficView = {
-  status: { has_key: true, origin: ORIGIN, trips: [TRIP] },
+  status: { has_key: true, origin: ORIGIN, trips: [TRIP], leave: { on: false, buffer_min: 10 } },
   suggested: null,
   reading: {
     slowdown: 38,
@@ -46,6 +46,10 @@ mock.module("@tauri-apps/api/core", () => ({
     if (cmd === "traffic_departures") return Promise.resolve(DEPARTURES);
     if (cmd === "traffic_remove_trip") return new Promise((r) => (removeGate = () => r({ ...view.status, trips: [] })));
     if (cmd === "traffic_set_origin") return new Promise((r) => (settle = () => r(view.status)));
+    if (cmd === "traffic_set_leave") {
+      view = { ...view, status: { ...view.status, leave: { on: args.on as boolean, buffer_min: args.bufferMin as number } } };
+      return Promise.resolve(view.status);
+    }
     if (cmd === "traffic_set_key") return Promise.resolve(view.status satisfies TrafficStatus);
     return Promise.resolve(null);
   },
@@ -92,7 +96,7 @@ test("searching spends a request only on submit, not while typing", async () => 
 });
 
 test("without a key the map shows OpenStreetMap and asks for the TomTom key", async () => {
-  view = { ...NO_PLACE, status: { has_key: false, origin: ORIGIN, trips: [] } };
+  view = { ...NO_PLACE, status: { has_key: false, origin: ORIGIN, trips: [], leave: { on: false, buffer_min: 10 } } };
   await show();
   expect(screen.getByText("Mapa sem trânsito")).toBeTruthy();
   expect(screen.getByText("sem dados de trânsito")).toBeTruthy();
@@ -166,4 +170,21 @@ test("the map block folds to its title while the traffic numbers stay, and the f
   cleanup();
   await show();
   expect(screen.getByRole("button", { name: /^mapa/ }).getAttribute("aria-expanded")).toBe("false");
+});
+
+test("the leave-time notice is off until switched on, then asks Rust for it with the chosen margin", async () => {
+  view = LIVE;
+  await show();
+  const box = screen.getByLabelText("Avisar a hora de sair") as HTMLInputElement;
+  expect(box.checked).toBe(false);
+  expect(screen.queryByLabelText("Chegar com folga de")).toBeNull();
+  await act(async () => {
+    fireEvent.click(box);
+  });
+  expect(calls.find((c) => c.cmd === "traffic_set_leave")?.args).toEqual({ on: true, bufferMin: 10 });
+  const margin = screen.getByLabelText("Chegar com folga de") as HTMLSelectElement;
+  await act(async () => {
+    fireEvent.change(margin, { target: { value: "15" } });
+  });
+  expect(calls.filter((c) => c.cmd === "traffic_set_leave").at(-1)?.args).toEqual({ on: true, bufferMin: 15 });
 });

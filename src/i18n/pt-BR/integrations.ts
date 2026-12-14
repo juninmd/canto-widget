@@ -541,4 +541,6 @@ export const integrations = {
   "status.noIncidents": "sem incidentes",
   "status.unavailableWithError": "indisponível: {error}",
   "status.noRecentIncidents": "nenhum incidente recente",
+  "agenda.leave.at": "saia às {time} · {min} min de carro",
+  "agenda.leave.now": "saia agora · {min} min de carro",
 } as const;

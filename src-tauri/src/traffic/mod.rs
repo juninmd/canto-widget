@@ -52,6 +52,8 @@ pub struct TrafficConfig {
     pub origin: Option<Spot>,
     #[serde(default)]
     pub trips: Vec<Trip>,
+    #[serde(default)]
+    pub leave: crate::leave::LeavePrefs,
 }
 
 impl AppState {
@@ -69,10 +71,16 @@ pub struct TrafficStatus {
     pub has_key: bool,
     pub origin: Option<Spot>,
     pub trips: Vec<Trip>,
+    pub leave: crate::leave::LeavePrefs,
 }
 
 pub fn status(cfg: &TrafficConfig) -> TrafficStatus {
-    TrafficStatus { has_key: !cfg.api_key.is_empty(), origin: cfg.origin.clone(), trips: cfg.trips.clone() }
+    TrafficStatus {
+        has_key: !cfg.api_key.is_empty(),
+        origin: cfg.origin.clone(),
+        trips: cfg.trips.clone(),
+        leave: cfg.leave.clone(),
+    }
 }
 
 /// What a TomTom incident is about, as a token the interface translates.
