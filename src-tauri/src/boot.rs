@@ -13,7 +13,7 @@ pub fn setup(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
         app.set_dock_visibility(false);
     }
     let dir = app.path().app_data_dir()?;
-    std::fs::create_dir_all(&dir)?;
+    store::create_private_dir(&dir)?;
     app.manage(AppState::new(dir.clone()));
     app.manage(prefs::PrefsLock::default());
     app.manage(mcp::McpState::load(&dir));

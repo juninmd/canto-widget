@@ -181,6 +181,14 @@ pub fn write_bytes_atomic(path: &Path, bytes: &[u8]) -> Result<()> {
     Ok(written?)
 }
 
+/// Creates the app data directory owner-only (0700) on unix; only for our own folder, never a path the user picked.
+pub fn create_private_dir(dir: &Path) -> std::io::Result<()> {
+    std::fs::create_dir_all(dir)?;
+    #[cfg(unix)]
+    std::fs::set_permissions(dir, std::os::unix::fs::PermissionsExt::from_mode(0o700))?;
+    Ok(())
+}
+
 /// Owner-only (0600) on unix: the rename keeps the temp's mode, so a sealed file never lands readable by others.
 fn write_private(tmp: &Path, bytes: &[u8]) -> std::io::Result<()> {
     use std::io::Write;
@@ -320,6 +328,20 @@ pub(crate) mod tests {
         std::fs::write(dir.join("backup.tmp"), b"do usuario").unwrap();
         write_bytes_atomic(&dir.join("backup.canto"), b"envelope").unwrap();
         assert_eq!(std::fs::read(dir.join("backup.tmp")).unwrap(), b"do usuario");
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn data_dir_is_owner_only() {
+        use std::os::unix::fs::PermissionsExt;
+        let dir = tmpdir("dir-privado");
+        let _ = std::fs::remove_dir_all(&dir);
+        create_private_dir(&dir).unwrap();
+        assert_eq!(std::fs::metadata(&dir).unwrap().permissions().mode() & 0o777, 0o700);
+        std::fs::set_permissions(&dir, std::fs::Permissions::from_mode(0o755)).unwrap();
+        create_private_dir(&dir).unwrap();
+        assert_eq!(std::fs::metadata(&dir).unwrap().permissions().mode() & 0o777, 0o700);
         let _ = std::fs::remove_dir_all(&dir);
     }
 
