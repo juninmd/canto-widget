@@ -6,7 +6,7 @@ import SteamThumb from "./SteamThumb";
 const TONE = { good: "text-accent-text", mixed: "text-warn", bad: "text-danger", "": "text-faint" };
 
 /** One game: capsule, title, how the reviews read, and what it costs — with what the discount saves. */
-export default function SteamRowItem({ row, rank, currency, index = 0 }: { row: SteamRow; rank?: number; currency: string; index?: number }) {
+export default function SteamRowItem({ row, rank, currency, index = 0, footer }: { row: SteamRow; rank?: number; currency: string; index?: number; footer?: React.ReactNode }) {
   const hot = row.discount >= HOT;
   const reviews = count(row.review_count);
   const label = reviewLabelKey(row.review_key);
@@ -56,6 +56,7 @@ export default function SteamRowItem({ row, rank, currency, index = 0 }: { row: 
           )}
         </span>
       </button>
+      {footer}
     </li>
   );
 }

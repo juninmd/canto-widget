@@ -229,6 +229,8 @@ pub async fn steam_wishlist(app: AppHandle, page: usize, sort: String, force: bo
             hot,
             pages: (total as usize).div_ceil(wish::PAGE).max(1) as u32,
             currency: region.currency.to_string(),
+            targets: app.state::<crate::steam::alert::SteamAlerts>().targets(&state, region.code),
+            cents: slice.iter().filter_map(|(id, p)| p.as_ref().map(|p| (*id, p.final_cents))).collect(),
         })
     })
     .await

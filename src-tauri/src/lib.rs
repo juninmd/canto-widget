@@ -455,6 +455,7 @@ pub fn run() {
             traffic::cmd_setup::traffic_add_trip,
             traffic::cmd_setup::traffic_remove_trip,
             steam::alert::steam_watch_set,
+            steam::alert::steam_target_set,
             do_not_disturb::dnd_get,
             do_not_disturb::dnd_set,
             do_not_disturb::dnd_clear,

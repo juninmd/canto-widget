@@ -20,6 +20,11 @@ pub struct SteamWishlist {
     pub hot: u32,
     pub pages: u32,
     pub currency: String,
+    /// The price wanted per game (storefront cents) and the price now of each game on this page, for the target field.
+    #[serde(default)]
+    pub targets: HashMap<u32, i64>,
+    #[serde(default)]
+    pub cents: HashMap<u32, i64>,
 }
 
 /// The wishlist in Steam's own order, each game with its price when the store sells it.
