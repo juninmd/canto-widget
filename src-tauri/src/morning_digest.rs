@@ -7,7 +7,7 @@ use std::time::Duration;
 
 use chrono::{Datelike, Local, NaiveDate, NaiveDateTime, NaiveTime, Weekday};
 use serde::{Deserialize, Serialize};
-use tauri::{AppHandle, Manager, State};
+use tauri::{AppHandle, Emitter, Manager, State};
 
 use crate::calendar::AgendaItem;
 use crate::error::Result;
@@ -15,6 +15,8 @@ use crate::notification::DIGEST_PREFIX;
 use crate::vault::AppState;
 use crate::{cmd_extras, forge, mentions::state::MentionsUnread, routine, window};
 
+/// Frozen event name: `src/features/brief/useDayBriefOpen.ts` opens the morning screen on it.
+pub const BRIEF_EVENT: &str = "canto://day-brief";
 const FILE: &str = "resumo_manha.json";
 const TICK: Duration = Duration::from_secs(60);
 /// After this many hours past the chosen one the day's summary is skipped.
@@ -233,6 +235,35 @@ fn gather(app: &AppHandle, state: &AppState, day: NaiveDate, now_ms: i64) -> Cou
     }
 }
 
+/// How the morning summary reaches the user.
+#[derive(Debug, PartialEq, Eq)]
+pub enum Delivery {
+    /// The widget opens on its own summary screen.
+    Screen,
+    /// The short alert: mini mode lives on the dock edge, and a full-screen app must keep the foreground.
+    Alert,
+}
+
+pub fn delivery(mini: bool, full_screen_busy: bool) -> Delivery {
+    if mini || full_screen_busy {
+        Delivery::Alert
+    } else {
+        Delivery::Screen
+    }
+}
+
+fn announce(app: &AppHandle, alert: AgendaItem) {
+    #[cfg(desktop)]
+    let mini = crate::window::mode::mini_active(app);
+    #[cfg(not(desktop))]
+    let mini = false;
+    if delivery(mini, crate::fullscreen_guard::holding(app)) == Delivery::Screen && window::show(app).is_ok() {
+        let _ = app.emit(BRIEF_EVENT, ());
+        return;
+    }
+    let _ = window::open_alert(app, alert);
+}
+
 pub fn watch(app: AppHandle) {
     crate::resilient::supervise("morning-digest", move || loop {
         std::thread::sleep(TICK);
@@ -252,7 +283,7 @@ pub fn watch(app: AppHandle) {
         }
         let counts = gather(&app, &state, now.date(), crate::model::now_ms());
         if let Some(e) = event(&day_key(now.date()), &counts, crate::lang::english()) {
-            let _ = window::open_alert(&app, e);
+            announce(&app, e);
         }
     });
 }

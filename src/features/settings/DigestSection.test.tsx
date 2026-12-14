@@ -97,3 +97,13 @@ test("an hour outside the offered ones still shows, and a refusal is an alert wi
   expect(screen.getByRole("alert").textContent).toContain("não consegui salvar");
   expect((screen.getByLabelText("avisar com o resumo do dia") as HTMLInputElement).checked).toBe(true);
 });
+
+test("\"ver o resumo agora\" opens the morning screen without waiting for the hour", async () => {
+  await show();
+  let rang = 0;
+  const on = () => rang++;
+  window.addEventListener("canto:day-brief", on);
+  fireEvent.click(screen.getByText("ver o resumo agora"));
+  window.removeEventListener("canto:day-brief", on);
+  expect(rang).toBe(1);
+});

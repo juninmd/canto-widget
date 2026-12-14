@@ -43,6 +43,7 @@ import { useWifiProfile } from "./features/profiles/useWifiProfile";
 import { useFocusSummary } from "./features/alerts/focusMode";
 import { LANGUAGE, t } from "./i18n";
 import { saveView } from "./features/agenda/agendaView";
+import { useDayBriefEvents } from "./features/brief/useDayBriefOpen";
 
 export default function App() {
   return (
@@ -108,6 +109,8 @@ function Canto() {
   const { alerts, log, drop, refresh: refreshAlerts } = useAlertList(true);
   // The bell in the header is the only way in: the alerts take the whole window instead of a column beside the tabs.
   const [alertsOpen, setAlertsOpen] = useState(false);
+  // The morning summary lives on Home: Rust rings it, and "ver o resumo agora" in Ajustes asks for it.
+  useDayBriefEvents(status?.unlocked === true, () => changeTab("home"));
   // An auto-lock is Rust's, not a click on lock: the screen must not pop back up on the next unlock.
   useEffect(() => {
     if (!status?.unlocked) setAlertsOpen(false);
@@ -377,6 +380,7 @@ function Canto() {
                 }}
                 onError={setError}
                 onNotice={(message) => notify({ message })}
+                onTasksChanged={bumpTasks}
                 onChangeTab={changeTab}
                 onOpenSettingsAt={openSettingsAt}
                 onShowShortcuts={() => setHelpOpen(true)}

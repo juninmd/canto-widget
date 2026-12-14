@@ -1,4 +1,5 @@
 import { app } from "./app";
+import { brief } from "./brief";
 import { mcp } from "./mcp";
 import { content } from "./content";
 import { focus } from "./focus";
@@ -21,4 +22,4 @@ import { uiModelsActivity } from "./uiModelsActivity";
 import { uiFormats } from "./uiFormats";
 import { uiBrowse } from "./uiBrowse";
 
-export const en = { ...app, ...tasks, ...focus, ...content, ...integrations, ...models, ...health, ...steam, ...protos, ...weather, ...system, ...dev, ...map, ...reads, ...uiModelsActivity, ...uiForgeStatus, ...uiClipAgenda, ...uiTasksNotes, ...google, ...uiFormats, ...uiBrowse, ...mcp };
+export const en = { ...app, ...tasks, ...focus, ...content, ...integrations, ...models, ...health, ...steam, ...protos, ...weather, ...system, ...dev, ...map, ...reads, ...uiModelsActivity, ...uiForgeStatus, ...uiClipAgenda, ...uiTasksNotes, ...google, ...uiFormats, ...uiBrowse, ...mcp, ...brief };

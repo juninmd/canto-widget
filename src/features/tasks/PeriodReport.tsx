@@ -1,12 +1,9 @@
 import { t } from "../../i18n";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useMemo } from "react";
 import { MOD_KEY } from "../../lib/platform";
 import { useCopied } from "../../lib/useCopied";
-import { api, errText, type AgendaItem, type ForgeOpened, type VaultPeriod } from "../../lib/api";
-import { periodBounds } from "./period";
+import { EMPTY_PERIOD, usePeriodData } from "./usePeriodData";
 import { periodSummary } from "./periodSummary";
-
-const EMPTY: VaultPeriod = { done: [], done_total: 0, notes: [], notes_total: 0 };
 
 /** Week or month report: vault, agenda and forges load independently, and a missing one only leaves its part out. */
 export default function PeriodReport({
@@ -20,42 +17,12 @@ export default function PeriodReport({
   onClose: () => void;
   onError: (m: string) => void;
 }) {
-  const bounds = useMemo(() => periodBounds(period, today), [period, today]);
-  const [vault, setVault] = useState<VaultPeriod | null>(null);
-  const [agenda, setAgenda] = useState<{ items: AgendaItem[]; error?: string } | null>(null);
-  const [forges, setForges] = useState<ForgeOpened | null>(null);
+  const { bounds, vault, agenda, forges } = usePeriodData(period, today, onError);
   const [copied, flash] = useCopied();
-  // A parent re-render hands a new onError; that must not refetch the whole period.
-  const reportError = useRef(onError);
-  reportError.current = onError;
   const text = useMemo(
-    () => periodSummary(period, bounds, { vault: vault ?? EMPTY, agenda: agenda?.items ?? [], forges }),
+    () => periodSummary(period, bounds, { vault: vault ?? EMPTY_PERIOD, agenda: agenda?.items ?? [], forges }),
     [period, bounds, vault, agenda, forges],
   );
-
-  useEffect(() => {
-    let live = true;
-    const { fromDay, toDay, fromMs, toMs } = bounds;
-    api
-      .reportVault(fromDay, toDay, fromMs, toMs)
-      .then((v) => live && setVault(v))
-      .catch((e) => {
-        if (!live) return;
-        setVault(EMPTY);
-        reportError.current(errText(e));
-      });
-    api
-      .reportAgenda(fromMs, toMs)
-      .then((items) => live && setAgenda({ items: items ?? [] }))
-      .catch((e) => live && setAgenda({ items: [], error: errText(e) }));
-    api
-      .forgesActivityBetween(fromMs, toMs)
-      .then((o) => live && setForges(o))
-      .catch((e) => live && setForges({ items: [], errors: [errText(e)] }));
-    return () => {
-      live = false;
-    };
-  }, [bounds]);
 
   async function copy() {
     try {
