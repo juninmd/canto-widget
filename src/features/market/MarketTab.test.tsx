@@ -118,7 +118,7 @@ test("a period that failed can be retried without leaving it", async () => {
 test("refreshing forces a new reading past the cache", async () => {
   render(<MarketTab />);
   fireEvent.click(await screen.findByRole("button", { name: "atualizar" }));
-  expect(calls.at(-1)).toEqual({ cmd: "market_get", args: { force: true } });
+  expect(calls.filter((c) => c.cmd === "market_get").at(-1)).toEqual({ cmd: "market_get", args: { force: true } });
 });
 
 test("a failed reading with nothing cached says why and offers a retry", async () => {
