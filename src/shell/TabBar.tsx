@@ -6,15 +6,16 @@ import { t } from "../i18n";
 import TabMore, { TabBadge } from "./TabMore";
 
 export type Tab =
-  | "tasks" | "notes" | "clipboard" | "agenda" | "github" | "gitlab" | "steam" | "status" | "models"
+  | "home" | "tasks" | "notes" | "clipboard" | "agenda" | "github" | "gitlab" | "steam" | "status" | "models"
   | "weather" | "map" | "market" | "system" | "dev" | "reads" | "activity" | "gmail" | "gdrive" | "contacts" | "settings";
 
-/** Grouped as the vertical bar shows them; Alt+1 to Alt+4 stay on the four oldest tabs. */
+/** Grouped as the vertical bar shows them; Home sits right after them and is where the morning summary rings. */
 export const TABS: { id: Tab; label: string }[] = [
   { id: "tasks", label: t("tabs.tasks") },
   { id: "notes", label: t("tabs.notes") },
   { id: "clipboard", label: t("tabs.clipboard") },
   { id: "agenda", label: t("tabs.agenda") },
+  { id: "home", label: t("tabs.home") },
   { id: "gmail", label: "Gmail" },
   { id: "gdrive", label: "Drive" },
   { id: "contacts", label: t("contacts.tab") },

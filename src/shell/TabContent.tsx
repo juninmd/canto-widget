@@ -5,6 +5,7 @@ import type { SectionId } from "../features/settings/settingsGroups";
 import { TABS, type Tab } from "./TabBar";
 import Skeleton from "../components/Skeleton";
 import TasksTab from "../features/tasks/TasksTab";
+import HomeTab from "../features/brief/HomeTab";
 import NotesTab from "../features/notes/NotesTab";
 import ClipboardTab from "../features/clipboard/ClipboardTab";
 import AgendaTab from "../features/agenda/AgendaTab";
@@ -42,6 +43,7 @@ export interface TabContentProps {
   settings: Pick<SettingsProps, "hiddenTabs" | "onHiddenTabs" | "layout" | "onLayout" | "pinned" | "onPinned" | "reminderLead" | "onReminderLead">;
   onError: (message: string) => void;
   onNotice: (message: string) => void;
+  onTasksChanged: () => void;
   onChangeTab: (id: Tab) => void;
   onOpenSettingsAt: (section: SectionId) => void;
   onShowShortcuts: () => void;
@@ -52,6 +54,7 @@ export default function TabContent(p: TabContentProps) {
   const { tab, today, agenda, privacy, onError, onNotice } = p;
   return (
     <Suspense fallback={<Skeleton label={TABS.find((item) => item.id === tab)?.label ?? tab} />}>
+      {tab === "home" && <HomeTab today={today} agenda={agenda.items} onError={onError} onTasksChanged={p.onTasksChanged} />}
       {tab === "tasks" && <TasksTab today={today} version={p.tasksVersion} agenda={agenda.items} onError={onError} />}
       {tab === "notes" && (
         <NotesTab

@@ -1603,6 +1603,9 @@
   "brief.mail.starred": "starred",
   "brief.yesterday.done": "{n} tasks done",
   "brief.yesterday.focus": "{time} of focus",
-  "brief.start": "Start the day",
-  "brief.preview": "see the summary now"
+  "brief.preview": "see the summary now",
+  "tabs.home": "Home",
+  "brief.n.done": "done",
+  "brief.n.merged": "merged",
+  "brief.n.focus": "focus"
 }

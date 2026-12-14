@@ -44,7 +44,6 @@ import { useFocusSummary } from "./features/alerts/focusMode";
 import { LANGUAGE, t } from "./i18n";
 import { saveView } from "./features/agenda/agendaView";
 import { useDayBriefEvents } from "./features/brief/useDayBriefOpen";
-import DayBrief from "./features/brief/DayBrief";
 
 export default function App() {
   return (
@@ -59,8 +58,6 @@ function Canto() {
   const tabs = visibleTabs(hiddenTabs);
   const { layout, setLayout, pinned, setPinned } = useTabLayout();
   const [tab, setTab] = useState<Tab>(() => tabs[0].id);
-  // The morning summary takes the place of the tab's content; picking any tab leaves it.
-  const [briefOpen, setBriefOpen] = useState(false);
   // Cleared on every manual tab switch so a stale jump doesn't re-seed a tab's search later.
   const [jumpQuery, setJumpQuery] = useState("");
   // Bumped per global-search jump so an already-open tab re-seeds, even with the same query.
@@ -68,7 +65,6 @@ function Canto() {
   // An empty state's "configure" button lands on its section, not on the top of Ajustes; any other switch forgets it.
   const [settingsFocus, setSettingsFocus] = useState<SectionId | null>(null);
   const changeTab = useCallback((id: Tab) => {
-    setBriefOpen(false);
     setJumpQuery("");
     setSettingsFocus(null);
     setTab(id);
@@ -113,7 +109,8 @@ function Canto() {
   const { alerts, log, drop, refresh: refreshAlerts } = useAlertList(true);
   // The bell in the header is the only way in: the alerts take the whole window instead of a column beside the tabs.
   const [alertsOpen, setAlertsOpen] = useState(false);
-  useDayBriefEvents(status?.unlocked === true, setBriefOpen);
+  // The morning summary lives on Home: Rust rings it, and "ver o resumo agora" in Ajustes asks for it.
+  useDayBriefEvents(status?.unlocked === true, () => changeTab("home"));
   // An auto-lock is Rust's, not a click on lock: the screen must not pop back up on the next unlock.
   useEffect(() => {
     if (!status?.unlocked) setAlertsOpen(false);
@@ -361,36 +358,33 @@ function Canto() {
               aria-labelledby={`aba-${tab}`}
               className="min-h-0 flex-1 p-3 motion-safe:animate-aba motion-reduce:animate-fade"
             >
-              {briefOpen ? (
-                <DayBrief day={today} agenda={agenda.items} onClose={() => setBriefOpen(false)} onError={setError} onChanged={bumpTasks} />
-              ) : (
-                <TabContent
-                  tab={tab}
-                  today={today}
-                  tasksVersion={tasksVersion}
-                  agenda={agenda}
-                  noteDraft={noteDraft}
-                  privacy={privacy}
-                  jumpQuery={jumpQuery}
-                  jumpSeq={jumpSeq}
-                  settingsFocus={settingsFocus}
-                  settings={{
-                    hiddenTabs,
-                    onHiddenTabs: setHiddenTabs,
-                    layout,
-                    onLayout: setLayout,
-                    pinned,
-                    onPinned: setPinned,
-                    reminderLead,
-                    onReminderLead: setReminderLead,
-                  }}
-                  onError={setError}
-                  onNotice={(message) => notify({ message })}
-                  onChangeTab={changeTab}
-                  onOpenSettingsAt={openSettingsAt}
-                  onShowShortcuts={() => setHelpOpen(true)}
-                />
-              )}
+              <TabContent
+                tab={tab}
+                today={today}
+                tasksVersion={tasksVersion}
+                agenda={agenda}
+                noteDraft={noteDraft}
+                privacy={privacy}
+                jumpQuery={jumpQuery}
+                jumpSeq={jumpSeq}
+                settingsFocus={settingsFocus}
+                settings={{
+                  hiddenTabs,
+                  onHiddenTabs: setHiddenTabs,
+                  layout,
+                  onLayout: setLayout,
+                  pinned,
+                  onPinned: setPinned,
+                  reminderLead,
+                  onReminderLead: setReminderLead,
+                }}
+                onError={setError}
+                onNotice={(message) => notify({ message })}
+                onTasksChanged={bumpTasks}
+                onChangeTab={changeTab}
+                onOpenSettingsAt={openSettingsAt}
+                onShowShortcuts={() => setHelpOpen(true)}
+              />
             </main>
             <FocusBar onDone={() => setTasksVersion((v) => v + 1)} onError={setError} />
           </div>

@@ -1,5 +1,9 @@
 // Resumo do dia: tela da manhã com agenda em linha do tempo.
 export const brief = {
+  "tabs.home": "Inicio",
+  "brief.n.done": "hechas",
+  "brief.n.merged": "fusionados",
+  "brief.n.focus": "enfoque",
   "brief.title": "Resumen del día",
   "brief.greeting.morning": "Buenos días.",
   "brief.greeting.afternoon": "Buenas tardes.",
@@ -48,5 +52,4 @@ export const brief = {
   "brief.yesterday.done": "{n} tareas hechas",
   "brief.yesterday.focus": "{time} de enfoque",
   "brief.preview": "ver el resumen ahora",
-  "brief.start": "Empezar el día",
 } as const;

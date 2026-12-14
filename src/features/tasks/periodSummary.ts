@@ -39,7 +39,7 @@ function shortDay(day: string, weekday = false): string {
   return new Date(dayStart(day)).toLocaleDateString(LOCALE, opts);
 }
 
-function title(period: "week" | "month", b: Bounds): string {
+export function periodTitle(period: "week" | "month", b: Bounds): string {
   if (period === "week") return t("report.weekTitle", { from: shortDay(b.fromDay), to: shortDay(b.toDay) });
   const month = new Date(dayStart(b.fromDay)).toLocaleDateString(LOCALE, { month: "long", year: "numeric" });
   return t("report.monthTitle", { month, to: shortDay(b.toDay) });
@@ -52,7 +52,7 @@ const forgeLine = (i: ForgeItem) =>
 /** Markdown for a week or a month: overview, workdays (week only), then each list with its real total. */
 export function periodSummary(period: "week" | "month", bounds: Bounds, data: PeriodData): string {
   const { vault, agenda, forges } = data;
-  const lines = [`## ${title(period, bounds)}`, ""];
+  const lines = [`## ${periodTitle(period, bounds)}`, ""];
   /** `total` is the real count; a list bounded by the vault or the forge says how many it left out. */
   const section = (heading: string, items: string[], total = items.length, extra = "", bounded = true) => {
     if (total === 0) return;

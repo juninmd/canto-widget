@@ -10,8 +10,8 @@ export const DESKTOP_ONLY_TABS: readonly Tab[] = ["activity", "system", "dev"];
 
 const offered = TABS.filter((t) => !IS_MOBILE || !DESKTOP_ONLY_TABS.includes(t.id));
 
-/** Ajustes can't be hidden: it's the only way back to the other tabs. */
-export const HIDEABLE = offered.filter((t) => t.id !== "settings");
+/** Ajustes can't be hidden: it's the only way back to the other tabs. Home is where the morning summary rings, so it stays too. */
+export const HIDEABLE = offered.filter((t) => t.id !== "settings" && t.id !== "home");
 
 /** Eighteen tabs don't fit the default width; GitLab, Status API, Atividade, Steam, Clima, Mapa, Mercado, Leituras, Gmail, Drive, Contatos and Sistema start hidden, one checkbox away in Ajustes. */
 const DEFAULT_HIDDEN: Tab[] = ["gitlab", "status", "activity", "steam", "weather", "map", "market", "reads", "gmail", "gdrive", "contacts", "system", "dev"];

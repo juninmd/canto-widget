@@ -27,7 +27,7 @@ beforeEach(() => {
 afterEach(cleanup);
 
 async function mount(agenda: unknown[] = [], onError: (m: string) => void = () => {}) {
-  render(<DayBrief day="2026-12-14" agenda={agenda as never} now={NOW} onClose={() => {}} onError={onError} onChanged={() => {}} />);
+  render(<DayBrief day="2026-12-14" agenda={agenda as never} now={NOW} onError={onError} onChanged={() => {}} />);
   for (let i = 0; i < 4; i++) await act(async () => {});
 }
 

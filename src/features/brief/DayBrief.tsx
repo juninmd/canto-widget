@@ -17,14 +17,12 @@ export default function DayBrief({
   day,
   agenda,
   now = new Date(),
-  onClose,
   onError,
   onChanged,
 }: {
   day: string;
   agenda: AgendaItem[];
   now?: Date;
-  onClose: () => void;
   onError: (message: string) => void;
   onChanged: () => void;
 }) {
@@ -69,8 +67,8 @@ export default function DayBrief({
   const quiet = !hasAgenda && open.length === 0 && !forecast && data.reviews.length === 0 && unread === 0 && data.mine.length === 0;
 
   return (
-    <section aria-label={t("brief.title")} onKeyDown={(e) => e.key === "Escape" && onClose()} className="flex h-full min-h-0 flex-col">
-      <div className="min-h-0 flex-1 overflow-y-auto pr-1">
+    <section aria-label={t("brief.title")}>
+      <div>
         <p className="text-[11px] font-semibold uppercase tracking-[0.1em] text-faint">
           {new Date(now).toLocaleDateString(LOCALE, { weekday: "long", day: "numeric", month: "long" })}
         </p>
@@ -127,12 +125,7 @@ export default function DayBrief({
           </FoldBlock>
         )}
         {quiet && ready && <p className="text-[12.5px] text-faint">{t("brief.quiet")}</p>}
-      </div>
-      <div className="flex shrink-0 items-center gap-3 border-t border-edge pt-3">
-        <button type="button" autoFocus onClick={onClose} title="Esc" className="rounded-md bg-accent px-3.5 py-1.5 text-[12.5px] font-semibold text-on-accent">
-          {t("brief.start")}
-        </button>
-        {!ready && <span role="status" className="text-[11px] text-faint">{t("brief.loading")}</span>}
+        {!ready && <p role="status" className="text-[11px] text-faint">{t("brief.loading")}</p>}
       </div>
     </section>
   );

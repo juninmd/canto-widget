@@ -21,7 +21,7 @@ test("saved data that isn't a list of known tabs is ignored, and Ajustes can nev
 test("hidden tabs leave the bar; the order of the rest is kept", () => {
   const ids = visibleTabs(["notes", "gitlab"]).map((t) => t.id);
   expect(ids).toEqual([
-    "tasks", "clipboard", "agenda", "gmail", "gdrive", "contacts", "github", "status", "models", "activity",
+    "tasks", "clipboard", "agenda", "home", "gmail", "gdrive", "contacts", "github", "status", "models", "activity",
     "weather", "map", "market", "system", "dev", "steam", "reads", "settings",
   ]);
 });
