@@ -5,11 +5,13 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 let check: () => Promise<unknown>;
 let install: () => Promise<unknown>;
 const calls: string[] = [];
+const insecureArgs: unknown[] = [];
 let progress: ((e: { payload: unknown }) => void) | null = null;
 
 mock.module("@tauri-apps/api/core", () => ({
-  invoke: (cmd: string) => {
+  invoke: (cmd: string, args?: { insecure?: boolean }) => {
     calls.push(cmd);
+    insecureArgs.push(args?.insecure);
     return cmd === "update_check" ? check() : install();
   },
 }));
@@ -33,6 +35,7 @@ async function show() {
 
 beforeEach(() => {
   calls.length = 0;
+  insecureArgs.length = 0;
   progress = null;
   check = () => Promise.resolve(newer);
   install = () => new Promise(() => {});
@@ -94,13 +97,71 @@ test("installing shows download progress from the backend", async () => {
 });
 
 test("a rejected signature is reported and the user can try again", async () => {
-  install = () => Promise.reject("o instalador baixado não confere com a assinatura do projeto e foi descartado");
+  install = () => Promise.reject({ kind: "signature", detail: "invalid signature" });
   await show();
   await act(async () => {
     fireEvent.click(screen.getByRole("button", { name: "atualizar para 0.2.0 e reiniciar" }));
   });
-  expect(screen.getByRole("alert").textContent).toBe(
-    "A atualização não foi instalada: o instalador baixado não confere com a assinatura do projeto e foi descartado",
-  );
+  const alert = screen.getByRole("alert").textContent ?? "";
+  expect(alert).toStartWith("A atualização não foi instalada: O instalador baixado não confere com a assinatura do projeto e foi descartado.");
+  // A tampered installer must never be offered the certificate bypass.
+  expect(screen.queryByRole("button", { name: "tentar uma vez sem validar o certificado" })).toBeNull();
   expect(screen.getByRole("button", { name: "atualizar para 0.2.0 e reiniciar" }).hasAttribute("disabled")).toBe(false);
+});
+
+const certFailure = { kind: "certificate", detail: "invalid peer certificate: UnknownIssuer" };
+
+test("a certificate failure names the likely cause, shows the risk and retries once without validating", async () => {
+  check = () => Promise.reject(certFailure);
+  await show();
+  expect(screen.getByRole("alert").textContent).toContain("VPN, proxy corporativo ou antivírus");
+  expect(screen.getByText(/só tente isso numa rede em que você confia/)).toBeDefined();
+  expect(screen.getByText("invalid peer certificate: UnknownIssuer")).toBeDefined();
+  expect(insecureArgs).toEqual([false]);
+  check = () => Promise.resolve(newer);
+  await act(async () => {
+    fireEvent.click(screen.getByRole("button", { name: "tentar uma vez sem validar o certificado" }));
+  });
+  expect(insecureArgs).toEqual([false, true]);
+  expect(screen.getByText("Esta tentativa ignora o certificado do servidor; a próxima verificação volta ao normal.")).toBeDefined();
+  // The consent follows this update into its install, and only until the next plain check.
+  await act(async () => {
+    fireEvent.click(screen.getByRole("button", { name: "atualizar para 0.2.0 e reiniciar" }));
+  });
+  expect(insecureArgs).toEqual([false, true, true]);
+});
+
+test("a plain check after the opt-in validates the certificate again", async () => {
+  check = () => Promise.reject(certFailure);
+  await show();
+  check = () => Promise.resolve(newer);
+  await act(async () => {
+    fireEvent.click(screen.getByRole("button", { name: "tentar uma vez sem validar o certificado" }));
+  });
+  await act(async () => {
+    fireEvent.click(screen.getByRole("button", { name: "verificar agora" }));
+  });
+  expect(insecureArgs.at(-1)).toBe(false);
+  expect(screen.queryByText(/ignora o certificado do servidor/)).toBeNull();
+});
+
+test("a failed install over a bad certificate retries the install, not the check", async () => {
+  install = () => Promise.reject(certFailure);
+  await show();
+  await act(async () => {
+    fireEvent.click(screen.getByRole("button", { name: "atualizar para 0.2.0 e reiniciar" }));
+  });
+  install = () => new Promise(() => {});
+  await act(async () => {
+    fireEvent.click(screen.getByRole("button", { name: "tentar uma vez sem validar o certificado" }));
+  });
+  expect(calls.slice(-2)).toEqual(["update_install", "update_install"]);
+  expect(insecureArgs.at(-1)).toBe(true);
+});
+
+test("other network causes are explained without offering the bypass", async () => {
+  check = () => Promise.reject({ kind: "dns", detail: "dns error" });
+  await show();
+  expect(screen.getByRole("alert").textContent).toContain("(DNS)");
+  expect(screen.queryByRole("button", { name: "tentar uma vez sem validar o certificado" })).toBeNull();
 });
