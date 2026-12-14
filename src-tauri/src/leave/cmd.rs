@@ -40,7 +40,8 @@ pub async fn leave_estimate(app: AppHandle, location: String, start_ms: i64) -> 
             return Ok(None);
         }
         let minutes = app.state::<LeaveState>().minutes(&cfg, location.trim(), now);
-        Ok(minutes.map(|minutes| LeaveEstimate { minutes, leave_at: leave_at(start_ms, minutes, cfg.leave.buffer_min) }))
+        Ok(minutes
+            .map(|minutes| LeaveEstimate { minutes, leave_at: leave_at(start_ms, minutes, cfg.leave.buffer_min) }))
     })
     .await
 }

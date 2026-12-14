@@ -63,11 +63,7 @@ pub fn clock_of(start: &str) -> String {
 
 pub fn message(title: &str, start: &str, minutes: u32) -> (String, String) {
     let head = crate::lang::tr("Saia agora", "Time to leave").to_string();
-    let body = format!(
-        "{title} · {} {} · {minutes} min",
-        crate::lang::tr("começa às", "starts at"),
-        clock_of(start)
-    );
+    let body = format!("{title} · {} {} · {minutes} min", crate::lang::tr("começa às", "starts at"), clock_of(start));
     (head, body)
 }
 
