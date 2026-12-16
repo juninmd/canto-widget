@@ -1,0 +1,1 @@
+import{i as e}from"./dist-JAQQQ3ca.js";import{t}from"./jsx-runtime-BSEAljb8.js";var n=t();function r({value:t,format:r}){return n.jsx(e,{value:t,format:r})}export{r as t};

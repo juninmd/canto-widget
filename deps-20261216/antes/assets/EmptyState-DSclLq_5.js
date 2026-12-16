@@ -1,0 +1,1 @@
+import{r as e}from"./dist-BVp5GsLI.js";import{t}from"./jsx-runtime-1SObpuaz.js";var n=t();function r({icon:t,title:r,description:i,action:a,className:o=``}){return(0,n.jsx)(`li`,{className:o,children:(0,n.jsx)(e,{icon:t,title:r,description:i,action:a})})}export{r as t};

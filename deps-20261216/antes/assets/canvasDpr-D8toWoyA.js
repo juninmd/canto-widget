@@ -1,0 +1,1 @@
+function e(e){return Math.min(2,Number.isFinite(e)&&e>0?e:1)}export{e as t};

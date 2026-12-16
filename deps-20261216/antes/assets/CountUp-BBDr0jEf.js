@@ -1,0 +1,1 @@
+import{i as e}from"./dist-BVp5GsLI.js";import{t}from"./jsx-runtime-1SObpuaz.js";var n=t();function r({value:t,format:r}){return(0,n.jsx)(e,{value:t,format:r})}export{r as t};

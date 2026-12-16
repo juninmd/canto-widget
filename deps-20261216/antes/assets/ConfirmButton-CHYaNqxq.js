@@ -1,0 +1,1 @@
+import{l as e}from"./dist-BVp5GsLI.js";import{i as t,t as n}from"./jsx-runtime-1SObpuaz.js";var r=n();function i({ask:n,yes:i,onConfirm:a,disabled:o,className:s,ariaLabel:c,children:l}){return(0,r.jsx)(e,{appearance:`inline`,ask:n,confirmLabel:i,cancelLabel:t(`common.cancel`),onConfirm:a,disabled:o,className:s,"aria-label":c,children:l})}export{i as t};

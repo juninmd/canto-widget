@@ -1,0 +1,1 @@
+import{n as e}from"./rolldown-runtime-Dl_DZoUm.js";import{d as t}from"./jsx-runtime-1SObpuaz.js";var n=e(t(),1),r=1200;function i(){let[e,t]=(0,n.useState)(``),i=(0,n.useRef)(null);return(0,n.useEffect)(()=>()=>void(i.current&&clearTimeout(i.current)),[]),[e,(0,n.useCallback)(e=>{i.current&&clearTimeout(i.current),t(e),i.current=setTimeout(()=>t(``),r)},[])]}export{i as t};

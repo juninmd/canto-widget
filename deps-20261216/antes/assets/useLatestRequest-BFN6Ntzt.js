@@ -1,0 +1,1 @@
+import{n as e}from"./rolldown-runtime-Dl_DZoUm.js";import{d as t}from"./jsx-runtime-1SObpuaz.js";var n=e(t(),1);function r(){let e=(0,n.useRef)(0);return{bump:(0,n.useCallback)(()=>++e.current,[]),current:(0,n.useCallback)(()=>e.current,[]),isLatest:(0,n.useCallback)(t=>t===e.current,[])}}export{r as t};

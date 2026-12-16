@@ -1,0 +1,1 @@
+var e=`canto://tasks-changed`,t=`canto://open-tab`,n=`canto://capture`;export{t as n,e as r,n as t};

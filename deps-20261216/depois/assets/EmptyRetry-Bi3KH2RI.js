@@ -1,0 +1,1 @@
+import{o as e}from"./dist-JAQQQ3ca.js";import{i as t,t as n}from"./jsx-runtime-BSEAljb8.js";import{t as r}from"./EmptyState-JcvHXUkZ.js";var i=n();function a({icon:n,message:a,onRetry:o,busy:s=!1}){return i.jsx(`ul`,{children:i.jsx(r,{icon:n,title:a,action:i.jsx(e,{size:`sm`,onClick:o,loading:s,children:t(`common.retry`)})})})}export{a as t};

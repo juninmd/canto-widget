@@ -1,0 +1,1 @@
+import{n as e}from"./marked.esm-DBczMxdW.js";var t=new e({gfm:!0}),n=new e({gfm:!0,breaks:!0}),r={block:e=>t.lexer(e),inline:e=>n.lexer(e)};export{r as lexers};
