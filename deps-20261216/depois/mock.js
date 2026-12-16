@@ -98,4 +98,4 @@ sessionStorage.setItem("e2e.tasks", JSON.stringify(titles.map((title, i) => ({ i
         return null;
       }
     };
-  })({"notes":[{"id":"n1","title":"Ideias para a retro","body":"Falar do que funcionou no último ciclo.","tags":["time"],"created_at":1700000000000,"updated_at":1700000000000}]});
+  })({"fixed":{"plugin:window|is_visible":true},"notes":[{"id":"n1","title":"Ideias para a retro","body":"Falar do que funcionou no último ciclo.","tags":["time"],"created_at":1700000000000,"updated_at":1700000000000}]});
