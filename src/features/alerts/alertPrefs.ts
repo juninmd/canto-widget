@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { emit, listen } from "@tauri-apps/api/event";
 
 const KEY = "canto.alerts.display";
 const CHANGED = "canto://alert-display";
@@ -41,19 +42,41 @@ export function saveDisplay(next: AlertDisplay) {
     /* the choice lasts until the window reloads */
   }
   window.dispatchEvent(new Event(CHANGED));
+  // The `storage` event is not dependable across WKWebView windows on macOS; this reaches the pop-up too.
+  try {
+    if (typeof emit === "function") void emit(CHANGED, next).catch(() => {});
+  } catch {
+    /* no Tauri here (a browser preview or a unit test) */
+  }
 }
 
 /** The pop-up is its own window: the `storage` event carries a change made in Settings across to it. */
 export function useAlertDisplay(): AlertDisplay {
   const [display, setDisplay] = useState(loadDisplay);
   useEffect(() => {
+    const apply = (next: AlertDisplay) =>
+      setDisplay((prev) => (JSON.stringify(prev) === JSON.stringify(next) ? prev : next));
     const sync = () => setDisplay((prev) => {
       const next = loadDisplay();
       return JSON.stringify(prev) === JSON.stringify(next) ? prev : next;
     });
     window.addEventListener("storage", sync);
     window.addEventListener(CHANGED, sync);
+    let stop: (() => void) | undefined;
+    let gone = false;
+    try {
+      if (typeof listen === "function") {
+        void listen<AlertDisplay>(CHANGED, (e) => {
+          if (e.payload) apply(e.payload);
+          else sync();
+        }).then((off) => (gone ? off() : (stop = off)), () => {});
+      }
+    } catch {
+      /* no Tauri here (a browser preview or a unit test) */
+    }
     return () => {
+      gone = true;
+      stop?.();
       window.removeEventListener("storage", sync);
       window.removeEventListener(CHANGED, sync);
     };

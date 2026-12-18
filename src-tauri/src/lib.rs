@@ -1,5 +1,6 @@
 pub mod account;
 pub mod activity;
+pub mod alert_auto_close;
 pub mod alert_log;
 pub mod autolock;
 #[cfg(desktop)]
@@ -216,6 +217,7 @@ pub fn run() {
             cmd_alerts::alert_close_all,
             cmd_alerts::alert_settle,
             cmd_alerts::alert_resize,
+            alert_auto_close::alert_auto_close_sync,
             alert_log::alert_log,
             fullscreen_guard::fullscreen_hold_get,
             fullscreen_guard::fullscreen_hold_set,
