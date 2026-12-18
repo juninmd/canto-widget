@@ -55,6 +55,8 @@ versões em [SemVer](https://semver.org/lang/pt-BR/).
 
 ### Corrigido
 
+- **Resumo de semana e mês na aba Home**: PRs/MRs encerrados sem merge aparecem na lista, como já apareciam no relatório em markdown, e um período só com eles não é mais mostrado como vazio.
+
 - **Pasta de dados do Canto só do dono (0700)** em Linux e macOS: os arquivos do cofre já eram gravados com 0600; agora a pasta que os guarda também deixa de ser legível por outros usuários (#153). O backup automático do Android já estava desligado desde o #201 (#155).
 
 - **Senha mestra (4 a 128 caracteres)**: a tela de criação do cofre (`Lock`) ainda barrava senhas acima de 20 caracteres apesar do teto de 128, exibindo erro contraditório. O limite volta a ser consistentemente de **4 a 128 caracteres** na criação, na troca de senha, no backend Rust e em todos os 42 idiomas.

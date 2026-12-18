@@ -72,6 +72,32 @@ test("the week shows the period brief and copies the same markdown the report ma
   expect(copied[0]).toContain("### Tarefas concluídas (1)");
 });
 
+test("month shows closed PRs/MRs instead of claiming the period is empty", async () => {
+  const closed = {
+    repo: "acme/api",
+    number: 9,
+    reference: "acme/api#9",
+    title: "Tentativa descartada",
+    url: "https://github.com/acme/api/pull/9",
+    created_at: "",
+    updated_at: "",
+    comments: 0,
+    is_pr: true,
+    draft: false,
+    author: "ana",
+  };
+  replies.report_vault = () => Promise.resolve({ done: [], done_total: 0, notes: [], notes_total: 0 });
+  replies.forges_activity_between = () =>
+    Promise.resolve({ items: [], merged: [], reviewed: [], closed: [closed], errors: [], totals: { opened: 0, merged: 0, reviewed: 0, closed: 1 } });
+  await mount();
+  await act(async () => {
+    fireEvent.click(screen.getByRole("radio", { name: "mês" }));
+  });
+  await settle();
+  expect(screen.getByText("Tentativa descartada")).toBeTruthy();
+  expect(screen.queryByText("Nada registrado no período.")).toBeNull();
+});
+
 test("a copy the system refuses is reported, not swallowed", async () => {
   const errors: string[] = [];
   Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText: () => Promise.reject(new Error("denied")) } });
