@@ -890,10 +890,10 @@ Prerequisites: [Bun](https://bun.sh) ≥ 1.2, stable Rust ≥ 1.85 and the
 [Tauri v2 dependencies](https://v2.tauri.app/start/prerequisites/) for your system.
 
 ```bash
-bun install
+bun install --frozen-lockfile
 bun run tauri dev                                        # app with hot reload
 bun run lint && bun test                                 # types and UI tests
-bun run build && cd src-tauri && cargo clippy --all-targets -- -D warnings && cargo test
+bun run build && cd src-tauri && cargo clippy --all-targets --locked -- -D warnings && cargo test --locked
 bun run tauri build                                      # installer for the current platform
 ```
 

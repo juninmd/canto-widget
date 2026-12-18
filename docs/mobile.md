@@ -72,4 +72,4 @@ Distribuir exige uma conta Apple Developer e o `developmentTeam` no `tauri.ios.c
 - `tauri.android.conf.json` e `tauri.ios.conf.json` trocam as três janelas do desktop por uma só.
 - `capabilities/mobile.json` libera só o necessário; `capabilities/default.json` ficou restrito ao desktop.
 - Caminhos de arquivo do seletor são URIs no celular: `src-tauri/src/picked.rs` abre pelo plugin `fs`.
-- O CI compila e roda o clippy (`-D warnings`) do crate para Android e iOS a cada PR.
+- Os alvos móveis não rodam no CI de PR: ao mudar código compartilhado, rode `cargo clippy --lib --target aarch64-linux-android --locked -- -D warnings` em `src-tauri` (ou o alvo iOS num Mac). O workflow manual `android-apk` gera o APK de debug.
