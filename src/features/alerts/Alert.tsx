@@ -77,6 +77,18 @@ export default function Alert({ events, onDismiss, onCompleted, onOpenModels, on
     },
   );
 
+  // WKWebView suspends timers on an unfocused macOS window: Rust owns the deadline and closes the cards there.
+  useEffect(() => {
+    void api
+      .alertAutoCloseSync({
+        enabled: display.autoClose,
+        seconds: display.seconds,
+        paused,
+        cards: cards.map((c) => ({ id: c.id, events: c.events.map((e) => e.id) })),
+      })
+      .catch(() => {});
+  }, [cards, display.autoClose, display.seconds, paused]);
+
   // A sound only for an alert that wasn't on screen yet; the list refreshes whenever another one arrives.
   useEffect(() => {
     const fresh = items.some((e) => !seen.current.has(e.id));

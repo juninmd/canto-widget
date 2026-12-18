@@ -179,6 +179,13 @@ test("auto close takes a card away once its time is up", async () => {
   try {
     await show([pr("1", 5, "ci")]);
     expect(document.querySelector("[data-autoclose]")).toBeTruthy();
+    const at = calls.lastIndexOf("alert_auto_close_sync");
+    expect(args[at]).toEqual({
+      enabled: true,
+      seconds: 5,
+      paused: false,
+      cards: [{ id: "github:acme/atlas#5", events: ["pr:ci:acme/atlas#5"] }],
+    });
     skew = 6_000;
     await act(async () => {
       await new Promise((r) => setTimeout(r, 450));
@@ -189,9 +196,37 @@ test("auto close takes a card away once its time is up", async () => {
   }
 });
 
-test("without the option nothing closes by itself", async () => {
+test("without the option nothing closes by itself and Rust is told auto close is off", async () => {
   await show([pr("1", 5, "ci")]);
   expect(document.querySelector("[data-autoclose]")).toBeNull();
+  const at = calls.lastIndexOf("alert_auto_close_sync");
+  expect(args[at]).toMatchObject({ enabled: false, seconds: 15, paused: false });
+});
+
+test("hovering the alert pauses the Rust timer as well", async () => {
+  display({ mode: "card", autoClose: true, seconds: 5 });
+  await show([pr("1", 5, "ci")]);
+  const dialog = screen.getByRole("alertdialog");
+  await act(async () => {
+    fireEvent.pointerEnter(dialog);
+  });
+  const at = calls.lastIndexOf("alert_auto_close_sync");
+  expect(args[at]).toMatchObject({ enabled: true, seconds: 5, paused: true });
+  await act(async () => {
+    fireEvent.pointerLeave(dialog);
+  });
+  expect(args[calls.lastIndexOf("alert_auto_close_sync")]).toMatchObject({ paused: false });
+});
+
+test("a grouped PR card hands every event id to Rust", async () => {
+  display({ mode: "card", autoClose: true, seconds: 30 });
+  await show([pr("1", 5, "ci"), pr("2", 5, "approved")]);
+  const at = calls.lastIndexOf("alert_auto_close_sync");
+  expect(args[at]).toMatchObject({
+    enabled: true,
+    seconds: 30,
+    cards: [{ id: "github:acme/atlas#5", events: ["pr:approved:acme/atlas#5", "pr:ci:acme/atlas#5"] }],
+  });
 });
 
 test("pointing at the quick actions opens the panel and leaving closes it, unless a click pinned it", async () => {
