@@ -10,6 +10,8 @@ export type FocusHeld = { title: string; at: number };
 /** What was done with an alert: the main action, snoozed, closed or (a service) muted. */
 export type AlertOutcome = "done" | "snoozed" | "closed" | "muted";
 export type ResolvedAlert = { item: AgendaItem; outcome: AlertOutcome; at: number };
+/** A card on the alert pop-up and the event ids it closes together. */
+export type AlertAutoCloseCard = { id: string; events: string[] };
 
 export const alertsApi = {
   alertOpen: (event: AgendaItem) => invoke<void>("alert_open", { event }),
@@ -23,6 +25,9 @@ export const alertsApi = {
   /** "Fechar todos" on the overlay: the whole queue goes in one call, and each one is still logged. */
   alertCloseAll: (outcome?: AlertOutcome) => invoke<void>("alert_close_all", { outcome }),
   alertLog: () => invoke<ResolvedAlert[]>("alert_log"),
+  /** The page draws the countdown; Rust enforces it because WKWebView timers stop when the window is unfocused. */
+  alertAutoCloseSync: (state: { enabled: boolean; seconds: number; paused: boolean; cards: AlertAutoCloseCard[] }) =>
+    invoke<void>("alert_auto_close_sync", state),
   mainShow: () => invoke<void>("main_show"),
   alertSnooze: (id: string, minutes: number) => invoke<void>("alert_snooze", { id, minutes }),
   openLink: (url: string) => invoke<void>("open_link", { url }),
