@@ -208,7 +208,7 @@ pub fn steam_watch_set(app: AppHandle, enabled: bool) -> Result<bool> {
 #[tauri::command(async)]
 pub fn steam_target_set(app: AppHandle, appid: u32, cents: i64) -> Result<()> {
     if appid == 0 || !(0..=100_000_000).contains(&cents) {
-        return Err(AppError::Config("preço-alvo inválido".into()));
+        return Err(AppError::Config(crate::lang::tr("preço-alvo inválido", "invalid target price").into()));
     }
     let state = app.state::<AppState>();
     if !state.is_unlocked() {

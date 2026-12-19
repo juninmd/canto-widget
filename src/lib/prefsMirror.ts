@@ -8,12 +8,44 @@ const PREFIX = "canto.";
 /** When a person last changed a choice; the newer side wins, and the file wins a tie (it is written with fsync). */
 const STAMP = "canto.prefsSavedAt";
 const WAIT_MS = 1500;
+/** A burst of writes (tabs, folds, views) coalesces into one async file write once it goes idle. */
+const DEBOUNCE_MS = 300;
 /** Survives the reload below, so a storage that refuses writes can't reload forever. */
 const RELOADED = "canto.prefsReloaded";
 
+const queued = new Map<string, string>();
+let timer: ReturnType<typeof setTimeout> | undefined;
+let wiredFlush = false;
+
+function flushPending() {
+  if (timer !== undefined) {
+    clearTimeout(timer);
+    timer = undefined;
+  }
+  if (queued.size === 0) return;
+  const entries: Record<string, string> = {};
+  for (const [key, value] of queued) entries[key] = value;
+  queued.clear();
+  void api.prefsSetMany(entries).catch(() => {});
+}
+
+function wireFlush() {
+  if (wiredFlush || typeof window === "undefined" || typeof document === "undefined") return;
+  wiredFlush = true;
+  // WebView2 keeps a hidden page alive, so hidden/pagehide are the only reliable last chance before sleep.
+  window.addEventListener("pagehide", flushPending);
+  window.addEventListener("beforeunload", flushPending);
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "hidden" || document.hidden) flushPending();
+  });
+}
+wireFlush();
+
 /** Called after each local write; a failure only means the file keeps its previous copy. */
 export function mirrorPref(key: string, value: string) {
-  void api.prefsSet(key, value).catch(() => {});
+  queued.set(key, value);
+  if (timer !== undefined) clearTimeout(timer);
+  timer = setTimeout(flushPending, DEBOUNCE_MS);
 }
 
 /** Swapped in tests: the page can't reload under bun. */
@@ -74,6 +106,7 @@ function watch() {
     if (!changed) return;
     const stamp = String(Date.now());
     set.call(this, STAMP, stamp);
+    // One batch carries both the choice and its stamp: no second read-modify-fsync for the stamp.
     mirrorPref(key, String(value));
     mirrorPref(STAMP, stamp);
   };

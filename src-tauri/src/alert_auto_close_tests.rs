@@ -140,3 +140,33 @@ fn a_grouped_card_returns_every_event_it_owns() {
     state.sync_at(t0, true, 5, false, vec![grouped.clone()]);
     assert_eq!(state.take_due(t0 + Duration::from_secs(5)), vec![grouped]);
 }
+
+#[test]
+fn wait_plan_is_none_when_disabled_paused_or_empty() {
+    let state = AutoCloseState::default();
+    let t0 = Instant::now();
+    assert_eq!(state.inner.lock_safe().next_wait(t0), None, "disabled sleeps until notified");
+    state.sync_at(t0, true, 5, false, vec![card("alert:a", &["a"])]);
+    assert_eq!(state.inner.lock_safe().next_wait(t0 + Duration::from_secs(1)), Some(Duration::from_secs(4)));
+    state.sync_at(t0 + Duration::from_secs(1), true, 5, true, vec![card("alert:a", &["a"])]);
+    assert_eq!(state.inner.lock_safe().next_wait(t0 + Duration::from_secs(1)), None, "paused waits");
+    state.sync_at(t0 + Duration::from_secs(2), false, 5, false, vec![card("alert:a", &["a"])]);
+    assert_eq!(state.inner.lock_safe().next_wait(t0 + Duration::from_secs(2)), None, "off waits");
+    state.sync_at(t0 + Duration::from_secs(3), true, 5, false, vec![]);
+    assert_eq!(state.inner.lock_safe().next_wait(t0 + Duration::from_secs(3)), None, "empty waits");
+}
+
+#[test]
+fn a_disabled_watcher_stays_asleep_until_sync_enables_it() {
+    let state = std::sync::Arc::new(AutoCloseState::default());
+    let notifier = state.clone();
+    let handle = std::thread::spawn(move || {
+        std::thread::sleep(Duration::from_millis(30));
+        notifier.sync_at(Instant::now(), true, 5, false, vec![card("alert:a", &["a"])]);
+    });
+    let started = Instant::now();
+    state.wait_for_work(Instant::now(), Some(Duration::from_secs(2)));
+    assert!(started.elapsed() < Duration::from_millis(500), "enabling must wake the sleeper at once");
+    assert!(state.inner.lock_safe().next_wait(Instant::now()).is_some());
+    handle.join().unwrap();
+}

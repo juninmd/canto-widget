@@ -91,7 +91,9 @@ fn remove(path: &Path) -> Result<()> {
 /// The end comes from the UI ("until tomorrow" needs the local timezone, which Rust can't trust).
 pub fn validate(until_ms: Option<i64>, now_ms: i64) -> Result<Quiet> {
     if until_ms.is_some_and(|until| until <= now_ms || until > now_ms + MAX_AHEAD_MS) {
-        return Err(AppError::Config("horário de fim do não perturbe inválido".into()));
+        return Err(AppError::Config(
+            crate::lang::tr("horário de fim do não perturbe inválido", "invalid do not disturb end time").into(),
+        ));
     }
     Ok(Quiet { until_ms })
 }

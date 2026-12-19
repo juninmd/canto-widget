@@ -50,7 +50,9 @@ impl KdfParams {
         if ok {
             Ok(())
         } else {
-            Err(AppError::Format("parâmetros de derivação inválidos".into()))
+            Err(AppError::Format(
+                crate::lang::tr("parâmetros de derivação inválidos", "invalid key derivation parameters").into(),
+            ))
         }
     }
 }
@@ -80,7 +82,12 @@ impl SealedBlob {
     /// The plaintext is wiped when dropped, so every caller (vault, configs, clipboard, backups) gets it for free.
     pub fn open(&self, key: &VaultKey, aad: &[u8]) -> Result<Zeroizing<Vec<u8>>> {
         if self.version != FORMAT_VERSION {
-            return Err(AppError::Format(format!("versão de cofre {} não suportada", self.version)));
+            return Err(AppError::Format(format!(
+                "{} {} {}",
+                crate::lang::tr("versão de cofre", "vault version"),
+                self.version,
+                crate::lang::tr("não suportada", "not supported")
+            )));
         }
         let nonce = B64.decode(&self.nonce).map_err(|e| AppError::Format(e.to_string()))?;
         let ct = B64.decode(&self.ciphertext).map_err(|e| AppError::Format(e.to_string()))?;
@@ -222,7 +229,7 @@ pub fn read_capped(path: &Path, max: u64, too_big: &str) -> Result<Vec<u8>> {
     std::os::unix::fs::OpenOptionsExt::custom_flags(&mut options, libc::O_NONBLOCK);
     let file = options.open(path)?;
     if !file.metadata()?.is_file() {
-        return Err(AppError::Config("não é um arquivo comum".into()));
+        return Err(AppError::Config(crate::lang::tr("não é um arquivo comum", "not a regular file").into()));
     }
     let mut bytes = Vec::new();
     file.take(max + 1).read_to_end(&mut bytes)?;

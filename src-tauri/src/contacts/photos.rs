@@ -43,7 +43,7 @@ impl ContactPhotos {
 /// Only a short list of photo-CDN URLs gets through: the UI never makes Rust fetch anything else.
 pub fn check_urls(urls: &[String]) -> Result<()> {
     if urls.len() > MAX_URLS || !urls.iter().all(|u| account::is_trusted_photo(u)) {
-        return Err(AppError::Config("lista de fotos inválida".into()));
+        return Err(AppError::Config(crate::lang::tr("lista de fotos inválida", "invalid photo list").into()));
     }
     Ok(())
 }

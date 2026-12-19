@@ -38,12 +38,19 @@ pub fn valid_ref(name: &str) -> bool {
 }
 
 fn read(res: reqwest::blocking::Response, kind: &str) -> Result<String> {
-    let res = res.error_for_status().map_err(|_| AppError::Format("não achei a imagem nessa versão".into()))?;
+    let res = res.error_for_status().map_err(|_| {
+        AppError::Format(
+            crate::lang::tr("não achei a imagem nessa versão", "could not find the image in this version").into(),
+        )
+    })?;
     let mut bytes = Vec::new();
-    std::io::Read::read_to_end(&mut std::io::Read::take(res, MAX_BYTES as u64 + 1), &mut bytes)
-        .map_err(|_| AppError::Format("não deu para ler a imagem".into()))?;
+    std::io::Read::read_to_end(&mut std::io::Read::take(res, MAX_BYTES as u64 + 1), &mut bytes).map_err(|_| {
+        AppError::Format(crate::lang::tr("não deu para ler a imagem", "could not read the image").into())
+    })?;
     if bytes.is_empty() || bytes.len() > MAX_BYTES {
-        return Err(AppError::Format("a imagem está vazia ou passa de 4 MB".into()));
+        return Err(AppError::Format(
+            crate::lang::tr("a imagem está vazia ou passa de 4 MB", "the image is empty or larger than 4 MB").into(),
+        ));
     }
     Ok(format!("data:{kind};base64,{}", B64.encode(bytes)))
 }
@@ -57,9 +64,13 @@ pub async fn pr_blob_image(
     path: String,
     git_ref: String,
 ) -> Result<String> {
-    let kind = mime(&path).ok_or_else(|| AppError::Format("só PNG, JPG, GIF e WebP têm prévia".into()))?;
+    let kind = mime(&path).ok_or_else(|| {
+        AppError::Format(
+            crate::lang::tr("só PNG, JPG, GIF e WebP têm prévia", "only PNG, JPG, GIF and WebP have a preview").into(),
+        )
+    })?;
     if !valid_repo_path(&repo, if forge == "gitlab" { 20 } else { 2 }) || !valid_path(&path) || !valid_ref(&git_ref) {
-        return Err(AppError::Format("imagem inválida".into()));
+        return Err(AppError::Format(crate::lang::tr("imagem inválida", "invalid image").into()));
     }
     run(move || {
         if forge == "gitlab" {

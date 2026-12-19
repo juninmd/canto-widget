@@ -102,3 +102,19 @@ fn a_reading_taken_for_the_old_target_is_dropped_after_the_edit() {
     assert_eq!(s.views()[0].samples.len(), 1);
     let _ = std::fs::remove_dir_all(&dir);
 }
+
+#[test]
+fn the_health_watcher_stays_idle_locked_or_without_endpoints() {
+    assert!(!watch_active(false, 0));
+    assert!(!watch_active(false, 3), "a locked vault must not probe sealed endpoints");
+    assert!(!watch_active(true, 0), "an empty list must not wake every five seconds");
+    assert!(watch_active(true, 1));
+    let state = HealthState::default();
+    assert!(!state.has_endpoints());
+    let dir = std::env::temp_dir().join(format!("canto-health-idle-{}-{}", std::process::id(), crate::model::now_ms()));
+    let st = AppState::new(dir.clone());
+    st.create("senha-mestra-123").unwrap();
+    state.save(&st, ep("", 30)).unwrap();
+    assert!(state.has_endpoints());
+    let _ = std::fs::remove_dir_all(&dir);
+}

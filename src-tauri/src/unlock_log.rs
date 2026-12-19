@@ -52,7 +52,14 @@ fn push(dir: &Path, entry: UnlockEntry) {
 
 /// A biometric check the system refused (wrong finger, locked device), as opposed to the user closing the prompt.
 pub fn is_refused_verification(e: &crate::error::AppError) -> bool {
-    matches!(e, crate::error::AppError::Config(m) if m.contains("falhou;") || m.contains("bloqueado por tentativas"))
+    matches!(
+        e,
+        crate::error::AppError::Config(m)
+            if m.contains("falhou;")
+                || m.contains("failed;")
+                || m.contains("bloqueado por tentativas")
+                || m.contains("locked by attempts")
+    )
 }
 
 /// Refused attempts since the last success: what the lock screen reports to the owner.

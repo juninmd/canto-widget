@@ -3,7 +3,7 @@
 //! `useAutoClose` timer in the page never fired there. Rust owns the deadlines and dismisses the cards
 //! through the same queue and log as a manual close; the page still draws the countdown bar.
 use std::collections::HashMap;
-use std::sync::Mutex;
+use std::sync::{Condvar, Mutex};
 use std::time::{Duration, Instant};
 
 use serde::Deserialize;
@@ -17,7 +17,6 @@ use crate::window;
 pub const MAX_SECONDS: u64 = 24 * 60 * 60;
 const MAX_CARDS: usize = 64;
 const MAX_ID: usize = 512;
-const TICK: Duration = Duration::from_millis(100);
 
 #[derive(Clone, Debug, PartialEq, Eq, Deserialize)]
 pub struct CardSpec {
@@ -70,11 +69,12 @@ pub fn valid(seconds: u64, cards: &[CardSpec]) -> bool {
 
 pub struct AutoCloseState {
     inner: Mutex<Inner>,
+    changed: Condvar,
 }
 
 impl Default for AutoCloseState {
     fn default() -> Self {
-        Self { inner: Mutex::new(Inner::default()) }
+        Self { inner: Mutex::new(Inner::default()), changed: Condvar::new() }
     }
 }
 
@@ -82,6 +82,17 @@ impl Inner {
     fn active_at(&self, now: Instant) -> Duration {
         let end = self.paused_since.unwrap_or(now);
         end.saturating_duration_since(self.origin).saturating_sub(self.paused_total)
+    }
+
+    /// How long until the next card expires; `None` when disabled, paused or holding no cards (sleep until notified).
+    fn next_wait(&self, now: Instant) -> Option<Duration> {
+        let ms = timeout_ms(self.enabled, self.seconds)?;
+        if self.paused || self.cards.is_empty() {
+            return None;
+        }
+        let timeout = Duration::from_millis(ms);
+        let elapsed = self.active_at(now);
+        self.cards.iter().map(|card| timeout.saturating_sub(elapsed.saturating_sub(card.born))).min()
     }
 }
 
@@ -102,6 +113,7 @@ impl AutoCloseState {
         inner.seconds = seconds;
         if timeout_ms(enabled, seconds).is_none() {
             inner.cards.clear();
+            self.changed.notify_all();
             return;
         }
         let active_now = inner.active_at(now);
@@ -113,6 +125,26 @@ impl AutoCloseState {
                 Card { id: spec.id, events: spec.events, born }
             })
             .collect();
+        self.changed.notify_all();
+    }
+
+    /// Sleeps until the next deadline or a `sync_at` change; disabled/paused/empty sleeps until notified.
+    fn wait_for_work(&self, now: Instant, cap: Option<Duration>) {
+        let inner = self.inner.lock_safe();
+        let Some(delay) = inner.next_wait(now) else {
+            // Callers pass `cap` only in tests; production sleeps until `sync_at` notifies.
+            let _guard = if let Some(cap) = cap {
+                self.changed.wait_timeout(inner, cap).unwrap_or_else(|e| e.into_inner()).0
+            } else {
+                self.changed.wait(inner).unwrap_or_else(|e| e.into_inner())
+            };
+            return;
+        };
+        if delay.is_zero() {
+            return;
+        }
+        let timeout = cap.map_or(delay, |c| delay.min(c));
+        let _guard = self.changed.wait_timeout(inner, timeout).unwrap_or_else(|e| e.into_inner()).0;
     }
 
     /// Cards whose time ran out; they leave the state so each card closes only once.
@@ -149,19 +181,29 @@ pub fn alert_auto_close_sync(
     cards: Vec<CardSpec>,
 ) -> Result<()> {
     if !valid(seconds, &cards) {
-        return Err(AppError::Config("configuração de fechamento automático inválida".into()));
+        return Err(AppError::Config(
+            crate::lang::tr("configuração de fechamento automático inválida", "invalid auto-close setting").into(),
+        ));
     }
     state.sync_at(Instant::now(), enabled, seconds, paused, cards);
     Ok(())
 }
 
 pub fn watch(app: AppHandle) {
-    crate::resilient::supervise("alert-auto-close", move || loop {
-        std::thread::sleep(TICK);
-        for card in app.state::<AutoCloseState>().take_due(Instant::now()) {
-            for id in card.events {
-                if let Some(item) = window::take_alert(&app, &id) {
-                    crate::alert_log::record(&app, item, crate::alert_log::Outcome::Closed);
+    crate::resilient::supervise("alert-auto-close", move || {
+        let state = app.state::<AutoCloseState>();
+        loop {
+            let now = Instant::now();
+            let due = state.take_due(now);
+            if due.is_empty() {
+                state.wait_for_work(now, None);
+                continue;
+            }
+            for card in due {
+                for id in card.events {
+                    if let Some(item) = window::take_alert(&app, &id) {
+                        crate::alert_log::record(&app, item, crate::alert_log::Outcome::Closed);
+                    }
                 }
             }
         }

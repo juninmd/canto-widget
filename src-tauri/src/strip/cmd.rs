@@ -9,18 +9,22 @@ pub fn strip_config_get(state: State<'_, StripState>) -> StripConfig {
     state.cfg()
 }
 
-#[tauri::command]
-pub fn strip_config_set(app: AppHandle, state: State<'_, StripState>, config: StripConfig) -> Result<StripConfig> {
-    let saved = state.set(config)?;
-    place::sync(&app);
-    let _ = app.emit(crate::strip::CONFIG_EVENT, &saved);
-    // An edge change on a window already up must move it now, not at the next show.
-    if let Some(win) = app.get_webview_window(WINDOW).filter(|w| w.is_visible().unwrap_or(false)) {
-        let size = win.inner_size().ok().zip(win.scale_factor().ok());
-        let size = size.map_or(place::DEFAULT, |(s, f)| (f64::from(s.width) / f, f64::from(s.height) / f));
-        place::place(&win, size, &saved).map_err(|e| AppError::Io(e.to_string()))?;
-    }
-    Ok(saved)
+#[tauri::command(async)]
+pub async fn strip_config_set(app: AppHandle, config: StripConfig) -> Result<StripConfig> {
+    crate::blocking::run(move || {
+        let state = app.state::<StripState>();
+        let saved = state.set(config)?;
+        place::sync(&app);
+        let _ = app.emit(crate::strip::CONFIG_EVENT, &saved);
+        // An edge change on a window already up must move it now, not at the next show.
+        if let Some(win) = app.get_webview_window(WINDOW).filter(|w| w.is_visible().unwrap_or(false)) {
+            let size = win.inner_size().ok().zip(win.scale_factor().ok());
+            let size = size.map_or(place::DEFAULT, |(s, f)| (f64::from(s.width) / f, f64::from(s.height) / f));
+            place::place(&win, size, &saved).map_err(|e| AppError::Io(e.to_string()))?;
+        }
+        Ok(saved)
+    })
+    .await
 }
 
 #[tauri::command(async)]
@@ -58,14 +62,17 @@ pub fn strip_focus(app: AppHandle, on: bool) {
 }
 
 /// The pill is being dragged along the edge: it follows the cursor, and the drop (`commit`) saves the place.
-#[tauri::command]
-pub fn strip_drag(app: AppHandle, grab: f64, commit: bool) -> Result<()> {
+#[tauri::command(async)]
+pub async fn strip_drag(app: AppHandle, grab: f64, commit: bool) -> Result<()> {
     let grab = if grab.is_finite() { grab.clamp(-2000.0, 2000.0) } else { 0.0 };
-    place::drag(&app, grab, commit)?;
-    if commit {
-        if let Some(state) = app.try_state::<StripState>() {
-            let _ = app.emit(crate::strip::CONFIG_EVENT, state.cfg());
+    crate::blocking::run(move || {
+        place::drag(&app, grab, commit)?;
+        if commit {
+            if let Some(state) = app.try_state::<StripState>() {
+                let _ = app.emit(crate::strip::CONFIG_EVENT, state.cfg());
+            }
         }
-    }
-    Ok(())
+        Ok(())
+    })
+    .await
 }

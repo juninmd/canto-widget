@@ -23,10 +23,15 @@ pub struct ClipList {
     pub revision: String,
 }
 
-/// See `AppState::clip_revision`: one `stat`, no decryption.
-#[tauri::command]
-pub fn clip_revision(state: State<'_, AppState>) -> String {
-    state.clip_revision()
+/// See `AppState::clip_revision`: one `stat`, no decryption; off the main thread because it still touches disk.
+#[tauri::command(async)]
+pub async fn clip_revision(app: tauri::AppHandle) -> String {
+    crate::blocking::run(move || {
+        let state = app.state::<AppState>();
+        Ok(state.clip_revision())
+    })
+    .await
+    .unwrap_or_else(|_| "locked".into())
 }
 
 #[tauri::command(async)]
@@ -120,25 +125,32 @@ pub fn watch_clipboard(_app: tauri::AppHandle) {}
 
 /// Only decrypts the history when the text actually changed, else it would pay a read + AES-GCM of the whole file 50 times a minute.
 #[cfg(desktop)]
+pub fn clipboard_watch_active(unlocked: bool) -> bool {
+    unlocked
+}
+
+#[cfg(desktop)]
 pub fn watch_clipboard(app: tauri::AppHandle) {
     crate::resilient::supervise("clipboard-watch", move || {
-        let mut seen = ClipWatch::default();
+        let mut content = ClipWatch::default();
+        let mut seen = crate::resilient::wake_revision();
         loop {
-            std::thread::sleep(std::time::Duration::from_millis(1200));
             let Some(state) = app.try_state::<AppState>() else {
+                seen = crate::resilient::wait_watchers(seen, None);
                 continue;
             };
-            if !state.is_unlocked() {
-                // Forget what was seen so the first copy after unlocking isn't mistaken for a repeat.
-                seen = ClipWatch::default();
+            if !clipboard_watch_active(state.is_unlocked()) {
+                // Forget what was seen so the first copy after unlocking isn't mistaken for a repeat; sleep until unlock.
+                content = ClipWatch::default();
+                seen = crate::resilient::wait_watchers(seen, None);
                 continue;
             }
-            let Some(text) = seen.next(crate::clipboard::os::sequence(), crate::clipboard::os::concealed, || {
+            if let Some(text) = content.next(crate::clipboard::os::sequence(), crate::clipboard::os::concealed, || {
                 app.clipboard().read_text().ok()
-            }) else {
-                continue;
-            };
-            let _ = state.clip_update(|hist| Ok(((), hist.push(&text, new_id()))));
+            }) {
+                let _ = state.clip_update(|hist| Ok(((), hist.push(&text, new_id()))));
+            }
+            seen = crate::resilient::wait_watchers(seen, Some(std::time::Duration::from_millis(1200)));
         }
     });
 }
@@ -151,16 +163,21 @@ fn transcript_dir(state: &AppState) -> PathBuf {
     }
 }
 
-#[tauri::command]
-pub fn transcripts_dir(state: State<'_, AppState>) -> String {
-    transcript_dir(&state).to_string_lossy().to_string()
+#[tauri::command(async)]
+pub async fn transcripts_dir(app: tauri::AppHandle) -> String {
+    crate::blocking::run(move || {
+        let state = app.state::<AppState>();
+        Ok(transcript_dir(&state).to_string_lossy().to_string())
+    })
+    .await
+    .unwrap_or_default()
 }
 
 #[tauri::command(async)]
 pub fn transcripts_set_dir(state: State<'_, AppState>, dir: String) -> Result<()> {
     let path = PathBuf::from(dir.trim());
     if !path.is_dir() {
-        return Err(AppError::Config("pasta inexistente".into()));
+        return Err(AppError::Config(crate::lang::tr("pasta inexistente", "folder does not exist").into()));
     }
     store::write_json_atomic(
         &store::settings_path(&state.dir),
@@ -197,4 +214,15 @@ pub fn open_link(url: String) -> Result<()> {
     // http(s) links only: the alert must never become a local scheme executor.
     let url = crate::web_url::parse_web_url(&url)?;
     tauri_plugin_opener::open_url(url.as_str(), None::<&str>).map_err(|e| AppError::Io(e.to_string()))
+}
+
+#[cfg(all(test, desktop))]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_clipboard_watcher_sleeps_while_locked() {
+        assert!(!clipboard_watch_active(false));
+        assert!(clipboard_watch_active(true));
+    }
 }

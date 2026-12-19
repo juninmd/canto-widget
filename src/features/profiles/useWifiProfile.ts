@@ -3,6 +3,7 @@ import { api } from "../../lib/api";
 import { t } from "../../i18n";
 import { useToast } from "../../lib/toast";
 import type { Tab } from "../../shell/TabBar";
+import { useWindowVisible } from "../../lib/useWindowVisible";
 import { applyProfile, applySetup, currentSetup } from "./applyProfile";
 import { profileForWifi, profileStore, type Profile } from "./profiles";
 
@@ -14,14 +15,19 @@ const POLL_MS = 60_000;
  */
 export function useWifiProfile(hidden: Tab[], setHidden: (next: Tab[]) => void) {
   const notify = useToast();
+  const visible = useWindowVisible();
   const last = useRef<string | null>(null);
   const live = useRef({ hidden, setHidden });
   live.current = { hidden, setHidden };
 
   useEffect(() => {
+    if (!visible) return;
     let alive = true;
     const look = async () => {
       if (profileStore.list().every((p) => p.wifi === "")) return;
+      // Unlocked only in a real run; a missing answer (older test mock) keeps the watch usable.
+      const vault = await api.status().catch(() => null);
+      if (!alive || (vault && !vault.unlocked)) return;
       const ssid = await api.wifiCurrent().catch(() => null);
       if (!alive || ssid === last.current) return;
       last.current = ssid;
@@ -47,5 +53,5 @@ export function useWifiProfile(hidden: Tab[], setHidden: (next: Tab[]) => void) 
       alive = false;
       clearInterval(id);
     };
-  }, [notify]);
+  }, [notify, visible]);
 }

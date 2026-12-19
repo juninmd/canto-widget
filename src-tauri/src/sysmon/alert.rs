@@ -111,7 +111,10 @@ pub fn system_alerts_get(alerts: State<'_, SystemAlerts>) -> Vec<String> {
 #[tauri::command(async)]
 pub fn system_alerts_set(alerts: State<'_, SystemAlerts>, kinds: Vec<String>) -> Result<Vec<String>> {
     if let Some(bad) = kinds.iter().find(|k| !KINDS.contains(&k.as_str())) {
-        return Err(AppError::Config(format!("alerta de sistema desconhecido: {bad}")));
+        return Err(AppError::Config(format!(
+            "{}: {bad}",
+            crate::lang::tr("alerta de sistema desconhecido", "unknown system alert")
+        )));
     }
     alerts.set_kinds(kinds)
 }

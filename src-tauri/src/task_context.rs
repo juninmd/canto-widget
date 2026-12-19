@@ -51,7 +51,9 @@ impl TaskContext {
 pub fn clean(context: TaskContext) -> Result<TaskContext> {
     let name = context.name().trim().to_string();
     if name.is_empty() || name.chars().count() > MAX_LEN || name.chars().any(char::is_control) {
-        return Err(AppError::Config("nome do app ou da rede inválido".into()));
+        return Err(AppError::Config(
+            crate::lang::tr("nome do app ou da rede inválido", "invalid app or network name").into(),
+        ));
     }
     Ok(match context {
         TaskContext::App { .. } => TaskContext::App { name },

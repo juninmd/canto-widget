@@ -42,13 +42,26 @@ impl ToggleShortcut {
 /// Accepts "Ctrl+Alt+Space"-style text. A shortcut with no modifier would swallow a plain key everywhere, and one
 /// that another Canto shortcut already owns would silently shadow it.
 fn validate(text: &str) -> crate::error::Result<Shortcut> {
-    let shortcut = Shortcut::from_str(text.trim()).map_err(|_| AppError::Config(format!("atalho inválido: {text}")))?;
+    let shortcut = Shortcut::from_str(text.trim())
+        .map_err(|_| AppError::Config(format!("{}: {text}", crate::lang::tr("atalho inválido", "invalid shortcut"))))?;
     if shortcut.mods.is_empty() {
-        return Err(AppError::Config("use ao menos uma tecla modificadora (Ctrl, Alt, Shift ou Cmd)".into()));
+        return Err(AppError::Config(
+            crate::lang::tr(
+                "use ao menos uma tecla modificadora (Ctrl, Alt, Shift ou Cmd)",
+                "use at least one modifier key (Ctrl, Alt, Shift or Cmd)",
+            )
+            .into(),
+        ));
     }
     let taken = [join_shortcut(), join_fallback_shortcut(), paste_plain_shortcut(), capture_shortcut()];
     if taken.contains(&shortcut) {
-        return Err(AppError::Config("esse atalho já é usado por outra ação do Canto".into()));
+        return Err(AppError::Config(
+            crate::lang::tr(
+                "esse atalho já é usado por outra ação do Canto",
+                "that shortcut is already used by another Canto action",
+            )
+            .into(),
+        ));
     }
     Ok(shortcut)
 }
@@ -70,30 +83,32 @@ pub fn toggle_shortcut_get(state: State<'_, ToggleShortcut>) -> ToggleInfo {
 
 /// Empty text restores the default. The new shortcut is registered before the old one is released, so a refusal
 /// (taken by another app) leaves the working one in place.
-#[tauri::command]
-pub fn toggle_shortcut_set(
-    app: tauri::AppHandle,
-    state: State<'_, ToggleShortcut>,
-    accelerator: String,
-) -> crate::error::Result<ToggleInfo> {
-    let text = accelerator.trim();
-    let (next, label) = if text.is_empty() {
-        (toggle_shortcut(), TOGGLE_SHORTCUT_LABEL.to_string())
-    } else {
-        (validate(text)?, text.to_string())
-    };
-    let mut current = state.current.lock_safe();
-    if *current != next {
-        app.global_shortcut().register(next).map_err(|e| AppError::Config(format!("atalho indisponível: {e}")))?;
-        let _ = app.global_shortcut().unregister(*current);
-        *current = next;
-    }
-    let saved = Saved { toggle: (!text.is_empty()).then(|| label.clone()) };
-    crate::store::write_json_atomic(&state.path, &saved)?;
-    *state.label.lock_safe() = label;
-    drop(current);
-    crate::lang::refresh_toggle_label(&app);
-    Ok(info(&state))
+#[tauri::command(async)]
+pub async fn toggle_shortcut_set(app: tauri::AppHandle, accelerator: String) -> crate::error::Result<ToggleInfo> {
+    crate::blocking::run(move || {
+        let state = app.state::<ToggleShortcut>();
+        let text = accelerator.trim();
+        let (next, label) = if text.is_empty() {
+            (toggle_shortcut(), TOGGLE_SHORTCUT_LABEL.to_string())
+        } else {
+            (validate(text)?, text.to_string())
+        };
+        let mut current = state.current.lock_safe();
+        if *current != next {
+            app.global_shortcut().register(next).map_err(|e| {
+                AppError::Config(format!("{}: {e}", crate::lang::tr("atalho indisponível", "shortcut unavailable")))
+            })?;
+            let _ = app.global_shortcut().unregister(*current);
+            *current = next;
+        }
+        let saved = Saved { toggle: (!text.is_empty()).then(|| label.clone()) };
+        crate::store::write_json_atomic(&state.path, &saved)?;
+        *state.label.lock_safe() = label;
+        drop(current);
+        crate::lang::refresh_toggle_label(&app);
+        Ok(info(&state))
+    })
+    .await
 }
 
 // Win+F, Cmd+F and Super+F belong to the system, so the default sits on the Ctrl+Alt (Ctrl+Cmd on macOS) family.

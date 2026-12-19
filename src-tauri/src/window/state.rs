@@ -146,12 +146,19 @@ impl WindowState {
         *self.dock_area.lock_safe() = area;
     }
 
+    pub fn is_dirty(&self) -> bool {
+        self.dirty.load(Ordering::Relaxed)
+    }
+
     pub fn change(&self, f: impl FnOnce(&mut WindowConfig)) {
         let mut cfg = self.cfg.lock_safe();
         let before = cfg.clone();
         f(&mut cfg);
         if *cfg != before {
-            self.dirty.store(true, Ordering::Relaxed);
+            let was_dirty = self.dirty.swap(true, Ordering::Relaxed);
+            if !was_dirty {
+                crate::resilient::wake_watchers();
+            }
         }
     }
 

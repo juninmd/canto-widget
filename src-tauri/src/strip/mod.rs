@@ -22,6 +22,7 @@ use crate::resilient::LockExt;
 pub const WINDOW: &str = "strip";
 const FILE: &str = "minipainel.json";
 const TICK: Duration = Duration::from_secs(2);
+/// Cursor sampling while the pill is visible on macOS; hidden/disabled sleeps on the wake gate.
 const HOVER_TICK: Duration = Duration::from_millis(80);
 /// Every sixth reading (about half a second) repeats the answer.
 const HOVER_REPEAT: u32 = 6;
@@ -51,6 +52,7 @@ impl StripState {
         let cfg = cfg.sanitized();
         crate::store::write_json_atomic(&self.path, &cfg)?;
         *self.cfg.lock_safe() = cfg.clone();
+        crate::resilient::wake_watchers();
         Ok(cfg)
     }
 
@@ -71,6 +73,16 @@ impl StripState {
     pub fn set_reviews(&self, count: u32) {
         self.reviews.store(count, Ordering::Relaxed);
     }
+}
+
+/// The placement watcher only runs while the pill is enabled; off it sleeps until `wake_watchers`.
+pub fn sync_active(cfg: &StripConfig) -> bool {
+    cfg.enabled
+}
+
+/// The macOS cursor/hover watcher only samples while the pill is enabled and actually visible.
+pub fn hover_active(cfg: &StripConfig, visible: bool) -> bool {
+    cfg.enabled && visible
 }
 
 /// Called by the tray's tick; a no-op until the state exists.
@@ -94,24 +106,45 @@ pub fn toggle(app: &AppHandle) {
 pub fn watch(app: AppHandle) {
     crate::resilient::supervise("strip", {
         let app = app.clone();
-        move || loop {
-            place::sync(&app);
-            std::thread::sleep(TICK);
+        move || {
+            let mut seen = crate::resilient::wake_revision();
+            loop {
+                place::sync(&app);
+                let enabled = app.try_state::<StripState>().is_some_and(|s| sync_active(&s.cfg()));
+                if enabled {
+                    seen = crate::resilient::wait_watchers(seen, Some(TICK));
+                } else {
+                    seen = crate::resilient::wait_watchers(seen, None);
+                }
+            }
         }
     });
     // An inactive window on macOS gets no mouse enter/leave from the webview, so the cursor is read from here.
     if cfg!(target_os = "macos") {
         crate::resilient::supervise("strip-hover", move || {
             let (mut last, mut ticks) = (false, 0u32);
+            let mut seen = crate::resilient::wake_revision();
             loop {
-                let now = place::cursor_inside(&app);
-                ticks = ticks.wrapping_add(1);
-                // Said again now and then: a page that was not listening yet, or was asleep, catches up.
-                if now != last || ticks % HOVER_REPEAT == 0 {
-                    last = now;
-                    place::emit_hover(&app, now);
+                let active = app.try_state::<StripState>().is_some_and(|s| {
+                    let visible = app.get_webview_window(WINDOW).is_some_and(|w| w.is_visible().unwrap_or(false));
+                    hover_active(&s.cfg(), visible)
+                });
+                if active {
+                    let now = place::cursor_inside(&app);
+                    ticks = ticks.wrapping_add(1);
+                    // Said again now and then: a page that was not listening yet, or was asleep, catches up.
+                    if now != last || ticks % HOVER_REPEAT == 0 {
+                        last = now;
+                        place::emit_hover(&app, now);
+                    }
+                    seen = crate::resilient::wait_watchers(seen, Some(HOVER_TICK));
+                } else {
+                    if last {
+                        last = false;
+                        place::emit_hover(&app, false);
+                    }
+                    seen = crate::resilient::wait_watchers(seen, None);
                 }
-                std::thread::sleep(HOVER_TICK);
             }
         });
     }

@@ -175,7 +175,9 @@ pub const SHOWN_EVENT: &str = "canto://window-shown";
 /// Hides the main window and tells its webview, which may not notice on its own.
 pub fn hide<R: tauri::Runtime>(win: &tauri::WebviewWindow<R>) -> tauri::Result<()> {
     win.hide()?;
-    win.emit_to(win.label(), SHOWN_EVENT, false)
+    let _ = win.emit_to(win.label(), SHOWN_EVENT, false);
+    crate::resilient::wake_watchers();
+    Ok(())
 }
 
 pub fn show(app: &tauri::AppHandle) -> tauri::Result<()> {
@@ -193,6 +195,7 @@ pub fn show(app: &tauri::AppHandle) -> tauri::Result<()> {
     win.show()?;
     win.emit_to(win.label(), SHOWN_EVENT, true)?;
     win.set_focus()?;
+    crate::resilient::wake_watchers();
     Ok(())
 }
 

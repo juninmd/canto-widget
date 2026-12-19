@@ -17,10 +17,18 @@ fn failure(e: windows::core::Error) -> AppError {
 fn check(status: KeyCredentialStatus) -> Result<()> {
     let msg = match status {
         KeyCredentialStatus::Success => return Ok(()),
-        KeyCredentialStatus::UserCanceled | KeyCredentialStatus::UserPrefersPassword => "cancelado; use a senha mestra",
-        KeyCredentialStatus::NotFound => "credencial não encontrada; ative de novo em Ajustes",
-        KeyCredentialStatus::SecurityDeviceLocked => "dispositivo bloqueado por tentativas; use a senha mestra",
-        _ => "falhou; use a senha mestra",
+        KeyCredentialStatus::UserCanceled | KeyCredentialStatus::UserPrefersPassword => {
+            crate::lang::tr("cancelado; use a senha mestra", "canceled; use the master password")
+        }
+        KeyCredentialStatus::NotFound => crate::lang::tr(
+            "credencial não encontrada; ative de novo em Ajustes",
+            "credential not found; enable again in Settings",
+        ),
+        KeyCredentialStatus::SecurityDeviceLocked => crate::lang::tr(
+            "dispositivo bloqueado por tentativas; use a senha mestra",
+            "device locked by attempts; use the master password",
+        ),
+        _ => crate::lang::tr("falhou; use a senha mestra", "failed; use the master password"),
     };
     Err(AppError::Config(format!("{NAME}: {msg}")))
 }

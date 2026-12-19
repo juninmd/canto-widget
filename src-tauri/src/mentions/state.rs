@@ -157,7 +157,7 @@ fn validate_thread_input(url: &str, title: &str) -> Result<(String, String)> {
         || clean_url.len() > 512
         || !(clean_url.starts_with("https://") || clean_url.starts_with("http://"))
     {
-        return Err(crate::error::AppError::Config("URL inválida".into()));
+        return Err(crate::error::AppError::Config(crate::lang::tr("URL inválida", "invalid URL").into()));
     }
     Ok((clean_url.to_string(), title.trim().chars().take(200).collect()))
 }
@@ -165,7 +165,7 @@ fn validate_thread_input(url: &str, title: &str) -> Result<(String, String)> {
 fn validate_author_input(login: &str) -> Result<String> {
     let clean: String = login.trim().chars().take(128).collect();
     if clean.is_empty() {
-        return Err(crate::error::AppError::Config("usuário inválido".into()));
+        return Err(crate::error::AppError::Config(crate::lang::tr("usuário inválido", "invalid user").into()));
     }
     Ok(clean)
 }

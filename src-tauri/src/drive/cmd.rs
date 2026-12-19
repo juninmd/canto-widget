@@ -104,7 +104,13 @@ fn connect(state: &AppState) -> Result<String> {
         state.drive_config()?
     };
     if !use_client(&mut cfg, crate::oauth::embedded_client()) {
-        return Err(AppError::Config("informe o Client ID do Google antes de conectar".into()));
+        return Err(AppError::Config(
+            crate::lang::tr(
+                "informe o Client ID do Google antes de conectar",
+                "enter the Google Client ID before connecting",
+            )
+            .into(),
+        ));
     }
     let pkce = Pkce::new();
     let server = Loopback::bind()?;

@@ -25,8 +25,9 @@ pub fn apply(text: &str, mode: Mode) -> Result<String> {
 }
 
 fn reformat(text: &str, write: fn(&serde_json::Value) -> serde_json::Result<String>) -> Result<String> {
-    let value: serde_json::Value =
-        serde_json::from_str(text.trim()).map_err(|_| AppError::Config("o item não é um JSON válido".into()))?;
+    let value: serde_json::Value = serde_json::from_str(text.trim()).map_err(|_| {
+        AppError::Config(crate::lang::tr("o item não é um JSON válido", "the item is not valid JSON").into())
+    })?;
     write(&value).map_err(|e| AppError::Io(e.to_string()))
 }
 
