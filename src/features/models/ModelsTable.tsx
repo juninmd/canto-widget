@@ -3,6 +3,7 @@ import type { ModelRow } from "../../lib/api";
 import { formatContext, formatPrice, formatReleased, formatScore, formatSeconds, formatSpeed } from "./models";
 import { METRICS, SERIES, bestValue, value, type MetricKey } from "./compareMetrics";
 import { t } from "../../i18n";
+import { SECTION } from "./ModelsBits";
 
 export const METRIC_LABEL: Record<MetricKey, string> = {
   score: "models.sheet.intelligence",
@@ -57,15 +58,15 @@ export default function ModelsTable({ rows }: { rows: readonly ModelRow[] }) {
   let group = "";
   return (
     <>
-      <div className="flex items-center justify-between text-[10px] font-semibold tracking-wider text-faint uppercase">
-        <span>{t("models.cmp.table")}</span>
-        <label className="flex items-center gap-1.5 text-[10.5px] font-normal tracking-normal text-muted normal-case">
-          <input type="checkbox" checked={onlyDiff} onChange={(e) => setOnlyDiff(e.target.checked)} className="accent-[var(--color-accent)]" />
+      <div className="flex items-center justify-between gap-2">
+        <h3 className={SECTION}>{t("models.cmp.table")}</h3>
+        <label className="canto-hit inline-flex min-h-[24px] cursor-pointer items-center gap-1.5 text-[10.5px] text-muted">
+          <input type="checkbox" checked={onlyDiff} onChange={(e) => setOnlyDiff(e.target.checked)} className="canto-box" />
           {t("models.cmp.onlyDiff")}
         </label>
       </div>
-      <div className="overflow-x-auto rounded-xl border border-edge bg-panel">
-        <table className="w-full border-collapse text-[10.5px] tabular-nums">
+      <div className="overflow-x-auto rounded-xl border border-edge bg-ink/40">
+        <table aria-label={t("models.cmp.table")} className="w-full border-collapse text-[10.5px] tabular-nums">
           <thead>
             <tr>
               <td className="sticky left-0 bg-panel" />
@@ -84,7 +85,7 @@ export default function ModelsTable({ rows }: { rows: readonly ModelRow[] }) {
               return [
                 head && (
                   <tr key={`g-${l.group}`}>
-                    <td colSpan={rows.length + 1} className="border-t border-edge bg-ink px-2 py-1 text-[9.5px] tracking-wider text-faint uppercase">
+                    <td colSpan={rows.length + 1} className="border-t border-edge bg-ink/60 px-2 py-1 text-[9.5px] tracking-wider text-faint uppercase">
                       {t(`models.group.${l.group}` as "models.group.sheet")}
                     </td>
                   </tr>
@@ -94,7 +95,10 @@ export default function ModelsTable({ rows }: { rows: readonly ModelRow[] }) {
                     {l.label}
                   </th>
                   {l.cells.map((c, i) => (
-                    <td key={rows[i].id} className={`border-t border-edge px-2 py-1.5 text-right whitespace-nowrap ${l.best[i] ? "font-bold text-accent-text" : "text-fg"}`}>
+                    <td
+                      key={rows[i].id}
+                      className={`border-t border-edge px-2 py-1.5 text-right font-mono whitespace-nowrap ${l.best[i] ? "font-bold text-accent-text" : "text-fg"}`}
+                    >
                       {c}
                     </td>
                   ))}
