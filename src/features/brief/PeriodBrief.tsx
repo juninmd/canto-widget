@@ -23,16 +23,17 @@ export default function PeriodBrief({ period, today, onError }: { period: "week"
   const groups = useMemo(() => meetingGroups(agenda?.items ?? []), [agenda]);
   const days = useMemo(() => workdayTotals(bounds, { vault: v, agenda: agenda?.items ?? [], forges }), [bounds, v, agenda, forges]);
   const focus = minutesOf(v.focused_secs ?? 0);
-  const total = (k: "opened" | "merged" | "reviewed", list?: ForgeItem[]) => Math.max(forges?.totals?.[k] ?? 0, list?.length ?? 0);
+  const total = (k: "opened" | "merged" | "reviewed" | "closed", list?: ForgeItem[]) => Math.max(forges?.totals?.[k] ?? 0, list?.length ?? 0);
   const merged = total("merged", forges?.merged);
   const ready = vault && agenda && forges;
-  const empty = ready && v.done_total === 0 && v.notes_total === 0 && meetings.length === 0 && merged === 0 && focus === 0 && total("opened", forges?.items) === 0 && total("reviewed", forges?.reviewed) === 0;
+  const empty = ready && v.done_total === 0 && v.notes_total === 0 && meetings.length === 0 && merged === 0 && focus === 0 && total("opened", forges?.items) === 0 && total("reviewed", forges?.reviewed) === 0 && total("closed", forges?.closed) === 0;
   const maxTasks = Math.max(1, ...days.map((d) => d.tasks));
   const open = (url: string) => void api.openLink(url).catch((e) => onError(errText(e)));
   const prs: [string, ForgeItem[], number][] = [
     [t("summary.mergedPrs"), forges?.merged ?? [], merged],
     [t("summary.openedPrs"), forges?.items ?? [], total("opened", forges?.items)],
     [t("summary.reviewedPrs"), forges?.reviewed ?? [], total("reviewed", forges?.reviewed)],
+    [t("summary.closedPrs"), forges?.closed ?? [], total("closed", forges?.closed)],
   ];
 
   return (
