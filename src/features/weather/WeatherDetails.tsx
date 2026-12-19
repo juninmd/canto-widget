@@ -46,7 +46,7 @@ export default function WeatherDetails({ now, today, air, first }: { now: Weathe
           {now.humidity}
           <span className={UNIT}>%</span>
         </span>
-        <Meter percent={now.humidity} fill="var(--color-sky-400, #38bdf8)" />
+        <Meter percent={now.humidity} fill="var(--color-cat-meet)" />
       </Tile>
       <Tile label={t("weather.wind")} index={first + 2}>
         <span className={VALUE}>

@@ -50,7 +50,7 @@ export default function ForgeSummary({ forge, lists, ci, focus, onFocus, need = 
         </>
       }
     >
-    <div data-surface="summary" className="flex items-center gap-3 py-1.5">
+    <div data-surface="summary" className="flex items-center gap-3 rounded-xl border border-edge bg-ink/40 px-3 py-2.5">
       <ProgressRing value={share} size={88} thickness={9} label={t("forge.radar.label", { n: need, total })} className="shrink-0">
         <span className="grid place-content-center text-center" aria-hidden="true">
           <b className="text-xl leading-none tabular-nums text-fg">

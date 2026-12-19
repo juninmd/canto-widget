@@ -98,7 +98,7 @@ export default function SteamHeader({
           title={status.steamid}
           className="canto-hit flex min-w-0 flex-1 items-center justify-end gap-1.5 truncate text-right hover:text-fg"
         >
-          <span className="size-1.5 shrink-0 rounded-full bg-[#66c0f4] shadow-[0_0_6px_#66c0f4]" />
+          <span className="size-1.5 shrink-0 rounded-full bg-steam-blue shadow-[0_0_6px_var(--steam-blue)]" />
           <span className="truncate">{status.name || status.steamid}</span>
         </button>
         {!status.has_key && (

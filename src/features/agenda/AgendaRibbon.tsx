@@ -7,7 +7,7 @@ import { t } from "../../i18n";
 
 const LOOK: Record<RibbonSegment["kind"], string> = {
   gap: "bg-ok/25 border-x border-dashed border-ok/60",
-  event: "bg-sky-500/80",
+  event: "bg-cat-meet/80",
   task: "top-[62%] bg-accent/80 [background-image:repeating-linear-gradient(45deg,transparent_0_3px,var(--color-ink)_3px_6px)]",
 };
 const TONE = {

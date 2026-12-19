@@ -248,6 +248,7 @@ function Canto() {
 
   return (
     <div
+      data-window-shell=""
       className={`relative flex flex-col overflow-hidden text-fg ${
         IS_MOBILE
           ? "h-dvh bg-panel pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] pt-[env(safe-area-inset-top)]"

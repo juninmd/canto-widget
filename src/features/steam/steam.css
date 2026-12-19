@@ -1,12 +1,20 @@
 /* Aba Steam: estado parado fora do media query; todo movimento so com no-preference (WCAG 2.3.3). */
+:root {
+  --steam-blue: #66c0f4;
+  --steam-hot: #f97316;
+}
+:root[data-skin="claro"] {
+  --steam-blue: #0369a1;
+  --steam-hot: #c2410c;
+}
 .steam-hot-badge {
   color: #fff;
-  background: linear-gradient(135deg, #f97316, var(--color-danger));
-  box-shadow: 0 0 10px color-mix(in oklab, #f97316 60%, transparent);
+  background: linear-gradient(135deg, #ea580c, #be123c);
+  box-shadow: 0 0 10px color-mix(in oklab, var(--steam-hot) 55%, transparent);
 }
 .steam-hot-row {
-  border-color: color-mix(in oklab, #f97316 55%, var(--color-edge));
-  background-image: linear-gradient(90deg, color-mix(in oklab, #f97316 10%, transparent), transparent 60%);
+  border-color: color-mix(in oklab, var(--steam-hot) 55%, var(--color-edge));
+  background-image: linear-gradient(90deg, color-mix(in oklab, var(--steam-hot) 10%, transparent), transparent 60%);
 }
 .steam-hero-shade {
   background:
@@ -17,17 +25,20 @@
   background: linear-gradient(0deg, rgb(0 0 0 / 0.86), transparent);
 }
 .steam-bar {
-  background: linear-gradient(90deg, #66c0f4, var(--color-accent));
+  background: linear-gradient(90deg, var(--steam-blue), var(--color-accent));
 }
 .steam-live {
-  background-image: linear-gradient(120deg, color-mix(in oklab, #66c0f4 14%, var(--color-ink)), var(--color-ink));
+  background-image: linear-gradient(120deg, color-mix(in oklab, var(--steam-blue) 14%, var(--color-ink)), var(--color-ink));
 }
 .steam-fill {
-  background: linear-gradient(90deg, color-mix(in oklab, #66c0f4 14%, transparent), transparent);
+  background: linear-gradient(90deg, color-mix(in oklab, var(--steam-blue) 14%, transparent), transparent);
 }
 .steam-medal-1 { color: #f59e0b; }
 .steam-medal-2 { color: #94a3b8; }
-.steam-medal-3 { color: #c2410c; }
+.steam-medal-3 { color: #ea580c; }
+:root[data-skin="claro"] .steam-medal-1 { color: #b45309; }
+:root[data-skin="claro"] .steam-medal-2 { color: #475569; }
+:root[data-skin="claro"] .steam-medal-3 { color: #9a3412; }
 .steam-log {
   display: grid;
   grid-template-rows: 0fr;

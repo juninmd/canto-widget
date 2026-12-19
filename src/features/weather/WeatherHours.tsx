@@ -103,7 +103,7 @@ export default function WeatherHours({ hours, days, title, isToday, index }: Pro
                 </linearGradient>
               </defs>
               {sunMarks(hours, days).map(({ x, at }) => (
-                <g key={at} className="text-amber-400">
+                <g key={at} className="text-warn">
                   <line x1={x} y1="0" x2={x} y2={CHART} stroke="currentColor" strokeOpacity=".6" strokeDasharray="2 3" />
                   <text x={x + 3} y={CHART - 3} fontSize="9" fill="currentColor">
                     {clock(at)}
@@ -113,12 +113,12 @@ export default function WeatherHours({ hours, days, title, isToday, index }: Pro
               {mode === "rain" ? (
                 hours.map((hour, i) => {
                   const h = Math.max(2, (hour.rain / 100) * (CHART - 6));
-                  return <rect key={hour.at} className="wx-bar" x={xs[i] - 11} y={CHART - h} width="22" height={h} rx="4" fill="#38bdf8" opacity={0.3 + hour.rain / 140} />;
+                  return <rect key={hour.at} className="wx-bar" x={xs[i] - 11} y={CHART - h} width="22" height={h} rx="4" fill="var(--color-cat-meet)" opacity={0.3 + hour.rain / 140} />;
                 })
               ) : (
                 <>
                   <path key={`a${mode}`} className="wx-area" d={curve.area} fill="url(#wx-area)" />
-                  {feelsCurve && <path d={feelsCurve} fill="none" stroke="#fbbf24" strokeWidth="1.6" strokeDasharray="4 4" />}
+                  {feelsCurve && <path d={feelsCurve} fill="none" stroke="var(--color-warn)" strokeWidth="1.6" strokeDasharray="4 4" />}
                   <path key={`l${mode}`} className="wx-draw" d={curve.line} pathLength={1} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
                 </>
               )}
@@ -165,7 +165,7 @@ function RainPill({ hour, mode }: { hour: WeatherHour; mode: Mode }) {
   const wet = mode === "rain" ? mm >= 0.1 : hour.rain >= 10;
   return (
     <span
-      className={`flex h-[18px] w-[44px] items-center justify-center rounded-full text-[10px] font-semibold tabular-nums ${wet ? "bg-sky-400/30 text-fg" : "bg-edge/60 text-faint"}`}
+      className={`flex h-[18px] w-[44px] items-center justify-center rounded-full text-[10px] font-semibold tabular-nums ${wet ? "bg-cat-meet/20 text-fg" : "bg-edge/60 text-faint"}`}
     >
       {!wet ? "–" : mode === "rain" ? `${mm.toLocaleString(LOCALE, { maximumFractionDigits: 1 })} mm` : `${hour.rain}%`}
     </span>

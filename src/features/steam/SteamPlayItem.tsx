@@ -10,7 +10,7 @@ export type PlayView = "list" | "cards" | "grid";
 function Tags({ game, dots = false }: { game: PlayGame; dots?: boolean }) {
   const tags = [
     game.recent_min > 0 && { key: "recent", label: t("steam.play.recent"), tone: "bg-accent/15 text-accent-text", dot: "bg-accent" },
-    game.installed && { key: "inst", label: t("steam.play.installed"), tone: "bg-[#66c0f4]/15 text-[#66c0f4]", dot: "bg-[#66c0f4]" },
+    game.installed && { key: "inst", label: t("steam.play.installed"), tone: "bg-steam-blue/15 text-steam-blue", dot: "bg-steam-blue" },
   ].filter(Boolean) as { key: string; label: string; tone: string; dot: string }[];
   if (dots) {
     return (

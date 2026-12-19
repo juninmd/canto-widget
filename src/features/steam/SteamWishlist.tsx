@@ -53,8 +53,8 @@ export default function SteamWishlist({ watching, onHot }: { watching: boolean; 
           </p>
           <p className="text-[10px] text-faint">{t("steam.wish.onSale")}</p>
         </div>
-        <div className={`${stat} ${data.hot > 0 ? "border-[#f97316]/60" : ""}`}>
-          <p className={`text-base font-extrabold tabular-nums ${data.hot > 0 ? "text-[#f97316]" : "text-fg"}`}>
+        <div className={`${stat} ${data.hot > 0 ? "border-steam-hot/60" : ""}`}>
+          <p className={`text-base font-extrabold tabular-nums ${data.hot > 0 ? "text-steam-hot" : "text-fg"}`}>
             <SteamCountUp value={data.hot} />
           </p>
           <p className="text-[10px] text-faint">{t("steam.wish.hot")}</p>

@@ -22,7 +22,7 @@ const ratio = (a: string, b: string) => {
 test("every skin was found, with the tokens the checks below read", () => {
   expect(Object.keys(skins).sort()).toEqual(["aurora", "claro", "dracula", "glass", "grafite", "hueco-mundo", "padrao"]);
   for (const t of Object.values(skins)) {
-    for (const k of ["ink", "panel", "edge", "fg", "muted", "faint", "line", "accent", "accent-text", "on-accent", "danger", "ok", "warn"]) {
+    for (const k of ["ink", "panel", "edge", "fg", "muted", "faint", "line", "accent", "accent-text", "on-accent", "danger", "on-danger", "ok", "warn", "on-warn"]) {
       expect(t[k], k).toMatch(/^#[0-9a-f]{6}$/i);
     }
   }
@@ -38,10 +38,15 @@ test("text tokens reach 4.5:1 on the panel and on the ink behind inputs and card
   }
 });
 
-test("muted text keeps 4.5:1 on the chip background, and the label on the accent button too", () => {
+test("text tokens keep 4.5:1 on chip/edge backgrounds and button labels on solid semantic fills", () => {
   for (const [skin, t] of Object.entries(skins)) {
-    expect(ratio(t.muted, t.edge), `${skin}: muted on edge`).toBeGreaterThanOrEqual(4.5);
+    for (const k of ["fg", "muted", "faint"]) {
+      expect(ratio(t[k], t.edge), `${skin}: ${k} on edge`).toBeGreaterThanOrEqual(4.5);
+    }
     expect(ratio(t["on-accent"], t.accent), `${skin}: on-accent on accent`).toBeGreaterThanOrEqual(4.5);
+    expect(ratio(t["on-danger"], t.danger), `${skin}: on-danger on danger`).toBeGreaterThanOrEqual(4.5);
+    expect(ratio(t["on-warn"], t.warn), `${skin}: on-warn on warn`).toBeGreaterThanOrEqual(4.5);
+    expect(ratio(t.edge, t.panel), `${skin}: edge vs panel`).toBeGreaterThanOrEqual(1.2);
   }
 });
 

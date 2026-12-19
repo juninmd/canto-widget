@@ -9,7 +9,7 @@ export const BASE = `http://localhost:${Number(process.env.CANTO_MEDIA_PORT ?? 1
 export type SceneOptions = MockOptions & {
   width?: number;
   height?: number;
-  skin?: "padrao" | "hueco-mundo" | "dracula" | "glass" | "claro";
+  skin?: "padrao" | "hueco-mundo" | "dracula" | "glass" | "aurora" | "claro" | "grafite";
   /** localStorage entries written before the app boots (hidden tabs, language...). */
   storage?: Record<string, string>;
   /** Page to open: "/" for the widget, "/?alert" for the pop-up window. */

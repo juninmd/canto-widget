@@ -26,7 +26,7 @@ function Row({ game, index, max }: { game: TopGame; index: number; max: number }
         <span className="relative flex min-w-0 flex-1 flex-col gap-0.5">
           <span className="truncate text-[13px] font-semibold text-fg">{title}</span>
           <span className="flex items-center gap-1.5 text-[10px]">
-            {game.mine && <span className="rounded bg-[#66c0f4]/15 px-1.5 font-bold uppercase tracking-wide text-[#66c0f4]">{t("steam.top.owned")}</span>}
+            {game.mine && <span className="rounded bg-steam-blue/15 px-1.5 font-bold uppercase tracking-wide text-steam-blue">{t("steam.top.owned")}</span>}
             {game.moved > 0 && <span className="font-bold text-accent-text">▲ {t("steam.top.up", { n: game.moved })}</span>}
             {game.moved < 0 && <span className="font-bold text-danger">▼ {t("steam.top.down", { n: -game.moved })}</span>}
           </span>
