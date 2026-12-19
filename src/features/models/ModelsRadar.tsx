@@ -26,7 +26,7 @@ const ring = (r: number) => AXES.map((_, i) => point(i, r).join(",")).join(" ");
 /** One polygon per picked model over five axes; a missing measure sits at the center rather than being guessed. */
 export default function ModelsRadar({ pool, picked }: { pool: readonly ModelRow[]; picked: readonly ModelRow[] }) {
   return (
-    <div className="rounded-xl border border-edge bg-ink p-1.5">
+    <div className="w-full">
       <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={t("models.cmp.radarLabel")} className="block h-auto w-full">
         {[0.25, 0.5, 0.75, 1].map((r) => (
           <polygon key={r} points={ring(r)} fill="none" stroke="var(--color-edge)" />

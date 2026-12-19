@@ -15,7 +15,7 @@ export default function ModelGroups({ groups, logos, item }: Props) {
         if (g.rows.length === 1) return item(lead, i);
         const meta = [lead.creator, lead.released && formatReleased(lead.released), t("models.levels", { n: g.rows.length })].filter(Boolean).join(" · ");
         return (
-          <li key={g.id} data-group={g.id} className="rounded-xl border border-edge bg-panel">
+          <li key={g.id} data-group={g.id} className="overflow-hidden rounded-xl border border-edge bg-ink/40">
             <div className="flex min-w-0 items-center gap-2 border-b border-edge px-2.5 py-2">
               <CreatorLogo src={lead.logo ? logos[lead.logo] : undefined} name={lead.creator || g.name} />
               <div className="min-w-0">

@@ -117,7 +117,8 @@ test("atualizar asks Rust to force, and a throttled answer says when the next fe
 test("an API error is shown above the cached list", async () => {
   view = connected({ error: "limite diário da API atingido" });
   await show();
-  expect(screen.getByRole("alert").textContent).toBe("limite diário da API atingido");
+  expect(screen.getByRole("alert").textContent).toContain("limite diário da API atingido");
+  expect(screen.getByRole("button", { name: "tentar de novo" })).toBeTruthy();
   expect(names().length).toBe(4);
 });
 
