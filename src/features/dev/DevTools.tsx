@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { t } from "../../i18n";
+import { ShieldGlyph } from "./DevIcons";
 import ToolJwt from "./ToolsJwt";
 import { ToolBase64, ToolJson, ToolUrl } from "./ToolsData";
 import { ToolDiff, ToolHash, ToolRegex, ToolTime, ToolUuid } from "./ToolsMore";
@@ -28,16 +29,20 @@ export default function DevTools({ initial }: { initial?: Tool }) {
       // Private mode: the tool lasts until the window closes.
     }
   };
-  const move = (e: React.KeyboardEvent, i: number) => {
-    const to = { ArrowRight: (i + 1) % TOOLS.length, ArrowLeft: (i - 1 + TOOLS.length) % TOOLS.length, Home: 0, End: TOOLS.length - 1 }[e.key];
+  function move(e: React.KeyboardEvent, i: number) {
+    let to: number | undefined;
+    if (e.key === "ArrowRight") to = (i + 1) % TOOLS.length;
+    else if (e.key === "ArrowLeft") to = (i - 1 + TOOLS.length) % TOOLS.length;
+    else if (e.key === "Home") to = 0;
+    else if (e.key === "End") to = TOOLS.length - 1;
     if (to === undefined) return;
     e.preventDefault();
     pick(TOOLS[to]);
     document.getElementById(`dev-tool-tab-${TOOLS[to]}`)?.focus();
-  };
+  }
   return (
     <>
-      <div role="tablist" aria-label={t("dev.tools.pick")} className="-mb-2.5 flex shrink-0 gap-0.5 overflow-x-auto border-b border-edge px-1 pt-1">
+      <div role="tablist" aria-label={t("dev.tools.pick")} className="flex shrink-0 flex-wrap gap-x-4 border-b border-edge">
         {TOOLS.map((k, i) => (
           <button
             key={k}
@@ -49,14 +54,28 @@ export default function DevTools({ initial }: { initial?: Tool }) {
             tabIndex={tool === k ? 0 : -1}
             onClick={() => pick(k)}
             onKeyDown={(e) => move(e, i)}
-            className={`canto-hit relative -mb-px shrink-0 whitespace-nowrap rounded-t-lg border border-b-0 px-3 py-1.5 text-[12px] transition-colors ${tool === k ? "border-edge bg-raised font-semibold text-accent-text before:absolute before:inset-x-2 before:top-0 before:h-0.5 before:rounded-full before:bg-accent" : "border-transparent text-muted hover:bg-hover hover:text-fg"}`}
+            className={`canto-hit relative -mb-px min-h-[30px] shrink-0 whitespace-nowrap border-b-2 px-0.5 text-[12px] transition-colors focus-visible:rounded-sm focus-visible:outline-offset-[-2px] ${
+              tool === k
+                ? "border-accent font-semibold text-fg"
+                : "border-transparent text-muted hover:border-line/50 hover:text-fg"
+            }`}
           >
             {t(`dev.tool.${k}`)}
           </button>
         ))}
       </div>
-      <div id="dev-tool-panel" role="tabpanel" aria-labelledby={`dev-tool-tab-${tool}`} className="flex shrink-0 flex-col gap-2 rounded-b-xl rounded-tr-xl border border-t-0 border-edge bg-raised/40 p-2.5">
-        <p className="text-[11px] text-faint">{t("dev.tool.note")}</p>
+      <div
+        id="dev-tool-panel"
+        role="tabpanel"
+        aria-labelledby={`dev-tool-tab-${tool}`}
+        className="flex shrink-0 flex-col gap-3 rounded-xl border border-edge bg-ink/40 p-3"
+      >
+        <p className="flex items-center gap-1.5 text-[11px] leading-snug text-faint">
+          <span aria-hidden="true" className="shrink-0 text-accent-text">
+            <ShieldGlyph />
+          </span>
+          {t("dev.tool.note")}
+        </p>
         {tool === "json" && <ToolJson />}
         {tool === "jwt" && <ToolJwt />}
         {tool === "base64" && <ToolBase64 />}

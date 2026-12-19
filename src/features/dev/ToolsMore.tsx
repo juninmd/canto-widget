@@ -1,26 +1,38 @@
 import { useEffect, useState } from "react";
 import { LOCALE, t } from "../../i18n";
-import { Chip, CopyLine, copyText } from "./DevBits";
+import { CopyLine, copyText } from "./DevBits";
 import { Area, Label, Line, Note, relative } from "./ToolBits";
 import { digests, lineDiff, parseInstant, randomSecret, randomUuids, testRegex } from "./tools";
+
+const SMALL =
+  "canto-hit min-h-[26px] shrink-0 rounded-md border border-edge/80 bg-ink/30 px-2 text-[11px] font-medium text-muted transition-colors hover:bg-hover hover:text-fg";
 
 export function ToolUuid() {
   const [ids, setIds] = useState<string[]>([]);
   const [secret, setSecret] = useState<{ hex: string; base64: string } | null>(null);
   return (
     <>
-      <div className="flex shrink-0 items-center gap-1">
+      <div className="flex shrink-0 items-center gap-2">
         <Label>{t("dev.uuid.title")}</Label>
         <span className="flex-1" />
-        <Chip on={false} onClick={() => setIds(randomUuids(5))}>{t(ids.length ? "dev.uuid.again" : "dev.uuid.make")}</Chip>
-        <Chip on={false} onClick={() => ids.length > 0 && copyText(ids.join("\n"))}>{t("dev.uuid.copyAll")}</Chip>
+        <button type="button" onClick={() => setIds(randomUuids(5))} className={SMALL}>
+          {t(ids.length ? "dev.uuid.again" : "dev.uuid.make")}
+        </button>
+        <button type="button" disabled={ids.length === 0} onClick={() => ids.length > 0 && copyText(ids.join("\n"))} className={`${SMALL} disabled:cursor-default disabled:opacity-40`}>
+          {t("dev.uuid.copyAll")}
+        </button>
       </div>
-      {ids.length === 0 && <Note>{t("dev.uuid.empty")}</Note>}
-      {ids.map((id) => <CopyLine key={id} text={id} />)}
-      <div className="flex shrink-0 items-center gap-1">
+      {ids.length === 0 ? (
+        <Note>{t("dev.uuid.empty")}</Note>
+      ) : (
+        ids.map((id) => <CopyLine key={id} text={id} />)
+      )}
+      <div className="flex shrink-0 items-center gap-2 pt-1">
         <Label>{t("dev.uuid.secret")}</Label>
         <span className="flex-1" />
-        <Chip on={false} onClick={() => setSecret(randomSecret())}>{t(secret ? "dev.uuid.again" : "dev.uuid.make")}</Chip>
+        <button type="button" onClick={() => setSecret(randomSecret())} className={SMALL}>
+          {t(secret ? "dev.uuid.again" : "dev.uuid.make")}
+        </button>
       </div>
       {secret && (
         <>
@@ -30,7 +42,7 @@ export function ToolUuid() {
           <CopyLine text={secret.base64} />
         </>
       )}
-      <p className="text-[11px] text-faint">{t("dev.uuid.note")}</p>
+      <p className="text-[11px] leading-snug text-faint">{t("dev.uuid.note")}</p>
     </>
   );
 }
@@ -66,20 +78,28 @@ export function ToolTime() {
   return (
     <>
       <Line id="dev-time" value={text} onChange={setText} label={t("dev.time.input")} placeholder="1762000000 · 2026-11-12T21:00:00Z" />
-      <div className="flex shrink-0 gap-1">
-        <Chip on={false} onClick={() => setText(String(Math.floor(Date.now() / 1000)))}>{t("dev.time.now")}</Chip>
-        <Chip on={false} onClick={() => shift(3_600_000)}>{t("dev.time.plus1h")}</Chip>
-        <Chip on={false} onClick={() => shift(86_400_000)}>{t("dev.time.plus1d")}</Chip>
-        <Chip on={false} onClick={() => shift(-86_400_000)}>{t("dev.time.minus1d")}</Chip>
+      <div className="flex shrink-0 flex-wrap gap-1">
+        <button type="button" onClick={() => setText(String(Math.floor(Date.now() / 1000)))} className={SMALL}>
+          {t("dev.time.now")}
+        </button>
+        <button type="button" onClick={() => shift(3_600_000)} className={SMALL}>
+          {t("dev.time.plus1h")}
+        </button>
+        <button type="button" onClick={() => shift(86_400_000)} className={SMALL}>
+          {t("dev.time.plus1d")}
+        </button>
+        <button type="button" onClick={() => shift(-86_400_000)} className={SMALL}>
+          {t("dev.time.minus1d")}
+        </button>
       </div>
       {!text.trim() ? null : ms === null ? (
         <Note tone="warn">{t("dev.time.invalid")}</Note>
       ) : (
         <>
-          <p className="flex gap-3">
+          <div className="flex flex-wrap gap-1.5">
             <Note>{/^-?\d+(\.\d+)?$/.test(text.trim()) ? t(Math.abs(Number(text)) > 1e11 ? "dev.time.millis" : "dev.time.seconds") : ""}</Note>
             <Note tone={ms < Date.now() ? "warn" : "ok"}>{relative(ms - Date.now())}</Note>
-          </p>
+          </div>
           <Label>{t("dev.time.iso")}</Label>
           <CopyLine text={new Date(ms).toISOString()} />
           <Label>{t("dev.time.local")}</Label>
@@ -101,9 +121,9 @@ export function ToolRegex() {
   const r = testRegex(pattern, flags, text);
   return (
     <>
-      <div className="flex shrink-0 gap-2">
-        <div className="min-w-0 flex-1"><Line id="dev-re" value={pattern} onChange={setPattern} label={t("dev.re.pattern")} /></div>
-        <div className="w-16 shrink-0"><Line id="dev-re-flags" value={flags} onChange={setFlags} label={t("dev.re.flags")} /></div>
+      <div className="grid shrink-0 grid-cols-[1fr_64px] gap-2">
+        <Line id="dev-re" value={pattern} onChange={setPattern} label={t("dev.re.pattern")} />
+        <Line id="dev-re-flags" value={flags} onChange={setFlags} label={t("dev.re.flags")} />
       </div>
       <Area id="dev-re-text" value={text} onChange={setText} label={t("dev.re.text")} rows={3} />
       {!pattern ? null : "error" in r ? (
@@ -111,17 +131,21 @@ export function ToolRegex() {
       ) : (
         <>
           <Note tone={r.matches.length ? "ok" : "warn"}>{t("dev.re.matches", { n: r.matches.length })}</Note>
-          <p className="shrink-0 rounded-lg bg-ink/80 p-2.5 font-mono text-[11.5px] leading-relaxed whitespace-pre-wrap break-all text-fg">
+          <p className="max-h-40 shrink-0 overflow-auto rounded-lg border border-edge/70 bg-ink/60 p-2.5 font-mono text-[11.5px] leading-relaxed break-all whitespace-pre-wrap text-fg">
             {r.pieces.map((p, i) => (p.hit ? <mark key={i} className="rounded-sm bg-accent/30 text-fg">{p.text}</mark> : <span key={i}>{p.text}</span>))}
           </p>
-          <ul className="flex flex-col gap-1">
-            {r.matches.slice(0, 8).map((m, i) => (
-              <li key={i} className="rounded-lg bg-ink/50 px-2.5 py-1 font-mono text-[11px]">
-                <span className="text-fg">{m.text}</span>
-                {m.groups.length > 0 && <span className="ml-2 text-faint">{m.groups.map((g, j) => `${t("dev.re.group", { n: j + 1 })}=${g}`).join("  ")}</span>}
-              </li>
-            ))}
-          </ul>
+          {r.matches.length > 0 && (
+            <ul className="flex flex-col gap-1">
+              {r.matches.slice(0, 8).map((m, i) => (
+                <li key={`${i}-${m.text}`} className="rounded-lg border border-edge/60 bg-ink/35 px-2.5 py-1.5 font-mono text-[11px]">
+                  <span className="text-fg">{m.text}</span>
+                  {m.groups.length > 0 && (
+                    <span className="ml-2 text-faint">{m.groups.map((g, j) => `${t("dev.re.group", { n: j + 1 })}=${g}`).join("  ")}</span>
+                  )}
+                </li>
+              ))}
+            </ul>
+          )}
         </>
       )}
     </>
@@ -142,14 +166,19 @@ export function ToolDiff() {
         <Note tone="warn">{t("dev.diff.tooBig")}</Note>
       ) : (
         <>
-          <p className="flex gap-3 text-[11.5px] font-medium tabular-nums">
-            <span className="text-ok">+{add}</span>
-            <span className="text-danger">−{del}</span>
-            {!add && !del && <span className="text-muted">{t("dev.diff.same")}</span>}
-          </p>
-          <div className="max-h-52 shrink-0 overflow-auto rounded-lg bg-ink/80 p-2.5 font-mono text-[11px] leading-relaxed">
+          <div className="flex items-center gap-3 text-[11.5px] font-semibold tabular-nums">
+            <span className="rounded-md bg-ok/10 px-1.5 py-0.5 text-ok">+{add}</span>
+            <span className="rounded-md bg-danger/10 px-1.5 py-0.5 text-danger">−{del}</span>
+            {!add && !del && <span className="font-medium text-muted">{t("dev.diff.same")}</span>}
+          </div>
+          <div className="max-h-52 shrink-0 overflow-auto rounded-lg border border-edge/70 bg-ink/60 p-2.5 font-mono text-[11px] leading-relaxed">
             {d.map((l, i) => (
-              <div key={i} className={`whitespace-pre-wrap break-all ${l.op === "+" ? "bg-ok/10 text-ok" : l.op === "-" ? "bg-danger/10 text-danger" : "text-faint"}`}>
+              <div
+                key={`${i}-${l.op}-${l.text}`}
+                className={`whitespace-pre-wrap break-all ${
+                  l.op === "+" ? "bg-ok/10 text-ok" : l.op === "-" ? "bg-danger/10 text-danger" : "text-faint"
+                }`}
+              >
                 {l.op} {l.text}
               </div>
             ))}

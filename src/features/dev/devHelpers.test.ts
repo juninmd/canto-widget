@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 import { filterPorts, freed, freedWatches, groupByProject, isDevProcess, portCommands, portQuery, projectOf, siblings, sortPorts } from "./ports";
-import { filterContainers, groupContainers, logLevel, reclaimable } from "./docker";
+import { filterContainers, filterLogs, groupContainers, logLevel, reclaimable } from "./docker";
 import { byRoot, cleanScript, filterRepos } from "./gitView";
 import type { DockerContainer, GitRepo, GitWorktree, PortEntry } from "./devTypes";
 
@@ -69,6 +69,13 @@ test("log lines get a level from their words, and unused images add up", () => {
   expect(logLevel("DEBUG heartbeat")).toBe("debug");
   expect(logLevel("GET /api 200")).toBe("info");
   expect(reclaimable([{ id: "1", name: "a", size: 5, age: "", used: false }, { id: "2", name: "b", size: 7, age: "", used: true }])).toBe(5);
+});
+
+test("the logs level filter keeps errors in the warn view, as Docker does", () => {
+  const lines = ["GET /api 200", "WARN pool em 82%", "ERROR timeout"];
+  expect(filterLogs(lines, "all")).toEqual(lines);
+  expect(filterLogs(lines, "error")).toEqual(["ERROR timeout"]);
+  expect(filterLogs(lines, "warn")).toEqual(["WARN pool em 82%", "ERROR timeout"]);
 });
 
 const repo = (o: Partial<GitRepo>): GitRepo => ({ path: "/r/a", name: "a", root: "/r", branch: "main", dirty: 0, ahead: 0, behind: 0, last: "", ...o });
