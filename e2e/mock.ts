@@ -112,6 +112,27 @@ export async function mockTauri(page: Page, opts: MockOptions = {}) {
         if (cmd === "note_image_get") return o.images?.[String(args.id)] ?? Promise.reject("imagem indisponível");
         if (cmd === "note_image_save") return "e2e0";
         if (cmd === "tasks_for_day") return tasks().filter((t) => t.day === args.day);
+        if (cmd === "tasks_range") {
+          const from = String(args.fromDay ?? "");
+          const to = String(args.toDay ?? "");
+          const all = tasks();
+          const [y, m, d] = from.split("-").map(Number);
+          const out: { day: string; tasks: MockTask[] }[] = [];
+          for (let i = 0; i < 31; i++) {
+            const dt = new Date(y, m - 1, d + i);
+            const p = (n: number) => String(n).padStart(2, "0");
+            const day = `${dt.getFullYear()}-${p(dt.getMonth() + 1)}-${p(dt.getDate())}`;
+            out.push({ day, tasks: all.filter((t) => t.day === day) });
+            if (day >= to) break;
+          }
+          return out;
+        }
+        if (cmd === "task_move_day") {
+          const all = tasks();
+          const next = all.map((t) => (t.id === args.id ? { ...t, day: String(args.day), updated_at: Date.now() } : t));
+          save(next);
+          return null;
+        }
         if (cmd === "task_add") {
           const now = Date.now();
           const task = { id: `t${now}`, title: String(args.title), done: false, day: String(args.day), created_at: now, updated_at: now };

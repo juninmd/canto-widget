@@ -89,6 +89,20 @@ reminder is already set; add **`!high`** (or `!alta`, `!média`, `!baixa`) for t
 </td>
 </tr>
 <tr>
+<td><img src="docs/prints/app/planner.png" alt="Planner tab: seven-day strip with task counts and pending badges, agenda-event markers, quick capture and the selected day's events and task list"></td>
+<td>
+
+### 🗓️ Plan the week, not just today
+
+**Planner** (hidden by default) lays out seven days with each day's task count, pending badges and a marker for days
+with calendar events. Move between weeks or jump back to today, pick a day and see its agenda events and reorderable
+task list with the same row actions as Tasks. **Quick capture** adds straight to the selected day (no date token
+needed), each task can be **moved to another day** (recurring series stay put with a clear message), and **copy
+summary** puts the day's tasks and meetings on the clipboard. One IPC call loads the week (up to 31 days).
+
+</td>
+</tr>
+<tr>
 <td>
 
 ### 📅 Meeting starting? It tells you.

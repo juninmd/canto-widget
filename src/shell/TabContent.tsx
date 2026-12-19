@@ -20,6 +20,7 @@ import {
   MapTab,
   MarketTab,
   ModelsTab,
+  PlannerTab,
   ReadsTab,
   SettingsTab,
   StatusTab,
@@ -57,6 +58,7 @@ export default function TabContent(p: TabContentProps) {
     <Suspense fallback={<Skeleton label={TABS.find((item) => item.id === tab)?.label ?? tab} />}>
       {tab === "home" && <HomeTab today={today} agenda={agenda.items} onError={onError} onTasksChanged={p.onTasksChanged} />}
       {tab === "tasks" && <TasksTab today={today} version={p.tasksVersion} agenda={agenda.items} onError={onError} />}
+      {tab === "planner" && <PlannerTab today={today} version={p.tasksVersion} agenda={agenda.items} onError={onError} />}
       {tab === "notes" && (
         <NotesTab
           today={today}
