@@ -48,7 +48,8 @@ pub async fn weather_get(app: AppHandle, force: bool) -> WeatherView {
 /// first match alone sent "Londres" to Argentina with no way to correct it.
 #[tauri::command]
 pub async fn weather_search(query: String) -> Result<Vec<Place>> {
-    let query = weather::clean_city(&query).ok_or_else(|| AppError::Config("cidade inválida".into()))?;
+    let query = weather::clean_city(&query)
+        .ok_or_else(|| AppError::Config(crate::lang::tr("cidade inválida", "invalid city").into()))?;
     run(move || weather::search(&query).map_err(AppError::Config)).await
 }
 
@@ -56,7 +57,8 @@ pub async fn weather_search(query: String) -> Result<Vec<Place>> {
 /// another city. Everything else is display text and is validated like any other value from the webview.
 #[tauri::command]
 pub async fn weather_set_place(app: AppHandle, place: Place) -> Result<WeatherView> {
-    let place = weather::clean_place(place).ok_or_else(|| AppError::Config("cidade inválida".into()))?;
+    let place = weather::clean_place(place)
+        .ok_or_else(|| AppError::Config(crate::lang::tr("cidade inválida", "invalid city").into()))?;
     run(move || {
         let state = app.state::<WeatherState>();
         state.set_place(Some(place))?;

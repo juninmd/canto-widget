@@ -7,21 +7,25 @@ use crate::model::{next_version, now_ms};
 use crate::vault::AppState;
 
 const MAX_ESTIMATE_MIN: u32 = 24 * 60;
-/// One flush never covers more than a day: the UI flushes every minute, so more means a clock jump.
+/// One flush never covers more than a day: the UI flushes every five minutes, so more means a clock jump.
 const MAX_ADD_SECS: u32 = 24 * 3600;
 
 pub fn validate_estimate(minutes: Option<u32>) -> Result<Option<u32>> {
     match minutes {
-        Some(m) if m == 0 || m > MAX_ESTIMATE_MIN => {
-            Err(AppError::Config("estimativa deve ter entre 1 e 1440 minutos".into()))
-        }
+        Some(m) if m == 0 || m > MAX_ESTIMATE_MIN => Err(AppError::Config(
+            crate::lang::tr(
+                "estimativa deve ter entre 1 e 1440 minutos",
+                "estimate must be between 1 and 1440 minutes",
+            )
+            .into(),
+        )),
         other => Ok(other),
     }
 }
 
 pub fn add_tracked(current: u32, secs: u32) -> Result<u32> {
     if secs == 0 || secs > MAX_ADD_SECS {
-        return Err(AppError::Config("tempo registrado inválido".into()));
+        return Err(AppError::Config(crate::lang::tr("tempo registrado inválido", "invalid tracked time").into()));
     }
     Ok(current.saturating_add(secs))
 }
@@ -42,13 +46,7 @@ pub fn task_set_estimate(state: State<'_, AppState>, id: String, minutes: Option
 pub fn task_add_time(state: State<'_, AppState>, act: State<'_, ActivityState>, id: String, secs: u32) -> Result<()> {
     add_tracked(0, secs)?;
     // Background on purpose: a timer left running must not keep the vault from auto-locking.
-    let found = state.in_background(|d| {
-        let Some(t) = d.tasks.iter_mut().find(|t| t.id == id) else { return (false, false) };
-        t.tracked_secs = add_tracked(t.tracked_secs, secs).unwrap_or(t.tracked_secs);
-        t.updated_at = next_version(t.updated_at, now_ms());
-        (true, true)
-    })?;
-    if found {
+    if state.add_task_time(&id, secs)? {
         act.record_focus(&state, &id, secs, now_ms() / 1000);
     }
     Ok(())

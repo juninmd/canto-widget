@@ -199,3 +199,14 @@ fn the_drag_position_is_a_fraction_of_the_width_and_survives_a_bad_file() {
     assert_eq!(StripConfig { pos: Some(f64::NAN), ..StripConfig::default() }.sanitized().pos, None);
     assert_eq!(StripConfig::default().pos, None, "an old file keeps its side");
 }
+
+#[test]
+fn strip_watchers_stay_idle_when_disabled_or_hidden() {
+    let mut cfg = StripConfig::default();
+    assert!(!sync_active(&cfg));
+    assert!(!hover_active(&cfg, true));
+    cfg.enabled = true;
+    assert!(sync_active(&cfg));
+    assert!(hover_active(&cfg, true));
+    assert!(!hover_active(&cfg, false));
+}

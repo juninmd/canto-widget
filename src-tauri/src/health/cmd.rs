@@ -40,7 +40,9 @@ pub fn health_check_now(
     id: String,
 ) -> Result<Vec<View>> {
     health.ensure_loaded(&state)?;
-    let ep = health.find(&id).ok_or_else(|| AppError::Config("endpoint não encontrado".into()))?;
+    let ep = health
+        .find(&id)
+        .ok_or_else(|| AppError::Config(crate::lang::tr("endpoint não encontrado", "endpoint not found").into()))?;
     let sample = crate::health::probe::probe(&ep, crate::model::now_ms());
     for alert in health.record(&ep, sample) {
         let _ = crate::window::open_alert(&app, crate::health::watch::alert_event(&ep, &alert));

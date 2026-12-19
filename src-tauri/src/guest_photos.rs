@@ -154,7 +154,7 @@ pub struct Photos {
 #[tauri::command(async)]
 pub fn guest_photos(app: tauri::AppHandle, emails: Vec<String>) -> Result<Photos> {
     if emails.len() > MAX_EMAILS || !emails.iter().all(|e| valid_email(e)) {
-        return Err(AppError::Config("lista de convidados inválida".into()));
+        return Err(AppError::Config(crate::lang::tr("lista de convidados inválida", "invalid guest list").into()));
     }
     let state = app.state::<AppState>();
     if !state.is_unlocked() {

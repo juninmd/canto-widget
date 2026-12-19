@@ -9,7 +9,7 @@ use crate::error::{AppError, Result};
 pub const MAX_LEN: usize = 2048;
 
 fn unsupported() -> AppError {
-    AppError::Config("link não suportado".into())
+    AppError::Config(crate::lang::tr("link não suportado", "unsupported link").into())
 }
 
 /// Edge spaces trimmed (not newlines: a trailing CRLF is refused like one inside), bounded, http(s) only, no userinfo, with a host. Callers open or store `.as_str()`, the normalized form.

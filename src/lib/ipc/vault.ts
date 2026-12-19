@@ -62,4 +62,6 @@ export const vaultApi = {
   /** Tab choices kept in a file as well: the webview's storage can come back empty after an update. */
   prefsGet: () => invoke<Record<string, string>>("prefs_get"),
   prefsSet: (key: string, value: string) => invoke<void>("prefs_set", { key, value }),
+  /** Coalesced writes of several `canto.*` choices in one async disk write. */
+  prefsSetMany: (entries: Record<string, string>) => invoke<void>("prefs_set_many", { entries }),
 };

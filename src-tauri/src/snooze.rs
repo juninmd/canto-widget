@@ -11,7 +11,11 @@ const MAX_MINUTES: u64 = 120;
 
 pub fn delay(minutes: u64) -> Result<Duration> {
     if !(1..=MAX_MINUTES).contains(&minutes) {
-        return Err(AppError::Config(format!("adiar entre 1 e {MAX_MINUTES} minutos")));
+        return Err(AppError::Config(format!(
+            "{} {MAX_MINUTES} {}",
+            crate::lang::tr("adiar entre 1 e", "snooze between 1 and"),
+            crate::lang::tr("minutos", "minutes")
+        )));
     }
     Ok(Duration::from_secs(minutes * 60))
 }
@@ -27,7 +31,8 @@ pub fn still_due(event: &AgendaItem, data: Option<&VaultData>) -> bool {
 #[tauri::command]
 pub fn alert_snooze(app: tauri::AppHandle, id: String, minutes: u64) -> Result<()> {
     let wait = delay(minutes)?;
-    let event = crate::window::take_alert(&app, &id).ok_or_else(|| AppError::Config("nenhum aviso aberto".into()))?;
+    let event = crate::window::take_alert(&app, &id)
+        .ok_or_else(|| AppError::Config(crate::lang::tr("nenhum aviso aberto", "no open alert").into()))?;
     crate::alert_log::record(&app, event.clone(), crate::alert_log::Outcome::Snoozed);
     std::thread::spawn(move || {
         std::thread::sleep(wait);

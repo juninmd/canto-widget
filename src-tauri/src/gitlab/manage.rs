@@ -139,11 +139,23 @@ pub fn plan(project: &str, iid: u64, action: &PrAction) -> Result<Step> {
         PrAction::Merge { method, auto } => {
             let squash = valid_method(method)? == "squash";
             if method == "rebase" {
-                return Err(AppError::Format("o GitLab só mescla por merge ou squash aqui".into()));
+                return Err(AppError::Format(
+                    crate::lang::tr(
+                        "o GitLab só mescla por merge ou squash aqui",
+                        "here GitLab only merges with merge or squash",
+                    )
+                    .into(),
+                ));
             }
             call(true, false, format!("{mr}/merge"), json!({ "squash": squash, "merge_when_pipeline_succeeds": auto }))
         }
-        PrAction::Enqueue => Err(AppError::Format("no GitLab, use mesclar quando o pipeline passar".into())),
+        PrAction::Enqueue => Err(AppError::Format(
+            crate::lang::tr(
+                "no GitLab, use mesclar quando o pipeline passar",
+                "on GitLab, use merge when the pipeline passes",
+            )
+            .into(),
+        )),
         PrAction::Dequeue => call(false, false, format!("{mr}/cancel_merge_when_pipeline_succeeds"), json!({})),
         PrAction::Close => call(true, false, mr, json!({ "state_event": "close" })),
         PrAction::Reopen => call(true, false, mr, json!({ "state_event": "reopen" })),
@@ -152,15 +164,18 @@ pub fn plan(project: &str, iid: u64, action: &PrAction) -> Result<Step> {
         PrAction::LabelRemove { name } => call(true, false, mr, json!({ "remove_labels": valid_label(name)? })),
         PrAction::React { target: t, id: note, emoji } => {
             valid_target(t, *note)?;
-            let name =
-                emoji_name(false, emoji).ok_or_else(|| AppError::Format("o GitLab não tem essa reação".into()))?;
+            let name = emoji_name(false, emoji).ok_or_else(|| {
+                AppError::Format(
+                    crate::lang::tr("o GitLab não tem essa reação", "GitLab does not have that reaction").into(),
+                )
+            })?;
             let path = if t == "pr" { format!("{mr}/award_emoji") } else { format!("{mr}/notes/{note}/award_emoji") };
             call(false, false, path, json!({ "name": name }))
         }
         PrAction::Unreact { target: t, id: note, reaction } => {
             valid_target(t, *note)?;
             if *reaction == 0 {
-                return Err(AppError::Format("reação inválida".into()));
+                return Err(AppError::Format(crate::lang::tr("reação inválida", "invalid reaction").into()));
             }
             let path = if t == "pr" {
                 format!("{mr}/award_emoji/{reaction}")

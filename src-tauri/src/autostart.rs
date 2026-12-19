@@ -23,8 +23,11 @@ fn prefs_path(dir: &Path) -> PathBuf {
 
 /// First run enables autostart; after that the user's choice rules.
 pub fn ensure_default(app: &tauri::AppHandle) -> Result<()> {
-    let dir =
-        app.try_state::<AppState>().ok_or_else(|| AppError::Config("estado não inicializado".into()))?.dir.clone();
+    let dir = app
+        .try_state::<AppState>()
+        .ok_or_else(|| AppError::Config(crate::lang::tr("estado não inicializado", "state not initialized").into()))?
+        .dir
+        .clone();
     let path = prefs_path(&dir);
     let prefs: AutostartPrefs = store::read_json(&path)?.unwrap_or_default();
     if prefs.decided {

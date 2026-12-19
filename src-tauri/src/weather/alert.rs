@@ -113,7 +113,10 @@ pub fn weather_alerts_get(alerts: State<'_, WeatherAlerts>) -> Vec<String> {
 #[tauri::command(async)]
 pub fn weather_alerts_set(alerts: State<'_, WeatherAlerts>, kinds: Vec<String>) -> Result<Vec<String>> {
     if let Some(bad) = kinds.iter().find(|k| !KINDS.contains(&k.as_str())) {
-        return Err(AppError::Config(format!("alerta de clima desconhecido: {bad}")));
+        return Err(AppError::Config(format!(
+            "{}: {bad}",
+            crate::lang::tr("alerta de clima desconhecido", "unknown weather alert")
+        )));
     }
     alerts.set_kinds(kinds)
 }

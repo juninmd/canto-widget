@@ -89,10 +89,13 @@ pub async fn forge_image(app: tauri::AppHandle, forge: String, url: String) -> R
             url
         };
         if !allowed(&forge, &base, &url) {
-            return Err(AppError::Format("imagem de um endereço não permitido".into()));
+            return Err(AppError::Format(
+                crate::lang::tr("imagem de um endereço não permitido", "image from a disallowed address").into(),
+            ));
         }
-        download(&forge, &base, token.as_deref(), &url)
-            .ok_or_else(|| AppError::Format("não deu para baixar a imagem".into()))
+        download(&forge, &base, token.as_deref(), &url).ok_or_else(|| {
+            AppError::Format(crate::lang::tr("não deu para baixar a imagem", "could not download the image").into())
+        })
     })
     .await
 }

@@ -108,32 +108,39 @@ fn valid_host(host: &str) -> bool {
 
 /// Checks everything that came from the webview and returns the cleaned endpoint (trimmed, id left to the caller).
 pub fn validate(mut ep: Endpoint) -> Result<Endpoint> {
-    let bad = |m: &str| Err(AppError::Config(m.into()));
+    let bad = |pt: &'static str, en: &'static str| Err(AppError::Config(crate::lang::tr(pt, en).into()));
     ep.name = ep.name.trim().to_string();
     if ep.name.is_empty() || ep.name.chars().count() > 60 {
-        return bad("o nome precisa ter de 1 a 60 caracteres");
+        return bad("o nome precisa ter de 1 a 60 caracteres", "name must be 1 to 60 characters");
     }
     if !INTERVALS.contains(&ep.every_secs) {
-        return bad("intervalo inválido: use 30 s, 1 min ou 5 min");
+        return bad("intervalo inválido: use 30 s, 1 min ou 5 min", "invalid interval: use 30 s, 1 min or 5 min");
     }
     if !(50..=60_000).contains(&ep.limit_ms) {
-        return bad("o limite de latência precisa estar entre 50 ms e 60 s");
+        return bad(
+            "o limite de latência precisa estar entre 50 ms e 60 s",
+            "latency limit must be between 50 ms and 60 s",
+        );
     }
     match &mut ep.target {
         Target::Http { url } => {
             *url = url.trim().to_string();
-            let parsed = url::Url::parse(url).map_err(|_| AppError::Config("endereço inválido".into()))?;
+            let parsed = url::Url::parse(url)
+                .map_err(|_| AppError::Config(crate::lang::tr("endereço inválido", "invalid address").into()))?;
             if !matches!(parsed.scheme(), "http" | "https") || parsed.host_str().is_none() || url.len() > 2000 {
-                return bad("use um endereço http:// ou https:// completo");
+                return bad("use um endereço http:// ou https:// completo", "use a full http:// or https:// address");
             }
         }
         Target::Tcp { host, port } | Target::Dns { host, port } => {
             *host = clean_host(host);
             if !valid_host(host) {
-                return bad("host inválido: só letras, números, ponto e hífen");
+                return bad(
+                    "host inválido: só letras, números, ponto e hífen",
+                    "invalid host: only letters, digits, dots and hyphens",
+                );
             }
             if *port == 0 {
-                return bad("a porta precisa estar entre 1 e 65535");
+                return bad("a porta precisa estar entre 1 e 65535", "port must be between 1 and 65535");
             }
         }
     }

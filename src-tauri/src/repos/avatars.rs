@@ -46,7 +46,7 @@ pub async fn repo_avatars(app: tauri::AppHandle, forge: String, urls: Vec<String
             _ => String::new(),
         };
         if urls.len() > MAX_URLS || !urls.iter().all(|u| allowed(&forge, &base, u)) {
-            return Err(AppError::Config("lista de ícones inválida".into()));
+            return Err(AppError::Config(crate::lang::tr("lista de ícones inválida", "invalid icon list").into()));
         }
         let cache = &state.forges.repos.avatars;
         let known = cache.get(&urls);

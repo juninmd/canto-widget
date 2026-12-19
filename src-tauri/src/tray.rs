@@ -13,6 +13,7 @@ pub fn on_window_event(win: &tauri::Window, event: &tauri::WindowEvent) {
             api.prevent_close();
             let _ = win.hide();
             let _ = tauri::Emitter::emit_to(win, win.label(), window::SHOWN_EVENT, false);
+            crate::resilient::wake_watchers();
         }
         // Quick capture is a transient pop-up: left behind on top of other apps it covers what is under it.
         tauri::WindowEvent::Focused(false) if win.label() == capture::CAPTURE_WINDOW => {

@@ -36,7 +36,13 @@ fn pick_folder(app: &tauri::AppHandle) -> Result<Option<std::path::PathBuf>> {
 /// A phone's folder picker hands back a content URI, not a path the poller could read.
 #[cfg(mobile)]
 fn pick_folder(_app: &tauri::AppHandle) -> Result<Option<std::path::PathBuf>> {
-    Err(AppError::Config("a pasta sincronizada não existe no celular; use o backup".into()))
+    Err(AppError::Config(
+        crate::lang::tr(
+            "a pasta sincronizada não existe no celular; use o backup",
+            "the synced folder does not exist on mobile; use backup",
+        )
+        .into(),
+    ))
 }
 
 #[tauri::command(async)]

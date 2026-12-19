@@ -159,7 +159,9 @@ pub async fn reads_get(app: AppHandle, force: bool) -> ReadsView {
 pub async fn reads_add(app: AppHandle, feed: String) -> Result<ReadsView> {
     let feed = feed.trim().to_string();
     if !reads::valid_feed_url(&feed) {
-        return Err(AppError::Config("endereço inválido: use http(s)".into()));
+        return Err(AppError::Config(
+            crate::lang::tr("endereço inválido: use http(s)", "invalid address: use http(s)").into(),
+        ));
     }
     run(move || {
         let state = app.state::<ReadsState>();
@@ -170,13 +172,17 @@ pub async fn reads_add(app: AppHandle, feed: String) -> Result<ReadsView> {
                 return Ok(state.refresh());
             }
             if feeds.len() >= MAX_FEEDS {
-                return Err(AppError::Config(format!("limite de {MAX_FEEDS} feeds atingido")));
+                return Err(AppError::Config(format!(
+                    "{} {MAX_FEEDS} {}",
+                    crate::lang::tr("limite de", "limit of"),
+                    crate::lang::tr("feeds atingido", "feeds reached")
+                )));
             }
         }
         let articles =
             reads::fetch(&feed).and_then(|body| reads::parse_feed(&body, &feed)).map_err(AppError::Config)?;
         if articles.is_empty() {
-            return Err(AppError::Config("o feed não tem entradas".into()));
+            return Err(AppError::Config(crate::lang::tr("o feed não tem entradas", "the feed has no entries").into()));
         }
         state.feeds.lock_safe().push(feed);
         state.save()?;

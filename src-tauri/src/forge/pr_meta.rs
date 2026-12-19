@@ -144,7 +144,7 @@ pub fn encode_segment(text: &str) -> String {
 pub fn valid_label(name: &str) -> Result<&str> {
     let name = name.trim();
     if name.is_empty() || name.chars().count() > MAX_LABEL || name.chars().any(char::is_control) {
-        return Err(AppError::Format("etiqueta inválida".into()));
+        return Err(AppError::Format(crate::lang::tr("etiqueta inválida", "invalid label").into()));
     }
     Ok(name)
 }
@@ -152,7 +152,7 @@ pub fn valid_label(name: &str) -> Result<&str> {
 pub fn valid_method(method: &str) -> Result<&str> {
     match method {
         "merge" | "squash" | "rebase" => Ok(method),
-        _ => Err(AppError::Format("método de mesclagem desconhecido".into())),
+        _ => Err(AppError::Format(crate::lang::tr("método de mesclagem desconhecido", "unknown merge method").into())),
     }
 }
 
@@ -161,7 +161,7 @@ pub fn valid_target(target: &str, id: u64) -> Result<()> {
     match target {
         "pr" => Ok(()),
         "comment" | "review" if id > 0 => Ok(()),
-        _ => Err(AppError::Format("alvo da reação inválido".into())),
+        _ => Err(AppError::Format(crate::lang::tr("alvo da reação inválido", "invalid reaction target").into())),
     }
 }
 
