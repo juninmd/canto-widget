@@ -14,7 +14,7 @@ import { DockerImagesPane, DockerNetworksPane, DockerVolumesPane } from "./DevDo
 
 type Pane = "containers" | "images" | "volumes" | "networks";
 const SUBS: Pane[] = ["containers", "images", "volumes", "networks"];
-const LIST = "flex flex-col divide-y divide-edge/60 overflow-hidden rounded-xl border border-edge/80 bg-ink/35";
+const LIST = "flex flex-col divide-y divide-edge/60 overflow-hidden rounded-xl border border-edge bg-ink/40";
 
 /** Containers by compose project, images, volumes and networks. Only mounted while the engine answers (DevTab hides it otherwise). */
 export default function DevDocker({ state, reload }: { state: DockerState; reload: () => Promise<void> }) {
@@ -29,6 +29,18 @@ export default function DevDocker({ state, reload }: { state: DockerState; reloa
   const notify = useToast();
   // Logs requests can overlap across containers; only the latest selection may write its lines.
   const { bump, isLatest } = useLatestRequest();
+
+  function moveSub(e: React.KeyboardEvent, i: number) {
+    let to: number | undefined;
+    if (e.key === "ArrowRight") to = (i + 1) % SUBS.length;
+    else if (e.key === "ArrowLeft") to = (i - 1 + SUBS.length) % SUBS.length;
+    else if (e.key === "Home") to = 0;
+    else if (e.key === "End") to = SUBS.length - 1;
+    if (to === undefined) return;
+    e.preventDefault();
+    setSub(SUBS[to]);
+    document.getElementById(`dev-docker-tab-${SUBS[to]}`)?.focus();
+  }
 
   async function act(kind: string, target: string, done?: string) {
     try {
@@ -108,7 +120,7 @@ export default function DevDocker({ state, reload }: { state: DockerState; reloa
 
   return (
     <>
-      <div className="flex shrink-0 items-center gap-2.5 rounded-xl border border-edge/80 bg-ink/35 px-3 py-2">
+      <div className="flex shrink-0 items-center gap-2.5 rounded-xl border border-edge bg-ink/40 px-3 py-2">
         <span aria-hidden="true" className="grid size-8 shrink-0 place-items-center rounded-lg bg-ok/10 text-ok">
           <DockerGlyph size={16} />
         </span>
@@ -125,25 +137,31 @@ export default function DevDocker({ state, reload }: { state: DockerState; reloa
           <RefreshGlyph />
         </IconButton>
       </div>
-      <div role="group" aria-label={t("dev.sub.docker")} className="flex shrink-0 gap-4 border-b border-edge/70">
-        {SUBS.map((s) => (
+      <div role="tablist" aria-label={t("dev.sub.docker")} className="flex shrink-0 flex-wrap gap-x-4 border-b border-edge">
+        {SUBS.map((s, i) => (
           <button
             key={s}
+            id={`dev-docker-tab-${s}`}
             type="button"
-            aria-pressed={sub === s}
+            role="tab"
+            aria-selected={sub === s}
+            aria-controls="dev-docker-panel"
             aria-label={t(`dev.docker.sub.${s}`)}
+            tabIndex={sub === s ? 0 : -1}
             onClick={() => setSub(s)}
-            className={`canto-hit relative -mb-px inline-flex items-center gap-1.5 border-b-2 px-0.5 pb-1.5 pt-0.5 text-[12px] transition-colors ${
-              sub === s ? "border-accent font-semibold text-fg" : "border-transparent text-muted hover:text-fg"
+            onKeyDown={(e) => moveSub(e, i)}
+            className={`canto-hit relative -mb-px inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap border-b-2 px-0.5 pb-1.5 pt-0.5 text-[12px] transition-colors focus-visible:rounded-sm focus-visible:outline-offset-[-2px] ${
+              sub === s ? "border-accent font-semibold text-fg" : "border-transparent text-muted hover:border-line/50 hover:text-fg"
             }`}
           >
             {t(`dev.docker.sub.${s}`)}
-            <span aria-hidden="true" className={`rounded px-1 font-mono text-[9.5px] leading-4 tabular-nums ${sub === s ? "bg-accent/12 text-accent-text" : "bg-hover/70 text-faint"}`}>
+            <span aria-hidden="true" className={`rounded px-1 font-mono text-[9.5px] leading-4 tabular-nums ${sub === s ? "bg-accent/12 text-accent-text" : "bg-hover text-muted"}`}>
               {counts[s]}
             </span>
           </button>
         ))}
       </div>
+      <div id="dev-docker-panel" role="tabpanel" aria-labelledby={`dev-docker-tab-${sub}`} className="flex shrink-0 flex-col gap-2.5">
       {sub === "containers" && (
         <>
           <div className="flex shrink-0 items-center gap-2">
@@ -218,6 +236,7 @@ export default function DevDocker({ state, reload }: { state: DockerState; reloa
       {sub === "images" && <DockerImagesPane state={state} onPrune={() => void prune("images")} onAction={(kind, target) => void act(kind, target)} />}
       {sub === "volumes" && <DockerVolumesPane state={state} onPrune={() => void prune("volumes")} onAction={(kind, target) => void act(kind, target)} />}
       {sub === "networks" && <DockerNetworksPane state={state} />}
+      </div>
     </>
   );
 }

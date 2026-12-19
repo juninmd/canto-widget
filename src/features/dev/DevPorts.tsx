@@ -30,7 +30,7 @@ function savedFavs(): number[] {
 
 const key = (e: PortEntry) => `${e.proto}:${e.port}:${e.pid}`;
 const sameWatch = (a: PortWatch, b: PortWatch) => a.port === b.port && a.proto === b.proto;
-const LIST = "flex flex-col divide-y divide-edge/60 overflow-hidden rounded-xl border border-edge/80 bg-ink/35";
+const LIST = "flex flex-col divide-y divide-edge/60 overflow-hidden rounded-xl border border-edge bg-ink/40";
 
 /** Who holds which port: the live list, a search that doubles as "is 3000 free?", favorites and a kill that asks first. */
 export default function DevPorts() {

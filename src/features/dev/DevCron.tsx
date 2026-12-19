@@ -15,7 +15,7 @@ import { describeCron, nextLabel, nextRuns } from "./cron";
 
 type CronFilter = "all" | "active" | "failed";
 const POLL_MS = 20000;
-const LIST = "flex flex-col divide-y divide-edge/60 overflow-hidden rounded-xl border border-edge/80 bg-ink/35";
+const LIST = "flex flex-col divide-y divide-edge/60 overflow-hidden rounded-xl border border-edge bg-ink/40";
 const FIELD = "flex flex-col gap-1";
 const LABEL = "text-[10px] font-semibold uppercase tracking-[0.07em] text-faint";
 const INPUT = "canto-field h-8 w-full px-2.5 text-[12px]";

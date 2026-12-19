@@ -19,7 +19,7 @@ import { byRoot, filterRepos, type RepoFilter } from "./gitView";
 
 const FILTERS: RepoFilter[] = ["all", "dirty", "ahead", "behind"];
 const POLL_MS = 15000;
-const LIST = "flex flex-col divide-y divide-edge/60 overflow-hidden rounded-xl border border-edge/80 bg-ink/35";
+const LIST = "flex flex-col divide-y divide-edge/60 overflow-hidden rounded-xl border border-edge bg-ink/40";
 
 /** The folders the user chose, the repositories inside them, and the worktrees whose work already reached the remote. */
 export default function DevGit() {

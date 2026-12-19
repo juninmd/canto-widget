@@ -36,8 +36,8 @@ export function Chip({ on, onClick, children, label }: { on: boolean; onClick: (
       onClick={onClick}
       className={`canto-hit min-h-[26px] rounded-md border px-2 text-[11px] font-medium transition-colors ${
         on
-          ? "border-accent/45 bg-accent/10 text-accent-text"
-          : "border-edge/80 bg-ink/30 text-muted hover:border-line/60 hover:bg-hover/50 hover:text-fg"
+          ? "border-accent/65 bg-accent/12 text-accent-text"
+          : "border-edge bg-ink/40 text-muted hover:border-line/70 hover:bg-hover/60 hover:text-fg"
       }`}
     >
       {children}
@@ -132,8 +132,8 @@ export function FilterTile({
       onClick={onClick}
       className={`flex min-w-0 flex-col items-start gap-0.5 rounded-xl border px-2.5 py-1.5 text-left transition-colors ${
         active
-          ? "border-accent/45 bg-accent/10"
-          : "border-edge/80 bg-ink/35 hover:border-line/60 hover:bg-hover/40"
+          ? "border-accent/70 bg-accent/12"
+          : "border-edge bg-ink/40 hover:border-line/70 hover:bg-hover/50"
       }`}
     >
       <span className={`font-mono text-[14px] font-semibold leading-tight tabular-nums ${VALUE_TONE[tone]}`}>{value}</span>
@@ -145,7 +145,7 @@ export function FilterTile({
 }
 
 export function Panel({ children, className = "" }: { children: ReactNode; className?: string }) {
-  return <div className={`flex shrink-0 flex-col gap-2 rounded-xl border border-edge/80 bg-ink/35 p-3 ${className}`}>{children}</div>;
+  return <div className={`flex shrink-0 flex-col gap-2 rounded-xl border border-edge bg-ink/40 p-3 ${className}`}>{children}</div>;
 }
 
 export function GroupLabel({ children, right }: { children: ReactNode; right?: ReactNode }) {

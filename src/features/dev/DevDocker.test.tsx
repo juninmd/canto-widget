@@ -96,9 +96,9 @@ test("panes list resources by count and prune or remove only the unused ones", a
   });
   expect(screen.getByText(t("dev.docker.running"))).toBeTruthy();
   expect(screen.getByText(t("dev.docker.version", { v: "27.0.0", up: 2, total: 3 }))).toBeTruthy();
-  expect(screen.getByRole("button", { name: t("dev.docker.sub.containers") }).textContent).toContain("3");
+  expect(screen.getByRole("tab", { name: t("dev.docker.sub.containers") }).textContent).toContain("3");
 
-  fireEvent.click(screen.getByRole("button", { name: t("dev.docker.sub.images") }));
+  fireEvent.click(screen.getByRole("tab", { name: t("dev.docker.sub.images") }));
   expect(screen.getByText("node:18")).toBeTruthy();
   expect(screen.getByText(t("dev.docker.unusedImages", { n: 1, size: bytes(900 * MB) }))).toBeTruthy();
   expect((screen.getByRole("button", { name: t("dev.docker.remove", { name: "loja/api:dev" }) }) as HTMLButtonElement).disabled).toBe(true);
@@ -111,7 +111,7 @@ test("panes list resources by count and prune or remove only the unused ones", a
   fireEvent.click(screen.getByRole("button", { name: t("dev.docker.remove", { name: "node:18" }) }));
   await waitFor(() => expect(calls.some((c) => c.cmd === "dev_docker_action" && c.args.kind === "rmi" && c.args.target === "i2")).toBe(true));
 
-  fireEvent.click(screen.getByRole("button", { name: t("dev.docker.sub.volumes") }));
+  fireEvent.click(screen.getByRole("tab", { name: t("dev.docker.sub.volumes") }));
   expect(screen.getByText("loja_pgdata")).toBeTruthy();
   fireEvent.click(screen.getByRole("button", { name: t("dev.docker.prune") }));
   fireEvent.click(screen.getByRole("button", { name: t("dev.docker.prune") }));
@@ -119,10 +119,29 @@ test("panes list resources by count and prune or remove only the unused ones", a
   fireEvent.click(screen.getByRole("button", { name: t("dev.docker.remove", { name: "old_cache" }) }));
   await waitFor(() => expect(calls.some((c) => c.cmd === "dev_docker_action" && c.args.kind === "volume-rm" && c.args.target === "old_cache")).toBe(true));
 
-  fireEvent.click(screen.getByRole("button", { name: t("dev.docker.sub.networks") }));
+  fireEvent.click(screen.getByRole("tab", { name: t("dev.docker.sub.networks") }));
   expect(screen.getByText("loja_default")).toBeTruthy();
   expect(screen.getByText("bridge")).toBeTruthy();
   await waitFor(() => expect(reloads).toBeGreaterThan(0));
+});
+
+test("docker subtabs support roving keyboard navigation and link to the tabpanel", () => {
+  mount();
+  const containers = screen.getByRole("tab", { name: t("dev.docker.sub.containers") });
+  expect(containers.getAttribute("aria-selected")).toBe("true");
+  expect(screen.getByRole("tabpanel").getAttribute("aria-labelledby")).toBe("dev-docker-tab-containers");
+
+  containers.focus();
+  fireEvent.keyDown(containers, { key: "ArrowRight" });
+  const images = screen.getByRole("tab", { name: t("dev.docker.sub.images") });
+  expect(images.getAttribute("aria-selected")).toBe("true");
+  expect(document.activeElement?.id).toBe("dev-docker-tab-images");
+  expect(screen.getByRole("tabpanel").getAttribute("aria-labelledby")).toBe("dev-docker-tab-images");
+
+  fireEvent.keyDown(images, { key: "End" });
+  expect(screen.getByRole("tab", { name: t("dev.docker.sub.networks") }).getAttribute("aria-selected")).toBe("true");
+  fireEvent.keyDown(screen.getByRole("tab", { name: t("dev.docker.sub.networks") }), { key: "ArrowRight" });
+  expect(screen.getByRole("tab", { name: t("dev.docker.sub.containers") }).getAttribute("aria-selected")).toBe("true");
 });
 
 test("container actions, ports and log levels stay inside the selected container", async () => {

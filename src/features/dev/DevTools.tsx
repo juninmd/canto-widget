@@ -42,7 +42,7 @@ export default function DevTools({ initial }: { initial?: Tool }) {
   }
   return (
     <>
-      <div role="tablist" aria-label={t("dev.tools.pick")} className="flex shrink-0 flex-wrap gap-x-4 border-b border-edge/80">
+      <div role="tablist" aria-label={t("dev.tools.pick")} className="flex shrink-0 flex-wrap gap-x-4 border-b border-edge">
         {TOOLS.map((k, i) => (
           <button
             key={k}
@@ -54,10 +54,10 @@ export default function DevTools({ initial }: { initial?: Tool }) {
             tabIndex={tool === k ? 0 : -1}
             onClick={() => pick(k)}
             onKeyDown={(e) => move(e, i)}
-            className={`canto-hit relative -mb-px min-h-[30px] shrink-0 whitespace-nowrap border-b-2 px-0.5 text-[12px] transition-colors ${
+            className={`canto-hit relative -mb-px min-h-[30px] shrink-0 whitespace-nowrap border-b-2 px-0.5 text-[12px] transition-colors focus-visible:rounded-sm focus-visible:outline-offset-[-2px] ${
               tool === k
                 ? "border-accent font-semibold text-fg"
-                : "border-transparent text-muted hover:text-fg"
+                : "border-transparent text-muted hover:border-line/50 hover:text-fg"
             }`}
           >
             {t(`dev.tool.${k}`)}
@@ -68,7 +68,7 @@ export default function DevTools({ initial }: { initial?: Tool }) {
         id="dev-tool-panel"
         role="tabpanel"
         aria-labelledby={`dev-tool-tab-${tool}`}
-        className="flex shrink-0 flex-col gap-3 rounded-xl border border-edge/80 bg-ink/25 p-3"
+        className="flex shrink-0 flex-col gap-3 rounded-xl border border-edge bg-ink/40 p-3"
       >
         <p className="flex items-center gap-1.5 text-[11px] leading-snug text-faint">
           <span aria-hidden="true" className="shrink-0 text-accent-text">
