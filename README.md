@@ -301,6 +301,21 @@ Drive and Contacts tabs start hidden, one checkbox away in Settings.
 <td><img src="docs/prints/app/104-google-tarefas.png" alt="Tasks tab with the Google Tasks section below the day's tasks: a capture field and three open tasks, one of them late"></td>
 </tr>
 <tr>
+<td><img src="docs/prints/app/agents.png" alt="Agents tab: MCP server status card, filter tiles with counts, search and agent cards with installed badge, binary path, release version, install command and expanded release notes"></td>
+<td>
+
+### 🧩 Agents without hunting the terminal
+
+**Agents** is an opt-in tab (hidden by default, desktop only) listing the coding-agent CLIs Canto knows — Claude
+Code, Codex, Gemini CLI, OpenCode, Copilot, Aider, Antigravity CLI, VS Code and Grok Build — with what is installed
+on this machine, the binary path, the latest GitHub release and an expandable, sanitized changelog, plus a copyable
+install command. Filter tiles (all, installed, not installed, with a release) and search narrow the list. A compact
+card shows whether the local **MCP server** is active, its masked endpoint and the latest agent calls, with a
+shortcut to Settings → MCP.
+
+</td>
+</tr>
+<tr>
 <td>
 
 ### ⚙️ Settings and automatic updates

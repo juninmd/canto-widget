@@ -11,6 +11,7 @@ import ClipboardTab from "../features/clipboard/ClipboardTab";
 import AgendaTab from "../features/agenda/AgendaTab";
 import {
   ActivityTab,
+  AgentsTab,
   ContactsTab,
   GDriveTab,
   GithubTab,
@@ -87,6 +88,7 @@ export default function TabContent(p: TabContentProps) {
       {tab === "gitlab" && <GitlabTab onError={onError} />}
       {tab === "steam" && <SteamTab onError={onError} />}
       {tab === "status" && <StatusTab />}
+      {tab === "agents" && <AgentsTab onError={onError} onOpenSettings={() => p.onOpenSettingsAt("mcp")} />}
       {tab === "models" && <ModelsTab />}
       {tab === "weather" && <WeatherTab />}
       {tab === "map" && <MapTab />}
