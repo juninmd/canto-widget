@@ -2,11 +2,6 @@ import { afterEach, beforeEach, expect, mock, test } from "bun:test";
 import { act } from "react";
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 
-const openFilters = () => {
-  const b = screen.getByRole("button", { name: /^Filtros/ });
-  if (b.getAttribute("aria-expanded") === "false") fireEvent.click(b);
-};
-
 let calls: { cmd: string; args: unknown }[] = [];
 let responses: Record<string, () => Promise<unknown>> = {};
 
@@ -155,7 +150,6 @@ test("the filter goes to the search and the issues chip hides PR-only sections",
   responses.github_lists = () => Promise.resolve(lists());
   await mount();
   fireEvent.change(screen.getByLabelText("Filtrar issues e PRs"), { target: { value: " repo:acme/atlas " } });
-  openFilters();
   await act(async () => {
     fireEvent.click(within(screen.getByRole("group", { name: "Tipo" })).getByText("issues"));
   });
@@ -189,7 +183,7 @@ test("sort and order go to the search, so 500 issues come back in the order aske
   for (let i = 0; i < 3; i++) await act(async () => {});
   const last = calls.filter((c) => c.cmd === "github_lists").at(-1)?.args as { filter: { sort: string; order: string } };
   expect([last.filter.sort, last.filter.order]).toEqual(["comments", "asc"]);
-  expect(screen.getByRole("button", { name: "ordenar por: comentários" }).textContent).toContain("↑");
+  expect(screen.getByRole("button", { name: "ordenar por: comentários" }).querySelectorAll("svg").length).toBe(2);
 });
 
 test("sorting and the text filter live on one row with the kind chips, behind a single sort button", async () => {
@@ -198,14 +192,13 @@ test("sorting and the text filter live on one row with the kind chips, behind a 
   await mount();
   expect(screen.queryByLabelText("ordenar por")).toBeNull();
   const row = screen.getByRole("search").parentElement as HTMLElement;
-  openFilters();
   expect(screen.getByRole("group", { name: "Tipo" })).toBeTruthy();
   expect(within(row).getByRole("button", { name: "ordenar por: atualização" })).toBeTruthy();
   await act(async () => {
     fireEvent.click(within(row).getByRole("button", { name: "ordenar por: atualização" }));
   });
   const menu = screen.getByRole("menu", { name: "ordenação" });
-  expect(within(menu).getAllByRole("menuitemradio").map((o) => o.textContent)).toEqual(["✓atualização", "criação", "comentários"]);
+  expect(within(menu).getAllByRole("menuitemradio").map((o) => o.textContent)).toEqual(["atualização", "criação", "comentários"]);
   expect(within(menu).getByRole("menuitemradio", { name: "atualização" }).getAttribute("aria-checked")).toBe("true");
   fireEvent.keyDown(menu, { key: "Escape" });
   expect(screen.queryByRole("menu")).toBeNull();
@@ -237,7 +230,6 @@ test("a slow answer for an old filter never replaces the current list", async ()
   responses.github_lists = () => new Promise((r) => (releaseOld = r));
   await mount();
   responses.github_lists = () => Promise.resolve(lists({ my_issues: { total: 1, items: [{ ...item, is_pr: false, title: "Atual" }] } }));
-  openFilters();
   await act(async () => {
     fireEvent.click(within(screen.getByRole("group", { name: "Tipo" })).getByText("issues"));
   });
@@ -295,8 +287,8 @@ test("PRs get their CI badge in one batch after the list, without a click", asyn
   expect(calls.filter((c) => c.cmd === "github_prs_checks").map((c) => c.args)).toEqual([
     { prs: [{ repo: "octo/canto", number: 42 }, { repo: "octo/canto", number: 7 }] },
   ]);
-  expect(screen.getByRole("img", { name: "✗ CI falhou" })).toBeTruthy();
-  expect(screen.getByRole("img", { name: "● CI rodando" })).toBeTruthy();
+  expect(screen.getByRole("img", { name: "CI falhou" })).toBeTruthy();
+  expect(screen.getByRole("img", { name: "CI rodando" })).toBeTruthy();
   expect(screen.queryByText("ver CI")).toBeNull();
 });
 
@@ -326,7 +318,7 @@ test("ver CI stays as the fallback for a PR the batch left out, and asks on clic
     fireEvent.click(screen.getByText("ver CI"));
   });
   expect(calls.find((c) => c.cmd === "github_pr_checks")?.args).toEqual({ repo: item.repo, number: item.number });
-  expect(screen.getByText("✓ CI passou")).toBeTruthy();
+  expect(screen.getByText("CI passou")).toBeTruthy();
 });
 
 test("a failed filter change keeps the previous filter as the applied one", async () => {
@@ -334,7 +326,6 @@ test("a failed filter change keeps the previous filter as the applied one", asyn
   responses.github_lists = () => Promise.resolve(lists({ my_prs: { total: 3, items: [item] } }));
   await mount();
   responses.github_lists = () => Promise.reject("github: limite de requisicoes atingido");
-  openFilters();
   await act(async () => {
     fireEvent.click(within(screen.getByRole("group", { name: "Tipo" })).getByText("issues"));
   });
@@ -592,8 +583,7 @@ test("switching to the commenters view loads comments and displays the catalog",
       },
     ]);
   await mount();
-  openFilters();
-  const commentersTab = screen.getByRole("tab", { name: "Comentários (1)" });
+  const commentersTab = screen.getByRole("button", { name: "Comentários (1)" });
   expect(commentersTab).toBeTruthy();
 
   await act(async () => {
@@ -612,7 +602,7 @@ test("a token page that fails to open shows the reason next to the field", async
   responses.open_link = () => Promise.reject("nenhum navegador padrão");
   await mount();
   await act(async () => fireEvent.click(screen.getByText("criar token")));
-  expect(screen.getByRole("alert").textContent).toBe("nenhum navegador padrão");
+  expect(screen.getByRole("alert").textContent).toContain("nenhum navegador padrão");
 });
 
 test("in the device flow, a failed 'abrir' says so while the code stays on screen", async () => {
@@ -624,7 +614,7 @@ test("in the device flow, a failed 'abrir' says so while the code stays on scree
   await act(async () => fireEvent.click(screen.getByText("entrar com o GitHub")));
   await act(async () => fireEvent.click(screen.getByText("abrir github.com/login/device")));
   expect(screen.getByText("ABCD-1234")).toBeTruthy();
-  expect(screen.getByRole("alert").textContent).toBe("nenhum navegador padrão");
+  expect(screen.getByRole("alert").textContent).toContain("nenhum navegador padrão");
 });
 
 

@@ -2,11 +2,6 @@ import { afterEach, beforeEach, expect, mock, test } from "bun:test";
 import { act } from "react";
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 
-const openFilters = () => {
-  const b = screen.getByRole("button", { name: /^Filtros/ });
-  if (b.getAttribute("aria-expanded") === "false") fireEvent.click(b);
-};
-
 let calls: { cmd: string; args: unknown }[] = [];
 let responses: Record<string, () => Promise<unknown>> = {};
 
@@ -135,7 +130,6 @@ test("a tile works with the kind chips: a group the chip hides leaves an explain
   await mountGithub();
   responses.github_lists = () => Promise.resolve({ ...board, review_requested: { total: 0, items: [] } });
   await press(/revisões/);
-  openFilters();
   await act(async () => {
     fireEvent.click(screen.getByRole("button", { name: "issues" }));
   });
@@ -147,14 +141,14 @@ test("a tile works with the kind chips: a group the chip hides leaves an explain
 
 test("the CI pill says passou, rodando or falhou in its own color", async () => {
   await mountGithub();
-  const failed = screen.getByRole("img", { name: "✗ CI falhou" });
-  const passed = screen.getAllByRole("img", { name: "✓ CI passou" })[0];
-  const running = screen.getByRole("img", { name: "● CI rodando" });
+  const failed = screen.getByRole("img", { name: "CI falhou" });
+  const passed = screen.getAllByRole("img", { name: "CI passou" })[0];
+  const running = screen.getByRole("img", { name: "CI rodando" });
   expect(failed.className).toContain("text-danger");
   expect(passed.className).toContain("text-ok");
   expect(running.className).not.toContain("text-danger");
   expect(running.className).not.toContain("text-ok");
-  expect(failed.textContent).toBe("✗ CI falhou");
+  expect(failed.textContent).toBe("CI falhou");
 });
 
 test("the waiting badge turns danger-colored exactly when the 48 h SLA is passed", async () => {
@@ -192,7 +186,7 @@ test("ver CI sits in the hover actions and its answer stays on the row", async (
   await act(async () => {
     fireEvent.click(btn);
   });
-  expect(screen.getByRole("img", { name: "✗ CI falhou" })).toBeTruthy();
+  expect(screen.getByRole("img", { name: "CI falhou" })).toBeTruthy();
   expect(screen.queryByText("ver CI")).toBeNull();
 });
 
@@ -230,7 +224,6 @@ test("ocultar rascunhos hides draft PRs in place, remembers the choice and keeps
   const lists = { ...board, review_requested: empty, others_prs: empty, assigned: empty, my_issues: empty, my_prs: { total: 2, items: [pr(3, "Pronto"), pr(4, "Ainda rascunho", { draft: true })] } };
   await mountGithub(lists, []);
   expect(screen.getByText("Ainda rascunho")).toBeTruthy();
-  openFilters();
   const toggle = screen.getByRole("button", { name: "ocultar rascunhos" });
   fireEvent.click(toggle);
   expect(toggle.getAttribute("aria-pressed")).toBe("true");
@@ -239,8 +232,6 @@ test("ocultar rascunhos hides draft PRs in place, remembers the choice and keeps
   expect(localStorage.getItem("canto.forge.hideDrafts")).toBe("1");
   cleanup();
   await mountGithub(lists, []);
-  expect(screen.getByRole("button", { name: "Filtros · 1" })).toBeTruthy();
-  openFilters();
   expect(screen.getByRole("button", { name: "ocultar rascunhos" }).getAttribute("aria-pressed")).toBe("true");
   expect(screen.queryByText("Ainda rascunho")).toBeNull();
 });
@@ -266,7 +257,7 @@ test("the CI batch also brings approvals, changes requested and the diff size on
   ];
   await mountGithub({ ...board, review_requested: empty, others_prs: empty, assigned: empty, my_issues: empty }, batch);
   const green = screen.getByText("Meu PR verde").closest("button") as HTMLElement;
-  expect(within(green).getByText("✓ 2 aprov.")).toBeTruthy();
+  expect(within(green).getByText("2 aprov.")).toBeTruthy();
   expect(green.textContent).toContain("+120");
   expect(green.textContent).toContain("−34");
   const red = screen.getByText("Meu PR vermelho").closest("button") as HTMLElement;
@@ -282,7 +273,6 @@ test("precisa de mim narrows the board to overdue reviews and my stalled PRs, an
     assigned: { total: 1, items: [issue(2, "Atribuída a mim")] },
   };
   await mountGithub(lists, checks);
-  openFilters();
   const chip = screen.getByRole("button", { name: "precisa de mim · 3" });
   expect(chip.getAttribute("aria-pressed")).toBe("false");
   fireEvent.click(chip);
@@ -370,7 +360,7 @@ test("the grid is the default; the choice is kept and Lista goes back to rows", 
 test("a card's top band spells the state out and the radar counts what needs me", async () => {
   await mountGithub();
   const card = within(screen.getByRole("region", { name: "PRs que eu abri" })).getByText("Meu PR vermelho").closest("button") as HTMLElement;
-  expect(within(card).getByRole("img", { name: "✗ CI falhou" })).toBeTruthy();
+  expect(within(card).getByRole("img", { name: "CI falhou" })).toBeTruthy();
   expect(screen.getByRole("progressbar", { name: /\d+ de \d+ pedem você/ })).toBeTruthy();
 });
 
@@ -397,13 +387,13 @@ test("Ctrl+K searches the loaded items and Enter opens the peek", async () => {
   expect(screen.queryByRole("dialog", { name: "Buscar PR, MR ou issue" })).toBeNull();
 });
 
-test("the start-here card names my failing PR and opens its peek", async () => {
+test("the single attention block names my failing PR and hides the PR next step on the issues sub-tab", async () => {
   await mountGithub();
-  expect(screen.getByRole("button", { name: /Comece por aqui/ }).getAttribute("aria-expanded")).toBe("true");
-  const card = screen.getByText("seu PR não consegue avançar").parentElement as HTMLElement;
+  expect(screen.getByText("Comece por aqui")).toBeTruthy();
+  const card = screen.getByText("seu PR não consegue avançar").closest(".rounded-lg") as HTMLElement;
   expect(within(card).getByText("Meu PR vermelho")).toBeTruthy();
   fireEvent.click(screen.getByRole("tab", { name: "issues" }));
-  expect(screen.queryByRole("button", { name: /Comece por aqui/ })).toBeNull();
+  expect(screen.queryByText("seu PR não consegue avançar")).toBeNull();
 });
 
 test("a failing PR gets the red urgency stripe and its icon ring says why", async () => {
@@ -464,25 +454,48 @@ test("a section folds on click, not on hover, and stays folded on the next visit
   expect(head().getAttribute("aria-expanded")).toBe("false");
 });
 
-test("the summary folds on click, keeps the filter, and each forge remembers its own", async () => {
+test("the attention block is one flat block with no separate summary fold or filter sheet", async () => {
   await mountGithub();
-  const head = () => screen.getByRole("button", { name: /^resumo/ });
-  fireEvent.pointerEnter(head());
-  expect(head().getAttribute("aria-expanded")).toBe("true");
+  expect(screen.queryByRole("button", { name: /^resumo/ })).toBeNull();
+  expect(screen.queryByRole("button", { name: /^Filtros/ })).toBeNull();
+  expect(screen.getByRole("heading", { name: "Quem precisa de mim" })).toBeTruthy();
   await press(/revisões/);
-  fireEvent.click(head());
-  expect(head().getAttribute("aria-expanded")).toBe("false");
-  expect(document.getElementById("forge-github-summary-panel")?.hidden).toBe(true);
-  expect(localStorage.getItem("canto.forge.closedSections")).toBe('["github:summary"]');
   expect(regions()).toEqual(["Revisão pedida a mim"]);
-  fireEvent.click(head());
-  expect(head().getAttribute("aria-expanded")).toBe("true");
-  expect(localStorage.getItem("canto.forge.closedSections")).toBe("[]");
+  expect(screen.getByText("Comece por aqui")).toBeTruthy();
 });
 
-test("folding the start-here block keeps only its title and the choice is remembered", async () => {
+test("the layout switch and filters are inline SVG buttons with pressed state", async () => {
   await mountGithub();
-  fireEvent.click(screen.getByRole("button", { name: /Comece por aqui/ }));
-  expect(screen.getByRole("button", { name: /Comece por aqui/ }).getAttribute("aria-expanded")).toBe("false");
-  expect(localStorage.getItem("canto.fold.github")).toContain("next");
+  const group = screen.getByRole("group", { name: "modo de exibição" });
+  expect(within(group).getAllByRole("button").map((b) => b.getAttribute("aria-label"))).toEqual(["Lista", "Grade", "Fila"]);
+  for (const b of within(group).getAllByRole("button")) expect(b.querySelector("svg")).toBeTruthy();
+  expect(screen.getByRole("button", { name: "Grade" }).getAttribute("aria-pressed")).toBe("true");
+});
+
+
+test("the redesigned toolbar has inline filters, no filter sheet, and renders no textual glyph icons", async () => {
+  await mountGithub();
+  expect(screen.queryByRole("button", { name: /^Filtros/ })).toBeNull();
+  expect(screen.getByRole("group", { name: "Tipo" })).toBeTruthy();
+  expect(screen.getByRole("button", { name: "ocultar rascunhos" })).toBeTruthy();
+  expect(screen.getByRole("button", { name: /^Comentários/ })).toBeTruthy();
+  expect(screen.getByRole("progressbar", { name: /pedem você/ })).toBeTruthy();
+  expect(document.body.textContent).not.toMatch(/[⛉☰▦⇶★☆✓✗●ⓘ⚠↗←▾▸]/);
+});
+
+test("search submits on Enter through the search form and keeps the previous filter on failure", async () => {
+  await mountGithub();
+  const input = screen.getByLabelText("Filtrar issues e PRs");
+  fireEvent.focus(input);
+  expect(screen.getByText("Enter para buscar")).toBeTruthy();
+  fireEvent.change(input, { target: { value: "repo:acme/atlas" } });
+  responses.github_lists = () => Promise.reject("github: limite de requisições");
+  await act(async () => {
+    fireEvent.submit(screen.getByRole("search"));
+  });
+  expect(calls.filter((c) => c.cmd === "github_lists").at(-1)?.args).toMatchObject({
+    filter: { text: "repo:acme/atlas", kind: "all", sort: "updated", order: "desc" },
+    force: false,
+  });
+  expect(screen.getByRole("alert").textContent).toContain("limite de requisições");
 });

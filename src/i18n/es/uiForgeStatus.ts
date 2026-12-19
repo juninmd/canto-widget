@@ -41,4 +41,6 @@ export const uiForgeStatus: Record<keyof typeof source, string> = {
   "uiStatus.pill.slow": "{n} lentos",
   "uiStatus.pill.cert": "{n} por vencer",
   "uiStatus.count": "{n} endpoints",
+  "forge.attention.heading": "Te necesitan",
+  "forge.view.label": "modo de vista",
 };

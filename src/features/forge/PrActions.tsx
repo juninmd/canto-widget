@@ -4,7 +4,7 @@ import { t, type MessageKey } from "../../i18n";
 import ConfirmButton from "../../components/ConfirmButton";
 import type { PrBackend } from "./prApi";
 
-const BTN = "canto-hit inline-flex min-h-[28px] items-center gap-1 rounded-lg border border-edge px-2.5 text-xs text-muted hover:bg-hover hover:text-fg disabled:opacity-50";
+const BTN = "canto-hit inline-flex min-h-7 items-center gap-1 rounded-lg border border-edge px-2.5 text-xs text-muted hover:bg-hover hover:text-fg disabled:opacity-50";
 const METHODS: PrMergeMethod[] = ["squash", "merge", "rebase"];
 
 /** Merge, close or reopen, and draft/ready: the merge and the close ask again, the rest can be taken back. */
@@ -37,7 +37,7 @@ export default function PrActions({ back, meta, checks, onDone }: { back: PrBack
   return (
     <div className="space-y-1">
       <div className="flex flex-wrap items-center gap-1.5">
-        {meta.state === "merged" && <span className="text-[11px] text-muted">{t("forge.pr.state.merged")}</span>}
+        {meta.state === "merged" && <span className="text-xs text-muted">{t("forge.pr.state.merged")}</span>}
         {meta.state === "closed" && (
           <button type="button" disabled={busy} onClick={() => void run({ kind: "reopen" }, "forge.pr.did.reopen")} className={BTN}>
             {t("forge.pr.reopen")}
@@ -46,14 +46,14 @@ export default function PrActions({ back, meta, checks, onDone }: { back: PrBack
         {meta.state === "open" && (
           <>
             {meta.draft ? (
-              <button type="button" disabled={busy} onClick={() => void run({ kind: "draft", on: false }, "forge.pr.did.ready")} className={`${BTN} border-accent bg-accent text-on-accent hover:bg-accent hover:text-on-accent`}>
+              <button type="button" disabled={busy} onClick={() => void run({ kind: "draft", on: false }, "forge.pr.did.ready")} className={`${BTN} border-accent bg-accent font-semibold text-on-accent hover:bg-accent hover:text-on-accent`}>
                 {t("forge.pr.toReady")}
               </button>
             ) : (
               <>
                 {meta.queue ? (
                   <>
-                    <span className="text-[11px] font-semibold text-accent-text">{meta.queue.position > 0 ? t("forge.pr.queuePos", { n: meta.queue.position }) : t("forge.pr.queueWaiting")}</span>
+                    <span className="text-xs font-semibold text-accent-text">{meta.queue.position > 0 ? t("forge.pr.queuePos", { n: meta.queue.position }) : t("forge.pr.queueWaiting")}</span>
                     <button type="button" disabled={busy} onClick={() => void run({ kind: "dequeue" }, "forge.pr.did.dequeued")} className={BTN}>
                       {t("forge.pr.queueLeave")}
                     </button>
@@ -63,14 +63,12 @@ export default function PrActions({ back, meta, checks, onDone }: { back: PrBack
                     {t("forge.pr.queueJoin")}
                   </ConfirmButton>
                 ) : (
-                  <>
-                <ConfirmButton ask={t("forge.pr.mergeAsk", { kind, method: t(`forge.pr.method.${chosen}` as MessageKey) })} yes={t("forge.pr.mergeYes")} disabled={busy || blocked !== ""} ariaLabel={blocked || t("forge.pr.merge")} onConfirm={() => void run({ kind: "merge", method: chosen, auto: back.autoMerge && auto && checks === "running" }, "forge.pr.did.merge")} className={`${BTN} border-accent bg-accent font-semibold text-on-accent hover:bg-accent hover:text-on-accent`}>
-                  {t("forge.pr.merge")}
-                </ConfirmButton>
-                  </>
+                  <ConfirmButton ask={t("forge.pr.mergeAsk", { kind, method: t(`forge.pr.method.${chosen}` as MessageKey) })} yes={t("forge.pr.mergeYes")} disabled={busy || blocked !== ""} ariaLabel={blocked || t("forge.pr.merge")} onConfirm={() => void run({ kind: "merge", method: chosen, auto: back.autoMerge && auto && checks === "running" }, "forge.pr.did.merge")} className={`${BTN} border-accent bg-accent font-semibold text-on-accent hover:bg-accent hover:text-on-accent`}>
+                    {t("forge.pr.merge")}
+                  </ConfirmButton>
                 )}
                 {methods.length > 1 && !meta.queue && !meta.queueable && (
-                  <select value={chosen} aria-label={t("forge.pr.methodLabel")} onChange={(e) => setMethod(e.target.value as PrMergeMethod)} className="canto-field min-h-[28px] px-1.5 text-xs">
+                  <select value={chosen} aria-label={t("forge.pr.methodLabel")} onChange={(e) => setMethod(e.target.value as PrMergeMethod)} className="canto-select min-h-7 text-xs">
                     {methods.map((m) => (
                       <option key={m} value={m}>
                         {t(`forge.pr.method.${m}` as MessageKey)}
@@ -90,19 +88,19 @@ export default function PrActions({ back, meta, checks, onDone }: { back: PrBack
         )}
       </div>
       {meta.state === "open" && !meta.draft && back.autoMerge && checks === "running" && (
-        <label className="flex items-center gap-1.5 text-[11px] text-muted">
+        <label className="flex items-center gap-1.5 text-xs text-muted">
           <input type="checkbox" checked={auto} onChange={(e) => setAuto(e.target.checked)} />
           {t("forge.pr.autoMerge")}
         </label>
       )}
-      {blocked && meta.state === "open" && <p className="m-0 text-[11px] text-warn">{blocked}</p>}
+      {blocked && meta.state === "open" && <p className="m-0 text-xs text-warn">{blocked}</p>}
       {said && (
-        <p role="status" className="m-0 text-[11px] text-ok">
+        <p role="status" className="m-0 text-xs text-ok">
           {t(said)}
         </p>
       )}
       {failed && (
-        <p role="alert" className="m-0 text-[11px] text-danger">
+        <p role="alert" className="m-0 text-xs text-danger">
           {failed}
         </p>
       )}
