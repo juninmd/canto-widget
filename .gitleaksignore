@@ -18,3 +18,16 @@ ee249bf82241a498bbe6b0d91f214bbbb75783d9:src-tauri/src/cmd_gitlab_tests.rs:gener
 f5f09b2e5ad36d04650bb756a6676b2109bf5e4e:src-tauri/src/cmd_gitlab_tests.rs:generic-api-key:12
 f5f09b2e5ad36d04650bb756a6676b2109bf5e4e:src-tauri/src/gitlab_query_tests.rs:gitlab-pat:73
 0817dc7e3603cd0fdd83f06ee448a479d062aec0:scripts/media/mcp.media.ts:juninmd-env-secret-assignment:7
+
+# Build minificado dos prints deps-20261216 (commit orfao 9877b3d, fora da main):
+# os chunks de locale trazem os textos traduzidos dos campos de senha e a regra
+# juninmd-hardcoded-password casa neles. Nao ha credencial; o scan do main varre
+# o historico completo e encontra esse commit.
+9877b3d7be018601a7bbee19cd0de75191f1b873:deps-20261216/antes/assets/he-jV7PHi47.js:juninmd-hardcoded-password:1
+9877b3d7be018601a7bbee19cd0de75191f1b873:deps-20261216/antes/assets/da-T2FvrYWi.js:juninmd-hardcoded-password:1
+9877b3d7be018601a7bbee19cd0de75191f1b873:deps-20261216/antes/assets/hi-Cc15Y7rC.js:juninmd-hardcoded-password:1
+9877b3d7be018601a7bbee19cd0de75191f1b873:deps-20261216/antes/assets/et-CrUgIZlO.js:juninmd-hardcoded-password:1
+9877b3d7be018601a7bbee19cd0de75191f1b873:deps-20261216/antes/assets/ca-BaZ079W0.js:juninmd-hardcoded-password:1
+9877b3d7be018601a7bbee19cd0de75191f1b873:deps-20261216/antes/assets/cs-I_QdldL-.js:juninmd-hardcoded-password:1
+9877b3d7be018601a7bbee19cd0de75191f1b873:deps-20261216/antes/assets/bg-CXi13EKR.js:juninmd-hardcoded-password:1
+9877b3d7be018601a7bbee19cd0de75191f1b873:deps-20261216/antes/assets/bn-faTBB-0B.js:juninmd-hardcoded-password:1
