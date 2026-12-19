@@ -30,18 +30,18 @@ export default function PrCompose({ back, onDone }: { back: PrBackend; onDone: (
     <div className="space-y-2">
       <textarea value={text} maxLength={2000} rows={6} onChange={(e) => setText(e.target.value)} aria-label={t("forge.peek.commentLabel")} placeholder={t("forge.peek.commentPlaceholder")} className="canto-field w-full resize-y px-2 py-1.5 text-xs" />
       <div className="flex items-center gap-2">
-        <button type="button" disabled={busy || text.trim() === ""} onClick={() => void send()} className="canto-hit min-h-[28px] rounded-md border border-accent bg-accent px-3 text-xs font-semibold text-on-accent disabled:opacity-60">
+        <button type="button" disabled={busy || text.trim() === ""} onClick={() => void send()} className="canto-hit min-h-7 rounded-md border border-accent bg-accent px-3 text-xs font-semibold text-on-accent disabled:opacity-60">
           {t("forge.peek.comment")}
         </button>
-        <span className="ml-auto font-mono text-[10.5px] tabular-nums text-faint">{text.length}/2000</span>
+        <span className="ml-auto font-mono text-xs tabular-nums text-faint">{text.length}/2000</span>
       </div>
       {sent && (
-        <p role="status" className="m-0 text-[11px] text-ok">
+        <p role="status" className="m-0 text-xs text-ok">
           {t("forge.peek.commented")}
         </p>
       )}
       {failed && (
-        <p role="alert" className="m-0 text-[11px] text-danger">
+        <p role="alert" className="m-0 text-xs text-danger">
           {failed}
         </p>
       )}

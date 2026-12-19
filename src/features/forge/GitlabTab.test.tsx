@@ -2,11 +2,6 @@ import { afterEach, beforeEach, expect, mock, test } from "bun:test";
 import { act } from "react";
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 
-const openFilters = () => {
-  const b = screen.getByRole("button", { name: /^Filtros/ });
-  if (b.getAttribute("aria-expanded") === "false") fireEvent.click(b);
-};
-
 let calls: { cmd: string; args: unknown }[] = [];
 let responses: Record<string, () => Promise<unknown>> = {};
 
@@ -90,7 +85,7 @@ test("ver CI asks the vault for the MR's pipeline status by project and iid", as
     fireEvent.click(screen.getByText("ver CI"));
   });
   expect(calls.find((c) => c.cmd === "gitlab_mr_checks")?.args).toEqual({ project: mr.repo, iid: mr.number });
-  expect(screen.getByText("✗ CI falhou")).toBeTruthy();
+  expect(screen.getByText("CI falhou")).toBeTruthy();
 });
 
 test("GitLab doesn't offer sorting by comments, which its API can't do", async () => {
@@ -100,7 +95,6 @@ test("GitLab doesn't offer sorting by comments, which its API can't do", async (
   fireEvent.click(screen.getByRole("button", { name: "ordenar por: atualização" }));
   const options = screen.getAllByRole("menuitemradio").map((o) => o.textContent?.replace("✓", ""));
   expect(options).toEqual(["atualização", "criação"]);
-  openFilters();
   expect(screen.getByRole("button", { name: "MRs" })).toBeTruthy();
 });
 

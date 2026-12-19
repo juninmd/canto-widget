@@ -3,7 +3,7 @@ import { t } from "../../i18n";
 import ForgeMenu from "./ForgeMenu";
 import { MoreIcon } from "../../components/Icons";
 
-const BTN = "canto-hit inline-flex min-h-[24px] items-center rounded-md px-1.5 hover:bg-hover hover:text-fg active:bg-active";
+const BTN = "canto-hit inline-flex items-center rounded-md px-1.5 hover:bg-hover hover:text-fg active:bg-active";
 
 /** Dropping the token is not undoable from here: the "···" menu offers it, then asks once, inline, before doing it. */
 export default function ForgeDisconnect({ onConfirm }: { onConfirm: () => void }) {

@@ -5,6 +5,9 @@ import { t } from "../../i18n";
 import Avatar from "../agenda/Avatar";
 import { PullIcon } from "../../components/Icons";
 import Skeleton from "../../components/Skeleton";
+import SearchField from "../../components/SearchField";
+import EmptyState from "../../components/EmptyState";
+import { Chip } from "./ForgeBits";
 import PersonCard from "./PersonCard";
 import { filterCommenters, type CommenterGroup, type EnrichedComment } from "./prCommenters";
 
@@ -59,43 +62,38 @@ export default function PrCommentersCatalog({ commenters, loading, profiles }: P
     <div className="flex flex-col gap-2.5 text-xs text-fg">
       <div className="flex items-center justify-between gap-2">
         <div>
-          <h3 className="font-semibold">{t("forge.commenters.title")}</h3>
-          <p className="text-[11px] text-faint">
+          <h3 className="m-0 font-semibold">{t("forge.commenters.title")}</h3>
+          <p className="m-0 text-xs text-faint">
             {t("forge.commenters.subtitle", { people: commenters.length, comments: totalComments, prs: totalPrs })}
           </p>
         </div>
-        <button
-          type="button"
+        <Chip
+          on={hideBots}
           onClick={() => {
             setHideBots((h) => !h);
             setVisibleCount(PAGE_SIZE);
           }}
-          aria-pressed={hideBots}
-          className={`canto-hit rounded-md px-2 py-1 text-[11px] border transition-colors ${
-            hideBots ? "border-accent-line bg-accent-soft text-accent-text font-medium" : "border-edge bg-ink text-muted hover:text-fg"
-          }`}
         >
           {hideBots ? t("forge.commenters.showBots") : t("forge.commenters.hideBots")}
-        </button>
+        </Chip>
       </div>
 
-      <input
-        type="search"
+      <SearchField
         value={query}
-        onChange={(e) => {
-          setQuery(e.target.value);
+        onChange={(v) => {
+          setQuery(v);
           setVisibleCount(PAGE_SIZE);
           setPrsCount(PR_PAGE_SIZE);
         }}
+        label={t("forge.commenters.searchPlaceholder")}
         placeholder={t("forge.commenters.searchPlaceholder")}
-        aria-label={t("forge.commenters.searchPlaceholder")}
-        className="w-full rounded-xl border border-edge bg-ink/60 px-2.5 py-1.5 text-xs text-fg placeholder:text-faint focus:border-line focus:outline-none"
+        shortcut={false}
       />
 
       {filtered.length === 0 ? (
-        <p className="rounded-xl border border-dashed border-edge px-3 py-4 text-center text-[11px] text-faint">
-          {commenters.length === 0 ? t("forge.commenters.empty") : t("forge.commenters.emptyFiltered")}
-        </p>
+        <ul className="m-0 list-none p-0">
+          <EmptyState icon={<PullIcon />} title={commenters.length === 0 ? t("forge.commenters.empty") : t("forge.commenters.emptyFiltered")} />
+        </ul>
       ) : (
         <>
           <div className="grid max-h-72 grid-cols-2 gap-1.5 overflow-y-auto pr-1 sm:grid-cols-3" role="region" aria-label={t("forge.commenters.title")}>
@@ -111,16 +109,16 @@ export default function PrCommentersCatalog({ commenters, loading, profiles }: P
                     setPrsCount(PR_PAGE_SIZE);
                   }}
                   className={`flex items-center gap-2 rounded-xl border p-2 text-left transition-colors ${
-                    active ? "border-accent-line bg-accent-soft/40 shadow-xs" : "border-edge bg-ink/60 hover:border-line hover:bg-ink"
+                    active ? "border-accent/70 bg-accent/10" : "border-edge bg-ink/40 hover:border-line hover:bg-hover/60"
                   }`}
                 >
                   <Avatar name={c.login} photo={c.avatarUrl} size="md" />
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-1">
-                      <span className="truncate font-semibold text-[11px] text-fg">{`@${c.login}`}</span>
-                      <span className={`shrink-0 rounded-full px-1 text-[9px] ${c.isBot ? "bg-edge text-faint" : "bg-accent-soft text-accent-text"}`}>{c.isBot ? t("forge.commenters.tagBot") : t("forge.commenters.tagHuman")}</span>
+                      <span className="truncate text-xs font-semibold text-fg">{`@${c.login}`}</span>
+                      <span className={`shrink-0 rounded-full px-1 text-xs ${c.isBot ? "bg-edge text-faint" : "bg-accent/15 text-accent-text"}`}>{c.isBot ? t("forge.commenters.tagBot") : t("forge.commenters.tagHuman")}</span>
                     </div>
-                    <span className="text-[10px] text-muted">
+                    <span className="text-xs text-muted">
                       {t("forge.commenters.commentsCount", { n: c.totalComments })} · {t("forge.commenters.prsCount", { n: c.prsCount })}
                     </span>
                   </div>
@@ -131,7 +129,7 @@ export default function PrCommentersCatalog({ commenters, loading, profiles }: P
               <button
                 type="button"
                 onClick={() => setVisibleCount((v) => v + PAGE_SIZE)}
-                className="col-span-2 sm:col-span-3 canto-hit rounded-xl border border-dashed border-edge py-1.5 text-center text-[11px] text-muted hover:border-line hover:text-fg"
+                className="canto-hit col-span-2 rounded-xl border border-dashed border-edge py-1.5 text-center text-xs text-muted hover:border-line hover:text-fg sm:col-span-3"
               >
                 {t("forge.commenters.showMore", { n: filtered.length - visibleCount })}
               </button>
@@ -141,13 +139,9 @@ export default function PrCommentersCatalog({ commenters, loading, profiles }: P
           <div className="mt-1 space-y-2">
             {selected && profiles && !selected.isBot && <PersonCard login={selected.login} />}
             {selected && (
-              <div className="flex items-center justify-between text-[11px] text-muted">
+              <div className="flex items-center justify-between text-xs text-muted">
                 <span>{t("forge.commenters.filterBy", { login: selected.login })}</span>
-                <button
-                  type="button"
-                  onClick={() => setSelectedLogin(null)}
-                  className="canto-hit rounded-md px-1.5 py-0.5 text-accent-text hover:underline"
-                >
+                <button type="button" onClick={() => setSelectedLogin(null)} className="canto-hit rounded-md px-1.5 py-0.5 text-accent-text hover:underline">
                   {t("forge.commenters.clearFilter")}
                 </button>
               </div>
@@ -156,21 +150,21 @@ export default function PrCommentersCatalog({ commenters, loading, profiles }: P
             <div className="space-y-1.5">
               {visiblePrs.map((pr) => (
                 <div key={`${pr.repo}#${pr.number}`} className="rounded-xl border border-edge bg-ink/40 p-2.5">
-                  <div className="flex items-center justify-between gap-2 mb-1.5">
+                  <div className="mb-1.5 flex items-center justify-between gap-2">
                     <button
                       type="button"
                       onClick={() => void api.openLink(pr.url).catch(() => {})}
-                      className="flex items-center gap-1.5 text-left font-medium text-xs text-fg hover:text-accent-text transition-colors truncate"
+                      className="flex min-w-0 items-center gap-1.5 truncate text-left text-xs font-medium text-fg transition-colors hover:text-accent-text"
                     >
                       <span className="shrink-0 text-accent-text"><PullIcon /></span>
                       <span className="truncate">{pr.title}</span>
-                      <span className="shrink-0 text-faint text-[10px]">{`(${pr.repo}#${pr.number})`}</span>
+                      <span className="shrink-0 text-xs text-faint">{`(${pr.repo}#${pr.number})`}</span>
                     </button>
                   </div>
-                  <div className="space-y-1 pl-4 border-l border-edge ml-1">
+                  <div className="ml-1 space-y-1 border-l border-edge pl-4">
                     {pr.comments.map((cm: EnrichedComment) => (
-                      <div key={cm.id} className="text-[11px]">
-                        <div className="flex items-center justify-between gap-1 text-[10px] text-faint">
+                      <div key={cm.id} className="text-xs">
+                        <div className="flex items-center justify-between gap-1 text-xs text-faint">
                           <span className="font-medium text-muted">{`@${cm.author}`}</span>
                           <span>{timeAgo(cm.created_at)}</span>
                         </div>
@@ -179,7 +173,7 @@ export default function PrCommentersCatalog({ commenters, loading, profiles }: P
                           type="button"
                           title={cm.url}
                           onClick={() => void api.openLink(cm.url).catch(() => {})}
-                          className="line-clamp-2 w-full rounded-md text-left text-fg/90 hover:text-fg hover:underline"
+                          className="line-clamp-2 w-full rounded-md text-left text-fg hover:text-accent-text hover:underline"
                         >
                           {cm.body}
                         </button>
@@ -192,7 +186,7 @@ export default function PrCommentersCatalog({ commenters, loading, profiles }: P
                 <button
                   type="button"
                   onClick={() => setPrsCount((p) => p + PR_PAGE_SIZE)}
-                  className="w-full canto-hit rounded-xl border border-dashed border-edge py-1.5 text-center text-[11px] text-muted hover:border-line hover:text-fg"
+                  className="canto-hit w-full rounded-xl border border-dashed border-edge py-1.5 text-center text-xs text-muted hover:border-line hover:text-fg"
                 >
                   {t("forge.commenters.morePrs", { n: displayPrs.length - prsCount })}
                 </button>

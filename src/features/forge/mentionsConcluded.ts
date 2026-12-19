@@ -3,7 +3,7 @@ import type { MentionRow } from "../../lib/api";
 const KEY = "canto.forge.mentionsConcluded";
 const MAX = 500;
 
-/** Mention id → its timestamp when the user marked it done: a different `at` later means new activity, so it returns. */
+/** Mention id to its timestamp when the user marked it done: a different `at` later means new activity, so it returns. */
 export type Concluded = Record<string, string>;
 
 export function loadConcluded(): Concluded {

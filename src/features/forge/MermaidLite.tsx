@@ -8,7 +8,7 @@ export default function MermaidLite({ code }: { code: string }) {
   const by = new Map(d.nodes.map((n) => [n.id, n]));
   return (
     <div className="overflow-x-auto rounded-lg border border-edge bg-ink p-2">
-      <svg viewBox={`0 0 ${d.width} ${d.height}`} width={d.width} role="img" aria-label={t("alert.mermaid")} className="max-w-none font-sans text-[11px]">
+      <svg viewBox={`0 0 ${d.width} ${d.height}`} width={d.width} role="img" aria-label={t("alert.mermaid")} className="max-w-none font-sans text-xs">
         <defs>
           <marker id="mm-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
             <path d="M0 0 10 5 0 10z" className="fill-muted" />
