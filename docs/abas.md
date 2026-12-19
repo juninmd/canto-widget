@@ -6,13 +6,14 @@ title: Abas e recursos
 
 # Abas e recursos
 
-O Canto tem 22 abas. Nem todas aparecem de início: **Ajustes → Abas visíveis** liga e desliga cada uma (os dados
+O Canto tem 23 abas. Nem todas aparecem de início: **Ajustes → Abas visíveis** liga e desliga cada uma (os dados
 continuam no cofre) e o layout da barra pode ser horizontal ou vertical. `Alt+1`…`Alt+9` seguem a ordem das abas
 visíveis. Todas as telas abaixo usam dados fictícios.
 
 | Aba | Começa | Precisa de | Só desktop |
 |---|:-:|---|:-:|
 | [Tarefas](#tarefas) | visível | nada (Google Tarefas opcional) | |
+| [Planejador](#planejador) | oculta | nada | |
 | [Notas](#notas) | visível | nada | |
 | [Clipboard](#clipboard) | visível | nada | |
 | [Agenda](#agenda) | visível | conta Google | |
@@ -44,6 +45,16 @@ rede Wi-Fi), **timer de foco** com estimativa (uma barra fixa sob todas as abas)
 meia-noite. Logado no Google, a seção **Google Tarefas** aparece abaixo do dia.
 
 ![Tarefas]({{ p }}01-tarefas.png) ![Google Tarefas]({{ p }}104-google-tarefas.png)
+
+## Planejador
+
+Visão semanal para distribuir tarefas entre os próximos dias: faixa de sete dias com contagem, badge de pendências
+e marcador de eventos da agenda, navegação de semana e atalho **hoje**. Escolha um dia para ver seus eventos e a
+lista ordenável com as mesmas ações de Tarefas, escreva na captura rápida para adicionar direto naquele dia,
+mova uma tarefa para outro dia (séries recorrentes são recusadas com aviso claro) e copie o resumo do dia. Os
+dados da semana chegam em uma única chamada IPC (`tasks_range`, até 31 dias).
+
+![Planejador]({{ p }}planner.png) ![Planejador no tema claro]({{ p }}planner-claro.png)
 
 ## Notas
 

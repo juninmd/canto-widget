@@ -28,6 +28,7 @@ export default function TaskDetails({
   onPriority,
   onEstimate,
   onContext,
+  onMoveDay,
   onClose,
 }: {
   task: Task;
@@ -37,6 +38,7 @@ export default function TaskDetails({
   onPriority: (priority: Priority | null) => void;
   onEstimate: (minutes: number | null) => void;
   onContext: (context: TaskContext | null) => Promise<boolean>;
+  onMoveDay?: (day: string) => void;
   onClose: () => void;
 }) {
   const [prUrl, setPrUrl] = useState(task.pr_url ?? "");
@@ -87,6 +89,20 @@ export default function TaskDetails({
           ))}
       </select>
       <TaskContextControl task={task} onChange={onContext} />
+      {onMoveDay && (
+        <label className="flex items-center gap-1">
+          {t("planner.moveTo")}
+          <input
+            type="date"
+            aria-label={t("planner.moveTask", { title: task.title })}
+            value={task.day}
+            onChange={(e) => {
+              if (e.target.value && e.target.value !== task.day) onMoveDay(e.target.value);
+            }}
+            className="canto-field !rounded-md px-1 py-0.5"
+          />
+        </label>
+      )}
       <label className="flex flex-1 items-center gap-1">
         {t("tasks.prLabel")}
         <input

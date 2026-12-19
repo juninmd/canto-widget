@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 import { calls, goTab, mockTauri } from "./mock";
 
 const ALL_TABS = [
-  "tasks", "notes", "clipboard", "agenda", "github", "gitlab", "steam", "status", "models", "agents",
+  "tasks", "notes", "clipboard", "agenda", "planner", "github", "gitlab", "steam", "status", "models", "agents",
   "weather", "map", "market", "system", "dev", "reads", "activity", "gmail", "gdrive", "contacts",
 ];
 
