@@ -41,6 +41,7 @@ pub fn setup(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
     app.manage(meeting_cache::Upcoming::default());
     app.manage(leave::LeaveState::default());
     app.manage(alert_log::AlertLog::default());
+    app.manage(alert_auto_close::AutoCloseState::default());
     app.manage(fullscreen_guard::FullscreenHold::load(&dir));
     app.manage(task_reminder::ReminderLead::default());
     app.manage(steam::alert::SteamAlerts::default());
@@ -63,6 +64,8 @@ pub fn setup(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
     cmd_extras::watch_clipboard(app.handle().clone());
     #[cfg(desktop)]
     tray_live::watch(app.handle().clone());
+    #[cfg(desktop)]
+    alert_auto_close::watch(app.handle().clone());
     #[cfg(desktop)]
     sysmon::alert::watch(app.handle().clone());
     mcp::start_if_enabled(app.handle());
