@@ -26,19 +26,19 @@ export default function SteamConnect({ onConnected }: { onConnected: (status: St
   }
 
   const step = (n: number) => (
-    <span aria-hidden="true" className="grid size-5 shrink-0 place-items-center rounded-full border border-accent/60 text-[10px] font-bold tabular-nums text-accent-text">
+    <span aria-hidden="true" className="grid size-5 shrink-0 place-items-center rounded-full border border-accent/60 text-2xs font-bold tabular-nums text-accent-text">
       {n}
     </span>
   );
   return (
-    <form onSubmit={save} className="wx-rise flex flex-col gap-3 overflow-hidden rounded-2xl border border-edge bg-panel text-xs text-muted">
-      <header className="relative flex items-center gap-3 border-b border-edge bg-[#1b2838]/60 px-4 py-4">
-        <span aria-hidden="true" className="grid size-11 shrink-0 place-items-center rounded-xl border border-steam-blue/40 bg-[#1b2838] text-xl">
+    <form onSubmit={save} className="canto-rise flex flex-col gap-3 overflow-hidden rounded-2xl border border-edge bg-panel text-xs text-muted">
+      <header className="relative flex items-center gap-3 border-b border-edge bg-ink/60 px-4 py-4">
+        <span aria-hidden="true" className="grid size-11 shrink-0 place-items-center rounded-xl border border-steam-blue/40 bg-ink text-xl">
           🎮
         </span>
         <span className="flex min-w-0 flex-col gap-0.5">
-          <h3 className="text-[15px] font-bold tracking-tight text-fg">{t("steam.connect.title")}</h3>
-          <p className="text-[11px] leading-snug text-muted">{t("steam.connect.hint")}</p>
+          <h3 className="text-[0.9375rem] font-bold tracking-tight text-fg">{t("steam.connect.title")}</h3>
+          <p className="text-1xs leading-snug text-muted">{t("steam.connect.hint")}</p>
         </span>
       </header>
       <div className="flex flex-col gap-3 px-4 pb-4">
@@ -77,7 +77,7 @@ export default function SteamConnect({ onConnected }: { onConnected: (status: St
           <button
             type="button"
             onClick={() => void api.openLink(KEY_PAGE).catch(() => {})}
-            className="canto-hit self-start rounded-md px-1.5 text-[11px] text-accent-text hover:bg-hover active:bg-active"
+            className="canto-hit self-start rounded-md px-1.5 text-1xs text-accent-text hover:bg-hover active:bg-active"
           >
             {t("steam.connect.keyHelp")} ↗
           </button>
@@ -85,7 +85,7 @@ export default function SteamConnect({ onConnected }: { onConnected: (status: St
         <button
           type="submit"
           disabled={busy || !id.trim()}
-          className="canto-hit min-h-9 rounded-lg bg-accent px-3 text-[13px] font-semibold text-on-accent transition-opacity disabled:opacity-40"
+          className="canto-hit min-h-9 rounded-lg bg-accent px-3 text-md font-semibold text-on-accent transition-opacity disabled:opacity-40"
         >
           {busy ? t("steam.connect.working") : t("steam.connect.submit")}
         </button>

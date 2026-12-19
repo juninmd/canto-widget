@@ -67,7 +67,7 @@ export default function PrView({ forge, item, login, onClose }: Props) {
   const panel = (
     <div role="tabpanel" id={PANEL_ID} aria-labelledby={tabId(tab)} className="min-h-0 min-w-0 flex-1 space-y-2.5 overflow-y-auto px-3 py-3">
       {detail.error && (
-        <p role="alert" className="m-0 text-[11px] text-danger">
+        <p role="alert" className="m-0 text-1xs text-danger">
           {detail.error}
         </p>
       )}
@@ -89,7 +89,7 @@ export default function PrView({ forge, item, login, onClose }: Props) {
           </button>
           <div className="min-w-0 flex-1">
             <h2 className="m-0 break-words text-sm font-semibold text-fg">{m?.title || item.title}</h2>
-            <p className="m-0 mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-muted">
+            <p className="m-0 mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-1xs text-muted">
               {shown && <Pill tone={STATE_TONE[shown]}>{t(`forge.pr.state.${shown}` as MessageKey)}</Pill>}
               <span className="font-mono">{item.reference}</span>
               {d && <span className="font-mono">{t("forge.peek.branches", { head: d.head_branch, base: d.base_branch })}</span>}

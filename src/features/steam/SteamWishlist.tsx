@@ -45,22 +45,22 @@ export default function SteamWishlist({ watching, onHot }: { watching: boolean; 
           <p className="text-base font-extrabold tabular-nums text-fg">
             <SteamCountUp value={data.total} />
           </p>
-          <p className="text-[10px] text-faint">{t("steam.wish.total")}</p>
+          <p className="text-2xs text-faint">{t("steam.wish.total")}</p>
         </div>
         <div className={stat}>
           <p className="text-base font-extrabold tabular-nums text-fg">
             <SteamCountUp value={data.on_sale} />
           </p>
-          <p className="text-[10px] text-faint">{t("steam.wish.onSale")}</p>
+          <p className="text-2xs text-faint">{t("steam.wish.onSale")}</p>
         </div>
         <div className={`${stat} ${data.hot > 0 ? "border-steam-hot/60" : ""}`}>
           <p className={`text-base font-extrabold tabular-nums ${data.hot > 0 ? "text-steam-hot" : "text-fg"}`}>
             <SteamCountUp value={data.hot} />
           </p>
-          <p className="text-[10px] text-faint">{t("steam.wish.hot")}</p>
+          <p className="text-2xs text-faint">{t("steam.wish.hot")}</p>
         </div>
       </div>
-      <p className={`shrink-0 text-[11px] ${watching ? "text-accent-text" : "text-faint"}`}>
+      <p className={`shrink-0 text-1xs ${watching ? "text-accent-text" : "text-faint"}`}>
         {watching ? t("steam.wish.alertOn") : t("steam.wish.alertOff")}
       </p>
       <div className="flex flex-wrap items-center gap-1.5">

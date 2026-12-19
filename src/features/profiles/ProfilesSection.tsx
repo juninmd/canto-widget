@@ -83,7 +83,7 @@ export default function ProfilesSection({ hidden, onHidden, onError }: { hidden:
 
   return (
     <SettingsSection title={t("profiles.title")}>
-      <p className="text-[11px] leading-snug text-faint">{t("profiles.hint")}</p>
+      <p className="text-1xs leading-snug text-faint">{t("profiles.hint")}</p>
       {list.length === 0 && (
         <p className="rounded-xl border border-dashed border-edge bg-ink/30 px-3 py-2 text-xs text-muted">{t("profiles.empty")}</p>
       )}
@@ -102,7 +102,7 @@ export default function ProfilesSection({ hidden, onHidden, onError }: { hidden:
                 <div className="flex items-center gap-2">
                   <span className="min-w-0 flex-1 truncate font-semibold text-fg">{p.name}</span>
                   {isActive && (
-                    <span className="rounded-full border border-accent/60 bg-accent/15 px-2 py-0.5 text-[10px] font-medium text-accent-text">
+                    <span className="rounded-full border border-accent/60 bg-accent/15 px-2 py-0.5 text-2xs font-medium text-accent-text">
                       {t("profiles.active")}
                     </span>
                   )}
@@ -124,7 +124,7 @@ export default function ProfilesSection({ hidden, onHidden, onError }: { hidden:
                     ✕
                   </button>
                 </div>
-                <p className="text-[11px] text-faint">
+                <p className="text-1xs text-faint">
                   {t("profiles.summary", {
                     tabs: p.hidden.length === 0 ? t("profiles.allTabs") : t("profiles.hiddenTabs", { n: p.hidden.length }),
                     dnd: p.dnd ? t("profiles.silent") : t("profiles.alerts"),

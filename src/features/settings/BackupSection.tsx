@@ -65,7 +65,7 @@ export default function BackupSection({ onError }: { onError: (m: string) => voi
   return (
     <SettingsSection title={t("settings.backup.title")} error={error}>
       <p className="text-xs leading-relaxed text-muted">
-        {t("settings.backup.hint.before")} <code className="rounded bg-ink/80 px-1 py-0.5 text-[11px] text-fg">.canto</code> {t("settings.backup.hint.middle")}{" "}
+        {t("settings.backup.hint.before")} <code className="rounded bg-ink/80 px-1 py-0.5 text-1xs text-fg">.canto</code> {t("settings.backup.hint.middle")}{" "}
         <span className="font-medium text-fg">{t("settings.backup.hint.emphasis")}</span> {t("settings.backup.hint.after")}
       </p>
       <div className="flex gap-2">
@@ -88,19 +88,19 @@ export default function BackupSection({ onError }: { onError: (m: string) => voi
       </div>
       <p
         role={age.kind === "ok" ? undefined : "status"}
-        className={`rounded-lg border px-2.5 py-1.5 text-[11px] leading-snug ${
+        className={`rounded-lg border px-2.5 py-1.5 text-1xs leading-snug ${
           age.kind === "ok" ? "border-edge bg-ink/35 text-faint" : "border-warn/35 bg-warn/10 text-warn"
         }`}
       >
         {age.kind === "never" ? t("settings.backup.never") : t(age.kind === "stale" ? "settings.backup.stale" : "settings.backup.last", { days: age.days })}
       </p>
-      <p className="text-[11px] leading-snug text-faint">{t("settings.backup.auto")}</p>
+      <p className="text-1xs leading-snug text-faint">{t("settings.backup.auto")}</p>
       {copies.length > 0 && (
         <details className="rounded-xl border border-edge bg-ink/40 px-3 py-2 text-xs text-muted">
           <summary className="cursor-pointer font-medium text-fg">{t("settings.backup.copies")}</summary>
           <ul className="mt-2 flex flex-col gap-1.5 border-t border-edge/70 pt-2">
             {copies.map((c) => (
-              <li key={c.name} className="flex items-center gap-2 text-[11px] text-faint">
+              <li key={c.name} className="flex items-center gap-2 text-1xs text-faint">
                 <span className="flex-1 text-muted">{copyLabel(c)}</span>
                 <button
                   type="button"
@@ -114,10 +114,10 @@ export default function BackupSection({ onError }: { onError: (m: string) => voi
               </li>
             ))}
           </ul>
-          <p className="mt-2 text-[11px] leading-snug text-faint">{t("settings.backup.restoreHint")}</p>
+          <p className="mt-2 text-1xs leading-snug text-faint">{t("settings.backup.restoreHint")}</p>
         </details>
       )}
-      {info && <p className="break-all text-[11px] text-accent-text">{info}</p>}
+      {info && <p className="break-all text-1xs text-accent-text">{info}</p>}
     </SettingsSection>
   );
 }

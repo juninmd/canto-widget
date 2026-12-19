@@ -145,7 +145,7 @@ export default function TabBar({ current, onChange, tabs = TABS, attention = {} 
               {tab.label}
               <TabBadge n={count(tab.id)} />
               {alt && i < 9 && (
-                <span aria-hidden="true" className="absolute -top-0.5 right-0 rounded bg-edge px-1 text-[9px] leading-3 text-fg">
+                <span aria-hidden="true" className="absolute -top-0.5 right-0 rounded bg-edge px-1 text-3xs leading-3 text-fg">
                   {i + 1}
                 </span>
               )}

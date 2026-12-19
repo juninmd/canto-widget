@@ -85,7 +85,7 @@ export default function UpdateSection() {
         </dd>
       </dl>
       {failure && (
-        <div role="alert" className="flex flex-col gap-1.5 rounded-xl border border-danger/35 bg-danger/10 p-2.5 text-[11px]">
+        <div role="alert" className="flex flex-col gap-1.5 rounded-xl border border-danger/35 bg-danger/10 p-2.5 text-1xs">
           <p className="text-danger">
             {t(failure.phase === "check" ? "update.checkFailed" : "update.installFailed", { error: t(`update.fail.${failure.why.kind}`) })}
           </p>
@@ -110,10 +110,10 @@ export default function UpdateSection() {
           )}
         </div>
       )}
-      {info && !info.available && !failure && <p className="text-[11px] text-faint">{t("update.upToDate")}</p>}
+      {info && !info.available && !failure && <p className="text-1xs text-faint">{t("update.upToDate")}</p>}
       {info?.available && (
         <div className="flex flex-col gap-2 rounded-xl border border-accent/60 bg-accent/[0.06] p-3">
-          {info.notes && <p className="line-clamp-8 whitespace-pre-line text-[11px] leading-relaxed text-muted">{plainNotes(info.notes)}</p>}
+          {info.notes && <p className="line-clamp-8 whitespace-pre-line text-1xs leading-relaxed text-muted">{plainNotes(info.notes)}</p>}
           <button
             type="button"
             onClick={() => void install()}
@@ -122,10 +122,10 @@ export default function UpdateSection() {
           >
             {installing ? t("update.downloading", { percent: percent(progress) }) : t("update.install", { version: info.latest })}
           </button>
-          <p role="status" className="text-[11px] text-faint">
+          <p role="status" className="text-1xs text-faint">
             {installing ? t("update.installingNote") : t("update.signatureNote")}
           </p>
-          {insecure && <p className="text-[11px] text-danger">{t("update.insecure.note")}</p>}
+          {insecure && <p className="text-1xs text-danger">{t("update.insecure.note")}</p>}
         </div>
       )}
       <button

@@ -45,7 +45,7 @@ export default function StripDetails({ cfg, snap, onOpen, onCustomize, onHide, n
   const dnd = useDoNotDisturb();
   const view = cfg.charts ? snap : { ...snap, history: null };
   return (
-    <div className={`flex ${one ? "w-[220px]" : "w-[340px]"} flex-col gap-2 rounded-2xl border border-edge bg-panel p-2 shadow-2xl`}>
+    <div className={`flex ${one ? "w-[220px]" : "w-[340px]"} flex-col gap-2 rounded-2xl border border-edge bg-panel p-2 shadow-raised`}>
       {cfg.items.length > 0 ? (
         <div className={`grid grid-flow-row-dense gap-1.5 ${one ? "grid-cols-1" : "grid-cols-2"}`}>
           {cfg.items.map((item) => (
@@ -85,7 +85,7 @@ export default function StripDetails({ cfg, snap, onOpen, onCustomize, onHide, n
       ) : (
         <p className="px-2 py-1 text-xs text-muted">{t("strip.noItems")}</p>
       )}
-      <div className="flex items-center gap-1 px-1 text-[10px] text-faint">
+      <div className="flex items-center gap-1 px-1 text-2xs text-faint">
         <span className="min-w-0 flex-1 truncate">{t("strip.keys")}</span>
         <button
           type="button"

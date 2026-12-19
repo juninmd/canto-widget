@@ -14,7 +14,7 @@ export default function NoteThumbs({ body, className = "" }: { body: string; cla
       {ids.slice(0, MAX_THUMBS).map((id) => (
         <NoteImage key={id} id={id} alt="" thumb />
       ))}
-      {hidden > 0 && <span className="text-[11px] text-faint">+{hidden}</span>}
+      {hidden > 0 && <span className="text-1xs text-faint">+{hidden}</span>}
     </span>
   );
 }

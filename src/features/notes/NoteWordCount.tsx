@@ -9,7 +9,7 @@ export default function NoteWordCount({ body }: { body: string }) {
   const label = words === 1 ? t("notes.wordsOne") : t("notes.wordsMany", { n: words.toLocaleString(LOCALE) });
   const minutes = readingMinutes(words);
   return (
-    <p data-testid="note-word-count" className="-mt-1 text-right text-[11px] tabular-nums text-muted">
+    <p data-testid="note-word-count" className="-mt-1 text-right text-1xs tabular-nums text-muted">
       {minutes > 0 ? t("notes.readMinutes", { words: label, n: minutes.toLocaleString(LOCALE) }) : label}
     </p>
   );

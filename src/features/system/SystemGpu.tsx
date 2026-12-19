@@ -21,7 +21,7 @@ export default function SystemGpu({ snap }: { snap: SystemSnapshot }) {
               g.usage !== null ? (
                 <Big value={fixed(g.usage)} unit="%" level={level(g.usage, 85, 97)} />
               ) : (
-                <span className="text-[11px] text-muted">{t("system.gpu.noUsage")}</span>
+                <span className="text-1xs text-muted">{t("system.gpu.noUsage")}</span>
               )
             }
           >

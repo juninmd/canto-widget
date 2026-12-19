@@ -2,7 +2,7 @@ import { useRef, useState, type CSSProperties } from "react";
 import { api, errText, type TrafficSpot } from "../../lib/api";
 import { t } from "../../i18n";
 
-const ROW = "canto-hit wx-rise flex min-h-[40px] w-full items-center gap-2 rounded-xl border border-transparent px-2.5 text-left hover:border-edge hover:bg-hover";
+const ROW = "canto-hit canto-rise flex min-h-[40px] w-full items-center gap-2 rounded-xl border border-transparent px-2.5 text-left hover:border-edge hover:bg-hover";
 
 type Props = {
   label: string;
@@ -67,7 +67,7 @@ export default function MapPlacePicker({ label, onPick, disabled = false, shortc
         </button>
       </form>
       {working && (
-        <p role="status" className="text-[11px] text-faint motion-safe:animate-pulse">
+        <p role="status" className="text-1xs text-faint motion-safe:animate-pulse">
           {t("map.search.working")}
         </p>
       )}
@@ -76,7 +76,7 @@ export default function MapPlacePicker({ label, onPick, disabled = false, shortc
           {error}
         </p>
       )}
-      {found !== null && !working && found.length === 0 && <p className="text-[11px] text-faint">{t("map.search.none")}</p>}
+      {found !== null && !working && found.length === 0 && <p className="text-1xs text-faint">{t("map.search.none")}</p>}
       {found !== null && found.length > 0 && (
         <ul aria-label={t("map.search.results")} className="flex flex-col gap-1">
           {found.map((spot, i) => (
@@ -84,7 +84,7 @@ export default function MapPlacePicker({ label, onPick, disabled = false, shortc
               <button type="button" disabled={disabled} onClick={() => onPick(spot)} className={ROW} style={{ "--i": i } as CSSProperties}>
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-sm font-medium text-fg">{spot.name}</span>
-                  {spot.detail && <span className="block truncate text-[11px] text-faint">{spot.detail}</span>}
+                  {spot.detail && <span className="block truncate text-1xs text-faint">{spot.detail}</span>}
                 </span>
                 <span aria-hidden="true" className="text-faint">
                   ›

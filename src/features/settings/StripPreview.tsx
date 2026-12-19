@@ -46,7 +46,7 @@ export default function StripPreview({ cfg }: { cfg: StripConfig }) {
           <StripPill items={cfg.items} snap={SAMPLE} look={cfg} now={SAMPLE_TIME} />
         </div>
       </div>
-      <span className="absolute bottom-1 right-2 text-[9px] uppercase tracking-wider text-faint">{t("settings.strip.preview")}</span>
+      <span className="absolute bottom-1 right-2 text-3xs uppercase tracking-wider text-faint">{t("settings.strip.preview")}</span>
     </div>
   );
 }

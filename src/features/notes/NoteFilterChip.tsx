@@ -6,7 +6,7 @@ export default function NoteFilterChip({ query, total, onClear }: { query: strin
   if (!query.trim().startsWith("#") || query.trim().length < 2) return null;
   const tag = query.trim();
   return (
-    <div className="flex items-center gap-2 text-[11px] text-muted">
+    <div className="flex items-center gap-2 text-1xs text-muted">
       <span className="inline-flex items-center gap-1 rounded-md bg-edge py-0.5 pl-2 pr-0.5 text-fg">
         <span className="max-w-[20ch] truncate">{tag}</span>
         <button

@@ -21,7 +21,7 @@ import { weatherAlertCondition } from "../weather/weather";
 function Box({ label, aside, children }: { label: string; aside?: ReactNode; children: ReactNode }) {
   return (
     <div className="max-h-56 min-w-0 overflow-y-auto rounded-lg border border-edge bg-ink px-2.5 py-2">
-      <p className="mb-1 flex justify-between gap-2 text-[10px] font-semibold uppercase tracking-widest text-faint">
+      <p className="mb-1 flex justify-between gap-2 text-2xs font-semibold uppercase tracking-widest text-faint">
         <span>{label}</span>
         {aside}
       </p>
@@ -31,7 +31,7 @@ function Box({ label, aside, children }: { label: string; aside?: ReactNode; chi
 }
 
 function Chip({ children, tone }: { children: ReactNode; tone?: string }) {
-  return <span className={`rounded-full bg-edge px-2 py-0.5 text-[11px] ${tone ?? "text-fg"}`}>{children}</span>;
+  return <span className={`rounded-full bg-edge px-2 py-0.5 text-1xs ${tone ?? "text-fg"}`}>{children}</span>;
 }
 
 const KIND_ICON: Record<string, ReactNode> = {
@@ -86,7 +86,7 @@ function Badge({ event, kind, tone }: { event: AgendaItem; kind: string; tone: (
         <span className={`grid size-9 place-items-center rounded-xl border ${tone.card} ${tone.text}`}>
           <WeatherIcon condition={weatherAlertCondition(event.id)} className="size-7" />
         </span>
-        <span className={`max-w-[3.5rem] text-center font-mono text-[11px] font-semibold leading-tight tabular-nums ${tone.text}`}>{event.organizer}</span>
+        <span className={`max-w-[3.5rem] text-center font-mono text-1xs font-semibold leading-tight tabular-nums ${tone.text}`}>{event.organizer}</span>
       </span>
     );
   }
@@ -120,7 +120,7 @@ function Reason({ tone, children }: { tone: (typeof TONE)[keyof typeof TONE]; ch
   return (
     <span
       data-reason
-      className={`inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-[11px] font-semibold ${tone.card} ${tone.text}`}
+      className={`inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-1xs font-semibold ${tone.card} ${tone.text}`}
     >
       <span aria-hidden="true" className={`size-1.5 rounded-full ${tone.dot}`} />
       {children}
@@ -184,7 +184,7 @@ export default function AlertDetail({ event, onOpenNotes }: { event: AgendaItem;
       className="grid min-h-0 grid-cols-[2.25rem_minmax(0,1fr)] gap-x-3 gap-y-1.5"
     >
       <Badge event={event} kind={kind} tone={tone} />
-      <p data-eyebrow className="flex min-w-0 items-center gap-1.5 pr-7 font-mono text-[10.5px] leading-4 text-muted">
+      <p data-eyebrow className="flex min-w-0 items-center gap-1.5 pr-7 font-mono text-2xs leading-4 text-muted">
         <span className={`shrink-0 uppercase tracking-widest ${tone.text}`}>{t(`alert.kind.${kind}`)}</span>
         {forge &&
           [event.organizer, event.start && timeAgo(event.start)].filter(Boolean).map((part, i, all) => (
@@ -196,10 +196,10 @@ export default function AlertDetail({ event, onOpenNotes }: { event: AgendaItem;
             </span>
           ))}
       </p>
-      <h1 className="col-start-2 line-clamp-2 text-[15px] font-semibold leading-snug [text-wrap:balance]">
+      <h1 className="col-start-2 line-clamp-2 text-[0.9375rem] font-semibold leading-snug [text-wrap:balance]">
         {event.title}
       </h1>
-      <div className="col-start-2 flex min-w-0 flex-wrap items-center gap-1.5 text-[11.5px] text-muted">
+      <div className="col-start-2 flex min-w-0 flex-wrap items-center gap-1.5 text-1xs text-muted">
         {forge && (
           <Reason tone={tone}>
             {kind === "pr" ? prLabel(event.tag) : event.tag === "gitlab" ? "GitLab" : "GitHub"}

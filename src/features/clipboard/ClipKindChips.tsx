@@ -3,7 +3,7 @@ import { t } from "../../i18n";
 
 export type KindFilter = ClipKind | "all";
 
-const CHIP = "canto-hit inline-flex min-h-[28px] items-center gap-1.5 rounded-full border px-2.5 text-[11.5px] transition-colors";
+const CHIP = "canto-hit inline-flex min-h-[28px] items-center gap-1.5 rounded-full border px-2.5 text-1xs transition-colors";
 
 /** Filter by type with the count of what is loaded; a type with nothing in it hides unless it is the active one. */
 export default function ClipKindChips({ counts, total, value, onChange }: { counts: Record<ClipKind, number>; total: number; value: KindFilter; onChange: (k: KindFilter) => void }) {

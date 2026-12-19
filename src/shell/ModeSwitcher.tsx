@@ -98,9 +98,9 @@ export default function ModeSwitcher({ mode, onPick, menuClassName = "absolute r
           id={menuId}
           role="menu"
           aria-label={t("app.mode.title")}
-          className={`z-40 w-64 rounded-xl border border-edge bg-panel p-1.5 text-fg shadow-2xl motion-safe:animate-surgir motion-reduce:animate-fade ${menuClassName}`}
+          className={`z-40 w-64 rounded-xl border border-edge bg-panel p-1.5 text-fg shadow-raised motion-safe:animate-surgir motion-reduce:animate-fade ${menuClassName}`}
         >
-          <p className="px-2 pb-1 pt-1 text-[10px] uppercase tracking-widest text-faint">{t("app.mode.title")}</p>
+          <p className="px-2 pb-1 pt-1 text-2xs uppercase tracking-widest text-faint">{t("app.mode.title")}</p>
           {MODES.map((m) => {
             const Icon = ICONS[m];
             const on = m === mode;
@@ -122,7 +122,7 @@ export default function ModeSwitcher({ mode, onPick, menuClassName = "absolute r
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="block text-sm leading-tight text-fg">{LABEL[m]()}</span>
-                  <span className="block text-[11px] text-muted">{HINT[m]()}</span>
+                  <span className="block text-1xs text-muted">{HINT[m]()}</span>
                 </span>
                 {on && (
                   <span className="text-accent-text">

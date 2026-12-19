@@ -17,10 +17,10 @@ function FileCard({ file, label, open, back, conv, talk, base, head, onToggle, o
         <span aria-hidden="true" className="w-3 text-faint">{open ? "▾" : "▸"}</span>
         <span aria-hidden="true">{isPicture(file.name) ? "🖼" : "📄"}</span>
         <span className="min-w-0 flex-1 break-all font-mono text-fg">{label}</span>
-        {file.status !== "modified" && <span className="rounded-full bg-edge px-1.5 text-[10.5px] text-muted">{t(`forge.pr.status.${file.status}`)}</span>}
-        {talk > 0 && <span className="text-[10.5px] text-warn">{t("forge.pr.threadsCount", { n: talk })}</span>}
-        <span className="font-mono text-[11px] tabular-nums text-ok">+{file.additions}</span>
-        <span className="font-mono text-[11px] tabular-nums text-danger">−{file.deletions}</span>
+        {file.status !== "modified" && <span className="rounded-full bg-edge px-1.5 text-2xs text-muted">{t(`forge.pr.status.${file.status}`)}</span>}
+        {talk > 0 && <span className="text-2xs text-warn">{t("forge.pr.threadsCount", { n: talk })}</span>}
+        <span className="font-mono text-1xs tabular-nums text-ok">+{file.additions}</span>
+        <span className="font-mono text-1xs tabular-nums text-danger">−{file.deletions}</span>
       </button>
       {open && <div className="border-t border-edge">{isPicture(file.name) ? <PrImageDiff back={back} file={file} base={base} head={head} /> : <PatchView file={file} conv={conv} onThreads={onThreads} />}</div>}
     </section>
@@ -34,12 +34,12 @@ export default function PrFiles({ back, files, conv, base, head, onThreads }: { 
   const [open, setOpen] = useState<Set<string>>(new Set());
   if (files.error)
     return (
-      <p role="alert" className="m-0 text-[11px] text-danger">
+      <p role="alert" className="m-0 text-1xs text-danger">
         {files.error}
       </p>
     );
   if (!files.data) return <Skeleton label={t("forge.pr.filesLoading")} rows={3} />;
-  if (files.data.length === 0) return <p className="m-0 text-[11px] text-faint">{t("forge.pr.filesEmpty")}</p>;
+  if (files.data.length === 0) return <p className="m-0 text-1xs text-faint">{t("forge.pr.filesEmpty")}</p>;
   const all = files.data;
   const threads = new Map<string, number>();
   for (const c of conv ?? []) if (!c.reply) threads.set(c.path, (threads.get(c.path) ?? 0) + 1);
@@ -61,20 +61,20 @@ export default function PrFiles({ back, files, conv, base, head, onThreads }: { 
             ☰
           </button>
         </div>
-        <button type="button" onClick={() => setOpen(open.size ? new Set() : new Set(shown.map((f) => f.name)))} className="canto-hit min-h-[26px] shrink-0 rounded-md border border-edge px-2 text-[11px] text-muted hover:bg-hover hover:text-fg">
+        <button type="button" onClick={() => setOpen(open.size ? new Set() : new Set(shown.map((f) => f.name)))} className="canto-hit min-h-[26px] shrink-0 rounded-md border border-edge px-2 text-1xs text-muted hover:bg-hover hover:text-fg">
           {t(open.size ? "forge.pr.collapseAll" : "forge.pr.expandAll")}
         </button>
       </div>
-      <p className="m-0 text-[11px] text-muted">
+      <p className="m-0 text-1xs text-muted">
         {t("forge.pr.filesTotal", { n: all.length })} · <span className="text-ok">+{adds}</span> <span className="text-danger">−{dels}</span>
       </p>
-      {shown.length === 0 && <p className="m-0 text-[11px] text-faint">{t("forge.pr.noMatch")}</p>}
+      {shown.length === 0 && <p className="m-0 text-1xs text-faint">{t("forge.pr.noMatch")}</p>}
       <div className="space-y-1.5">
         {view === "list" || needle
           ? shown.map((f) => card(f, f.name))
           : buildTree(shown).map((r) =>
               r.kind === "dir" ? (
-                <p key={`d:${r.path}:${r.depth}`} style={{ marginLeft: r.depth * 14 }} className="m-0 flex items-center gap-1.5 pt-1 text-[11.5px] font-semibold text-muted">
+                <p key={`d:${r.path}:${r.depth}`} style={{ marginLeft: r.depth * 14 }} className="m-0 flex items-center gap-1.5 pt-1 text-1xs font-semibold text-muted">
                   <span aria-hidden="true">📁</span>
                   {r.path}
                 </p>

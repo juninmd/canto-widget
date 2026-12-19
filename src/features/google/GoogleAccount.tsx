@@ -24,7 +24,7 @@ export default function GoogleAccount({ status, busy, signingOut, onSignOut }: P
           {name}
         </p>
         {status.name?.trim() && status.email && (
-          <p className="truncate text-[11px] text-muted" title={status.email}>
+          <p className="truncate text-1xs text-muted" title={status.email}>
             {status.email}
           </p>
         )}

@@ -43,7 +43,7 @@ export default function HomeTab({
         onChange={setPeriod}
         className="flex shrink-0 gap-5 border-b border-edge"
         buttonClass={(active) =>
-          `-mb-px border-b-2 pb-1.5 text-[12.5px] ${active ? "border-accent font-bold text-fg" : "border-transparent text-muted hover:text-fg"}`
+          `-mb-px border-b-2 pb-1.5 text-xs ${active ? "border-accent font-bold text-fg" : "border-transparent text-muted hover:text-fg"}`
         }
       />
       <div className="min-h-0 flex-1 overflow-y-auto pr-1">
@@ -54,7 +54,7 @@ export default function HomeTab({
         )}
       </div>
       <div className="flex shrink-0 items-center gap-3 border-t border-edge pt-3">
-        <button type="button" onClick={() => void copy()} className="rounded-md bg-accent px-3.5 py-1.5 text-[12.5px] font-semibold text-on-accent">
+        <button type="button" onClick={() => void copy()} className="rounded-md bg-accent px-3.5 py-1.5 text-xs font-semibold text-on-accent">
           {copied ? t("summary.copied") : period === "day" ? t("summary.copy") : t("report.copy")}
         </button>
       </div>

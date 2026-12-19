@@ -103,7 +103,7 @@ export default function WeatherTab() {
       ) : (
         <FailedCard place={place} loading={loading} onRefresh={() => void load(true)} onChange={() => setChanging(true)} />
       )}
-      <p className="mt-auto pb-1 text-center text-[10px] text-faint">
+      <p className="mt-auto pb-1 text-center text-2xs text-faint">
         {t("weather.source")}
         {view.fetched_at > 0 && ` · ${t("weather.updated", { time: fetchedClock(view.fetched_at) })}`}
       </p>
@@ -115,7 +115,7 @@ export default function WeatherTab() {
 function FailedCard({ place, loading, onRefresh, onChange }: { place: WeatherPlace; loading: boolean; onRefresh: () => void; onChange: () => void }) {
   const BTN = "canto-hit min-h-[28px] rounded-md px-2 text-xs hover:bg-hover active:bg-active disabled:opacity-60";
   return (
-    <div className="wx-glass flex shrink-0 items-center justify-between gap-2 p-3">
+    <div className="canto-card flex shrink-0 items-center justify-between gap-2 p-3">
       <span className="min-w-0 truncate text-sm font-semibold text-fg">
         {place.city}
         {place.country && ` · ${place.country}`}

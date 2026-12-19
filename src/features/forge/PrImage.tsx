@@ -49,7 +49,7 @@ export default function PrImage({ back, src, alt }: { back: PrBackend; src: stri
   }, [src, back]);
   if (bad)
     return (
-      <button type="button" onClick={() => void api.openLink(/^https?:\/\//i.test(src) ? src : back.url).catch(() => {})} className="canto-hit inline-flex items-center gap-1 rounded-md border border-edge px-1.5 py-0.5 text-[11px] text-muted hover:text-fg">
+      <button type="button" onClick={() => void api.openLink(/^https?:\/\//i.test(src) ? src : back.url).catch(() => {})} className="canto-hit inline-flex items-center gap-1 rounded-md border border-edge px-1.5 py-0.5 text-1xs text-muted hover:text-fg">
         🖼 {alt ? t("forge.pr.imageFail", { alt }) : t("forge.pr.imageFailBare")}
       </button>
     );

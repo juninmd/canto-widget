@@ -25,7 +25,7 @@ export default function HealthTile({ view, onOpen }: { view: HealthView; onOpen:
     >
       <span className="flex items-center gap-2">
         <b className="min-w-0 flex-1 text-xs [overflow-wrap:anywhere]">{e.name}</b>
-        {(e.alert_down || e.alert_slow || e.alert_cert) && <span aria-label={t("health.alertsOn")} role="img" className="text-[11px]">🔔</span>}
+        {(e.alert_down || e.alert_slow || e.alert_cert) && <span aria-label={t("health.alertsOn")} role="img" className="text-1xs">🔔</span>}
         <StatePill tone={TONE[health]} pulse={health === "down"}>
           {t(`health.state.${health}`)}
         </StatePill>
@@ -34,9 +34,9 @@ export default function HealthTile({ view, onOpen }: { view: HealthView; onOpen:
         </span>
       </span>
       <span className="flex items-end gap-3">
-        <span className={`text-[22px] font-bold leading-none tabular-nums ${BIG[health]}`}>
+        <span className={`text-[1.375rem] font-bold leading-none tabular-nums ${BIG[health]}`}>
           {health !== "down" && last?.ms != null ? last.ms : "—"}
-          {health !== "down" && last?.ms != null && <small className="text-[11px] font-semibold text-faint"> ms</small>}
+          {health !== "down" && last?.ms != null && <small className="text-1xs font-semibold text-faint"> ms</small>}
         </span>
         <span aria-hidden="true" className="flex h-[18px] min-w-0 flex-1 items-end gap-px">
           {samples.slice(-24).map((x, i) => (
@@ -48,7 +48,7 @@ export default function HealthTile({ view, onOpen }: { view: HealthView; onOpen:
           ))}
         </span>
       </span>
-      <span className="text-[11px] text-faint">
+      <span className="text-1xs text-faint">
         {e.kind === "dns" && days !== null
           ? days < 0
             ? t("health.cert.expired")

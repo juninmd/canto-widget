@@ -9,7 +9,7 @@ export default function SenderLine({ sender }: { sender: Sender }) {
       <Avatar name={name} email={sender.login} photo={sender.avatar} size="md" />
       <div className="min-w-0 leading-tight">
         <p className="truncate text-xs font-semibold text-fg">{name}</p>
-        {sender.name && <p className="truncate text-[11px] text-muted">@{sender.login}</p>}
+        {sender.name && <p className="truncate text-1xs text-muted">@{sender.login}</p>}
       </div>
     </div>
   );

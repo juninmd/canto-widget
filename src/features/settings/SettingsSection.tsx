@@ -17,12 +17,12 @@ export function SettingsSection({ id, title, error, className = "", children }: 
   const Heading = useContext(LevelContext) === 3 ? "h3" : "h4";
   return (
     <div role="group" aria-labelledby={headingId} className={`flex flex-col gap-2.5 ${className}`}>
-      <Heading id={headingId} className="text-[11px] font-semibold uppercase tracking-[0.08em] text-accent-text">
+      <Heading id={headingId} className="text-1xs font-semibold uppercase tracking-[0.08em] text-accent-text">
         {title}
       </Heading>
       {children}
       {error && (
-        <p role="alert" className="break-words rounded-lg border border-danger/30 bg-danger/10 px-2.5 py-1.5 text-[11px] text-danger">
+        <p role="alert" className="break-words rounded-lg border border-danger/30 bg-danger/10 px-2.5 py-1.5 text-1xs text-danger">
           {error}
         </p>
       )}
@@ -39,7 +39,7 @@ export function SensitiveZone({ children }: { children: ReactNode }) {
         <span aria-hidden className="grid size-5 shrink-0 place-items-center rounded-md bg-danger/15">
           <LockIcon />
         </span>
-        <h3 id={id} className="text-[11px] font-semibold uppercase tracking-[0.08em] text-danger">
+        <h3 id={id} className="text-1xs font-semibold uppercase tracking-[0.08em] text-danger">
           {t("settings.sensitive")}
         </h3>
       </div>

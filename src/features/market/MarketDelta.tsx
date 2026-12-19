@@ -6,7 +6,7 @@ export default function MarketDelta({ change, label }: { change: number; label?:
   return (
     <span
       data-market-delta={up ? "up" : "down"}
-      className={`inline-flex shrink-0 items-center gap-0.5 rounded-full px-1.5 py-0.5 text-[10px] font-semibold tabular-nums ${
+      className={`inline-flex shrink-0 items-center gap-0.5 rounded-full px-1.5 py-0.5 text-2xs font-semibold tabular-nums ${
         up ? "bg-ok/15 text-ok" : "bg-danger/15 text-danger"
       }`}
     >

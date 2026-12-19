@@ -20,7 +20,7 @@ export default function ModelGroups({ groups, logos, item }: Props) {
               <CreatorLogo src={lead.logo ? logos[lead.logo] : undefined} name={lead.creator || g.name} />
               <div className="min-w-0">
                 <div className="truncate text-xs font-semibold text-fg">{g.name}</div>
-                <div className="truncate text-[10px] text-faint">{meta}</div>
+                <div className="truncate text-2xs text-faint">{meta}</div>
               </div>
             </div>
             <ol aria-label={g.name} className="flex flex-col">

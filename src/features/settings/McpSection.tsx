@@ -91,16 +91,16 @@ export default function McpSection({ onError }: { onError: (m: string) => void }
         <div className="flex items-center justify-between gap-2">
           <p className="text-xs font-semibold text-fg">{t("settings.mcp.whatTitle")}</p>
           {view && (
-            <span className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-medium ${view.running ? "bg-ok/15 text-ok" : "bg-panel text-faint"}`}>
+            <span className={`shrink-0 rounded-full px-2 py-0.5 text-2xs font-medium ${view.running ? "bg-ok/15 text-ok" : "bg-panel text-faint"}`}>
               ● {view.running ? t("settings.mcp.on") : t("settings.mcp.stopped")}
             </span>
           )}
         </div>
-        <p className="text-[11px] leading-snug text-muted">{t("settings.mcp.intro")}</p>
-        <p className="text-[11px] text-faint">🔒 {t("settings.mcp.safe")}</p>
+        <p className="text-1xs leading-snug text-muted">{t("settings.mcp.intro")}</p>
+        <p className="text-1xs text-faint">🔒 {t("settings.mcp.safe")}</p>
       </div>
       {!view?.enabled && (
-        <ol className="flex flex-col gap-0.5 pl-4 text-[11px] text-muted [list-style:decimal]">
+        <ol className="flex flex-col gap-0.5 pl-4 text-1xs text-muted [list-style:decimal]">
           <li>{t("settings.mcp.step1")}</li>
           <li>{t("settings.mcp.step2")}</li>
           <li>{t("settings.mcp.step3")}</li>
@@ -124,12 +124,12 @@ export default function McpSection({ onError }: { onError: (m: string) => void }
           </Row>
         )}
       </RowGroup>
-      {view?.error && <p className="break-all rounded-lg border border-danger/30 bg-danger/10 px-2.5 py-1.5 text-[11px] text-danger">{view.error}</p>}
+      {view?.error && <p className="break-all rounded-lg border border-danger/30 bg-danger/10 px-2.5 py-1.5 text-1xs text-danger">{view.error}</p>}
       {view?.enabled && (
         <>
           <div className="flex flex-wrap items-center gap-2">
             <span className="text-xs text-muted">{t("settings.mcp.endpoint")}</span>
-            <code className="min-w-0 flex-1 break-all rounded-lg border border-edge bg-ink/70 px-2 py-1 text-[11px] text-fg">{view.endpoint}</code>
+            <code className="min-w-0 flex-1 break-all rounded-lg border border-edge bg-ink/70 px-2 py-1 text-1xs text-fg">{view.endpoint}</code>
             <CopyButton text={view.endpoint} label={`${t("settings.mcp.copy")} ${t("settings.mcp.endpoint")}`} />
           </div>
 
@@ -137,7 +137,7 @@ export default function McpSection({ onError }: { onError: (m: string) => void }
 
           <h4 className="text-xs font-semibold text-fg">{t("settings.mcp.token")}</h4>
           <div className="flex flex-wrap items-center gap-2">
-            <code className="min-w-0 flex-1 break-all rounded-lg border border-edge bg-ink/70 px-2 py-1 text-[11px] text-fg">
+            <code className="min-w-0 flex-1 break-all rounded-lg border border-edge bg-ink/70 px-2 py-1 text-1xs text-fg">
               {token === null ? "…" : shown ? token : "•".repeat(24)}
             </code>
             <button type="button" className={BTN} onClick={() => setShown(!shown)}>
@@ -148,13 +148,13 @@ export default function McpSection({ onError }: { onError: (m: string) => void }
               {t("settings.mcp.regen")}
             </ConfirmButton>
           </div>
-          <p className="text-[11px] leading-snug text-faint">{t("settings.mcp.tokenHint")}</p>
+          <p className="text-1xs leading-snug text-faint">{t("settings.mcp.tokenHint")}</p>
 
           <h4 className="text-xs font-semibold text-fg">{t("settings.mcp.perms")}</h4>
-          <p className="text-[11px] leading-snug text-faint">{t("settings.mcp.permsHint")}</p>
+          <p className="text-1xs leading-snug text-faint">{t("settings.mcp.permsHint")}</p>
           {GROUPS.map((g) => (
             <fieldset key={g.title} className="flex flex-col gap-0.5 rounded-xl border border-edge bg-ink/40 px-3 py-2">
-              <legend className="px-1 text-[11px] font-medium text-fg">{t(g.title)}</legend>
+              <legend className="px-1 text-1xs font-medium text-fg">{t(g.title)}</legend>
               <div className="grid grid-cols-1 gap-x-3 sm:grid-cols-2">{g.keys.map(perm)}</div>
             </fieldset>
           ))}

@@ -17,8 +17,8 @@ type CronFilter = "all" | "active" | "failed";
 const POLL_MS = 20000;
 const LIST = "flex flex-col divide-y divide-edge/60 overflow-hidden rounded-xl border border-edge bg-ink/40";
 const FIELD = "flex flex-col gap-1";
-const LABEL = "text-[10px] font-semibold uppercase tracking-[0.07em] text-faint";
-const INPUT = "canto-field h-8 w-full px-2.5 text-[12px]";
+const LABEL = "text-2xs font-semibold uppercase tracking-[0.07em] text-faint";
+const INPUT = "canto-field h-8 w-full px-2.5 text-xs";
 
 /** The scheduled tasks of this machine: the crontab on Linux and macOS, the Task Scheduler on Windows. */
 export default function DevCron() {
@@ -86,8 +86,8 @@ export default function DevCron() {
     <>
       {error && <ErrorBanner message={error} onRetry={() => void load()} />}
       {list && !list.available && (
-        <p role="status" className="flex items-start gap-2 rounded-xl border border-warn/35 bg-warn/10 px-3 py-2 text-[11.5px] leading-snug text-warn">
-          <span aria-hidden="true" className="mt-px grid size-4 shrink-0 place-items-center rounded-full border border-warn/60 text-[10px] font-bold">
+        <p role="status" className="flex items-start gap-2 rounded-xl border border-warn/35 bg-warn/10 px-3 py-2 text-1xs leading-snug text-warn">
+          <span aria-hidden="true" className="mt-px grid size-4 shrink-0 place-items-center rounded-full border border-warn/60 text-2xs font-bold">
             !
           </span>
           {t("dev.cron.unavailable")}
@@ -133,7 +133,7 @@ export default function DevCron() {
                   <button
                     type="button"
                     onClick={() => setFilter("all")}
-                    className="canto-hit min-h-[28px] rounded-md border border-edge bg-ink/40 px-2.5 text-[11.5px] font-medium text-muted transition-colors hover:bg-hover hover:text-fg"
+                    className="canto-hit min-h-[28px] rounded-md border border-edge bg-ink/40 px-2.5 text-1xs font-medium text-muted transition-colors hover:bg-hover hover:text-fg"
                   >
                     {t("dev.clear")}
                   </button>
@@ -149,29 +149,29 @@ export default function DevCron() {
                 <li key={task.id} className={`transition-colors hover:bg-hover/20 ${task.enabled ? "" : "opacity-60"}`}>
                   <div className="flex items-start gap-2 px-3 py-2.5">
                     <div className="min-w-0 flex-1">
-                      <p className="flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[12.5px] font-semibold leading-tight text-fg">
+                      <p className="flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs font-semibold leading-tight text-fg">
                         <span className="truncate">{task.name}</span>
                         {!task.enabled ? (
-                          <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-faint">
+                          <span className="inline-flex items-center gap-1 text-2xs font-semibold text-faint">
                             <span aria-hidden="true" className="size-1.5 rounded-full bg-faint" />
                             {t("dev.cron.disabled")}
                           </span>
                         ) : (
                           task.last && (
-                            <span className={`inline-flex items-center gap-1 text-[10px] font-semibold ${task.last === "ok" ? "text-ok" : "text-danger"}`}>
+                            <span className={`inline-flex items-center gap-1 text-2xs font-semibold ${task.last === "ok" ? "text-ok" : "text-danger"}`}>
                               <span aria-hidden="true" className={`size-1.5 rounded-full ${task.last === "ok" ? "bg-ok" : "bg-danger"}`} />
                               {t(task.last === "ok" ? "dev.cron.ok" : "dev.cron.failed")}
                             </span>
                           )
                         )}
                       </p>
-                      <p className="mt-1 flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[11px] text-muted">
-                        <span className="max-w-full truncate rounded-md bg-hover/70 px-1.5 py-px font-mono text-[10.5px]">
+                      <p className="mt-1 flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-0.5 text-1xs text-muted">
+                        <span className="max-w-full truncate rounded-md bg-hover/70 px-1.5 py-px font-mono text-2xs">
                           {task.expr || t(`dev.cron.source.${list?.platform ?? "cron"}`)}
                         </span>
-                        <span className="min-w-0 break-all font-mono text-[10.5px] text-faint">{task.command}</span>
+                        <span className="min-w-0 break-all font-mono text-2xs text-faint">{task.command}</span>
                       </p>
-                      <p className="mt-1 text-[11px] leading-snug text-faint">
+                      <p className="mt-1 text-1xs leading-snug text-faint">
                         {task.enabled ? (next ? t("dev.cron.next", { when: next }) : t("dev.cron.noNext")) : (describeCron(task.expr) ?? "")}
                       </p>
                     </div>
@@ -200,7 +200,7 @@ export default function DevCron() {
         )
       ) : null}
       {list && !list.can_create && list.available && (
-        <p className="flex items-start gap-2 rounded-xl border border-edge/70 bg-ink/25 px-3 py-2 text-[11px] leading-snug text-muted">{t("dev.cron.winNote")}</p>
+        <p className="flex items-start gap-2 rounded-xl border border-edge/70 bg-ink/25 px-3 py-2 text-1xs leading-snug text-muted">{t("dev.cron.winNote")}</p>
       )}
       {list?.can_create && (
         <Panel className="gap-3">
@@ -208,7 +208,7 @@ export default function DevCron() {
             <span aria-hidden="true" className="grid size-6 place-items-center rounded-md bg-accent/12 text-accent-text">
               <PlusIcon />
             </span>
-            <h3 className="text-[11px] font-semibold uppercase tracking-[0.08em] text-accent-text">{t("dev.cron.new")}</h3>
+            <h3 className="text-1xs font-semibold uppercase tracking-[0.08em] text-accent-text">{t("dev.cron.new")}</h3>
           </div>
           <div className={FIELD}>
             <label htmlFor="dev-cron-name" className={LABEL}>
@@ -226,11 +226,11 @@ export default function DevCron() {
               onChange={(e) => setExpr(e.target.value)}
               aria-label={t("dev.cron.expr")}
               spellCheck={false}
-              className={`${INPUT} font-mono text-[11.5px]`}
+              className={`${INPUT} font-mono text-1xs`}
             />
-            <p className={`text-[11px] font-medium ${words ? "text-accent-text" : "text-danger"}`}>{words ?? t("dev.cron.invalid")}</p>
+            <p className={`text-1xs font-medium ${words ? "text-accent-text" : "text-danger"}`}>{words ?? t("dev.cron.invalid")}</p>
             {runs.length > 0 && (
-              <p className="text-[10.5px] leading-snug text-faint tabular-nums">
+              <p className="text-2xs leading-snug text-faint tabular-nums">
                 {t("dev.cron.nextRuns", {
                   list: runs.map((r) => r.toLocaleString(LOCALE, { weekday: "short", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })).join(" · "),
                 })}
@@ -248,14 +248,14 @@ export default function DevCron() {
               placeholder={t("dev.cron.command")}
               aria-label={t("dev.cron.command")}
               spellCheck={false}
-              className={`${INPUT} font-mono text-[11.5px]`}
+              className={`${INPUT} font-mono text-1xs`}
             />
           </div>
           <button
             type="button"
             disabled={!words}
             onClick={create}
-            className="canto-hit min-h-[30px] self-start rounded-md border border-accent/45 bg-accent/15 px-3 text-[11.5px] font-semibold text-accent-text transition-colors hover:bg-accent/22 disabled:cursor-default disabled:opacity-40"
+            className="canto-hit min-h-[30px] self-start rounded-md border border-accent/45 bg-accent/15 px-3 text-1xs font-semibold text-accent-text transition-colors hover:bg-accent/22 disabled:cursor-default disabled:opacity-40"
           >
             {t("dev.cron.create")}
           </button>

@@ -128,7 +128,7 @@ export function block(tok: Token, render: Render, key: string): ReactNode {
       const drawn = render.code?.((tok as Tokens.Code).lang ?? "", (tok as Tokens.Code).text, key);
       if (drawn) return drawn;
       return (
-        <pre key={key} className="overflow-x-auto rounded bg-edge px-1 font-mono text-[11px]">
+        <pre key={key} className="overflow-x-auto rounded bg-edge px-1 font-mono text-1xs">
           {render.text((tok as Tokens.Code).text)}
         </pre>
       );
@@ -137,7 +137,7 @@ export function block(tok: Token, render: Render, key: string): ReactNode {
       const table = tok as Tokens.Table;
       return (
         <div key={key} className="overflow-x-auto">
-          <table className="border-collapse text-[11px]">
+          <table className="border-collapse text-1xs">
             <thead>
               <tr>
                 {table.header.map((c, i) => (

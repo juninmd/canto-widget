@@ -23,7 +23,7 @@ export default function ActivityGoal({ codeSecs, goalMin, streakDays, days, edit
     <section className="grid gap-2.5 rounded-2xl border border-edge bg-panel p-3.5" aria-label={t("activity.goalLabel")}>
       <div className="flex items-baseline justify-between gap-2">
         <span className="text-xs text-muted">{t("activity.goalLabel")}</span>
-        <button type="button" aria-expanded={editing} onClick={() => onEditing(!editing)} className="canto-hit min-h-[24px] text-[11.5px] text-accent-text underline underline-offset-2">
+        <button type="button" aria-expanded={editing} onClick={() => onEditing(!editing)} className="canto-hit min-h-[24px] text-1xs text-accent-text underline underline-offset-2">
           {t(editing ? "activity.goalClose" : "activity.goalAdjust")}
         </button>
       </div>
@@ -35,7 +35,7 @@ export default function ActivityGoal({ codeSecs, goalMin, streakDays, days, edit
               type="button"
               aria-pressed={goalMin === m}
               onClick={() => onGoal(m)}
-              className={`canto-hit min-h-[24px] rounded-full border px-2.5 text-[11.5px] ${goalMin === m ? "border-accent bg-accent font-semibold text-on-accent" : "border-edge text-muted hover:text-fg"}`}
+              className={`canto-hit min-h-[24px] rounded-full border px-2.5 text-1xs ${goalMin === m ? "border-accent bg-accent font-semibold text-on-accent" : "border-edge text-muted hover:text-fg"}`}
             >
               {goalText(m)}
             </button>
@@ -49,7 +49,7 @@ export default function ActivityGoal({ codeSecs, goalMin, streakDays, days, edit
               <b className="text-lg font-bold text-fg">{secsLabel(codeSecs)}</b>
               <span className="text-xs text-muted">{t("uima.goalOf", { goal: goalText(goalMin) })}</span>
             </span>
-            <span data-goal-pill className={`rounded-full px-2.5 py-0.5 text-[11.5px] font-semibold ${done ? "bg-ok/15 text-ok" : "bg-hover text-muted"}`}>
+            <span data-goal-pill className={`rounded-full px-2.5 py-0.5 text-1xs font-semibold ${done ? "bg-ok/15 text-ok" : "bg-hover text-muted"}`}>
               {done ? t("activity.goalDone") : t("activity.goalLeft", { time: secsLabel(goalSecs - codeSecs) })}
             </span>
           </div>
@@ -57,7 +57,7 @@ export default function ActivityGoal({ codeSecs, goalMin, streakDays, days, edit
             <span className={`block h-full rounded-full motion-safe:transition-[width] motion-safe:duration-500 ${done ? "bg-ok" : "bg-accent"}`} style={{ width: `${pct}%` }} />
           </div>
           <div className="flex items-center justify-between gap-2">
-            <span className="text-[11px] text-faint">{streakDays === 0 ? t("activity.noStreak") : streakDays === 1 ? t("activity.streakOne") : t("activity.streak", { n: streakDays })}</span>
+            <span className="text-1xs text-faint">{streakDays === 0 ? t("activity.noStreak") : streakDays === 1 ? t("activity.streakOne") : t("activity.streak", { n: streakDays })}</span>
             <span className="flex gap-1.5" role="img" aria-label={t("activity.weekDays")}>
               {days.map((d, i) => (
                 <span

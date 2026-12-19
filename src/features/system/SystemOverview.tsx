@@ -32,9 +32,9 @@ function Gauge({ sub, title, value, lvl = "ok", index, detail, extra, onOpen }: 
       onClick={() => onOpen(sub)}
       data-system-gauge={sub}
       style={{ "--i": index } as CSSProperties}
-      className={`group wx-glass wx-rise canto-hit canto-raise flex min-w-0 flex-col gap-2 p-3 text-left hover:border-line/60 hover:bg-hover/40 ${lvl === "danger" ? "border-danger/40" : lvl === "warn" ? "border-warn/35" : ""}`}
+      className={`group canto-card canto-rise canto-hit canto-raise flex min-w-0 flex-col gap-2 p-3 text-left hover:border-line/60 hover:bg-hover/40 ${lvl === "danger" ? "border-danger/40" : lvl === "warn" ? "border-warn/35" : ""}`}
     >
-      <span className="flex items-center gap-2 text-[12px] font-semibold text-fg">
+      <span className="flex items-center gap-2 text-xs font-semibold text-fg">
         <Badge icon={<SubIcon sub={sub} />} level={lvl} />
         <span className="min-w-0 flex-1 truncate">{title}</span>
         <span aria-hidden="true" className="text-faint transition-transform group-hover:translate-x-0.5">
@@ -43,12 +43,12 @@ function Gauge({ sub, title, value, lvl = "ok", index, detail, extra, onOpen }: 
       </span>
       <span className="flex items-center gap-3">
         <Ring value={value ?? 0} level={lvl} size={58} label={title}>
-          <span className={`text-[17px] font-semibold leading-none ${LEVEL_NUM[lvl]}`}>{value === null ? "–" : <CountUp value={value} format={(n) => fixed(n)} />}</span>
-          {value !== null && <span className="text-[9px] text-muted">%</span>}
+          <span className={`text-[1.0625rem] font-semibold leading-none ${LEVEL_NUM[lvl]}`}>{value === null ? "–" : <CountUp value={value} format={(n) => fixed(n)} />}</span>
+          {value !== null && <span className="text-3xs text-muted">%</span>}
         </Ring>
-        <span className="min-w-0 flex-1 text-[10.5px] leading-snug text-muted">{extra}</span>
+        <span className="min-w-0 flex-1 text-2xs leading-snug text-muted">{extra}</span>
       </span>
-      <span className="truncate text-[10.5px] text-muted">{detail}</span>
+      <span className="truncate text-2xs text-muted">{detail}</span>
     </button>
   );
 }
@@ -146,7 +146,7 @@ export default function SystemOverview({
         title={t("system.sub.network")}
         onOpen={() => onOpen("network")}
         aside={
-          <span className="flex shrink-0 items-baseline gap-2 text-[12.5px] font-semibold tabular-nums">
+          <span className="flex shrink-0 items-baseline gap-2 text-xs font-semibold tabular-nums">
             <span className="text-accent-text">↓ {rate(snap.network.down_bps)}</span>
             <span className="text-cat-meet">↑ {rate(snap.network.up_bps)}</span>
           </span>

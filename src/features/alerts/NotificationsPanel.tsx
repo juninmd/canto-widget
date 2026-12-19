@@ -11,8 +11,8 @@ import { BellIcon, CheckIcon, ChevronIcon } from "../../components/Icons";
 import useModalFocus from "../../components/useModalFocus";
 
 const SHOWN = 8;
-const heading = "flex items-center gap-2 text-[10px] uppercase tracking-widest text-faint";
-const count = "inline-flex h-4 min-w-4 items-center justify-center rounded-md bg-edge/70 px-1 text-[10px] tabular-nums text-muted";
+const heading = "flex items-center gap-2 text-2xs uppercase tracking-widest text-faint";
+const count = "inline-flex h-4 min-w-4 items-center justify-center rounded-md bg-edge/70 px-1 text-2xs tabular-nums text-muted";
 const card = "rounded-xl border border-edge bg-ink/60 p-3";
 
 type Props = {
@@ -76,7 +76,7 @@ export default function NotificationsPanel({
               type="button"
               onClick={() => void dismissAll()}
               disabled={busy}
-              className="canto-hit inline-flex min-h-[24px] items-center gap-1 whitespace-nowrap rounded-md px-2 text-[11px] text-muted hover:bg-hover hover:text-fg active:bg-active disabled:opacity-50"
+              className="canto-hit inline-flex min-h-[24px] items-center gap-1 whitespace-nowrap rounded-md px-2 text-1xs text-muted hover:bg-hover hover:text-fg active:bg-active disabled:opacity-50"
             >
               <CheckIcon />
               {t("notif.dismissAll")}
@@ -107,7 +107,7 @@ export default function NotificationsPanel({
             </span>
             <span>
               {t("notif.empty")}
-              <span className="block text-[11px] text-faint">{t("notif.emptyHint")}</span>
+              <span className="block text-1xs text-faint">{t("notif.emptyHint")}</span>
             </span>
           </div>
         ) : (
@@ -141,9 +141,9 @@ export default function NotificationsPanel({
                 )}
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-muted">{r.item.title}</span>
-                  <span className="block text-[11px] text-faint">{outcomeLabel(r.item, r.outcome)}</span>
+                  <span className="block text-1xs text-faint">{outcomeLabel(r.item, r.outcome)}</span>
                 </span>
-                <time dateTime={new Date(r.at).toISOString()} className="shrink-0 text-[11px] tabular-nums text-faint">
+                <time dateTime={new Date(r.at).toISOString()} className="shrink-0 text-1xs tabular-nums text-faint">
                   {new Date(r.at).toLocaleTimeString(LOCALE, { hour: "2-digit", minute: "2-digit" })}
                 </time>
               </li>
@@ -155,7 +155,7 @@ export default function NotificationsPanel({
             type="button"
             onClick={() => setAll((v) => !v)}
             aria-expanded={all}
-            className="canto-hit mt-1 min-h-[24px] rounded-md px-1.5 text-[11px] text-muted hover:bg-hover hover:text-fg active:bg-active"
+            className="canto-hit mt-1 min-h-[24px] rounded-md px-1.5 text-1xs text-muted hover:bg-hover hover:text-fg active:bg-active"
           >
             {all ? t("notif.showLess") : t("notif.showMore", { n: done.length - SHOWN })}
           </button>

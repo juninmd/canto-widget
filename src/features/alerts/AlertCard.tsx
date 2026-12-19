@@ -46,17 +46,17 @@ export default function AlertCard({ event, onGone, onCompleted, onOpenModels, on
   return (
     <div className={`flex min-w-0 flex-col gap-2 rounded-xl border p-3 ${tone.card} ${className}`}>
       <div className="min-w-0">
-        <p className={`text-[11px] uppercase tracking-widest ${tone.text}`}>{kind}</p>
+        <p className={`text-1xs uppercase tracking-widest ${tone.text}`}>{kind}</p>
         <h2 className="line-clamp-2 text-sm font-semibold leading-snug text-fg">{event.title}</h2>
         {event.sender ? (
           <SenderLine sender={event.sender} />
         ) : kindOf(event) === "meeting" && event.organizer ? (
-          <div className="flex min-w-0 items-center gap-2 text-[11px] text-muted">
+          <div className="flex min-w-0 items-center gap-2 text-1xs text-muted">
             <Avatar name={event.organizer} />
             <span className="truncate">{event.organizer}</span>
           </div>
         ) : (
-          note !== kind && <p className="text-[11px] text-muted">{note}</p>
+          note !== kind && <p className="text-1xs text-muted">{note}</p>
         )}
       </div>
       <AlertActions

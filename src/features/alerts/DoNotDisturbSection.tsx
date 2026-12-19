@@ -23,7 +23,7 @@ export default function DoNotDisturbSection({ onError }: { onError: (m: string) 
 
   return (
     <SettingsSection id="dnd-title" title={t("settings.dnd.title")} error={error}>
-      <p className="text-[11px] leading-snug text-faint">{t("settings.dnd.hint")}</p>
+      <p className="text-1xs leading-snug text-faint">{t("settings.dnd.hint")}</p>
       {state.active ? (
         <div className="flex min-h-10 items-center justify-between gap-2 rounded-xl border border-accent/50 bg-accent/10 px-3 py-2 text-xs">
           <span className="flex items-center gap-2 font-medium text-accent-text" role="status">

@@ -149,7 +149,7 @@ export function TaskMeta({ task, compact = false }: { task: Task; compact?: bool
       {task.priority && (
         <span
           title={t("priority.dot", { label: PRIORITY_LABEL[task.priority] })}
-          className={`inline-flex h-5 shrink-0 items-center rounded-md px-1.5 text-[11px] font-medium capitalize ${PRIORITY_PILL[task.priority]}`}
+          className={`inline-flex h-5 shrink-0 items-center rounded-md px-1.5 text-1xs font-medium capitalize ${PRIORITY_PILL[task.priority]}`}
         >
           {PRIORITY_LABEL[task.priority]}
         </span>

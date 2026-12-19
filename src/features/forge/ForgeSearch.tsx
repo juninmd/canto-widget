@@ -33,12 +33,12 @@ export default function ForgeSearch({ items, onPick, onClose }: Props) {
           className="w-full border-b border-edge bg-transparent px-3.5 py-3 text-sm text-fg outline-none placeholder:text-faint"
         />
         <ul className="max-h-72 overflow-y-auto p-1">
-          {found.length === 0 && <li className="px-3 py-3 text-center text-[11px] text-faint">{t("forge.search.empty")}</li>}
+          {found.length === 0 && <li className="px-3 py-3 text-center text-1xs text-faint">{t("forge.search.empty")}</li>}
           {found.map((it, k) => (
             <li key={it.url}>
               <button type="button" onClick={() => onPick(it)} className={`canto-hit flex w-full items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-xs ${k === at ? "bg-accent/15" : "hover:bg-hover"}`}>
                 <span className="min-w-0 flex-1 truncate text-fg">{it.title}</span>
-                <span className="shrink-0 font-mono text-[10.5px] text-faint">{it.reference}</span>
+                <span className="shrink-0 font-mono text-2xs text-faint">{it.reference}</span>
               </button>
             </li>
           ))}

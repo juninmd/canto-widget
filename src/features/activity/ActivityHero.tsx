@@ -46,7 +46,7 @@ export default function ActivityHero({ all, shown, hidden, onToggle, reference, 
           </svg>
           <div className="absolute inset-0 grid place-content-center text-center">
             <b className="font-mono text-[1.45rem] font-bold leading-none tabular-nums text-fg @max-[340px]/hero:text-xl">{total ? secsLabel(total) : "0"}</b>
-            <span className="mt-1 text-[10.5px] text-faint">{t("activity.activeWord")}</span>
+            <span className="mt-1 text-2xs text-faint">{t("activity.activeWord")}</span>
           </div>
         </div>
         <div role="group" aria-label={t("activity.legendLabel")} className="flex min-w-0 flex-col gap-px">
@@ -58,12 +58,12 @@ export default function ActivityHero({ all, shown, hidden, onToggle, reference, 
                 type="button"
                 aria-pressed={on}
                 onClick={() => onToggle(c.category)}
-                className={`canto-hit grid min-h-[24px] grid-cols-[0.625rem_minmax(0,1fr)_auto_auto] items-center gap-2 rounded-lg px-1.5 text-left text-xs hover:bg-hover active:bg-active @max-[340px]/hero:gap-1.5 @max-[340px]/hero:text-[11.5px] ${on ? "" : "opacity-45"}`}
+                className={`canto-hit grid min-h-[24px] grid-cols-[0.625rem_minmax(0,1fr)_auto_auto] items-center gap-2 rounded-lg px-1.5 text-left text-xs hover:bg-hover active:bg-active @max-[340px]/hero:gap-1.5 @max-[340px]/hero:text-1xs ${on ? "" : "opacity-45"}`}
               >
                 <span className={`h-2.5 w-2.5 rounded-[3px] ${CATEGORY_COLOR[c.category]}`} />
                 <span className={`truncate ${on ? "text-fg" : "text-muted line-through"}`}>{catLabel(c.category)}</span>
                 <span className="font-mono tabular-nums text-muted">{secsLabel(c.secs)}</span>
-                <span className="w-9 text-right font-mono text-[11px] tabular-nums text-faint @max-[340px]/hero:hidden">{Math.round((c.secs / allTotal) * 100)}%</span>
+                <span className="w-9 text-right font-mono text-1xs tabular-nums text-faint @max-[340px]/hero:hidden">{Math.round((c.secs / allTotal) * 100)}%</span>
               </button>
             );
           })}
@@ -77,7 +77,7 @@ export default function ActivityHero({ all, shown, hidden, onToggle, reference, 
               {t(diff > 0 ? "activity.vsYesterday" : "activity.vsYesterdayLess", { time: secsLabel(Math.abs(diff)) })}
             </span>
           )}
-          {idleSecs > 0 && <span className="rounded-full bg-hover px-2 py-0.5 text-[11.5px] text-muted">{t("activity.idleTotal", { time: secsLabel(idleSecs) })}</span>}
+          {idleSecs > 0 && <span className="rounded-full bg-hover px-2 py-0.5 text-1xs text-muted">{t("activity.idleTotal", { time: secsLabel(idleSecs) })}</span>}
         </div>
       )}
     </section>

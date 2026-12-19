@@ -21,7 +21,7 @@ export default function SystemMemory({ snap, sort, onSort }: { snap: SystemSnaps
         title={
           <>
             {t("system.sub.memory")}
-            <span className={`ml-1.5 inline-flex items-center gap-1 text-[11px] font-normal ${PRESSURE_TEXT[p]}`}>
+            <span className={`ml-1.5 inline-flex items-center gap-1 text-1xs font-normal ${PRESSURE_TEXT[p]}`}>
               <span aria-hidden="true">●</span>
               {t(`system.memory.pressure.${p}`)}
             </span>

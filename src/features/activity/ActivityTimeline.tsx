@@ -6,7 +6,7 @@ import { axisTicks, clockOf, type Apps } from "./activityView";
 import { hourLabel, hourTick } from "../../lib/clockLabel";
 
 const HATCH = "repeating-linear-gradient(45deg, color-mix(in oklab, var(--color-faint) 60%, transparent) 0 2px, transparent 2px 5px)";
-const LABEL = "truncate text-[11.5px] text-muted";
+const LABEL = "truncate text-1xs text-muted";
 
 /** The day on one time axis: every row (the whole day, the idle stretches, the busiest apps) lines up under the same hours. */
 export default function ActivityTimeline({ spans, allSpans, idle, apps, dayStartMs, nowSec }: {
@@ -32,15 +32,15 @@ export default function ActivityTimeline({ spans, allSpans, idle, apps, dayStart
 
   return (
     <section className="rounded-2xl border border-edge bg-panel p-3.5" aria-label={t("activity.timeline")}>
-      <h3 className="mb-2.5 flex items-baseline justify-end gap-2 text-[11px] font-semibold uppercase tracking-wide text-muted">
+      <h3 className="mb-2.5 flex items-baseline justify-end gap-2 text-1xs font-semibold uppercase tracking-wide text-muted">
         <span className="sr-only">{t("activity.timeline")}</span>
-        <span className="text-[10.5px] font-normal normal-case tracking-normal text-faint">{`${hourLabel(range[0])} – ${hourLabel(range[1])}`}</span>
+        <span className="text-2xs font-normal normal-case tracking-normal text-faint">{`${hourLabel(range[0])} – ${hourLabel(range[1])}`}</span>
       </h3>
       {spans.length === 0 ? (
         <p className="text-xs text-faint">{t("activity.noneSelected")}</p>
       ) : (
         <div className="relative grid grid-cols-[4.9rem_minmax(0,1fr)] items-center gap-x-2 gap-y-[7px] pt-3.5">
-          <span className="col-start-1 row-start-1 truncate text-[11.5px] font-semibold text-fg">{t("activity.rowAll")}</span>
+          <span className="col-start-1 row-start-1 truncate text-1xs font-semibold text-fg">{t("activity.rowAll")}</span>
           <div className="relative col-start-2 row-start-1 h-6 overflow-hidden rounded-lg bg-edge">
             {spans.map((s) => (
               <span key={`${s.app}-${s.start}`} title={tip(s.app, s)} className={`absolute inset-y-0 min-w-[2px] ${CATEGORY_COLOR[categoryOf(s.app)]}`} style={place(s.start, s.end)} />
@@ -89,11 +89,11 @@ export default function ActivityTimeline({ spans, allSpans, idle, apps, dayStart
             ))}
             {nowHour !== null && nowHour >= range[0] && nowHour <= range[1] && (
               <span className="absolute -bottom-1 -top-1.5 w-0.5 rounded bg-fg/90" style={{ left: at(nowHour) }}>
-                <span className="absolute -top-2.5 left-1/2 -translate-x-1/2 rounded bg-panel px-1 text-[9.5px] text-muted">{t("activity.now")}</span>
+                <span className="absolute -top-2.5 left-1/2 -translate-x-1/2 rounded bg-panel px-1 text-3xs text-muted">{t("activity.now")}</span>
               </span>
             )}
           </div>
-          <div aria-hidden="true" className="relative col-start-2 h-3.5 text-[10px] text-faint" style={{ gridRow: rowCount + 1 }}>
+          <div aria-hidden="true" className="relative col-start-2 h-3.5 text-2xs text-faint" style={{ gridRow: rowCount + 1 }}>
             {ticks.map((h) => (
               <span key={h} className="absolute -translate-x-1/2 font-mono tabular-nums" style={{ left: at(h) }}>{hourTick(h)}</span>
             ))}

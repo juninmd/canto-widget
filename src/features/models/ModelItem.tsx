@@ -62,19 +62,19 @@ export default function ModelItem({ row, rows, max, sort, index = 0, open, picke
               {!level && <CreatorLogo src={logo} name={row.creator || row.name} size={16} />}
               <span className="truncate text-xs font-semibold text-fg">{title}</span>
               {row.badge && (
-                <span className="shrink-0 rounded-full bg-accent/15 px-1.5 text-[9px] font-semibold tracking-wide text-accent-text uppercase">
+                <span className="shrink-0 rounded-full bg-accent/15 px-1.5 text-3xs font-semibold tracking-wide text-accent-text uppercase">
                   {t(`models.badge.${row.badge}`)}
                 </span>
               )}
               {row.open_weights && (
-                <span className="shrink-0 rounded-full bg-edge/70 px-1.5 text-[9px] font-semibold tracking-wide text-muted uppercase">{t("models.weightsOpen")}</span>
+                <span className="shrink-0 rounded-full bg-edge/70 px-1.5 text-3xs font-semibold tracking-wide text-muted uppercase">{t("models.weightsOpen")}</span>
               )}
             </div>
-            {sub && <div className="truncate text-[10px] text-faint">{sub}</div>}
+            {sub && <div className="truncate text-2xs text-faint">{sub}</div>}
             <div aria-hidden="true" className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-edge">
               <div className={`canto-grow-x h-full rounded-full transition-[width] duration-500 motion-reduce:transition-none ${top ? "bg-accent" : "bg-muted/60"}`} style={{ width: `${barWidth(row.score, max)}%` }} />
             </div>
-            <div className="mt-1 flex flex-wrap gap-x-3 text-[10.5px] text-muted tabular-nums">
+            <div className="mt-1 flex flex-wrap gap-x-3 text-2xs text-muted tabular-nums">
               <span className={on("price")}>{row.price === null ? t("models.noPrice") : t("models.price", { price: formatPrice(row.price) })}</span>
               {row.speed !== null && <span className={on("speed")}>{t("models.speed", { n: formatSpeed(row.speed) })}</span>}
               {row.cache_price !== null && <span>{t("models.cache", { price: formatPrice(row.cache_price) })}</span>}

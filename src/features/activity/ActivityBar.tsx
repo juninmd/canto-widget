@@ -45,7 +45,7 @@ export default function ActivityBar({ period, onPeriod, dayLabel, days, canPrev,
         {day && <span className="truncate text-xs font-semibold text-accent-text">{dayLabel}</span>}
         <div className="ml-auto flex items-center gap-0.5">
           {day && showGoal && (
-            <button type="button" onClick={onGoal} className="canto-hit mx-1 min-h-[24px] rounded-sm border border-edge px-2 text-[11px] text-muted hover:bg-hover hover:text-fg active:bg-active">
+            <button type="button" onClick={onGoal} className="canto-hit mx-1 min-h-[24px] rounded-sm border border-edge px-2 text-1xs text-muted hover:bg-hover hover:text-fg active:bg-active">
               {goalMin === 0 ? t("activity.goalChipSet") : t("activity.goalChip", { goal: secsLabel(goalMin * 60) })}
             </button>
           )}
@@ -74,8 +74,8 @@ export default function ActivityBar({ period, onPeriod, dayLabel, days, canPrev,
                 onClick={d.onPick}
                 className={`canto-hit group flex flex-col items-center gap-0.5 border-b-2 pb-1 pt-0.5 transition-colors ${d.selected ? "border-accent" : "border-transparent hover:bg-hover"}`}
               >
-                <span className={`text-[9.5px] font-semibold uppercase tracking-[0.1em] ${d.selected ? "text-accent-text" : "text-faint"}`}>{d.weekday}</span>
-                <span className={`text-[15px] font-semibold leading-none tabular-nums ${d.selected ? "text-fg" : d.today ? "text-accent-text" : "text-muted group-hover:text-fg"}`}>{d.num}</span>
+                <span className={`text-3xs font-semibold uppercase tracking-[0.1em] ${d.selected ? "text-accent-text" : "text-faint"}`}>{d.weekday}</span>
+                <span className={`text-[0.9375rem] font-semibold leading-none tabular-nums ${d.selected ? "text-fg" : d.today ? "text-accent-text" : "text-muted group-hover:text-fg"}`}>{d.num}</span>
                 <span aria-hidden="true" className="mt-0.5 flex h-[18px] w-full items-end justify-center">
                   <i className={`block w-[60%] rounded-[1px] ${d.selected ? "bg-accent" : "bg-line/60"}`} style={{ height: d.secs > 0 ? Math.max(2, Math.round((d.secs / most) * 18)) : 1 }} />
                 </span>

@@ -8,10 +8,10 @@ const yesNo = (v: boolean | null) => (v === null ? "—" : v ? t("models.yes") :
 function Fact({ label, value, unit }: { label: string; value: string; unit?: string }) {
   return (
     <div className="min-w-0">
-      <dt className="text-[9.5px] tracking-wide text-faint uppercase">{label}</dt>
+      <dt className="text-3xs tracking-wide text-faint uppercase">{label}</dt>
       <dd className="truncate text-xs font-semibold text-fg tabular-nums">
         {value}
-        {unit && value !== "—" && <span className="ml-0.5 text-[10px] font-normal text-faint">{unit}</span>}
+        {unit && value !== "—" && <span className="ml-0.5 text-2xs font-normal text-faint">{unit}</span>}
       </dd>
     </div>
   );
@@ -41,19 +41,19 @@ export default function ModelDetails({ row, rows, picked, onPick }: { row: Model
       </dl>
       <div className="flex flex-col gap-1.5">
         {indexes.map((i) => (
-          <div key={i.label} className="grid grid-cols-[5rem_1fr_3.25rem] items-center gap-2 text-[10.5px] text-muted">
+          <div key={i.label} className="grid grid-cols-[5rem_1fr_3.25rem] items-center gap-2 text-2xs text-muted">
             <span>{i.label}</span>
             <div aria-hidden="true" className="h-1 overflow-hidden rounded-full bg-edge">
               <div className="canto-grow-x h-full rounded-full bg-accent" style={{ width: `${Math.min(100, i.v!)}%` }} />
             </div>
             <span className="text-right font-semibold text-fg tabular-nums">
-              {formatScore(i.v!)} {i.place !== null && <span className="text-[9.5px] font-normal text-faint">{t("models.place", { n: i.place })}</span>}
+              {formatScore(i.v!)} {i.place !== null && <span className="text-3xs font-normal text-faint">{t("models.place", { n: i.place })}</span>}
             </span>
           </div>
         ))}
       </div>
       {row.inputs.length > 0 && (
-        <div className="flex flex-wrap items-center gap-1 text-[10px] text-muted">
+        <div className="flex flex-wrap items-center gap-1 text-2xs text-muted">
           <span className="mr-0.5 text-faint">{t("models.sheet.inputs")}</span>
           {row.inputs.map((m) => (
             <span key={m} className="rounded-md border border-edge bg-ink px-1.5 py-px">
@@ -62,7 +62,7 @@ export default function ModelDetails({ row, rows, picked, onPick }: { row: Model
           ))}
         </div>
       )}
-      <div className="flex gap-1.5 text-[11px]">
+      <div className="flex gap-1.5 text-1xs">
         <button
           type="button"
           onClick={onPick}

@@ -106,7 +106,7 @@ export default function CaptureWindow() {
         className="min-h-9 rounded-lg border border-edge bg-ink px-3 text-sm text-fg placeholder:text-faint focus:border-accent focus:outline-none"
       />
       <div className="flex items-center justify-between gap-2">
-        <p className="min-w-0 truncate text-[11px] text-faint">{t("capture.hint", { mod: MOD_KEY })}</p>
+        <p className="min-w-0 truncate text-1xs text-faint">{t("capture.hint", { mod: MOD_KEY })}</p>
         <div className="flex shrink-0 gap-1.5">
           <button
             type="button"

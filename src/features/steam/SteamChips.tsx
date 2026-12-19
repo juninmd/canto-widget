@@ -18,14 +18,14 @@ export default function SteamChips<K extends string>({
           type="button"
           aria-pressed={value === o.key}
           onClick={() => onChange(o.key)}
-          className={`canto-hit inline-flex items-center gap-1 rounded-full border px-2.5 text-[11px] transition-colors ${
+          className={`canto-hit inline-flex items-center gap-1 rounded-full border px-2.5 text-1xs transition-colors ${
             value === o.key
               ? "border-accent bg-accent font-semibold text-on-accent"
               : "border-edge bg-ink text-muted hover:border-line hover:text-fg"
           }`}
         >
           {o.label}
-          {o.count !== undefined && <span className="font-mono text-[10px] opacity-80">{o.count}</span>}
+          {o.count !== undefined && <span className="font-mono text-2xs opacity-80">{o.count}</span>}
         </button>
       ))}
     </div>

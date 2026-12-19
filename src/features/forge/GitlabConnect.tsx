@@ -55,7 +55,7 @@ export default function GitlabConnect({ onConnected }: { onConnected: () => void
         placeholder="glpat-..."
         className={FIELD}
       />
-      <p className="text-[11px] text-faint">
+      <p className="text-1xs text-faint">
         {t("gitlab.scopeHint")} <em>read_api</em>.{" "}
         {/^https:\/\//.test(baseUrl.trim()) && (
           <button type="button" onClick={() => void api.openLink(tokenPage).catch(() => {})} className="canto-hit rounded-md px-1.5 hover:bg-hover hover:text-fg active:bg-active">

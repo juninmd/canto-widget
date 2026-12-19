@@ -19,7 +19,7 @@ import Skeleton from "../../components/Skeleton";
 
 /** Rust serves the same reading for 5 min; asking more often only re-reads its cache. */
 const POLL_MS = 5 * 60_000;
-const LINK = "canto-hit min-h-[28px] rounded-md px-2 text-[11px] text-faint hover:bg-hover hover:text-fg active:bg-active";
+const LINK = "canto-hit min-h-[28px] rounded-md px-2 text-1xs text-faint hover:bg-hover hover:text-fg active:bg-active";
 
 /** Local traffic: the map with live flow, how slow the area is, the saved trips with the best time to leave, and incidents nearby. */
 export default function MapTab() {
@@ -86,7 +86,7 @@ export default function MapTab() {
     const suggested = view.suggested;
     return (
       <div className="flex h-full flex-col gap-3 overflow-y-auto pr-0.5">
-        <header className="wx-rise flex flex-col gap-1">
+        <header className="canto-rise flex flex-col gap-1">
           <div className="flex items-center justify-between gap-2">
             <h2 className="text-sm font-semibold text-fg">{t("map.origin.title")}</h2>
             {status.origin && (
@@ -95,7 +95,7 @@ export default function MapTab() {
               </button>
             )}
           </div>
-          <p className="text-[11px] leading-snug text-faint">{t("map.origin.hint")}</p>
+          <p className="text-1xs leading-snug text-faint">{t("map.origin.hint")}</p>
         </header>
         <MapPlacePicker
           label={t("map.origin.label")}
@@ -151,7 +151,7 @@ export default function MapTab() {
           <MapIncidents incidents={incidents} focused={focused} onFocus={setFocused} />
         </FoldBlock>
       )}
-      <footer className="mt-auto flex flex-wrap items-center justify-center gap-x-1 pb-1 text-center text-[10px] text-faint">
+      <footer className="mt-auto flex flex-wrap items-center justify-center gap-x-1 pb-1 text-center text-2xs text-faint">
         <span>{status.has_key ? t("map.source.tomtom") : t("map.source.osm")}</span>
         <button type="button" onClick={() => setChanging(true)} className={LINK}>
           {t("map.origin.change")}

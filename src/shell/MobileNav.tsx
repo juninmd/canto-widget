@@ -88,7 +88,7 @@ export default function MobileNav({ current, onChange, tabs }: Props) {
           className={`${ITEM} ${inSheet ? "bg-active font-semibold text-fg" : "text-muted"}`}
         >
           {inSheet ? (tabs.find((tab) => tab.id === current)?.label ?? t("tabs.more")) : t("tabs.more")}
-          <span aria-hidden="true" className="ml-1 text-[9px]">
+          <span aria-hidden="true" className="ml-1 text-3xs">
             ▴
           </span>
         </button>

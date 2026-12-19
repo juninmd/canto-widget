@@ -33,15 +33,15 @@ export default function PrCompose({ back, onDone }: { back: PrBackend; onDone: (
         <button type="button" disabled={busy || text.trim() === ""} onClick={() => void send()} className="canto-hit min-h-[28px] rounded-md border border-accent bg-accent px-3 text-xs font-semibold text-on-accent disabled:opacity-60">
           {t("forge.peek.comment")}
         </button>
-        <span className="ml-auto font-mono text-[10.5px] tabular-nums text-faint">{text.length}/2000</span>
+        <span className="ml-auto font-mono text-2xs tabular-nums text-faint">{text.length}/2000</span>
       </div>
       {sent && (
-        <p role="status" className="m-0 text-[11px] text-ok">
+        <p role="status" className="m-0 text-1xs text-ok">
           {t("forge.peek.commented")}
         </p>
       )}
       {failed && (
-        <p role="alert" className="m-0 text-[11px] text-danger">
+        <p role="alert" className="m-0 text-1xs text-danger">
           {failed}
         </p>
       )}

@@ -87,7 +87,7 @@ export default function CommandPalette({ commands, onRun, onClose }: Props) {
           >
             <span className="min-w-0 truncate">{cmd.title}</span>
             {cmd.keys && (
-              <span className="shrink-0 text-[11px] text-faint" aria-hidden="true">
+              <span className="shrink-0 text-1xs text-faint" aria-hidden="true">
                 {cmd.keys.join("+")}
               </span>
             )}
@@ -98,7 +98,7 @@ export default function CommandPalette({ commands, onRun, onClose }: Props) {
       <p role="status" className={results.length === 0 ? "px-1 text-xs text-muted" : "sr-only"}>
         {results.length === 0 ? t("palette.empty") : ""}
       </p>
-      <p className="text-[11px] text-faint">{t("palette.hint")}</p>
+      <p className="text-1xs text-faint">{t("palette.hint")}</p>
     </div>
   );
 }

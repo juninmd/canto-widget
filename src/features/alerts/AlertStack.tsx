@@ -29,7 +29,7 @@ type Props = {
 
 const label = (c: AlertCardData) => (c.ref ? c.ref.short : c.head.title);
 
-const MINI_PRIMARY = "inline-flex h-8 shrink-0 items-center whitespace-nowrap rounded-lg bg-accent px-2.5 text-[12.5px] font-semibold text-on-accent transition hover:brightness-110";
+const MINI_PRIMARY = "inline-flex h-8 shrink-0 items-center whitespace-nowrap rounded-lg bg-accent px-2.5 text-xs font-semibold text-on-accent transition hover:brightness-110";
 
 /** The one button that matters on a small card: open the PR, join the Meet, or accept the invite. */
 function MiniPrimary({ event, onClose, onFail }: { event: AgendaItem; onClose: (o?: AlertOutcome) => void; onFail: (msg: string) => void }) {
@@ -54,8 +54,8 @@ function Mini({ card, tiles, left, autoClose, open, onToggle, onClose }: { card:
         <button type="button" aria-expanded={open} onClick={onToggle} className="flex min-w-0 flex-1 items-center gap-2 text-left">
           {e.sender && kind !== "pr" ? <Avatar name={senderName(e)} email={e.sender.login} photo={e.sender.avatar} size="md" /> : <span aria-hidden="true" className={`size-2 shrink-0 rounded-full ${tone.dot}`} />}
           <span className="min-w-0">
-            <b className={`block text-[12.5px] font-semibold text-fg ${tiles ? "line-clamp-2" : "truncate"}`}>{label(card)} · {summary(e)}</b>
-            <small className="block truncate text-[11px] text-muted">{card.events.length > 1 ? t("alert.timeline.events", { n: card.events.length }) : [e.sender ? senderName(e) : "", e.start ? timeAgo(e.start) : ""].filter(Boolean).join(" · ")}</small>
+            <b className={`block text-xs font-semibold text-fg ${tiles ? "line-clamp-2" : "truncate"}`}>{label(card)} · {summary(e)}</b>
+            <small className="block truncate text-1xs text-muted">{card.events.length > 1 ? t("alert.timeline.events", { n: card.events.length }) : [e.sender ? senderName(e) : "", e.start ? timeAgo(e.start) : ""].filter(Boolean).join(" · ")}</small>
           </span>
         </button>
         <div className="flex shrink-0 items-center gap-1">
@@ -66,7 +66,7 @@ function Mini({ card, tiles, left, autoClose, open, onToggle, onClose }: { card:
           </button>
         </div>
       </div>
-      {failed && <span role="alert" title={failed} className="truncate text-[11px] text-danger">{failed}</span>}
+      {failed && <span role="alert" title={failed} className="truncate text-1xs text-danger">{failed}</span>}
       {autoClose && <span aria-hidden="true" style={barStyle(left)} className="absolute inset-x-0 bottom-0 h-0.5 origin-left bg-accent transition-transform duration-200 ease-linear" />}
     </div>
   );
@@ -104,7 +104,7 @@ export default function AlertStack({ cards, layout, left, autoClose, onClose, on
   return (
     <div className="grid min-w-0 gap-1.5 pr-7">
       {notes.map((n, i) => (
-        <p key={`${n}${i}`} role="status" className="m-0 flex items-center gap-2 rounded-lg bg-ok/10 px-2 py-1 text-[11.5px] text-ok">
+        <p key={`${n}${i}`} role="status" className="m-0 flex items-center gap-2 rounded-lg bg-ok/10 px-2 py-1 text-1xs text-ok">
           <span className="min-w-0 flex-1 truncate">{n}</span>
           <button type="button" aria-label={t("alert.close")} onClick={() => setNotes((all) => all.filter((_, j) => j !== i))}>
             <CrossIcon />
@@ -119,7 +119,7 @@ export default function AlertStack({ cards, layout, left, autoClose, onClose, on
       {detail}
       {tray && (
         <section aria-label={t("alert.tray")} data-tray className="grid gap-1 rounded-xl border border-edge bg-panel p-2">
-          <p className="m-0 flex justify-between text-[10px] font-semibold uppercase tracking-widest text-faint">
+          <p className="m-0 flex justify-between text-2xs font-semibold uppercase tracking-widest text-faint">
             <span>{t("alert.tray")}</span>
             <span className="font-mono">{info.length}</span>
           </p>
@@ -130,7 +130,7 @@ export default function AlertStack({ cards, layout, left, autoClose, onClose, on
               <span className="min-w-0 flex-1 truncate">
                 <b className="font-semibold">{label(c)}</b> · {summary(c.head)}
               </span>
-              {c.head.start && <time className="font-mono text-[10.5px] text-faint">{timeAgo(c.head.start)}</time>}
+              {c.head.start && <time className="font-mono text-2xs text-faint">{timeAgo(c.head.start)}</time>}
             </button>
           ))}
         </section>
@@ -144,9 +144,9 @@ export default function AlertStack({ cards, layout, left, autoClose, onClose, on
         )}
         <span className="flex-1" />
         {hasAny && (
-          <button type="button" onClick={onCloseAll} className="inline-flex h-8 items-center gap-1 rounded-lg bg-edge px-2 text-[13px] text-fg hover:brightness-125">
+          <button type="button" onClick={onCloseAll} className="inline-flex h-8 items-center gap-1 rounded-lg bg-edge px-2 text-md text-fg hover:brightness-125">
             <CrossIcon />
-            {t("alert.closeAll")} <span className="font-mono text-[11px] text-muted">{shown.length + queued.length + info.length}</span>
+            {t("alert.closeAll")} <span className="font-mono text-1xs text-muted">{shown.length + queued.length + info.length}</span>
           </button>
         )}
       </div>

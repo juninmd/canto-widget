@@ -14,7 +14,7 @@ export default function ContactBirthdays({ people, photos, today, onOpen, onShow
     <section
       aria-label={t("contacts.birthdays.title")}
       data-birthdays
-      className="wx-glass wx-rise shrink-0 bg-gradient-to-br from-warn/15 via-warn/5 to-transparent p-3"
+      className="canto-card canto-rise shrink-0 p-3"
     >
       <ul className="flex flex-col gap-1.5">
         {people.map((contact, i) => {
@@ -27,7 +27,7 @@ export default function ContactBirthdays({ people, photos, today, onOpen, onShow
                 <ContactAvatar contact={contact} photos={photos} className="canto-glow size-8 ring-2 ring-warn/60" />
                 <span className="flex min-w-0 flex-col">
                   <span className="truncate text-xs font-semibold text-fg">{contact.name}</span>
-                  {age !== null && <span className="text-[11px] text-muted">{age === 1 ? t("contacts.birthdays.age.one", { age }) : t("contacts.birthdays.age", { age })}</span>}
+                  {age !== null && <span className="text-1xs text-muted">{age === 1 ? t("contacts.birthdays.age.one", { age }) : t("contacts.birthdays.age", { age })}</span>}
                 </span>
               </button>
               {wa && (

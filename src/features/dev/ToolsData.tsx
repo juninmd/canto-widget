@@ -6,7 +6,7 @@ import { decodeText, encodeText, formatJson, jsonDepth, jsonPath, parseUrl, safe
 
 const MODES: JsonMode[] = ["format", "minify", "sort"];
 const ACTION =
-  "canto-hit min-h-[28px] shrink-0 rounded-md border border-edge/80 bg-ink/30 px-2.5 text-[11.5px] font-medium text-fg transition-colors hover:bg-hover";
+  "canto-hit min-h-[28px] shrink-0 rounded-md border border-edge/80 bg-ink/30 px-2.5 text-1xs font-medium text-fg transition-colors hover:bg-hover";
 
 export function ToolJson() {
   const [text, setText] = useState("");
@@ -53,7 +53,7 @@ export function ToolBase64() {
   return (
     <>
       <Area id="dev-b64" value={text} onChange={setText} label={t("dev.b64.input")} rows={3} />
-      <label className="flex items-center gap-2 text-[11.5px] text-muted">
+      <label className="flex items-center gap-2 text-1xs text-muted">
         <input type="checkbox" checked={urlSafe} onChange={(e) => setUrlSafe(e.target.checked)} className="canto-box" />
         {t("dev.b64.urlSafe")}
       </label>
@@ -77,7 +77,7 @@ export function ToolUrl() {
       <Area id="dev-url" value={text} onChange={setText} label={t("dev.url.input")} rows={3} />
       {!text.trim() ? null : p ? (
         <Panel className="gap-2">
-          <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-[11px]">
+          <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-1xs">
             {[
               [t("dev.url.protocol"), p.url.protocol],
               [t("dev.url.host"), p.url.host],
@@ -91,7 +91,7 @@ export function ToolUrl() {
             ))}
           </dl>
           <Label>{t("dev.url.params", { n: p.params.length })}</Label>
-          <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 rounded-lg border border-edge/70 bg-ink/45 px-2.5 py-2 font-mono text-[11px]">
+          <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 rounded-lg border border-edge/70 bg-ink/45 px-2.5 py-2 font-mono text-1xs">
             {p.params.length === 0 ? (
               <div className="contents">
                 <dt className="text-faint">—</dt>

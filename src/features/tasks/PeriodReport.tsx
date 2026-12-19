@@ -43,13 +43,13 @@ export default function PeriodReport({
         {text}
       </pre>
       {(!vault || !agenda || !forges) && (
-        <p role="status" className="text-[11px] text-faint">
+        <p role="status" className="text-1xs text-faint">
           {t("report.loading")}
         </p>
       )}
-      {agenda?.error && <p className="text-[11px] text-faint">{t("report.agendaError", { error: agenda.error })}</p>}
+      {agenda?.error && <p className="text-1xs text-faint">{t("report.agendaError", { error: agenda.error })}</p>}
       {forges?.errors.map((e) => (
-        <p key={e} className="text-[11px] text-faint">
+        <p key={e} className="text-1xs text-faint">
           {t("summary.forgeError", { error: e })}
         </p>
       ))}

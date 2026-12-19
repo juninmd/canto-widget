@@ -53,7 +53,7 @@ export default function ForgeFilterBar({ forge, filter, onApply, trailing, text,
         {trailing}
       </div>
       {hint && (
-        <p id="forge-filter-hint" className="px-1 text-[10.5px] text-faint">
+        <p id="forge-filter-hint" className="px-1 text-2xs text-faint">
           {t("forge.filterHint")}
         </p>
       )}

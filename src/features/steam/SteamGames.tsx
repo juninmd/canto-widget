@@ -105,7 +105,7 @@ export default function SteamGames({
         </button>
       </div>
       {error && <ErrorBanner message={error} onRetry={() => void run(true)} busy={busy} />}
-      {saved > 0 && <p className="text-[11px] text-muted">{t("steam.totalSaved", { value: money(saved, list.currency) })}</p>}
+      {saved > 0 && <p className="text-1xs text-muted">{t("steam.totalSaved", { value: money(saved, list.currency) })}</p>}
       {list.items.length === 0 ? (
         <p className="text-xs text-faint">{empty}</p>
       ) : (

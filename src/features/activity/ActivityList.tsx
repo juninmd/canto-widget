@@ -53,21 +53,21 @@ export default function ActivityList({ apps, focus, scope, onRecategorize }: {
               <li key={a.app}>
                 <button type="button" aria-expanded={open} onClick={() => setEditing(open ? null : a.app)} className="canto-hit grid w-full grid-cols-[0.625rem_minmax(0,1fr)_auto_2.6rem] items-center gap-x-2 gap-y-1 rounded-lg px-1.5 py-1.5 text-left hover:bg-hover active:bg-active">
                   <span className={`h-2.5 w-2.5 rounded-[3px] ${CATEGORY_COLOR[cat]}`} />
-                  <span className="truncate text-[12.5px] text-fg" title={a.app}>{appName(a.app)}</span>
+                  <span className="truncate text-xs text-fg" title={a.app}>{appName(a.app)}</span>
                   <span className="font-mono text-xs tabular-nums text-muted">{secsLabel(a.secs)}</span>
-                  <span className="text-right font-mono text-[11px] tabular-nums text-faint">{Math.round((a.secs / appsTotal) * 100)}%</span>
+                  <span className="text-right font-mono text-1xs tabular-nums text-faint">{Math.round((a.secs / appsTotal) * 100)}%</span>
                   <Meter pct={(a.secs / apps[0].secs) * 100} className={CATEGORY_COLOR[cat]} />
                 </button>
                 {open && (
                   <div role="group" aria-label={t("activity.recat", { app: appName(a.app) })} className="flex flex-wrap items-center gap-1.5 pb-2 pl-[1.625rem] pr-1.5 pt-0.5">
-                    <span className="text-[11px] text-faint">{t("activity.recat", { app: appName(a.app) })}</span>
+                    <span className="text-1xs text-faint">{t("activity.recat", { app: appName(a.app) })}</span>
                     {CATEGORIES.map((c) => (
                       <button
                         key={c}
                         type="button"
                         aria-pressed={cat === c}
                         onClick={() => onRecategorize(a.app, c)}
-                        className={`canto-hit inline-flex min-h-[24px] items-center gap-1.5 rounded-full border px-2.5 text-[11.5px] ${cat === c ? "border-fg text-fg" : "border-edge text-muted hover:text-fg"}`}
+                        className={`canto-hit inline-flex min-h-[24px] items-center gap-1.5 rounded-full border px-2.5 text-1xs ${cat === c ? "border-fg text-fg" : "border-edge text-muted hover:text-fg"}`}
                       >
                         <span className={`h-2 w-2 rounded-sm ${CATEGORY_COLOR[c]}`} />
                         {t(`activity.cat.${c}` as const)}
@@ -86,15 +86,15 @@ export default function ActivityList({ apps, focus, scope, onRecategorize }: {
           {focus.map((f) => (
             <li key={f.task} className="grid grid-cols-[0.625rem_minmax(0,1fr)_auto_2.6rem] items-center gap-x-2 gap-y-1 px-1.5 py-1.5">
               <span className="h-2.5 w-2.5 rounded-[3px] bg-accent" />
-              <span className={`truncate text-[12.5px] ${f.title === null ? "italic text-faint" : "text-fg"}`} title={f.title ?? undefined}>{f.title ?? t("activity.taskGone")}</span>
+              <span className={`truncate text-xs ${f.title === null ? "italic text-faint" : "text-fg"}`} title={f.title ?? undefined}>{f.title ?? t("activity.taskGone")}</span>
               <span className="font-mono text-xs tabular-nums text-muted">{secsLabel(f.secs)}</span>
-              <span className="text-right font-mono text-[11px] tabular-nums text-faint">{Math.round((f.secs / tasksTotal) * 100)}%</span>
+              <span className="text-right font-mono text-1xs tabular-nums text-faint">{Math.round((f.secs / tasksTotal) * 100)}%</span>
               <Meter pct={(f.secs / focus[0].secs) * 100} className="bg-accent" />
             </li>
           ))}
         </ul>
       )}
-      <p className="mt-2 px-1.5 text-[11px] text-faint">{t(tab === "apps" ? "activity.recatHint" : "activity.tasksHint")}</p>
+      <p className="mt-2 px-1.5 text-1xs text-faint">{t(tab === "apps" ? "activity.recatHint" : "activity.tasksHint")}</p>
     </section>
   );
 }

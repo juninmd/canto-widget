@@ -17,11 +17,11 @@ export default function ActivityHeat({ days }: { days: Day[] }) {
   const name = (ms: number) => new Date(ms).toLocaleDateString(LOCALE, { weekday: "short" });
   return (
     <section className="rounded-2xl border border-edge bg-panel p-3.5" aria-label={t("activity.heat")}>
-      <h3 className="mb-2.5 flex items-baseline justify-between gap-2 text-[11px] font-semibold uppercase tracking-wide text-muted">
+      <h3 className="mb-2.5 flex items-baseline justify-between gap-2 text-1xs font-semibold uppercase tracking-wide text-muted">
         {t("activity.heat")}
-        <span className="text-[10.5px] font-normal normal-case tracking-normal text-faint">{t("activity.heatHint")}</span>
+        <span className="text-2xs font-normal normal-case tracking-normal text-faint">{t("activity.heatHint")}</span>
       </h3>
-      <div aria-hidden="true" className="grid gap-[3px] text-[10px] text-faint" style={{ gridTemplateColumns: `2.2rem repeat(${cols.length}, minmax(0, 1fr))` }}>
+      <div aria-hidden="true" className="grid gap-[3px] text-2xs text-faint" style={{ gridTemplateColumns: `2.2rem repeat(${cols.length}, minmax(0, 1fr))` }}>
         <span />
         {cols.map((h) => (
           <span key={h} className="text-center font-mono tabular-nums">{h % 2 === 0 ? h : ""}</span>
@@ -55,7 +55,7 @@ export default function ActivityHeat({ days }: { days: Day[] }) {
           ))}
         </tbody>
       </table>
-      {peak && <p className="mt-2.5 text-[11px] text-faint">{t("activity.peak", { from: peak[0], to: peak[1] })}</p>}
+      {peak && <p className="mt-2.5 text-1xs text-faint">{t("activity.peak", { from: peak[0], to: peak[1] })}</p>}
     </section>
   );
 }

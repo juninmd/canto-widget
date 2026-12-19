@@ -16,7 +16,7 @@ export default function NoteTagChips({ census, active, unfiltered, onTag, onAll 
   const tags = active && !census.tags.some((x) => x.tag.toLowerCase() === active) ? [...census.tags, { tag: active, count: 0 }] : census.tags;
   if (tags.length === 0) return null;
   const chip = (on: boolean) =>
-    `canto-hit inline-flex min-h-[24px] shrink-0 items-center gap-1 whitespace-nowrap rounded-md px-2 text-[11px] transition-colors ${
+    `canto-hit inline-flex min-h-[24px] shrink-0 items-center gap-1 whitespace-nowrap rounded-md px-2 text-1xs transition-colors ${
       on ? "bg-accent/20 font-semibold text-accent-text" : "bg-edge text-muted hover:bg-active hover:text-fg active:bg-active"
     }`;
   const count = (n: number) => (census.complete ? <span className="tabular-nums opacity-70">{n}</span> : null);

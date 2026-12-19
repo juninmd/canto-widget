@@ -125,7 +125,7 @@ export default function DevPorts() {
             <button
               type="button"
               onClick={clearFilters}
-              className="canto-hit min-h-[28px] rounded-md border border-edge bg-ink/40 px-2.5 text-[11.5px] font-medium text-muted transition-colors hover:bg-hover hover:text-fg"
+              className="canto-hit min-h-[28px] rounded-md border border-edge bg-ink/40 px-2.5 text-1xs font-medium text-muted transition-colors hover:bg-hover hover:text-fg"
             >
               {t("dev.clear")}
             </button>
@@ -179,18 +179,18 @@ export default function DevPorts() {
       <SearchField value={query} onChange={setQuery} label={t("dev.ports.search")} placeholder={t("dev.ports.search")} />
       {asked !== null && list !== null && (
         <Panel className="flex-row items-center gap-2 py-2">
-          <span className={`inline-flex shrink-0 items-center gap-1 text-[11px] font-semibold ${holder ? "text-danger" : "text-ok"}`}>
+          <span className={`inline-flex shrink-0 items-center gap-1 text-1xs font-semibold ${holder ? "text-danger" : "text-ok"}`}>
             <span aria-hidden="true" className={`size-1.5 rounded-full ${holder ? "bg-danger" : "bg-ok"}`} />
             {holder ? t("dev.ports.busy") : t("dev.ports.free")}
           </span>
-          <span className="min-w-0 flex-1 truncate text-[11.5px] text-fg">
+          <span className="min-w-0 flex-1 truncate text-1xs text-fg">
             {holder ? t("dev.ports.busyBy", { port: asked, name: holder.name, pid: holder.pid }) : t("dev.ports.freeMsg", { port: asked })}
           </span>
           {holder && (
             <button
               type="button"
               onClick={() => void kill(holder, false)}
-              className="canto-hit min-h-[26px] shrink-0 rounded-md border border-danger/25 bg-danger/10 px-2 text-[11px] font-semibold text-danger transition-colors hover:bg-danger/18"
+              className="canto-hit min-h-[26px] shrink-0 rounded-md border border-danger/25 bg-danger/10 px-2 text-1xs font-semibold text-danger transition-colors hover:bg-danger/18"
             >
               {t("dev.ports.freeIt")}
             </button>
@@ -206,7 +206,7 @@ export default function DevPorts() {
       )}
       <div role="group" aria-label={t("dev.ports.favorites")} className="flex shrink-0 flex-wrap items-center gap-1">
         {favs.map((p) => (
-          <span key={p} className="inline-flex shrink-0 items-center overflow-hidden rounded-md border border-edge/80 bg-ink/35 text-[11px]">
+          <span key={p} className="inline-flex shrink-0 items-center overflow-hidden rounded-md border border-edge/80 bg-ink/35 text-1xs">
             <button
               type="button"
               onClick={() => setQuery(String(p))}
@@ -227,7 +227,7 @@ export default function DevPorts() {
           </span>
         ))}
         {favs.length === 0 && (
-          <p className="flex items-center gap-1.5 px-0.5 py-0.5 text-[11px] leading-snug text-faint">
+          <p className="flex items-center gap-1.5 px-0.5 py-0.5 text-1xs leading-snug text-faint">
             <span className="shrink-0 text-warn" aria-hidden="true">
               <StarGlyph />
             </span>
@@ -259,7 +259,7 @@ export default function DevPorts() {
           <Chip on={group} onClick={() => setGroup(!group)}>
             {t("dev.ports.group")}
           </Chip>
-          <label className="ml-auto flex items-center gap-1.5 text-[11px] text-muted">
+          <label className="ml-auto flex items-center gap-1.5 text-1xs text-muted">
             {t("dev.ports.sort")}
             <select value={sort} aria-label={t("dev.ports.sort")} onChange={(e) => setSort(e.target.value as PortSort)} className="canto-select h-7 min-w-0">
               {SORTS.map((s) => (

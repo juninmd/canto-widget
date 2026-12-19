@@ -65,11 +65,11 @@ export default function GoogleSection({ onError }: { onError: (m: string) => voi
       {/* Credentials are a one-time step: once the account is connected, they collapse (progressive disclosure). */}
       {/* Build with an embedded client: a custom credential becomes a collapsed, advanced option. */}
       <details open={!status.connected && !status.embedded}>
-        <summary className="canto-hit min-h-[24px] cursor-pointer text-[11px] text-muted hover:text-fg">
+        <summary className="canto-hit min-h-[24px] cursor-pointer text-1xs text-muted hover:text-fg">
           {status.embedded ? t("google.ownCredentials") : t("google.oauthCredentials", { saved: status.configured ? t("google.oauthSaved") : "" })}
         </summary>
         <div className="mt-2 flex flex-col gap-2 motion-safe:animate-aba">
-          <label htmlFor="google-client-id" className="text-[11px] text-muted">{t("google.clientIdLabel")}</label>
+          <label htmlFor="google-client-id" className="text-1xs text-muted">{t("google.clientIdLabel")}</label>
           <input
             id="google-client-id"
             value={clientId}
@@ -77,7 +77,7 @@ export default function GoogleSection({ onError }: { onError: (m: string) => voi
             placeholder="xxxx.apps.googleusercontent.com"
             className="canto-field px-3 py-1.5 text-xs"
           />
-          <label htmlFor="google-client-secret" className="text-[11px] text-muted">{t("google.clientSecretLabel")}</label>
+          <label htmlFor="google-client-secret" className="text-1xs text-muted">{t("google.clientSecretLabel")}</label>
           <input
             id="google-client-secret"
             type="password"
@@ -122,7 +122,7 @@ export default function GoogleSection({ onError }: { onError: (m: string) => voi
       >
         {busy === "conn" ? t("google.waitingBrowser") : status.connected ? t("google.switchAccount") : t("google.signIn")}
       </button>
-      {info && <p className="text-[11px] text-accent-text">{info}</p>}
+      {info && <p className="text-1xs text-accent-text">{info}</p>}
     </SettingsSection>
   );
 }

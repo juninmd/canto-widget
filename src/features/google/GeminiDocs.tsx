@@ -71,7 +71,7 @@ export default function GeminiDocs({ query, quietWhenEmpty = false }: { query: s
           }}
         />
       ) : shown.length === 0 ? (
-        <p className="px-2 py-1 text-[11px] text-faint">
+        <p className="px-2 py-1 text-1xs text-faint">
           {q ? t("gemini.noMatch") : t("gemini.empty", { days: DAYS })}
         </p>
       ) : (
@@ -86,9 +86,9 @@ export default function GeminiDocs({ query, quietWhenEmpty = false }: { query: s
               >
                 <span className="flex items-baseline justify-between gap-2">
                   <span className="truncate text-sm font-medium text-fg">{d.meeting}</span>
-                  <span className="shrink-0 text-[11px] text-faint">{day(d.start)}</span>
+                  <span className="shrink-0 text-1xs text-faint">{day(d.start)}</span>
                 </span>
-                <span className="flex items-center gap-1 text-[11px] text-muted">
+                <span className="flex items-center gap-1 text-1xs text-muted">
                   <NoteIcon />
                   <span className="truncate">{d.title}</span>
                 </span>

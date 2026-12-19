@@ -116,7 +116,7 @@ export default function StatusServices({ toolbar }: { toolbar?: HTMLElement | nu
             </FoldBlock>
             <SearchField value={query} onChange={setQuery} label={t("status.find.label")} placeholder={t("status.find.placeholder")} />
             <ResultsMeta shown={shown.length} total={byLevel.length} filtering={needle !== ""} onClear={() => setQuery("")} />
-            {shown.length === 0 && <p className="rounded-xl border border-dashed border-edge px-3 py-3 text-center text-[11px] text-faint">{needle ? t("browse.noResultsFor", { query: query.trim() }) : t("uiStatus.filter.empty")}</p>}
+            {shown.length === 0 && <p className="rounded-xl border border-dashed border-edge px-3 py-3 text-center text-1xs text-faint">{needle ? t("browse.noResultsFor", { query: query.trim() }) : t("uiStatus.filter.empty")}</p>}
             <div className={view === "grid" ? "grid grid-cols-2 items-start gap-2" : "flex flex-col gap-2"}>
             {shown.map((r) => (
               <StatusCard
@@ -132,7 +132,7 @@ export default function StatusServices({ toolbar }: { toolbar?: HTMLElement | nu
             ))}
             </div>
             <FoldBlock tab="status" id="hint" title={t("fold.status.hint")}>
-              <p className="text-[10px] leading-snug text-faint">{t("status.alertsHint")}</p>
+              <p className="text-2xs leading-snug text-faint">{t("status.alertsHint")}</p>
             </FoldBlock>
           </>
         )}

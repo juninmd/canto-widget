@@ -19,9 +19,9 @@ const TONE = {
 function Kpi({ label, value, hint, bad }: { label: string; value: string; hint: string; bad?: boolean }) {
   return (
     <div className="min-w-0 rounded-xl border border-edge bg-ink/60 px-2 py-1.5">
-      <span className="block truncate text-[10px] text-faint">{label}</span>
+      <span className="block truncate text-2xs text-faint">{label}</span>
       <b className={`block truncate font-mono text-sm tabular-nums ${bad ? "text-danger" : "text-fg"}`}>{value}</b>
-      <span className="block truncate text-[10px] text-muted">{hint}</span>
+      <span className="block truncate text-2xs text-muted">{hint}</span>
     </div>
   );
 }
@@ -41,7 +41,7 @@ export default function AgendaRibbon({ items, tasks, now }: { items: AgendaItem[
         ))}
         {at >= r.from && at <= r.to && <span data-now className="canto-now absolute -inset-y-0.5 w-0.5 bg-fg" style={{ left: pos(at) }} />}
       </div>
-      <div aria-hidden="true" className="relative mt-1 h-3 text-[10px] text-faint">
+      <div aria-hidden="true" className="relative mt-1 h-3 text-2xs text-faint">
         {r.ticks.map((h) => (
           <span key={h} className="absolute -translate-x-1/2 font-mono tabular-nums" style={{ left: pos(h * 60) }}>
             {hourTick(h)}

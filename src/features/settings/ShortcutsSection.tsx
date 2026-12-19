@@ -47,12 +47,12 @@ export default function ShortcutsSection({ onOpen, onError }: { onOpen: () => vo
       <div className="flex flex-col gap-1.5 rounded-xl border border-edge bg-ink/40 px-3 py-2.5">
         <p className="text-xs leading-relaxed text-muted">
           {t("settings.shortcutHint.before")}{" "}
-          <kbd className="rounded-md border border-line/60 bg-panel px-1.5 py-0.5 font-mono text-[11px] font-medium text-fg">{label}</kbd>{" "}
+          <kbd className="rounded-md border border-line/60 bg-panel px-1.5 py-0.5 font-mono text-1xs font-medium text-fg">{label}</kbd>{" "}
           {t("settings.shortcutHint.middle")}{" "}
-          <kbd className="rounded-md border border-line/60 bg-panel px-1.5 py-0.5 font-mono text-[11px] font-medium text-fg">?</kbd>{" "}
+          <kbd className="rounded-md border border-line/60 bg-panel px-1.5 py-0.5 font-mono text-1xs font-medium text-fg">?</kbd>{" "}
           {t("settings.shortcutHint.after")}
         </p>
-        <p className="text-[11px] leading-snug text-faint">{t("settings.shortcuts.reserved")}</p>
+        <p className="text-1xs leading-snug text-faint">{t("settings.shortcuts.reserved")}</p>
       </div>
       <div className="flex flex-wrap items-center gap-2">
         <button

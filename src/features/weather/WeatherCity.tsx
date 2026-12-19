@@ -113,7 +113,7 @@ export default function WeatherCity({ onSaved, onBack, onForgotten }: Props) {
   const typing = query.trim() !== "";
   return (
     <div className="flex h-full flex-col gap-3 overflow-y-auto pr-0.5">
-      <header className="wx-rise flex flex-col gap-1">
+      <header className="canto-rise flex flex-col gap-1">
         <div className="flex items-center justify-between gap-2">
           <h2 className="text-sm font-semibold text-fg">{t("weather.ask.title")}</h2>
           {onBack && (
@@ -122,12 +122,12 @@ export default function WeatherCity({ onSaved, onBack, onForgotten }: Props) {
             </button>
           )}
         </div>
-        <p className="text-[11px] leading-snug text-faint">{t("weather.ask.hint")}</p>
+        <p className="text-1xs leading-snug text-faint">{t("weather.ask.hint")}</p>
       </header>
 
       <form
         role="search"
-        className="wx-rise flex gap-2"
+        className="canto-rise flex gap-2"
         style={{ "--i": 1 } as CSSProperties}
         onSubmit={(e) => {
           e.preventDefault();
@@ -175,7 +175,7 @@ export default function WeatherCity({ onSaved, onBack, onForgotten }: Props) {
       </form>
 
       {working && (
-        <p role="status" className="text-[11px] text-faint motion-safe:animate-pulse">
+        <p role="status" className="text-1xs text-faint motion-safe:animate-pulse">
           {t("weather.searching")}
         </p>
       )}
@@ -185,7 +185,7 @@ export default function WeatherCity({ onSaved, onBack, onForgotten }: Props) {
         </p>
       )}
 
-      {found !== null && !working && found.length === 0 && <p className="text-[11px] text-faint">{t("search.empty")}</p>}
+      {found !== null && !working && found.length === 0 && <p className="text-1xs text-faint">{t("search.empty")}</p>}
       {found !== null && found.length > 0 && (
         <ul id="wx-results" role="listbox" aria-label={t("weather.results")} className="flex min-h-0 flex-col gap-1">
           {found.map((place, i) => (
@@ -199,11 +199,11 @@ export default function WeatherCity({ onSaved, onBack, onForgotten }: Props) {
               onMouseEnter={() => setActive(i)}
               onClick={() => !saving && void pick(place)}
               style={{ "--i": i } as CSSProperties}
-              className={`${ROW} wx-rise cursor-pointer border ${i === active ? "border-accent bg-hover" : "border-transparent hover:bg-hover"}`}
+              className={`${ROW} canto-rise cursor-pointer border ${i === active ? "border-accent bg-hover" : "border-transparent hover:bg-hover"}`}
             >
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-sm font-medium text-fg">{place.city}</span>
-                <span className="block truncate text-[11px] text-faint">{[place.admin1, place.country].filter(Boolean).join(", ")}</span>
+                <span className="block truncate text-1xs text-faint">{[place.admin1, place.country].filter(Boolean).join(", ")}</span>
               </span>
               <span aria-hidden="true" className="text-faint">
                 ›
@@ -225,7 +225,7 @@ export default function WeatherCity({ onSaved, onBack, onForgotten }: Props) {
           type="button"
           disabled={saving}
           onClick={() => void forget(onForgotten)}
-          className="canto-hit mt-auto min-h-[28px] self-start rounded-md px-2 text-[11px] text-faint hover:bg-hover hover:text-fg active:bg-active"
+          className="canto-hit mt-auto min-h-[28px] self-start rounded-md px-2 text-1xs text-faint hover:bg-hover hover:text-fg active:bg-active"
         >
           {t("weather.forget")}
         </button>

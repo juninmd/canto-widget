@@ -39,11 +39,11 @@ export default function ForgeSummary({ forge, lists, ci, focus, onFocus, need = 
       open={!closed.has(foldKey)}
       onToggle={() => setClosed(toggleClosed(closed, foldKey))}
       headingClassName="mb-1"
-      buttonClassName="min-h-[28px] gap-1.5 rounded px-0.5 py-1 text-[10.5px] font-bold uppercase tracking-[0.12em] text-muted hover:text-fg"
+      buttonClassName="min-h-[28px] gap-1.5 rounded px-0.5 py-1 text-2xs font-bold uppercase tracking-[0.12em] text-muted hover:text-fg"
       title={
         <>
           <span className="canto-fold-title flex items-center gap-1.5">{t("forge.summary.label")}</span>
-          <span className="text-[10px] font-medium normal-case tracking-normal tabular-nums text-faint" title={t("forge.radar.label", { n: need, total })}>
+          <span className="text-2xs font-medium normal-case tracking-normal tabular-nums text-faint" title={t("forge.radar.label", { n: need, total })}>
             {need}/{total}
           </span>
           <span aria-hidden="true" className="h-px min-w-4 flex-1 bg-edge" />
@@ -56,7 +56,7 @@ export default function ForgeSummary({ forge, lists, ci, focus, onFocus, need = 
           <b className="text-xl leading-none tabular-nums text-fg">
             <CountUp value={need} format={whole} />
           </b>
-          <small className="text-[9px] leading-tight text-muted">{t("forge.radar.center")}</small>
+          <small className="text-3xs leading-tight text-muted">{t("forge.radar.center")}</small>
         </span>
       </ProgressRing>
     <div role="group" aria-label={t("forge.summary.label")} className="grid min-w-0 flex-1 gap-1.5" style={{ gridTemplateColumns: `repeat(${tiles.length > 4 ? 3 : 2}, minmax(0, 1fr))` }}>
@@ -76,7 +76,7 @@ export default function ForgeSummary({ forge, lists, ci, focus, onFocus, need = 
             <span className={`block text-xl font-semibold leading-tight tracking-tight tabular-nums ${x.hot || "text-fg"}`}>
               <CountUp value={x.n} format={whole} />
             </span>
-            <span className="block truncate text-[10px] text-muted">{x.label}</span>
+            <span className="block truncate text-2xs text-muted">{x.label}</span>
           </button>
         );
       })}

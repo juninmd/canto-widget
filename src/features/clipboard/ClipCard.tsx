@@ -44,7 +44,7 @@ export default function ClipCard({ item: i, copied, className, privacy, onCopy, 
             {kind === "color" ? (
               <span className={`block font-mono text-xs text-fg ${mask}`}>{i.preview.trim()}</span>
             ) : kind === "code" || kind === "json" ? (
-              <pre className={`overflow-hidden whitespace-pre [mask-image:linear-gradient(to_right,black_calc(100%-20px),transparent)] rounded bg-panel px-2 py-1 font-mono text-[11px] leading-snug text-fg ${mask}`}>
+              <pre className={`overflow-hidden whitespace-pre [mask-image:linear-gradient(to_right,black_calc(100%-20px),transparent)] rounded bg-panel px-2 py-1 font-mono text-1xs leading-snug text-fg ${mask}`}>
                 {codeLines.slice(0, CODE_LINES).join("\n")}
                 {codeLines.length > CODE_LINES && <span className="block text-faint">…</span>}
               </pre>
@@ -55,11 +55,11 @@ export default function ClipCard({ item: i, copied, className, privacy, onCopy, 
             )}
           </button>
           {i.truncated && (
-            <p className="mt-1 rounded bg-edge px-2 py-1 text-[11px] text-muted">
+            <p className="mt-1 rounded bg-edge px-2 py-1 text-1xs text-muted">
               {t("clipboard.truncatedNote", { size: sizeLabel(i.chars), kept: compactCount(i.kept) })}
             </p>
           )}
-          <div className="mt-1 flex items-center gap-1 text-[11px] text-faint">
+          <div className="mt-1 flex items-center gap-1 text-1xs text-faint">
             <span className="first-letter:uppercase">{KIND_LABEL[kind]}</span>
             <span aria-hidden="true">·</span>
             {copied ? (

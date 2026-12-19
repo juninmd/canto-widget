@@ -41,18 +41,18 @@ export default function AgendaCard({ event: e, conflicts = [], open, onToggle, o
       >
         <span className="flex items-baseline justify-between gap-2">
           <span className="truncate text-sm font-medium text-fg">{e.title}</span>
-          <span className="shrink-0 text-[11px] text-muted">
+          <span className="shrink-0 text-1xs text-muted">
             {hour(e)} <span aria-hidden="true">{open ? "▴" : "▾"}</span>
           </span>
         </span>
         {(label || e.response || conflicts.length > 0) && (
           <span className="flex flex-wrap items-center gap-1.5">
-            {label && <span className={`text-[11px] font-semibold ${now ? "text-fg" : "text-muted"}`}>{label}</span>}
+            {label && <span className={`text-1xs font-semibold ${now ? "text-fg" : "text-muted"}`}>{label}</span>}
             {e.response && <RsvpBadge response={e.response} />}
             {conflicts.length > 0 && <ConflictBadge titles={conflicts} />}
           </span>
         )}
-        {e.location && <span className="block truncate text-[11px] text-faint">{e.location}</span>}
+        {e.location && <span className="block truncate text-1xs text-faint">{e.location}</span>}
       </button>
 
       {/* An unanswered invite shows its buttons without opening the card; an answered one only when open. */}
@@ -61,7 +61,7 @@ export default function AgendaCard({ event: e, conflicts = [], open, onToggle, o
       )}
 
       {open && (
-        <div id={detailsId} className="mt-2 space-y-1.5 border-t border-edge pt-2 text-[11px] text-muted">
+        <div id={detailsId} className="mt-2 space-y-1.5 border-t border-edge pt-2 text-1xs text-muted">
           {people(e) && (
             <p className="flex items-center gap-1.5">
               {e.organizer && <Avatar name={host?.name ?? e.organizer} email={host?.email} size="md" photo={host && photos[host.email]} />}

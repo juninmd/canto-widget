@@ -139,7 +139,7 @@ export default function MiniRail({ alerts, mode, onOpen, onMode }: Props) {
             </span>
             <span className={`min-w-0 flex-1 pl-3 leading-tight transition-opacity duration-150 ${label ? "opacity-100" : "opacity-0"}`}>
               <span className="block truncate text-xs font-semibold text-fg">{e.title}</span>
-              <span className="block truncate text-[10.5px] text-muted">{summary(e)}</span>
+              <span className="block truncate text-2xs text-muted">{summary(e)}</span>
             </span>
           </button>
         );

@@ -28,14 +28,14 @@ export default function HealthDetail({ view, busy, onClose, onChange, onCheck, o
       <button type="button" aria-expanded onClick={onClose} aria-label={t("health.collapse", { name: e.name })} className="canto-hit flex w-full items-center gap-2 text-left">
         <span className="min-w-0 flex-1">
           <b className="block text-sm [overflow-wrap:anywhere]">{e.name}</b>
-          <span className="block text-[11px] text-faint [overflow-wrap:anywhere]">{targetLabel(e)}</span>
+          <span className="block text-1xs text-faint [overflow-wrap:anywhere]">{targetLabel(e)}</span>
         </span>
-        <span className={`rounded-full px-2 text-[11px] font-bold ${PILL[health]}`}>{t(`health.state.${health}`)}</span>
+        <span className={`rounded-full px-2 text-1xs font-bold ${PILL[health]}`}>{t(`health.state.${health}`)}</span>
         <span aria-hidden="true" className="text-faint">
           ▴
         </span>
       </button>
-      <div className={`text-[26px] font-bold leading-none tabular-nums ${BIG[health]}`}>
+      <div className={`text-[1.625rem] font-bold leading-none tabular-nums ${BIG[health]}`}>
         {health === "down" ? t("health.state.down") : last?.ms != null ? `${last.ms}` : "—"}
         {health !== "down" && last?.ms != null && <small className="text-xs font-semibold text-faint"> {t("health.msNow")}</small>}
       </div>
@@ -50,8 +50,8 @@ export default function HealthDetail({ view, busy, onClose, onChange, onCheck, o
             [`${s.uptime.toLocaleString(LOCALE)}%`, t("health.stat.uptime")],
           ].map(([v, label]) => (
             <div key={label}>
-              <dd className="text-[15px] font-semibold tabular-nums">{v}</dd>
-              <dt className="text-[10px] text-faint">{label}</dt>
+              <dd className="text-[0.9375rem] font-semibold tabular-nums">{v}</dd>
+              <dt className="text-2xs text-faint">{label}</dt>
             </div>
           ))}
         </dl>

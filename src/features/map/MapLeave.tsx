@@ -28,15 +28,15 @@ export default function MapLeave({ trip, free, stamp }: { trip: TrafficTrip; fre
   const max = list ? Math.max(1, ...list.map((d) => d.minutes)) : 1;
   const when = (i: number) => (i === 0 ? t("map.leave.now") : t("map.leave.at", { time: fetchedClock(list![i].at) }));
   return (
-    <section data-map-leave aria-label={t("map.leave.title", { name: trip.name })} className="wx-glass wx-rise flex shrink-0 flex-col gap-1.5 p-3" style={{ "--i": 3 } as CSSProperties}>
-      <h3 className="text-[11px] font-medium text-faint">{t("map.leave.title", { name: trip.name })}</h3>
+    <section data-map-leave aria-label={t("map.leave.title", { name: trip.name })} className="canto-card canto-rise flex shrink-0 flex-col gap-1.5 p-3" style={{ "--i": 3 } as CSSProperties}>
+      <h3 className="text-1xs font-medium text-faint">{t("map.leave.title", { name: trip.name })}</h3>
       {error && (
         <p role="alert" className="text-xs text-danger">
           {error}
         </p>
       )}
       {!list && !error && (
-        <p role="status" className="text-[11px] text-faint motion-safe:animate-pulse">
+        <p role="status" className="text-1xs text-faint motion-safe:animate-pulse">
           {t("map.leave.loading")}
         </p>
       )}
@@ -53,13 +53,13 @@ export default function MapLeave({ trip, free, stamp }: { trip: TrafficTrip; fre
                   aria-label={t("map.leave.bar", { when: when(i), n: d.minutes })}
                   title={t("map.leave.bar", { when: when(i), n: d.minutes })}
                   onClick={() => setPicked(i)}
-                  className="wx-bar canto-hit rounded-t-[4px] rounded-b-[2px] opacity-75 aria-pressed:opacity-100 aria-pressed:ring-2 aria-pressed:ring-offset-2 aria-pressed:ring-offset-panel"
+                  className="canto-bar canto-hit rounded-t-[4px] rounded-b-[2px] opacity-75 aria-pressed:opacity-100 aria-pressed:ring-2 aria-pressed:ring-offset-2 aria-pressed:ring-offset-panel"
                   style={{ height: `${Math.max(12, (d.minutes / max) * 100)}%`, background: c, "--tw-ring-color": c } as CSSProperties}
                 />
               );
             })}
           </div>
-          <div className="grid gap-1 text-center text-[9px] text-faint" style={{ gridTemplateColumns: `repeat(${list.length}, 1fr)` }}>
+          <div className="grid gap-1 text-center text-3xs text-faint" style={{ gridTemplateColumns: `repeat(${list.length}, 1fr)` }}>
             {list.map((d, i) => (
               <span key={d.at}>{i % 2 ? "" : i === 0 ? t("map.leave.now") : fetchedClock(d.at)}</span>
             ))}

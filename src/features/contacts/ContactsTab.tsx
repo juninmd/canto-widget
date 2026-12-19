@@ -116,9 +116,9 @@ export default function ContactsTab({ onNotice }: Props) {
   return (
     <div className="flex h-full flex-col gap-2 overflow-y-auto pr-0.5">
       {error && <ErrorBanner message={error} busy={loading} onRetry={() => void load()} />}
-      <section className="wx-rise flex items-end justify-between gap-2 px-0.5 pb-1 pt-0.5">
+      <section className="canto-rise flex items-end justify-between gap-2 px-0.5 pb-1 pt-0.5">
         <div className="flex items-baseline gap-1.5">
-          <p key={view.total} data-contacts-total className="canto-roll text-[34px] font-semibold leading-none tracking-tighter tabular-nums text-fg">{view.total}</p>
+          <p key={view.total} data-contacts-total className="canto-roll text-[2.125rem] font-semibold leading-none tracking-tighter tabular-nums text-fg">{view.total}</p>
           <span className="text-xs text-muted">{t("contacts.total")}</span>
         </div>
         <span className="flex items-center gap-1">
@@ -129,7 +129,7 @@ export default function ContactsTab({ onNotice }: Props) {
             ↗
           </button>
           {counts.starred > 0 && (
-            <span className="rounded-full bg-warn/15 px-2 py-0.5 text-[11px] font-semibold text-warn">★ {counts.starred}</span>
+            <span className="rounded-full bg-warn/15 px-2 py-0.5 text-1xs font-semibold text-warn">★ {counts.starred}</span>
           )}
           <button
             type="button"
@@ -138,7 +138,7 @@ export default function ContactsTab({ onNotice }: Props) {
             aria-label={t("google.refresh")}
             className="canto-hit flex size-6 items-center justify-center rounded-full text-muted hover:bg-hover hover:text-fg disabled:opacity-60"
           >
-            <span aria-hidden="true" className={`inline-block text-sm leading-none ${loading ? "wx-spin" : ""}`}>↻</span>
+            <span aria-hidden="true" className={`inline-block text-sm leading-none ${loading ? "canto-spin" : ""}`}>↻</span>
           </button>
         </span>
       </section>
@@ -164,7 +164,7 @@ export default function ContactsTab({ onNotice }: Props) {
             type="button"
             aria-pressed={filter === id}
             onClick={() => setFilter(id)}
-            className="canto-hit rounded-full border border-edge px-2.5 py-0.5 text-[11px] text-muted aria-pressed:border-accent/50 aria-pressed:bg-accent/15 aria-pressed:text-accent-text"
+            className="canto-hit rounded-full border border-edge px-2.5 py-0.5 text-1xs text-muted aria-pressed:border-accent/50 aria-pressed:bg-accent/15 aria-pressed:text-accent-text"
           >
             {t(`contacts.filter.${id}`)} <span className="tabular-nums opacity-70">{counts[id]}</span>
           </button>
@@ -173,7 +173,7 @@ export default function ContactsTab({ onNotice }: Props) {
       </FoldBlock>
       {shown > 0 && layout === "list" && <ContactLetters letters={groups.map((g) => g.letter)} onJump={jump} />}
       {shown === 0 ? (
-        <p className="wx-glass p-3 text-xs text-muted">{items.length === 0 ? t("contacts.empty") : t("contacts.noMatch")}</p>
+        <p className="canto-card p-3 text-xs text-muted">{items.length === 0 ? t("contacts.empty") : t("contacts.noMatch")}</p>
       ) : layout !== "list" ? (
         <>
           {layout === "grid" ? (
@@ -182,7 +182,7 @@ export default function ContactsTab({ onNotice }: Props) {
             <ContactTable contacts={flat} onToggle={(id) => setOpen(open === id ? "" : id)} />
           )}
           {openContact && (
-            <section aria-label={openContact.name} className="wx-glass shrink-0">
+            <section aria-label={openContact.name} className="canto-card shrink-0">
               <ContactDetails contact={openContact} onCopy={(v) => void copy(v)} onCopyCard={() => copyCard(openContact)} onOpen={openLink} />
             </section>
           )}
@@ -193,15 +193,15 @@ export default function ContactsTab({ onNotice }: Props) {
             key={flash === group.letter ? `${group.letter}*` : group.letter}
             aria-label={group.letter}
             data-letter={group.letter}
-            className={`wx-glass shrink-0 scroll-mt-1 ${flash === group.letter ? "canto-flash" : ""}`}
+            className={`canto-card shrink-0 scroll-mt-1 ${flash === group.letter ? "canto-flash" : ""}`}
           >
-            <h3 className="px-3 pb-0.5 pt-2 text-[10px] font-semibold uppercase tracking-widest text-accent-text">{group.letter}</h3>
+            <h3 className="px-3 pb-0.5 pt-2 text-2xs font-semibold uppercase tracking-widest text-accent-text">{group.letter}</h3>
             <ul className="divide-y divide-edge">
               {group.items.map((contact: Contact) => {
                 const expanded = open === contact.id;
                 index += 1;
                 return (
-                  <li key={contact.id} data-contact={contact.id} className="wx-rise" style={{ "--i": Math.min(index, 12) } as CSSProperties}>
+                  <li key={contact.id} data-contact={contact.id} className="canto-rise" style={{ "--i": Math.min(index, 12) } as CSSProperties}>
                     <button
                       type="button"
                       aria-expanded={expanded}
@@ -211,11 +211,11 @@ export default function ContactsTab({ onNotice }: Props) {
                       <ContactAvatar contact={contact} photos={photos} className="canto-stack size-8" />
                       <span className="flex min-w-0 flex-1 flex-col">
                         <span className="truncate text-xs font-semibold text-fg">{contact.name}</span>
-                        <span className="truncate text-[11px] text-muted">{subtitle(contact)}</span>
+                        <span className="truncate text-1xs text-muted">{subtitle(contact)}</span>
                       </span>
                       {isBirthday(contact, today) && <span role="img" aria-label={t("contacts.birthdays.today")} className="canto-wiggle inline-block">🎂</span>}
                       {contact.starred && <span role="img" aria-label={t("contacts.starred")} className="text-warn">★</span>}
-                      <span aria-hidden="true" className={`text-[9px] text-faint transition-transform ${expanded ? "rotate-180" : ""}`}>▾</span>
+                      <span aria-hidden="true" className={`text-3xs text-faint transition-transform ${expanded ? "rotate-180" : ""}`}>▾</span>
                     </button>
                     {expanded && <ContactDetails contact={contact} onCopy={(v) => void copy(v)} onCopyCard={() => copyCard(contact)} onOpen={openLink} />}
                   </li>
@@ -226,7 +226,7 @@ export default function ContactsTab({ onNotice }: Props) {
         ))
       )}
       {view.total > items.length && (
-        <p className="px-1 pb-1 text-center text-[11px] text-faint">{t("contacts.capped", { shown: items.length, total: view.total })}</p>
+        <p className="px-1 pb-1 text-center text-1xs text-faint">{t("contacts.capped", { shown: items.length, total: view.total })}</p>
       )}
     </div>
   );

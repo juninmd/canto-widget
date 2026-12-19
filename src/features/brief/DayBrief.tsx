@@ -70,7 +70,7 @@ export default function DayBrief({
     <section aria-label={t("brief.title")}>
       <div>
         <div className="flex items-start justify-between gap-2">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.1em] text-faint">
+          <p className="text-1xs font-semibold uppercase tracking-[0.1em] text-faint">
             {new Date(now).toLocaleDateString(LOCALE, { weekday: "long", day: "numeric", month: "long" })}
           </p>
           <button
@@ -83,8 +83,8 @@ export default function DayBrief({
             <span aria-hidden="true">↻</span>
           </button>
         </div>
-        <h2 className="mb-1 mt-1 text-[26px] font-bold leading-tight tracking-tight">{t(`brief.greeting.${greetingFor(now)}`)}</h2>
-        <p className="mb-4 max-w-[44ch] text-[13.5px] text-muted">{lead.length > 0 ? lead.join(" · ") : ready ? t("brief.lead.empty") : t("brief.loading")}</p>
+        <h2 className="mb-1 mt-1 text-[1.625rem] font-bold leading-tight tracking-tight">{t(`brief.greeting.${greetingFor(now)}`)}</h2>
+        <p className="mb-4 max-w-[44ch] text-md text-muted">{lead.length > 0 ? lead.join(" · ") : ready ? t("brief.lead.empty") : t("brief.loading")}</p>
         <div className="mb-5 grid grid-cols-4" role="group" aria-label={t("brief.shortcuts")}>
           {stats.map(([id, n, label, danger]) => (
             <button key={id} type="button" onClick={() => jump(id)} className="text-left hover:[&>div]:border-accent" disabled={n === 0}>
@@ -97,10 +97,10 @@ export default function DayBrief({
           <FoldBlock tab={TAB} id="agenda" title={t("brief.agenda")} summary={String(meetings)} className="mb-3">
             <BriefTimeline agenda={attended} tasks={open} rain={rain} now={now} onJoin={(url) => void api.openLink(url).catch((e) => onError(errText(e)))} />
             {invites.map((e) => (
-              <p key={e.id} className="mt-2 flex items-baseline gap-2 border-t border-edge pt-2 text-[12.5px]">
+              <p key={e.id} className="mt-2 flex items-baseline gap-2 border-t border-edge pt-2 text-xs">
                 <span className="text-faint">{whenLabel(e)}</span>
                 <b className="min-w-0 flex-1 truncate font-medium">{e.title}</b>
-                <span className="text-[10.5px] font-bold uppercase tracking-wider text-warn">{t("brief.invite")}</span>
+                <span className="text-2xs font-bold uppercase tracking-wider text-warn">{t("brief.invite")}</span>
               </p>
             ))}
           </FoldBlock>
@@ -135,8 +135,8 @@ export default function DayBrief({
             <YesterdayBlock tasks={data.yesterday} />
           </FoldBlock>
         )}
-        {quiet && ready && <p className="text-[12.5px] text-faint">{t("brief.quiet")}</p>}
-        {!ready && <p role="status" className="text-[11px] text-faint">{t("brief.loading")}</p>}
+        {quiet && ready && <p className="text-xs text-faint">{t("brief.quiet")}</p>}
+        {!ready && <p role="status" className="text-1xs text-faint">{t("brief.loading")}</p>}
       </div>
     </section>
   );

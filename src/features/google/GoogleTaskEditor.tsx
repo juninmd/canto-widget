@@ -46,10 +46,10 @@ export default function GoogleTaskEditor({ task, busy, onSave, onCancel }: Props
         className={`${FIELD} resize-y`}
       />
       <div className="flex justify-end gap-1">
-        <button type="button" onClick={onCancel} className="canto-hit rounded-md px-2 text-[11px] text-muted hover:text-fg">
+        <button type="button" onClick={onCancel} className="canto-hit rounded-md px-2 text-1xs text-muted hover:text-fg">
           {t("gtasks.cancel")}
         </button>
-        <button type="submit" disabled={!ready} className="canto-hit rounded-md bg-accent/15 px-2 text-[11px] text-accent disabled:opacity-50">
+        <button type="submit" disabled={!ready} className="canto-hit rounded-md bg-accent/15 px-2 text-1xs text-accent disabled:opacity-50">
           {t("gtasks.save")}
         </button>
       </div>

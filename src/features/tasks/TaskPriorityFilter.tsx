@@ -9,7 +9,7 @@ type Props = { value: Priority | ""; onChange: (p: Priority | "") => void };
 /** "Todas / Alta / Média / Baixa" as one segmented control; the same filter state the old select drove. */
 export default function TaskPriorityFilter({ value, onChange }: Props) {
   const seg = (active: boolean) =>
-    `canto-hit min-h-[24px] whitespace-nowrap rounded-md px-2 text-[11px] capitalize transition-colors ${
+    `canto-hit min-h-[24px] whitespace-nowrap rounded-md px-2 text-1xs capitalize transition-colors ${
       active ? "bg-raised font-semibold text-accent-text shadow-[var(--shadow-raised)]" : "text-muted hover:bg-hover hover:text-fg active:bg-active"
     }`;
   return (
