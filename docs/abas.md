@@ -6,7 +6,7 @@ title: Abas e recursos
 
 # Abas e recursos
 
-O Canto tem 21 abas. Nem todas aparecem de início: **Ajustes → Abas visíveis** liga e desliga cada uma (os dados
+O Canto tem 22 abas. Nem todas aparecem de início: **Ajustes → Abas visíveis** liga e desliga cada uma (os dados
 continuam no cofre) e o layout da barra pode ser horizontal ou vertical. `Alt+1`…`Alt+9` seguem a ordem das abas
 visíveis. Todas as telas abaixo usam dados fictícios.
 
@@ -22,6 +22,7 @@ visíveis. Todas as telas abaixo usam dados fictícios.
 | [GitHub](#github-e-gitlab) | visível | token ou login pelo navegador | |
 | [GitLab](#github-e-gitlab) | oculta | token `read_api` | |
 | [Status API](#status-api) | oculta | nada | |
+| [Agentes](#agentes) | oculta | nada | ✔ |
 | [Modelos IA](#modelos-ia) | visível | nada | |
 | [Atividade](#atividade) | oculta | nada | ✔ |
 | [Clima](#clima) | oculta | nada | |
@@ -118,6 +119,16 @@ Configuração: [Integrações → GitHub](integracoes.html#github-opcional) e [
 Status de serviços públicos ordenados por gravidade (caídos, degradados, em manutenção, operacionais) e **seus endpoints**: latência, limite, dias de validade do certificado e verificação de DNS, com sino para avisar quando algo piora.
 
 ![Status API]({{ p }}111-status-servicos.png) ![Endpoints]({{ p }}112-status-endpoints.png)
+
+## Agentes
+
+CLIs de agentes detectados no computador (Claude Code, Codex CLI, Gemini CLI, OpenCode, Copilot, Aider, Antigravity
+CLI, VS Code e Grok Build) com selo de instalado, caminho do binário, última release do GitHub, notas de release
+expansíveis e sanitizadas, comando de instalação copiável e erro por agente. Os cartões-filtro (Todos, Instalados,
+Não instalados, Com release), a busca e o botão **Atualizar releases** estreitam a lista. Um cartão compacto mostra
+o status do servidor MCP local, o endpoint mascarado e as últimas chamadas, com atalho para Ajustes → MCP.
+
+![Agentes]({{ p }}agents.png) ![Agentes no tema claro]({{ p }}agents-claro.png)
 
 ## Modelos IA
 
