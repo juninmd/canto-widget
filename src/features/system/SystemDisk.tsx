@@ -74,7 +74,7 @@ export default function SystemDisk({ snap }: { snap: SystemSnapshot }) {
                     type="button"
                     aria-pressed={by === f}
                     onClick={() => setFilter(f)}
-                    className={`canto-hit inline-flex min-h-6 items-center gap-1 rounded-full border px-2 text-[11px] transition-colors ${by === f ? "border-accent/50 bg-accent/12 font-semibold text-accent-text" : "border-edge text-muted hover:bg-hover hover:text-fg"}`}
+                    className={`canto-hit inline-flex items-center gap-1 rounded-full border px-2 text-[11px] transition-colors ${by === f ? "border-accent/50 bg-accent/12 font-semibold text-accent-text" : "border-edge text-muted hover:bg-hover hover:text-fg"}`}
                   >
                     {t(`system.disk.kind.${f}`)}
                     <span className="tabular-nums text-faint">{n}</span>

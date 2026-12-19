@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { goTab, mockTauri } from "./mock";
+import { ALL_TAB_IDS, DEV_FIXED, GOOGLE_FIXED, MAP_FIXED, SYSTEM_FIXED } from "./wave1Fixtures";
 
 const now = Date.now();
 const d = new Date();
@@ -50,13 +51,13 @@ const models = { alerts: false, total: 3, fetched_at: now, next_fetch_at: now + 
 ] };
 
 
-const TABS = ["Tarefas", "Notas", "Clipboard", "Agenda", "GitHub", "Status API", "Modelos IA", "Steam", "Clima", "Mercado", "Leituras", "Ajustes"];
-/** Hidden by default: the sweep shows them and tells the app they were already known, so they don't auto-hide. */
-const HIDDEN_BY_DEFAULT = ["Status API", "Steam", "Clima", "Mercado", "Leituras"];
-const ALL_TABS = [
-  "tasks", "notes", "clipboard", "agenda", "github", "gitlab", "steam", "status", "models",
-  "weather", "market", "reads", "activity",
+const TABS = [
+  "Home", "Tarefas", "Notas", "Clipboard", "Agenda", "Gmail", "Drive", "Contatos", "GitHub", "Status API",
+  "Modelos IA", "Steam", "Clima", "Mapa", "Mercado", "Leituras", "Sistema", "Dev", "Ajustes",
 ];
+/** Hidden by default: the sweep shows them and tells the app they were already known, so they don't auto-hide. */
+const HIDDEN_BY_DEFAULT = ["Status API", "Steam", "Clima", "Mapa", "Mercado", "Leituras", "Sistema", "Dev", "Gmail", "Drive", "Contatos"];
+const ALL_TABS = ALL_TAB_IDS;
 const MIN = 24;
 
 /** Sub-tabs a tab opens on top of the first one, so the sweep visits every reachable pane. */
@@ -167,6 +168,10 @@ for (const density of ["compacta", "padrao"]) {
             ],
             fetched_at: now,
           },
+          ...GOOGLE_FIXED,
+          ...MAP_FIXED,
+          ...SYSTEM_FIXED,
+          ...DEV_FIXED,
         },
       });
       await page.goto("/");

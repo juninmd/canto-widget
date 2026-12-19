@@ -24,3 +24,8 @@ export function t(key: MessageKey, params?: Params): string {
   if (!params) return text;
   return text.replace(/\{(\w+)\}/g, (whole: string, name: string) => (name in params ? String(params[name]) : whole));
 }
+
+/** The active catalog, for consumers that search translated labels (e.g. Settings). */
+export function catalogMessages(): Record<MessageKey, string> {
+  return messages;
+}

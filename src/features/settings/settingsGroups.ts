@@ -1,4 +1,5 @@
 import { IS_MOBILE } from "../../lib/platform";
+import { catalogMessages } from "../../i18n";
 
 export type GroupId = "appearance" | "notifications" | "privacy" | "data" | "app";
 
@@ -72,12 +73,73 @@ const GROUP_KEYWORDS: Record<GroupId, string> = {
   app: "aplicativo app",
 };
 
-const fold = (s: string) => s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+/** Catalog families whose translated labels describe each section, so search follows the active language. */
+const SECTION_PREFIXES: Record<SectionId, readonly string[]> = {
+  skin: ["theme."],
+  density: ["settings.density."],
+  language: ["settings.language."],
+  tabs: ["settings.tabs."],
+  profiles: ["profiles."],
+  reminders: ["settings.reminders."],
+  digest: ["settings.digest."],
+  dnd: ["settings.dnd."],
+  focusRules: ["settings.focusRules."],
+  fullscreen: ["settings.fullscreenHold."],
+  reviewAlerts: ["settings.reviewAlerts."],
+  myPrAlerts: ["settings.myPrAlerts."],
+  alertDisplay: ["settings.alertDisplay."],
+  activity: ["activity.settings"],
+  focus: ["focus.settings"],
+  security: ["settings.security.", "settings.password."],
+  google: ["google."],
+  clipboard: ["clipui."],
+  backup: ["settings.backup."],
+  sync: ["settings.sync."],
+  mcp: ["settings.mcp."],
+  window: ["settings.window."],
+  sidebar: ["settings.sidebar."],
+  strip: ["settings.strip."],
+  barAgenda: ["settings.barAgenda."],
+  autostart: ["settings.autostart."],
+  shortcuts: ["settings.shortcuts."],
+  update: ["update."],
+};
+
+const SECTIONS = Object.keys(KEYWORDS) as SectionId[];
+
+const fold = (s: string) =>
+  s
+    .normalize("NFKC")
+    .normalize("NFD")
+    .replace(/\p{M}/gu, "")
+    .toLowerCase();
+
+type Messages = Partial<Record<string, string>>;
+const indexCache = new WeakMap<object, Map<SectionId, string>>();
+
+/** Folds the fallback keywords with every translated label of that section from the active catalog. */
+function sectionIndex(messages: Messages): Map<SectionId, string> {
+  const cached = indexCache.get(messages);
+  if (cached) return cached;
+  const entries = Object.entries(messages).filter((entry): entry is [string, string] => typeof entry[1] === "string");
+  const index = new Map<SectionId, string>();
+  for (const section of SECTIONS) {
+    const prefixes = SECTION_PREFIXES[section];
+    const localized = entries.filter(([key]) => prefixes.some((prefix) => key.startsWith(prefix))).map(([, text]) => text);
+    index.set(section, fold([KEYWORDS[section], ...localized].join(" ")));
+  }
+  indexCache.set(messages, index);
+  return index;
+}
+
+function groupIndex(group: GroupId, messages: Messages): string {
+  return fold(`${GROUP_KEYWORDS[group]} ${messages[`settings.group.${group}`] ?? ""}`);
+}
 
 /** Every word typed must show up in the section's terms (or its group's), accents and case aside. */
-export function sectionMatches(section: SectionId, group: GroupId, query: string): boolean {
+export function sectionMatches(section: SectionId, group: GroupId, query: string, messages: Messages = catalogMessages()): boolean {
   const words = fold(query).split(/\s+/).filter(Boolean);
-  const haystack = fold(`${KEYWORDS[section]} ${GROUP_KEYWORDS[group]}`);
+  const haystack = `${sectionIndex(messages).get(section) ?? fold(KEYWORDS[section])} ${groupIndex(group, messages)}`;
   return words.every((w) => haystack.includes(w));
 }
 

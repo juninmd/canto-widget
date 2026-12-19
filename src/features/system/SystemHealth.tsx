@@ -44,7 +44,7 @@ export default function SystemHealth({ snap, onOpen }: { snap: SystemSnapshot; o
               type="button"
               onClick={() => onOpen(SUB[i.part])}
               style={{ "--i": n } as CSSProperties}
-              className={`canto-hit canto-pop inline-flex min-h-6 items-center gap-1 rounded-full border px-2 text-[11px] font-medium transition-colors ${CHIP[i.level]}`}
+              className={`canto-hit canto-pop inline-flex items-center gap-1 rounded-full border px-2 text-[11px] font-medium transition-colors ${CHIP[i.level]}`}
             >
               <span aria-hidden="true" className="size-1.5 rounded-full bg-current" />
               {issueText(i)}

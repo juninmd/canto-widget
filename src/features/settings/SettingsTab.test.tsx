@@ -104,7 +104,7 @@ test("a search with no match says so in a live region, and clearing it brings th
   await mount();
   const box = screen.getByRole("searchbox", { name: "buscar ajuste" });
   fireEvent.change(box, { target: { value: "zzzz" } });
-  const live = box.parentElement!.querySelector("[role=status]")!;
+  const live = box.closest("[data-settings-search]")!.querySelector("[role=status]")!;
   expect(live.textContent).toBe("nenhum ajuste encontrado para “zzzz”");
   fireEvent.change(box, { target: { value: "" } });
   expect(live.textContent).toBe("");

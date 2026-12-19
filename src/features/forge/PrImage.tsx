@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { t } from "../../i18n";
 import { api } from "../../lib/api";
 import type { PrBackend } from "./prApi";
+import useModalFocus from "../../components/useModalFocus";
 
 /** Pictures Rust already embedded, by source URL: a description is read again after every action. */
 const have = new Map<string, string>();
@@ -12,23 +13,10 @@ export const clearPrImages = () => {
   failed.clear();
 };
 
-/** Esc closes only the picture, not the view under it. */
-function useEscape(onClose: () => void) {
-  useEffect(() => {
-    function onKey(e: KeyboardEvent) {
-      if (e.key !== "Escape") return;
-      e.stopPropagation();
-      onClose();
-    }
-    window.addEventListener("keydown", onKey, true);
-    return () => window.removeEventListener("keydown", onKey, true);
-  }, [onClose]);
-}
-
 export function Lightbox({ src, alt, onClose }: { src: string; alt: string; onClose: () => void }) {
-  useEscape(onClose);
+  const dialog = useModalFocus<HTMLDivElement>({ onClose });
   return (
-    <div role="dialog" aria-modal="true" aria-label={alt || t("forge.pr.image")} onClick={onClose} className="fixed inset-0 z-50 grid cursor-zoom-out place-items-center bg-black/80 p-3">
+    <div ref={dialog} role="dialog" aria-modal="true" aria-label={alt || t("forge.pr.image")} onClick={onClose} className="fixed inset-0 z-50 grid cursor-zoom-out place-items-center bg-scrim/85 p-3">
       <img src={src} alt={alt} className="max-h-full max-w-full rounded-lg" />
       <button type="button" aria-label={t("forge.pr.imageClose")} onClick={onClose} className="canto-hit absolute right-3 top-3 grid size-8 place-items-center rounded-full bg-panel text-fg">
         ✕
