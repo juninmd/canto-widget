@@ -37,6 +37,8 @@ type Props = {
   onEstimate: (minutes: number | null) => void;
   onContext: (context: TaskContext | null) => Promise<boolean>;
   onSubtasksChange: () => void;
+  /** Only the planner can move a task to another day; absent elsewhere. */
+  onMoveDay?: (day: string) => void;
   onError: (m: string) => void;
   dragging: boolean;
   dropTarget: boolean;
@@ -70,6 +72,7 @@ export default function TaskRow({
   onEstimate,
   onContext,
   onSubtasksChange,
+  onMoveDay,
   onError,
   dragging,
   dropTarget,
@@ -196,6 +199,7 @@ export default function TaskRow({
             onPriority={onPriority}
             onEstimate={onEstimate}
             onContext={onContext}
+            onMoveDay={onMoveDay}
             onClose={onToggleDetails}
           />
           <TaskSubtasks taskId={task.id} subtasks={task.subtasks ?? []} onError={onError} onChange={onSubtasksChange} />

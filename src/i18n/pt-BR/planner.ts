@@ -1,0 +1,20 @@
+// A aba Planejador: semana de tarefas, pendências por dia e eventos da agenda.
+export const planner = {
+  "planner.tab": "Planejador",
+  "planner.subtitle": "Semana e próximos dias das suas tarefas",
+  "planner.loading": "carregando a semana",
+  "planner.prevWeek": "semana anterior",
+  "planner.nextWeek": "próxima semana",
+  "planner.today": "hoje",
+  "planner.dayAria": "{date}: {total} tarefas, {open} pendentes, {events} eventos",
+  "planner.emptyDay": "Nenhuma tarefa neste dia",
+  "planner.emptyDayHint": "Escreva acima para adicionar direto no dia selecionado.",
+  "planner.copy": "copiar resumo",
+  "planner.copied": "copiado!",
+  "planner.moveTo": "mover para",
+  "planner.moveTask": "mover {title} para outro dia",
+  "planner.events": "eventos do dia",
+  "planner.tasksHeading": "tarefas de {date}",
+  "planner.pending": "{n} pendentes",
+  "search.groupPlanner": "tarefas de outros dias",
+} as const;
