@@ -47,7 +47,7 @@ test("the schedule switch saves the config and unlocks the time fields", async (
 test("the meeting rule is its own switch", async () => {
   render(<FocusRulesSection onError={() => {}} />);
   fireEvent.click(await screen.findByLabelText("Silenciar durante reuniões com link de chamada"));
-  await screen.findByRole("checkbox", { checked: true });
+  await screen.findByRole("switch", { checked: true });
   expect(cfg.in_meeting).toBe(true);
 });
 
@@ -62,6 +62,6 @@ test("a switch flipped before the previous save answers keeps that earlier switc
   expect(sent[1].in_meeting).toBe(true);
   releases.shift()?.();
   releases.shift()?.();
-  await screen.findByRole("checkbox", { name: "Silenciar durante reuniões com link de chamada", checked: true });
+  await screen.findByRole("switch", { name: "Silenciar durante reuniões com link de chamada", checked: true });
   expect(cfg.schedule && cfg.in_meeting).toBe(true);
 });

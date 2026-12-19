@@ -75,7 +75,7 @@ export default function UpdateSection() {
 
   return (
     <SettingsSection id="updates-title" title={t("update.title")}>
-      <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5 text-xs">
+      <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 rounded-xl border border-edge bg-ink/40 px-3 py-2.5 text-xs">
         <dt className="text-muted">{t("update.current")}</dt>
         <dd className="font-mono text-fg">{info?.current ?? "…"}</dd>
         <dt className="text-muted">{t("update.latest")}</dt>
@@ -85,7 +85,7 @@ export default function UpdateSection() {
         </dd>
       </dl>
       {failure && (
-        <div role="alert" className="flex flex-col gap-1.5 text-[11px]">
+        <div role="alert" className="flex flex-col gap-1.5 rounded-xl border border-danger/35 bg-danger/10 p-2.5 text-[11px]">
           <p className="text-danger">
             {t(failure.phase === "check" ? "update.checkFailed" : "update.installFailed", { error: t(`update.fail.${failure.why.kind}`) })}
           </p>
@@ -96,13 +96,13 @@ export default function UpdateSection() {
             </details>
           )}
           {failure.why.kind === "certificate" && (
-            <div className="flex flex-col gap-1.5 rounded-lg border border-danger/60 p-2">
+            <div className="flex flex-col gap-1.5 rounded-lg border border-danger/45 bg-panel/60 p-2">
               <p className="text-muted">{t("update.insecure.warning")}</p>
               <button
                 type="button"
                 onClick={() => void (failure.phase === "check" ? check(true) : install(true))}
                 disabled={checking || installing}
-                className="self-start rounded-lg bg-edge px-3 py-1.5 text-xs text-fg disabled:opacity-60"
+                className="canto-hit self-start rounded-lg border border-edge bg-panel px-3 py-1.5 text-xs font-medium text-fg transition-colors hover:border-line hover:bg-hover disabled:opacity-60"
               >
                 {t("update.insecure.retry")}
               </button>
@@ -112,13 +112,13 @@ export default function UpdateSection() {
       )}
       {info && !info.available && !failure && <p className="text-[11px] text-faint">{t("update.upToDate")}</p>}
       {info?.available && (
-        <div className="flex flex-col gap-2 rounded-lg border border-accent/60 p-2">
-          {info.notes && <p className="line-clamp-8 whitespace-pre-line text-[11px] text-muted">{plainNotes(info.notes)}</p>}
+        <div className="flex flex-col gap-2 rounded-xl border border-accent/60 bg-accent/[0.06] p-3">
+          {info.notes && <p className="line-clamp-8 whitespace-pre-line text-[11px] leading-relaxed text-muted">{plainNotes(info.notes)}</p>}
           <button
             type="button"
             onClick={() => void install()}
             disabled={installing}
-            className="rounded-lg bg-accent px-3 py-1.5 text-xs font-semibold text-on-accent disabled:opacity-70"
+            className="canto-hit rounded-lg bg-accent px-3 py-1.5 text-xs font-semibold text-on-accent disabled:opacity-70"
           >
             {installing ? t("update.downloading", { percent: percent(progress) }) : t("update.install", { version: info.latest })}
           </button>
@@ -132,7 +132,7 @@ export default function UpdateSection() {
         type="button"
         onClick={() => void check(false)}
         disabled={checking || installing}
-        className="self-start rounded-lg bg-edge px-3 py-1.5 text-xs text-fg disabled:opacity-60"
+        className="canto-hit self-start rounded-lg border border-edge bg-panel px-3 py-1.5 text-xs font-medium text-fg transition-colors hover:border-line hover:bg-hover disabled:opacity-60"
       >
         {checking ? t("update.checking") : t("update.checkNow")}
       </button>

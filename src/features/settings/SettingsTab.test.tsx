@@ -145,3 +145,48 @@ test("a 'configure' jump opens the section's group and scrolls to it, without sa
     HTMLElement.prototype.scrollIntoView = original;
   }
 });
+
+test("a focus jump clears an active search filter so the target section is visible", async () => {
+  const { rerender } = render(
+    <ToastProvider>
+      <SettingsTab
+        onError={() => {}}
+        hiddenTabs={[]}
+        onHiddenTabs={() => {}}
+        layout="horizontal"
+        onLayout={() => {}}
+        pinned={false}
+        onPinned={() => {}}
+        reminderLead={5}
+        onReminderLead={() => {}}
+        onShowShortcuts={() => {}}
+        focus={null}
+      />
+    </ToastProvider>,
+  );
+  await act(async () => {});
+  const box = screen.getByRole("searchbox", { name: "buscar ajuste" }) as HTMLInputElement;
+  fireEvent.change(box, { target: { value: "senha" } });
+  expect(screen.queryByRole("group", { name: "Agenda do Google" })).toBeNull();
+
+  rerender(
+    <ToastProvider>
+      <SettingsTab
+        onError={() => {}}
+        hiddenTabs={[]}
+        onHiddenTabs={() => {}}
+        layout="horizontal"
+        onLayout={() => {}}
+        pinned={false}
+        onPinned={() => {}}
+        reminderLead={5}
+        onReminderLead={() => {}}
+        onShowShortcuts={() => {}}
+        focus="google"
+      />
+    </ToastProvider>,
+  );
+  await act(async () => {});
+  expect(box.value).toBe("");
+  expect(screen.getByRole("group", { name: "Agenda do Google" })).toBeTruthy();
+});

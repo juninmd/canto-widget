@@ -6,6 +6,7 @@ type Call = { cmd: string; args?: Record<string, unknown> };
 const calls: Call[] = [];
 let release: (v: unknown) => void = () => {};
 let slow = false;
+let failSet = false;
 
 mock.module("@tauri-apps/api/core", () => ({
   invoke: (cmd: string, args?: Record<string, unknown>) => {
@@ -13,6 +14,7 @@ mock.module("@tauri-apps/api/core", () => ({
     if (cmd === "clip_list") {
       return slow ? new Promise((r) => (release = r)) : Promise.resolve({ items: [], max_pinned: 40 });
     }
+    if (cmd === "clip_set_max_pinned" && failSet) return Promise.reject("cofre trancado");
     return Promise.resolve(null);
   },
 }));
@@ -30,6 +32,7 @@ beforeEach(() => {
   calls.length = 0;
   errors.length = 0;
   slow = false;
+  failSet = false;
 });
 afterEach(cleanup);
 
@@ -72,4 +75,14 @@ test("a value the limit cannot take is flagged as invalid", async () => {
   expect(input().getAttribute("aria-invalid")).toBe("false");
   fireEvent.change(input(), { target: { value: "0" } });
   expect(input().getAttribute("aria-invalid")).toBe("true");
+});
+
+test("a failed save surfaces both inline and to onError", async () => {
+  failSet = true;
+  await show();
+  await act(async () => {
+    fireEvent.change(input(), { target: { value: "50" } });
+  });
+  expect(screen.getByRole("alert").textContent).toBe("cofre trancado");
+  expect(errors).toEqual(["cofre trancado"]);
 });

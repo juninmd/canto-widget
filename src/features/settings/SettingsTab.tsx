@@ -30,6 +30,7 @@ import AutostartSection from "./AutostartSection";
 import ShortcutsSection from "./ShortcutsSection";
 import SettingsGroup from "./SettingsGroup";
 import { SensitiveZone } from "./SettingsSection";
+import { SearchIcon } from "../../components/Icons";
 import type { Tab } from "../../shell/TabBar";
 import type { TabLayout } from "../../shell/tabLayout";
 import type { LeadMinutes } from "../alerts/reminderLead";
@@ -88,6 +89,8 @@ export default function SettingsTab({ onError, hiddenTabs, onHiddenTabs, layout,
 
   useEffect(() => {
     if (!focus) return;
+    // Clear an active search filter so the target section is never left hidden.
+    setQuery("");
     setOpen((current) => withFocus(current, focus));
     requestAnimationFrame(() => document.querySelector(`[data-settings-section="${focus}"]`)?.scrollIntoView?.({ block: "start" }));
   }, [focus]);
@@ -104,7 +107,10 @@ export default function SettingsTab({ onError, hiddenTabs, onHiddenTabs, layout,
 
   return (
     <div className="flex h-full flex-col gap-3 overflow-y-auto pr-1 text-sm">
-      <div data-settings-search className="sticky top-0 z-10 -mb-1 bg-panel/95 px-0.5 pb-1 pt-0.5 backdrop-blur">
+      <div data-settings-search className="sticky top-0 z-10 -mb-1 bg-panel/90 px-0.5 pb-1.5 pt-0.5 backdrop-blur-md">
+        <span aria-hidden className="pointer-events-none absolute left-3 top-[11px] text-faint">
+          <SearchIcon />
+        </span>
         <input
           type="search"
           value={query}
@@ -112,8 +118,18 @@ export default function SettingsTab({ onError, hiddenTabs, onHiddenTabs, layout,
           placeholder={t("settings.search.label")}
           onChange={(e) => setQuery(e.target.value)}
           onKeyDown={(e) => e.key === "Escape" && query && (e.stopPropagation(), setQuery(""))}
-          className="canto-field w-full px-3 py-1.5 text-sm"
+          className="canto-field w-full py-1.5 pl-8 pr-8 text-sm"
         />
+        {query && (
+          <button
+            type="button"
+            onClick={() => setQuery("")}
+            aria-label={t("common.cancel")}
+            className="canto-hit absolute right-1.5 top-1 grid size-6 place-items-center rounded-md text-xs text-faint hover:bg-hover hover:text-fg"
+          >
+            ✕
+          </button>
+        )}
         <p role="status" className={searching && shown.length === 0 ? "mt-1.5 text-xs text-faint" : "text-xs text-faint"}>
           {searching && shown.length === 0 ? t("settings.search.empty", { query: query.trim() }) : ""}
         </p>
@@ -127,7 +143,7 @@ export default function SettingsTab({ onError, hiddenTabs, onHiddenTabs, layout,
             onToggle={() => toggle(g.id)}
           >
             {g.sections.map((s) => (
-              <div key={s} data-settings-section={s} hidden={!visible(s, g.id)}>
+              <div key={s} data-settings-section={s} hidden={!visible(s, g.id)} className="scroll-mt-14">
                 {sections[s]}
               </div>
             ))}
@@ -135,7 +151,7 @@ export default function SettingsTab({ onError, hiddenTabs, onHiddenTabs, layout,
               <div hidden={!g.sensitive.some((s) => visible(s, g.id))}>
                 <SensitiveZone>
                   {g.sensitive.map((s) => (
-                    <div key={s} data-settings-section={s} hidden={!visible(s, g.id)}>
+                    <div key={s} data-settings-section={s} hidden={!visible(s, g.id)} className="scroll-mt-14">
                       {sections[s]}
                     </div>
                   ))}

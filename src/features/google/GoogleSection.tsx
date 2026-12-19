@@ -7,7 +7,8 @@ import GoogleAccount from "./GoogleAccount";
 import { SettingsSection } from "../settings/SettingsSection";
 import Skeleton from "../../components/Skeleton";
 
-const BUTTON = "canto-hit min-h-[24px] rounded-lg bg-edge px-3 py-1.5 text-xs text-fg disabled:opacity-40";
+const BUTTON = "canto-hit min-h-7 rounded-lg border border-edge bg-panel px-3 py-1.5 text-xs font-medium text-fg transition-colors hover:border-line hover:bg-hover disabled:opacity-40";
+const PRIMARY = "canto-hit min-h-7 rounded-lg bg-accent px-3 py-1.5 text-xs font-semibold text-on-accent disabled:opacity-40";
 
 export default function GoogleSection({ onError }: { onError: (m: string) => void }) {
   const [status, setStatus] = useState<DriveStatus | null>(null);
@@ -105,8 +106,8 @@ export default function GoogleSection({ onError }: { onError: (m: string) => voi
           onSignOut={() => void run("out", api.driveDisconnect, t("google.signedOut"))}
         />
       ) : (
-        <div className="mt-1 flex items-center gap-2 text-xs">
-          <span className="size-2 rounded-full bg-faint" />
+        <div className="flex items-center gap-2 rounded-xl border border-edge bg-ink/40 px-3 py-2 text-xs">
+          <span className="size-2 shrink-0 rounded-full bg-faint" />
           <span className="truncate text-muted">
             {status.embedded ? t("google.readyToSignIn") : status.configured ? t("google.credentialsSaved") : t("google.notConfigured")}
           </span>
@@ -117,7 +118,7 @@ export default function GoogleSection({ onError }: { onError: (m: string) => voi
         type="button"
         disabled={busy !== "" || !status.configured}
         onClick={() => run("conn", async () => setInfo(t("google.signedInAs", { account: (await api.driveConnect()) || t("google.defaultAccount") })), "")}
-        className={`${BUTTON} self-start`}
+        className={`${status.connected ? BUTTON : PRIMARY} self-start`}
       >
         {busy === "conn" ? t("google.waitingBrowser") : status.connected ? t("google.switchAccount") : t("google.signIn")}
       </button>

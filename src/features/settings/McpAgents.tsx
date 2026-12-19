@@ -1,9 +1,11 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { api, type McpAgent, type McpCall, type McpView } from "../../lib/api";
-import { t } from "../../i18n";
+import { LOCALE, t } from "../../i18n";
+import { useCopied } from "../../lib/useCopied";
 import ConfirmButton from "../../components/ConfirmButton";
+import { BTN } from "./McpCopy";
+import { RowGroup, SwitchRow } from "./controls";
 
-const BTN = "canto-hit min-h-[24px] rounded-md border border-line px-2 text-xs text-muted hover:text-fg";
 const OUTCOME = {
   ok: "settings.mcp.callOk",
   blocked: "settings.mcp.callBlocked",
@@ -12,7 +14,7 @@ const OUTCOME = {
 
 function AgentRow({ agent, busy, run }: { agent: McpAgent; busy: boolean; run: (job: () => Promise<McpView>) => void }) {
   const [token, setToken] = useState<string | null>(null);
-  const [copied, setCopied] = useState(false);
+  const [copied, flash] = useCopied();
 
   async function reveal() {
     if (token) return setToken(null);
@@ -25,18 +27,17 @@ function AgentRow({ agent, busy, run }: { agent: McpAgent; busy: boolean; run: (
   async function copy() {
     try {
       await navigator.clipboard.writeText(token ?? (await api.mcpAgentToken(agent.id)));
-      setCopied(true);
-      setTimeout(() => setCopied(false), 1500);
+      flash("ok");
     } catch {
       /* the token is on screen when revealed: it can be selected */
     }
   }
 
   return (
-    <li className="flex flex-col gap-1 rounded-md border border-line px-2 py-1">
+    <li className="flex flex-col gap-1.5 rounded-xl border border-edge bg-ink/40 px-2.5 py-2">
       <div className="flex flex-wrap items-center gap-2">
-        <span className="min-w-0 flex-1 truncate text-xs text-fg">{agent.name}</span>
-        <label className="flex items-center gap-1.5 text-xs text-muted">
+        <span className="min-w-0 flex-1 truncate text-xs font-medium text-fg">{agent.name}</span>
+        <label className="flex cursor-pointer items-center gap-1.5 text-xs text-muted">
           <input
             type="checkbox"
             className="canto-box"
@@ -64,7 +65,7 @@ function AgentRow({ agent, busy, run }: { agent: McpAgent; busy: boolean; run: (
           {t("settings.mcp.agentRemove")}
         </ConfirmButton>
       </div>
-      {token && <code className="break-all rounded-md bg-black/10 px-1.5 py-1 text-[11px] text-fg">{token}</code>}
+      {token && <code className="break-all rounded-lg border border-edge bg-ink/80 px-2 py-1 text-[11px] text-fg">{token}</code>}
     </li>
   );
 }
@@ -77,21 +78,21 @@ function CallLog() {
       .then((c) => setCalls(c ?? []))
       .catch(() => setCalls([]));
   return (
-    <details className="text-xs text-muted" onToggle={(e) => e.currentTarget.open && void load()}>
-      <summary className="cursor-pointer">{t("settings.mcp.calls")}</summary>
+    <details className="rounded-xl border border-edge bg-ink/40 px-3 py-2 text-xs text-muted" onToggle={(e) => e.currentTarget.open && void load()}>
+      <summary className="cursor-pointer font-medium text-fg">{t("settings.mcp.calls")}</summary>
       {calls.length === 0 ? (
-        <p className="mt-1 text-[11px] text-faint">{t("settings.mcp.callsEmpty")}</p>
+        <p className="mt-1.5 text-[11px] text-faint">{t("settings.mcp.callsEmpty")}</p>
       ) : (
-        <ul className="mt-1 flex max-h-40 flex-col gap-0.5 overflow-y-auto text-[11px] text-faint">
+        <ul className="mt-1.5 flex max-h-40 flex-col gap-1 overflow-y-auto border-t border-edge/70 pt-1.5 text-[11px] text-faint">
           {calls.map((c, i) => (
-            <li key={`${c.at}-${i}`} title={new Date(c.at).toLocaleString()}>
-              <span className="text-fg">{c.agent}</span> · {c.tool}
+            <li key={`${c.at}-${i}`} title={new Date(c.at).toLocaleString(LOCALE)}>
+              <span className="font-medium text-fg">{c.agent}</span> · {c.tool}
               {c.write ? ` (${t("settings.mcp.callWrite")})` : ""} — {t(OUTCOME[c.outcome])}
             </li>
           ))}
         </ul>
       )}
-      <div className="mt-1 flex items-center gap-2">
+      <div className="mt-2 flex items-center gap-2">
         <button type="button" className={BTN} onClick={() => void load()}>
           {t("settings.mcp.callsRefresh")}
         </button>
@@ -99,7 +100,7 @@ function CallLog() {
           {t("settings.mcp.callsClear")}
         </button>
       </div>
-      <p className="mt-1 text-[11px] text-faint">{t("settings.mcp.callsHint")}</p>
+      <p className="mt-1.5 text-[11px] leading-snug text-faint">{t("settings.mcp.callsHint")}</p>
     </details>
   );
 }
@@ -117,24 +118,21 @@ export default function McpAgents({
   const [name, setName] = useState("");
   const [readOnly, setReadOnly] = useState(true);
   const agents = view.agents ?? [];
-  useEffect(() => setName(""), [agents.length]);
 
   return (
     <>
-      <label className="flex min-h-[24px] items-center gap-2 text-xs text-muted">
-        <input
-          type="checkbox"
-          className="canto-box"
+      <RowGroup>
+        <SwitchRow
           checked={view.default_read_only ?? false}
           disabled={busy}
-          onChange={(e) => run(() => api.mcpAgentSetReadOnly("default", e.target.checked))}
+          onChange={(on) => run(() => api.mcpAgentSetReadOnly("default", on))}
+          label={t("settings.mcp.defaultReadOnly")}
         />
-        {t("settings.mcp.defaultReadOnly")}
-      </label>
+      </RowGroup>
       <h4 className="text-xs font-semibold text-fg">{t("settings.mcp.ownTokens")}</h4>
-      <p className="text-[11px] text-faint">{t("settings.mcp.ownTokensHint")}</p>
+      <p className="text-[11px] leading-snug text-faint">{t("settings.mcp.ownTokensHint")}</p>
       {agents.length > 0 && (
-        <ul className="flex flex-col gap-1">
+        <ul className="flex flex-col gap-1.5">
           {agents.map((a) => (
             <AgentRow key={a.id} agent={a} busy={busy} run={run} />
           ))}
@@ -144,7 +142,13 @@ export default function McpAgents({
         className="flex flex-wrap items-center gap-2"
         onSubmit={(e) => {
           e.preventDefault();
-          if (name.trim()) run(() => api.mcpAgentAdd(name, readOnly));
+          const trimmed = name.trim();
+          if (!trimmed) return;
+          run(async () => {
+            const next = await api.mcpAgentAdd(trimmed, readOnly);
+            setName("");
+            return next;
+          });
         }}
       >
         <input
@@ -153,9 +157,9 @@ export default function McpAgents({
           onChange={(e) => setName(e.target.value)}
           aria-label={t("settings.mcp.agentName")}
           placeholder={t("settings.mcp.agentName")}
-          className="min-w-0 flex-1 rounded-md border border-line bg-transparent px-1.5 py-0.5 text-xs text-fg"
+          className="canto-field min-h-7 min-w-0 flex-1 !rounded-lg px-2.5 py-1 text-xs"
         />
-        <label className="flex items-center gap-1.5 text-xs text-muted">
+        <label className="flex cursor-pointer items-center gap-1.5 text-xs text-muted">
           <input type="checkbox" className="canto-box" checked={readOnly} onChange={(e) => setReadOnly(e.target.checked)} />
           {t("settings.mcp.agentReadOnly")}
         </label>

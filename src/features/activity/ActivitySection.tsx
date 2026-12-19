@@ -4,6 +4,7 @@ import { api } from "../../lib/api";
 import { useSectionError } from "../settings/useSectionError";
 import { useToast } from "../../lib/toast";
 import { SettingsSection } from "../settings/SettingsSection";
+import { RowGroup, SwitchRow } from "../settings/controls";
 
 export default function ActivitySection({ onError }: { onError: (m: string) => void }) {
   const [enabled, setEnabled] = useState<boolean | null>(null);
@@ -44,18 +45,20 @@ export default function ActivitySection({ onError }: { onError: (m: string) => v
 
   return (
     <SettingsSection title={t("activity.settingsTitle")} error={error}>
-      <label className="flex min-h-[24px] items-center gap-2 text-xs text-muted">
-        <input
-          type="checkbox"
+      <RowGroup>
+        <SwitchRow
           checked={enabled === true}
           disabled={enabled === null}
-          onChange={(e) => void toggle(e.target.checked)}
-          className="canto-box"
+          onChange={(next) => void toggle(next)}
+          label={t("activity.settingsToggle")}
+          hint={t("activity.settingsHint")}
         />
-        {t("activity.settingsToggle")}
-      </label>
-      <p className="text-[11px] text-faint">{t("activity.settingsHint")}</p>
-      <button type="button" onClick={() => void wipe()} className="canto-hit min-h-[24px] self-start rounded-md px-1.5 text-[11px] text-muted hover:bg-hover hover:text-danger active:bg-active">
+      </RowGroup>
+      <button
+        type="button"
+        onClick={() => void wipe()}
+        className="canto-hit min-h-7 self-start rounded-lg border border-edge bg-ink/40 px-2.5 text-xs text-muted transition-colors hover:border-danger/60 hover:bg-danger/10 hover:text-danger active:bg-active"
+      >
         {t("activity.clear")}
       </button>
     </SettingsSection>

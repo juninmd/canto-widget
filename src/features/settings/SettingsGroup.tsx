@@ -21,16 +21,22 @@ export default function SettingsGroup({ id, title, open, onToggle, children }: P
       id={`settings-${id}`}
       open={open}
       onToggle={onToggle}
-      className="overflow-hidden rounded-2xl border border-edge bg-ink/40 shadow-sm"
-      buttonClassName="min-h-[44px] gap-2.5 px-3 py-2 text-sm font-semibold text-fg hover:bg-hover"
-      panelClassName="flex flex-col gap-5 border-t border-edge px-3 pb-3 pt-3"
+      className={`overflow-hidden rounded-2xl border transition-colors ${
+        open ? "border-line/45 bg-ink/45" : "border-edge bg-ink/25 hover:border-line/35"
+      }`}
+      buttonClassName="min-h-[46px] gap-3 px-3.5 py-2.5 text-sm font-semibold text-fg transition-colors hover:bg-hover/70"
+      panelClassName="flex flex-col gap-5 border-t border-edge/80 bg-panel/35 px-3.5 pb-4 pt-3.5"
       title={
         <>
           {look && (
             <span
               aria-hidden="true"
-              className="grid h-7 w-7 shrink-0 place-items-center rounded-lg"
-              style={{ color: look.tint, background: `color-mix(in srgb, ${look.tint} 16%, transparent)` }}
+              className="grid h-7 w-7 shrink-0 place-items-center rounded-lg border"
+              style={{
+                color: look.tint,
+                background: `color-mix(in srgb, ${look.tint} 15%, transparent)`,
+                borderColor: `color-mix(in srgb, ${look.tint} 28%, transparent)`,
+              }}
             >
               {look.icon}
             </span>

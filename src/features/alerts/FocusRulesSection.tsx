@@ -3,6 +3,7 @@ import { api, type FocusConfig } from "../../lib/api";
 import { useSectionError } from "../settings/useSectionError";
 import { t } from "../../i18n";
 import { SettingsSection } from "../settings/SettingsSection";
+import { RowGroup, SwitchRow } from "../settings/controls";
 import { localOffsetMin, minutesToTime, timeToMinutes } from "./focusMode";
 
 /** Focus mode: the schedule and the meeting rule that switch do-not-disturb on without a click. */
@@ -47,41 +48,49 @@ export default function FocusRulesSection({ onError }: { onError: (m: string) =>
   const off = !cfg?.schedule;
   return (
     <SettingsSection title={t("settings.focusRules.title")} error={error}>
-      <p className="text-xs text-muted">{t("settings.focusRules.hint")}</p>
-      <label className="flex min-h-[24px] items-center gap-2 text-xs text-muted">
-        <input type="checkbox" checked={cfg?.schedule ?? false} disabled={!cfg} onChange={(e) => void change({ schedule: e.target.checked })} className="canto-box" />
-        {t("settings.focusRules.schedule")}
-      </label>
-      <div className="flex flex-wrap items-center gap-2 text-xs text-muted">
-        <label className="flex items-center gap-1.5">
-          {t("settings.focusRules.from")}
-          <input
-            type="time"
-            value={minutesToTime(cfg?.start_min ?? 540)}
-            disabled={off}
-            onChange={(e) => pick("start_min", e.target.value)}
-            className="rounded border border-edge bg-ink px-1.5 py-0.5 text-xs text-fg"
-          />
-        </label>
-        <label className="flex items-center gap-1.5">
-          {t("settings.focusRules.to")}
-          <input
-            type="time"
-            value={minutesToTime(cfg?.end_min ?? 720)}
-            disabled={off}
-            onChange={(e) => pick("end_min", e.target.value)}
-            className="rounded border border-edge bg-ink px-1.5 py-0.5 text-xs text-fg"
-          />
-        </label>
-      </div>
-      <label className="flex min-h-[24px] items-center gap-2 text-xs text-muted">
-        <input type="checkbox" checked={cfg?.weekdays_only ?? true} disabled={off} onChange={(e) => void change({ weekdays_only: e.target.checked })} className="canto-box" />
-        {t("settings.focusRules.weekdays")}
-      </label>
-      <label className="flex min-h-[24px] items-center gap-2 text-xs text-muted">
-        <input type="checkbox" checked={cfg?.in_meeting ?? false} disabled={!cfg} onChange={(e) => void change({ in_meeting: e.target.checked })} className="canto-box" />
-        {t("settings.focusRules.meeting")}
-      </label>
+      <p className="text-[11px] leading-snug text-faint">{t("settings.focusRules.hint")}</p>
+      <RowGroup>
+        <SwitchRow
+          checked={cfg?.schedule ?? false}
+          disabled={!cfg}
+          onChange={(schedule) => void change({ schedule })}
+          label={t("settings.focusRules.schedule")}
+        />
+        <div className={`flex min-h-[40px] flex-wrap items-center gap-3 px-3 py-2 text-xs text-muted ${off ? "opacity-55" : ""}`}>
+          <label className="flex items-center gap-1.5">
+            <span>{t("settings.focusRules.from")}</span>
+            <input
+              type="time"
+              value={minutesToTime(cfg?.start_min ?? 540)}
+              disabled={off}
+              onChange={(e) => pick("start_min", e.target.value)}
+              className="canto-field !rounded-lg px-2 py-1 text-xs"
+            />
+          </label>
+          <label className="flex items-center gap-1.5">
+            <span>{t("settings.focusRules.to")}</span>
+            <input
+              type="time"
+              value={minutesToTime(cfg?.end_min ?? 720)}
+              disabled={off}
+              onChange={(e) => pick("end_min", e.target.value)}
+              className="canto-field !rounded-lg px-2 py-1 text-xs"
+            />
+          </label>
+        </div>
+        <SwitchRow
+          checked={cfg?.weekdays_only ?? true}
+          disabled={off}
+          onChange={(weekdays_only) => void change({ weekdays_only })}
+          label={t("settings.focusRules.weekdays")}
+        />
+        <SwitchRow
+          checked={cfg?.in_meeting ?? false}
+          disabled={!cfg}
+          onChange={(in_meeting) => void change({ in_meeting })}
+          label={t("settings.focusRules.meeting")}
+        />
+      </RowGroup>
     </SettingsSection>
   );
 }

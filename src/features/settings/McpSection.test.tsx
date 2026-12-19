@@ -110,3 +110,23 @@ test("connect an agent: one tab per agent, the config hides the token and the co
   expect(copied).toContain("[mcp_servers.canto]");
   expect(copied).toContain("Bearer canto_tok");
 });
+
+test("blurring an empty or out-of-range port restores the active port instead of sending 0", async () => {
+  enabled = true;
+  render(<McpSection onError={() => {}} />);
+  await act(async () => {});
+  const portInput = screen.getByLabelText("porta") as HTMLInputElement;
+  fireEvent.change(portInput, { target: { value: "" } });
+  await act(async () => {
+    fireEvent.blur(portInput);
+  });
+  expect(calls.some((c) => c.cmd === "mcp_set_port")).toBe(false);
+  expect(portInput.value).toBe("47615");
+
+  fireEvent.change(portInput, { target: { value: "80" } });
+  await act(async () => {
+    fireEvent.blur(portInput);
+  });
+  expect(calls.some((c) => c.cmd === "mcp_set_port")).toBe(false);
+  expect(portInput.value).toBe("47615");
+});

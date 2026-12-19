@@ -56,7 +56,7 @@ test("a toggle that fails to save shows the reason in the section and goes back 
 test("the error clears on the next attempt", async () => {
   render(<FullscreenHoldSection onError={() => {}} />);
   await act(async () => {});
-  const box = screen.getByRole("checkbox");
+  const box = screen.getByRole("switch");
   await click(box);
   expect(screen.getByRole("alert")).toBeTruthy();
   failSet = false;

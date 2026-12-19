@@ -74,7 +74,12 @@ export default function ChangePassword({ onChanged }: { onChanged: () => void })
 
   if (!open) {
     return (
-      <button ref={opener} type="button" onClick={() => setOpen(true)} className="self-start rounded-lg bg-edge px-3 py-1.5 text-xs text-fg">
+      <button
+        ref={opener}
+        type="button"
+        onClick={() => setOpen(true)}
+        className="canto-hit self-start rounded-lg border border-edge bg-panel px-3 py-1.5 text-xs font-medium text-fg transition-colors hover:border-line hover:bg-hover"
+      >
         {t("settings.password.open")}
       </button>
     );
@@ -104,13 +109,13 @@ export default function ChangePassword({ onChanged }: { onChanged: () => void })
           close();
         }
       }}
-      className="flex flex-col gap-2"
+      className="flex flex-col gap-2.5 rounded-xl border border-edge bg-ink/40 p-3"
       aria-label={t("settings.password.open")}
     >
       <input autoFocus ref={fields.current} {...field(t("settings.password.current"), "current-password")} aria-invalid={invalid === "current" || undefined} value={current} onChange={(e) => setCurrent(e.target.value)} />
       <input ref={fields.next} {...field(t("settings.password.new"), "new-password")} aria-invalid={invalid === "next" || undefined} value={next} onChange={(e) => setNext(e.target.value)} />
       <input ref={fields.confirm} {...field(t("settings.password.confirm"), "new-password")} aria-invalid={invalid === "confirm" || undefined} value={confirm} onChange={(e) => setConfirm(e.target.value)} />
-      <label className="flex min-h-[24px] items-center gap-2 text-xs text-muted">
+      <label className="flex min-h-[24px] cursor-pointer items-center gap-2 text-xs text-muted">
         <input type="checkbox" checked={show} onChange={(e) => setShow(e.target.checked)} className="canto-box" />
         {t("settings.password.show")}
         <span className="ml-auto text-faint">{t("lock.lengthRange")}</span>
@@ -121,22 +126,27 @@ export default function ChangePassword({ onChanged }: { onChanged: () => void })
         </p>
       )}
       {error && (
-        <p id={errorId} role="alert" className="text-xs text-danger">
+        <p id={errorId} role="alert" className="rounded-lg border border-danger/30 bg-danger/10 px-2.5 py-1.5 text-xs text-danger">
           {error}
         </p>
       )}
-      <p className="text-[11px] text-faint">
+      <p className="text-[11px] leading-snug text-faint">
         {t("settings.password.backupsNote")}
       </p>
       <div className="flex gap-2">
         <button
           type="submit"
           disabled={busy || !current || !next}
-          className="flex-1 rounded-lg bg-accent px-3 py-1.5 text-xs font-semibold text-on-accent disabled:opacity-40"
+          className="canto-hit flex-1 rounded-lg bg-accent px-3 py-1.5 text-xs font-semibold text-on-accent disabled:opacity-40"
         >
           {busy ? t("settings.password.submitting") : t("settings.password.submit")}
         </button>
-        <button type="button" onClick={close} disabled={busy} className="rounded-lg bg-edge px-3 py-1.5 text-xs text-fg">
+        <button
+          type="button"
+          onClick={close}
+          disabled={busy}
+          className="canto-hit rounded-lg border border-edge bg-panel px-3 py-1.5 text-xs text-fg transition-colors hover:border-line hover:bg-hover disabled:opacity-40"
+        >
           {t("settings.password.cancel")}
         </button>
       </div>

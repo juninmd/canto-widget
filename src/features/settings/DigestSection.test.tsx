@@ -82,8 +82,13 @@ test("a change made before the previous save replies keeps the earlier change in
     { enabled: true, hour: 10, weekdays_only: false },
   ]);
   await act(async () => {
-    for (const reply of replies) reply();
+    replies.shift()?.();
   });
+  expect((screen.getByLabelText("só em dias úteis") as HTMLInputElement).checked).toBe(false);
+  await act(async () => {
+    replies.shift()?.();
+  });
+  expect((screen.getByLabelText("só em dias úteis") as HTMLInputElement).checked).toBe(false);
 });
 
 test("an hour outside the offered ones still shows, and a refusal is an alert with the saved value back", async () => {

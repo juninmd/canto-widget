@@ -38,6 +38,7 @@ export function isSystemLight(): boolean {
 }
 
 const SKIN_FADE_MS = 400;
+const SKIN_EVENT = "canto:skin";
 
 export function applySkin(skin: SkinId): void {
   const root = document.documentElement;
@@ -54,6 +55,21 @@ export function applySkin(skin: SkinId): void {
   } catch {
     // Blocked or full storage: the skin applies now and is just not remembered.
   }
+  if (typeof window !== "undefined") window.dispatchEvent(new Event(SKIN_EVENT));
+}
+
+/** Notifies pickers when another place (profiles, command palette, another window) changes the skin. */
+export function subscribeSkin(onChange: () => void): () => void {
+  if (typeof window === "undefined") return () => {};
+  const onStorage = (e: StorageEvent) => {
+    if (e.key === KEY || e.key === null) onChange();
+  };
+  window.addEventListener(SKIN_EVENT, onChange);
+  window.addEventListener("storage", onStorage);
+  return () => {
+    window.removeEventListener(SKIN_EVENT, onChange);
+    window.removeEventListener("storage", onStorage);
+  };
 }
 
 /** Reapplies when the system switches theme while the widget is open (e.g. dark mode at nightfall). */

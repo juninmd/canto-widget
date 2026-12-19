@@ -19,6 +19,8 @@ export function loadDensity(): DensityId {
   return DENSITIES.some((d) => d.id === saved) ? (saved as DensityId) : "padrao";
 }
 
+const DENSITY_EVENT = "canto:density";
+
 /** Everything in the UI is Tailwind's default rem units, so scaling the root font-size zooms the
  * whole widget (text and spacing together) without touching a single class. */
 export function applyDensity(density: DensityId): void {
@@ -28,4 +30,18 @@ export function applyDensity(density: DensityId): void {
   } catch {
     // Blocked or full storage: the choice applies now and is just not remembered.
   }
+  if (typeof window !== "undefined") window.dispatchEvent(new Event(DENSITY_EVENT));
+}
+
+export function subscribeDensity(onChange: () => void): () => void {
+  if (typeof window === "undefined") return () => {};
+  const onStorage = (e: StorageEvent) => {
+    if (e.key === KEY || e.key === null) onChange();
+  };
+  window.addEventListener(DENSITY_EVENT, onChange);
+  window.addEventListener("storage", onStorage);
+  return () => {
+    window.removeEventListener(DENSITY_EVENT, onChange);
+    window.removeEventListener("storage", onStorage);
+  };
 }

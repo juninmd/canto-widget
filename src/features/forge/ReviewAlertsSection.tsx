@@ -4,6 +4,7 @@ import { useGithubConnected } from "./useGithubConnected";
 import { useSectionError } from "../settings/useSectionError";
 import { t } from "../../i18n";
 import { SettingsSection } from "../settings/SettingsSection";
+import { RowGroup, SwitchRow } from "../settings/controls";
 
 /** On/off for the OS notification Rust sends when someone asks for the user's review on GitHub. */
 export default function ReviewAlertsSection({ onError }: { onError: (m: string) => void }) {
@@ -36,17 +37,15 @@ export default function ReviewAlertsSection({ onError }: { onError: (m: string) 
 
   return (
     <SettingsSection title={t("settings.reviewAlerts.title")} error={error}>
-      <label className="flex min-h-[24px] items-center gap-2 text-xs text-muted">
-        <input
-          type="checkbox"
+      <RowGroup>
+        <SwitchRow
           checked={enabled ?? false}
           disabled={enabled === null || saving}
-          onChange={(e) => void toggle(e.target.checked)}
-          className="canto-box"
+          onChange={(next) => void toggle(next)}
+          label={t("settings.reviewAlerts.label")}
+          hint={t("settings.reviewAlerts.hint")}
         />
-        {t("settings.reviewAlerts.label")}
-      </label>
-      <p className="text-[11px] text-faint">{t("settings.reviewAlerts.hint")}</p>
+      </RowGroup>
       {connected === false && (
         <p role="status" className="text-[11px] text-accent-text">
           {t("settings.githubHint")}
