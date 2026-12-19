@@ -5,7 +5,11 @@ import DensityPicker from "./DensityPicker";
 import { applyDensity } from "../../lib/density";
 
 beforeEach(() => localStorage.clear());
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  localStorage.clear();
+  document.documentElement.removeAttribute("data-density");
+});
 
 test("each density option shows by name", () => {
   render(<DensityPicker />);

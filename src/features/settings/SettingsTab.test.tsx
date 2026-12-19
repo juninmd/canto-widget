@@ -46,7 +46,10 @@ beforeEach(() => {
   shortcuts = 0;
   localStorage.removeItem("canto.settingsGroups");
 });
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  localStorage.removeItem("canto.settingsGroups");
+});
 
 test("settings come in five groups, only the first one open", async () => {
   await mount();

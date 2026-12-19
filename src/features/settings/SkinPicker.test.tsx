@@ -5,7 +5,11 @@ import SkinPicker from "./SkinPicker";
 import { applySkin } from "../../lib/theme";
 
 beforeEach(() => localStorage.clear());
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  localStorage.clear();
+  document.documentElement.removeAttribute("data-skin");
+});
 
 test("each skin shows by name, not just by color", () => {
   render(<SkinPicker />);

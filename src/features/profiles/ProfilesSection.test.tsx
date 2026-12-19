@@ -29,7 +29,12 @@ beforeEach(() => {
   localStorage.clear();
   document.documentElement.removeAttribute("data-skin");
 });
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  for (const p of profileStore.list()) profileStore.remove(p.id);
+  localStorage.clear();
+  document.documentElement.removeAttribute("data-skin");
+});
 
 test("saving the current setup stores it with what is hidden, the skin and the silence, and it can be bound to the network", async () => {
   dnd = true;

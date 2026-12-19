@@ -5,7 +5,10 @@ import AlertDisplaySection from "./AlertDisplaySection";
 import { loadDisplay, saveDisplay } from "./alertPrefs";
 
 beforeEach(() => localStorage.clear());
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  localStorage.clear();
+});
 
 test("the one-card-per-PR mode is the default and every choice is stored for the pop-up window", () => {
   render(<AlertDisplaySection />);
