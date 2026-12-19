@@ -13,12 +13,14 @@ mock.module("@tauri-apps/api/core", () => ({
 }));
 
 const { default: HomeTab } = await import("./HomeTab");
+const { clearBriefCache } = await import("./useBrief");
 
 let copied: string[] = [];
 beforeEach(() => {
   calls = [];
   copied = [];
   localStorage.clear();
+  clearBriefCache();
   Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText: (s: string) => (copied.push(s), Promise.resolve()) } });
   replies = {
     tasks_for_day: () => Promise.resolve([{ id: "a", title: "fechar o PR", done: true, day: "2026-12-14", created_at: 0, updated_at: 0 }]),

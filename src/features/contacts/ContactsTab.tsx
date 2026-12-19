@@ -16,7 +16,7 @@ import ContactLetters from "./ContactLetters";
 import ContactUpcoming from "./ContactUpcoming";
 import ErrorBanner from "../../components/ErrorBanner";
 import GoogleGate from "../google/GoogleGate";
-import { SearchIcon } from "../../components/Icons";
+import SearchField from "../../components/SearchField";
 import Skeleton from "../../components/Skeleton";
 import ViewSwitch from "../../components/ViewSwitch";
 import { useViewPref } from "../../lib/useViewPref";
@@ -153,19 +153,7 @@ export default function ContactsTab({ onNotice }: Props) {
         </FoldBlock>
       )}
       <div className="flex gap-2">
-      <label className="canto-field flex min-w-0 flex-1 items-center gap-2 rounded-lg border border-edge bg-ink px-2.5 text-xs">
-        <span aria-hidden="true" className="text-faint [&>svg]:size-3.5"><SearchIcon /></span>
-        <input
-          type="search"
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          placeholder={t("contacts.search")}
-          aria-label={t("contacts.search")}
-          data-shortcut="search"
-          maxLength={100}
-          className="min-w-0 flex-1 bg-transparent py-1.5 text-fg outline-none placeholder:text-faint"
-        />
-      </label>
+      <SearchField className="flex-1" value={search} onChange={setSearch} label={t("contacts.search")} placeholder={t("contacts.search")} compact maxLength={100} />
       <ViewSwitch value={layout} options={VIEWS} onChange={setLayout} />
       </div>
       <FoldBlock tab="contacts" id="filters" title={filter === "all" ? t("fold.filters") : `${t("fold.filters")} •`}>

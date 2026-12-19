@@ -19,6 +19,7 @@ import { useCopied } from "../../lib/useCopied";
 import { useWindowVisible } from "../../lib/useWindowVisible";
 import { IS_MOBILE } from "../../lib/platform";
 import { ClipboardIcon, SearchIcon } from "../../components/Icons";
+import SearchField from "../../components/SearchField";
 import ViewSwitch from "../../components/ViewSwitch";
 import FoldBlock from "../../components/FoldBlock";
 import { useViewPref } from "../../lib/useViewPref";
@@ -147,11 +148,9 @@ export default function ClipboardTab({ privacy, initialQuery, querySeq, onError 
     if (to < 0) searchBox.current?.focus();
     else cards[to].focus();
   }
-  function onSearchKey(e: KeyboardEvent) {
-    if (e.key !== "ArrowDown") return;
+  function onSearchKey() {
     const first = Array.from(list.current?.querySelectorAll<HTMLElement>("[data-clip-copy]") ?? []).find((c) => !c.closest("[inert],[hidden]"));
     if (!first) return;
-    e.preventDefault();
     first.focus();
   }
   const searchBox = useRef<HTMLInputElement>(null);
@@ -162,21 +161,15 @@ export default function ClipboardTab({ privacy, initialQuery, querySeq, onError 
     <div className="flex h-full flex-col gap-2">
       <ClipNote />
       <div className="flex items-center gap-2">
-        <div className="relative flex-1">
-          <span aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-faint">
-            <SearchIcon />
-          </span>
-          <input
-            ref={searchBox}
-            value={query}
-            onKeyDown={onSearchKey}
-            data-shortcut="search"
-            aria-label={t("clipboard.searchLabel")}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder={t("clipboard.searchPlaceholder")}
-            className="canto-field w-full py-2 pl-9 pr-3 text-sm"
-          />
-        </div>
+        <SearchField
+          className="flex-1"
+          value={query}
+          onChange={setQuery}
+          label={t("clipboard.searchLabel")}
+          placeholder={t("clipboard.searchPlaceholder")}
+          inputRef={searchBox}
+          onArrowDown={onSearchKey}
+        />
         <ViewSwitch value={view} options={VIEWS} onChange={setView} />
         <ClipAgendaMenu
           label={t("clipui.more")}

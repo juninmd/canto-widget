@@ -14,6 +14,7 @@ mock.module("@tauri-apps/api/core", () => ({
 }));
 
 const { default: DayBrief } = await import("./DayBrief");
+const { clearBriefCache } = await import("./useBrief");
 
 const at = (h: number, m = 0) => new Date(2026, 11, 14, h, m).toISOString();
 const meeting = (id: string, h: number, extra = {}) => ({ id, title: `reunião ${id}`, start: at(h), end: at(h + 1), all_day: false, location: "", meet: "", link: "", ...extra });
@@ -22,6 +23,7 @@ const NOW = new Date(2026, 11, 14, 8, 32);
 beforeEach(() => {
   calls = [];
   localStorage.clear();
+  clearBriefCache();
   replies = { tasks_for_day: () => Promise.resolve([]) };
 });
 afterEach(cleanup);

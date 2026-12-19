@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { rankCommands, type PaletteCommand } from "./palette";
 import { t } from "../i18n";
+import useModalFocus from "../components/useModalFocus";
 
 type Props = {
   commands: readonly PaletteCommand[];
@@ -16,15 +17,9 @@ export default function CommandPalette({ commands, onRun, onClose }: Props) {
   const [active, setActive] = useState(0);
   const input = useRef<HTMLInputElement>(null);
   const list = useRef<HTMLUListElement>(null);
-  const previous = useRef<Element | null>(null);
+  const dialog = useModalFocus<HTMLDivElement>({ onClose, initialFocus: input });
   const results = useMemo(() => rankCommands(commands, query), [commands, query]);
   const current = results[Math.min(active, results.length - 1)];
-
-  useEffect(() => {
-    previous.current = document.activeElement;
-    input.current?.focus();
-    return () => (previous.current as HTMLElement | null)?.focus?.();
-  }, []);
 
   useEffect(() => {
     if (current) list.current?.querySelector(`#${optionId(current.id)}`)?.scrollIntoView?.({ block: "nearest" });
@@ -42,17 +37,12 @@ export default function CommandPalette({ commands, onRun, onClose }: Props) {
     } else if (e.key === "Enter") {
       e.preventDefault();
       if (current) onRun(current);
-    } else if (e.key === "Escape") {
-      e.stopPropagation();
-      onClose();
-    } else if (e.key === "Tab") {
-      // Only focusable control: Tab can't leave the modal to the app hidden behind it.
-      e.preventDefault();
     }
   }
 
   return (
     <div
+      ref={dialog}
       role="dialog"
       aria-modal="true"
       aria-label={t("palette.label")}

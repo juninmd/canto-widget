@@ -1,5 +1,6 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { api, type ForgeItem, type PrMeta } from "../../lib/api";
+import useModalFocus from "../../components/useModalFocus";
 import { t, type MessageKey } from "../../i18n";
 import type { Forge } from "./forge";
 import { prBackend } from "./prApi";
@@ -49,20 +50,8 @@ export default function PrView({ forge, item, login, onClose }: Props) {
   const conv = usePrLoad(back.conversation, true, key);
   const files = usePrLoad(back.files, tab === "files", key);
   const refresh = () => (detail.reload(), meta.reload());
-
   // Keyboard and screen-reader users land inside the view, not on the list it covers.
-  useEffect(() => {
-    const opener = document.activeElement as HTMLElement | null;
-    backBtn.current?.focus();
-    return () => opener?.focus?.();
-  }, []);
-  useEffect(() => {
-    function onKey(e: KeyboardEvent) {
-      if (e.key === "Escape" && !/INPUT|TEXTAREA|SELECT/.test((e.target as HTMLElement).tagName)) onClose();
-    }
-    document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
-  }, [onClose]);
+  const view = useModalFocus<HTMLDivElement>({ onClose, ignoreEscapeInField: true, initialFocus: backBtn });
 
   const d = detail.data;
   const m = meta.data;
@@ -92,7 +81,7 @@ export default function PrView({ forge, item, login, onClose }: Props) {
   );
 
   return (
-    <div role="dialog" aria-modal="true" aria-label={t("forge.pr.label", { kind: back.kind, ref: item.reference })} className="fixed inset-0 z-40 flex flex-col bg-panel">
+    <div ref={view} role="dialog" aria-modal="true" aria-label={t("forge.pr.label", { kind: back.kind, ref: item.reference })} className="fixed inset-0 z-40 flex flex-col bg-panel">
       <header className="shrink-0 space-y-2 border-b border-edge px-3 pt-2">
         <div className="flex items-start gap-1.5">
           <button ref={backBtn} type="button" onClick={onClose} aria-label={t("forge.pr.back")} title={t("forge.pr.back")} className="canto-hit grid size-7 shrink-0 place-items-center rounded-md text-muted hover:bg-hover hover:text-fg">

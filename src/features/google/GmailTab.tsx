@@ -11,7 +11,7 @@ import ErrorBanner from "../../components/ErrorBanner";
 import GmailBulkBar from "./GmailBulkBar";
 import GmailRow, { MINI } from "./GmailRow";
 import GoogleGate from "./GoogleGate";
-import { SearchIcon } from "../../components/Icons";
+import SearchField from "../../components/SearchField";
 import Skeleton from "../../components/Skeleton";
 import CompactToggle from "../../components/CompactToggle";
 import { useCompact } from "../../lib/useCompact";
@@ -230,19 +230,7 @@ export default function GmailTab({ onNotice }: Props) {
       </div>
       </div>
       <div className="flex items-center gap-1.5">
-      <label className="canto-field flex min-w-0 flex-1 items-center gap-2 rounded-lg border border-edge bg-ink px-2.5 text-xs">
-        <span aria-hidden="true" className="text-faint [&>svg]:size-3.5"><SearchIcon /></span>
-        <input
-          type="search"
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          placeholder={t("gmail.search")}
-          aria-label={t("gmail.search")}
-          data-shortcut="search"
-          maxLength={100}
-          className="min-w-0 flex-1 bg-transparent py-1.5 text-fg outline-none placeholder:text-faint"
-        />
-      </label>
+      <SearchField className="flex-1" value={search} onChange={setSearch} label={t("gmail.search")} placeholder={t("gmail.search")} compact maxLength={100} />
       <CompactToggle on={compact} onChange={setCompact} />
       </div>
       <div aria-busy={stale} inert={stale} className={`flex flex-col gap-2 transition-opacity ${stale ? "opacity-60" : ""}`}>
