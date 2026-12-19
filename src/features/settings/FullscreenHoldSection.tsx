@@ -3,6 +3,7 @@ import { api } from "../../lib/api";
 import { useSectionError } from "./useSectionError";
 import { t } from "../../i18n";
 import { SettingsSection } from "./SettingsSection";
+import { RowGroup, SwitchRow } from "./controls";
 
 /** On/off for holding alerts, which Rust does while a full-screen app (a game) is in front. */
 export default function FullscreenHoldSection({ onError }: { onError: (m: string) => void }) {
@@ -34,17 +35,15 @@ export default function FullscreenHoldSection({ onError }: { onError: (m: string
 
   return (
     <SettingsSection title={t("settings.fullscreenHold.title")} error={error}>
-      <label className="flex min-h-[24px] items-center gap-2 text-xs text-muted">
-        <input
-          type="checkbox"
+      <RowGroup>
+        <SwitchRow
           checked={enabled ?? false}
           disabled={enabled === null || saving}
-          onChange={(e) => void toggle(e.target.checked)}
-          className="canto-box"
+          onChange={(next) => void toggle(next)}
+          label={t("settings.fullscreenHold.label")}
+          hint={t("settings.fullscreenHold.hint")}
         />
-        {t("settings.fullscreenHold.label")}
-      </label>
-      <p className="text-[11px] text-faint">{t("settings.fullscreenHold.hint")}</p>
+      </RowGroup>
     </SettingsSection>
   );
 }

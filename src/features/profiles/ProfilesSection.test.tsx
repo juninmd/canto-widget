@@ -29,7 +29,12 @@ beforeEach(() => {
   localStorage.clear();
   document.documentElement.removeAttribute("data-skin");
 });
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  for (const p of profileStore.list()) profileStore.remove(p.id);
+  localStorage.clear();
+  document.documentElement.removeAttribute("data-skin");
+});
 
 test("saving the current setup stores it with what is hidden, the skin and the silence, and it can be bound to the network", async () => {
   dnd = true;
@@ -45,6 +50,9 @@ test("saving the current setup stores it with what is hidden, the skin and the s
   await act(async () => {
     fireEvent.click(await screen.findByRole("button", { name: /usar a rede Rede-Exemplo no perfil Trabalho/ }));
   });
+  const wifiInput = screen.getByLabelText("Rede Wi-Fi do perfil Trabalho") as HTMLInputElement;
+  expect(wifiInput.value).toBe("Rede-Exemplo");
+  fireEvent.blur(wifiInput);
   expect(profileStore.list()[0].wifi).toBe("Rede-Exemplo");
   expect(hidden).toEqual(["steam"]);
 });

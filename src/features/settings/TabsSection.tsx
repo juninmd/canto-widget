@@ -23,13 +23,18 @@ export default function TabsSection({ hidden, onChange, layout, onLayout, pinned
         <TabLayoutPicker layout={layout} onLayout={onLayout} pinned={pinned} onPinned={onPinned} />
       </SettingsSection>
       <SettingsSection title={t("settings.tabs.title")}>
-        <div className="grid grid-cols-2 gap-1">
+        <div className="grid grid-cols-2 gap-1 rounded-xl border border-edge bg-ink/40 p-2">
           {HIDEABLE.map((tab) => {
             const on = !hidden.includes(tab.id);
             // At least one tab besides Ajustes stays, or the widget turns into a settings screen.
             const last = on && shown === 1;
             return (
-              <label key={tab.id} className="flex min-h-[24px] items-center gap-2 text-xs text-muted">
+              <label
+                key={tab.id}
+                className={`flex min-h-[30px] items-center gap-2 rounded-lg px-2 py-1 text-xs transition-colors ${
+                  last ? "cursor-default opacity-60" : "cursor-pointer hover:bg-hover/60"
+                } ${on ? "text-fg" : "text-muted"}`}
+              >
                 <input
                   type="checkbox"
                   checked={on}
@@ -37,12 +42,12 @@ export default function TabsSection({ hidden, onChange, layout, onLayout, pinned
                   onChange={(e) => onChange(e.target.checked ? hidden.filter((h) => h !== tab.id) : [...hidden, tab.id])}
                   className="canto-box"
                 />
-                {tab.label}
+                <span className="truncate">{tab.label}</span>
               </label>
             );
           })}
         </div>
-        <p className="text-[11px] text-faint">{t("settings.tabs.hint")}</p>
+        <p className="text-[11px] leading-snug text-faint">{t("settings.tabs.hint")}</p>
       </SettingsSection>
     </div>
   );

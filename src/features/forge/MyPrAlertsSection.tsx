@@ -4,6 +4,7 @@ import { useGithubConnected } from "./useGithubConnected";
 import { useSectionError } from "../settings/useSectionError";
 import { t } from "../../i18n";
 import { SettingsSection } from "../settings/SettingsSection";
+import { CheckRow, RowGroup } from "../settings/controls";
 
 const HOURS = [24, 48, 72];
 
@@ -42,7 +43,6 @@ export default function MyPrAlertsSection({ onError }: { onError: (m: string) =>
     }
   }
 
-  const box = "canto-box";
   const own = [
     ["reviews", "settings.myPrAlerts.reviews"],
     ["merge_state", "settings.myPrAlerts.mergeState"],
@@ -51,65 +51,67 @@ export default function MyPrAlertsSection({ onError }: { onError: (m: string) =>
     ["others_prs", "settings.myPrAlerts.othersPrs"],
     ["replies", "settings.myPrAlerts.replies"],
   ] as const;
+
   return (
     <SettingsSection title={t("settings.myPrAlerts.title")} error={error}>
-      <label className="flex min-h-[24px] items-center gap-2 text-xs text-muted">
-        <input type="checkbox" checked={cfg?.ci ?? false} disabled={!cfg} onChange={(e) => void change({ ci: e.target.checked })} className={box} />
-        {t("settings.myPrAlerts.ci")}
-      </label>
-      <label className="flex min-h-[24px] flex-wrap items-center gap-2 text-xs text-muted">
-        <input
-          type="checkbox"
+      <RowGroup>
+        <CheckRow
+          checked={cfg?.ci ?? false}
+          disabled={!cfg}
+          onChange={(ci) => void change({ ci })}
+          label={t("settings.myPrAlerts.ci")}
+        />
+        <CheckRow
           checked={cfg?.stalled ?? false}
           disabled={!cfg}
-          onChange={(e) => void change({ stalled: e.target.checked })}
-          className={box}
+          onChange={(stalled) => void change({ stalled })}
+          label={t("settings.myPrAlerts.stalled")}
+          trailing={
+            <select
+              aria-label={t("settings.myPrAlerts.stalled")}
+              value={cfg?.stalled_hours ?? 48}
+              disabled={!cfg?.stalled}
+              onChange={(e) => void change({ stalled_hours: Number(e.target.value) })}
+              className="canto-select"
+            >
+              {(cfg && !HOURS.includes(cfg.stalled_hours) ? [...HOURS, cfg.stalled_hours] : HOURS).map((h) => (
+                <option key={h} value={h}>
+                  {t("settings.myPrAlerts.hours", { h })}
+                </option>
+              ))}
+            </select>
+          }
         />
-        {t("settings.myPrAlerts.stalled")}
-        <select
-          aria-label={t("settings.myPrAlerts.stalled")}
-          value={cfg?.stalled_hours ?? 48}
-          disabled={!cfg?.stalled}
-          onChange={(e) => void change({ stalled_hours: Number(e.target.value) })}
-          className="rounded border border-edge bg-ink px-1.5 py-0.5 text-xs text-fg"
-        >
-          {(cfg && !HOURS.includes(cfg.stalled_hours) ? [...HOURS, cfg.stalled_hours] : HOURS).map((h) => (
-            <option key={h} value={h}>
-              {t("settings.myPrAlerts.hours", { h })}
-            </option>
-          ))}
-        </select>
-      </label>
-      <p className="text-[11px] text-faint">{t("settings.myPrAlerts.hint")}</p>
-      {own.map(([key, label]) => (
-        <label key={key} className="flex min-h-[24px] items-center gap-2 text-xs text-muted">
-          <input type="checkbox" checked={cfg?.[key] ?? false} disabled={!cfg} onChange={(e) => void change({ [key]: e.target.checked })} className={box} />
-          {t(label)}
-        </label>
-      ))}
-      <p className="text-[11px] text-faint">{t("settings.myPrAlerts.ownHint")}</p>
-      <label className="flex min-h-[24px] items-center gap-2 text-xs text-muted">
-        <input
-          type="checkbox"
+      </RowGroup>
+      <p className="text-[11px] leading-snug text-faint">{t("settings.myPrAlerts.hint")}</p>
+      <RowGroup>
+        {own.map(([key, label]) => (
+          <CheckRow
+            key={key}
+            checked={cfg?.[key] ?? false}
+            disabled={!cfg}
+            onChange={(on) => void change({ [key]: on })}
+            label={t(label)}
+          />
+        ))}
+      </RowGroup>
+      <p className="text-[11px] leading-snug text-faint">{t("settings.myPrAlerts.ownHint")}</p>
+      <RowGroup>
+        <CheckRow
           checked={cfg?.mentions ?? false}
           disabled={!cfg}
-          onChange={(e) => void change({ mentions: e.target.checked })}
-          className={box}
+          onChange={(mentions) => void change({ mentions })}
+          label={t("settings.myPrAlerts.mentions")}
+          hint={t("settings.myPrAlerts.mentionsHint")}
         />
-        {t("settings.myPrAlerts.mentions")}
-      </label>
-      <p className="text-[11px] text-faint">{t("settings.myPrAlerts.mentionsHint")}</p>
-      <label className="flex min-h-[24px] items-center gap-2 text-xs text-muted">
-        <input
-          type="checkbox"
+        <CheckRow
           checked={cfg?.team_mentions ?? false}
           disabled={!cfg}
-          onChange={(e) => void change({ team_mentions: e.target.checked })}
-          className={box}
+          onChange={(team_mentions) => void change({ team_mentions })}
+          label={t("settings.myPrAlerts.teamMentions")}
+          hint={t("settings.myPrAlerts.teamMentionsHint")}
         />
-        {t("settings.myPrAlerts.teamMentions")}
-      </label>
-      <p className="text-[11px] text-faint">{t("settings.myPrAlerts.teamMentionsHint")}</p>
+      </RowGroup>
       {connected === false && (
         <p role="status" className="text-[11px] text-accent-text">
           {t("settings.githubHint")}

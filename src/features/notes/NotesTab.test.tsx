@@ -38,7 +38,7 @@ async function openEditor() {
   await act(async () => {
     fireEvent.click(screen.getByRole("button", { name: "novo card" }));
   });
-  return screen.getByPlaceholderText("título");
+  return await screen.findByPlaceholderText("título");
 }
 
 beforeEach(() => {

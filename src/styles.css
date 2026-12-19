@@ -14,6 +14,7 @@
 /* Skin padrão. Cada skin abaixo só redefine estes tokens. */
 :root,
 :root[data-skin="padrao"] {
+  color-scheme: dark;
   --color-ink: #0b0f16;
   --color-panel: #111826;
   --color-edge: #1f2a3c;
@@ -352,6 +353,34 @@ textarea:focus-visible {
   }
   .canto-field:focus {
     border-color: var(--color-accent);
+  }
+
+  /* Seletor nativo consistente com os campos e legivel em todas as skins. */
+  .canto-select {
+    border: 1px solid var(--color-edge);
+    border-radius: 0.5rem;
+    background: var(--color-ink);
+    color: var(--color-fg);
+    padding: 0.25rem 0.5rem;
+    font-size: 0.75rem;
+    line-height: 1rem;
+    outline: none;
+    cursor: pointer;
+    transition: border-color 120ms var(--ease-entrar);
+  }
+  .canto-select:hover:not(:disabled) {
+    border-color: var(--color-line);
+  }
+  .canto-select:focus {
+    border-color: var(--color-accent);
+  }
+  .canto-select:disabled {
+    cursor: default;
+    opacity: 0.5;
+  }
+  select option {
+    background: var(--color-panel);
+    color: var(--color-fg);
   }
 }
 

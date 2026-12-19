@@ -33,9 +33,9 @@ export default function McpConnect({ view, token }: { view: McpView; token: stri
   const current = list.find((s) => s.id === id) ?? list[0];
 
   return (
-    <div className="flex flex-col gap-2 rounded-lg border border-line p-2.5">
+    <div className="flex flex-col gap-2.5 rounded-xl border border-edge bg-ink/40 p-3">
       <h4 className="text-xs font-semibold text-fg">{t("settings.mcp.agents")}</h4>
-      <p className="text-[11px] text-faint">{t("settings.mcp.agentsHint")}</p>
+      <p className="text-[11px] leading-snug text-faint">{t("settings.mcp.agentsHint")}</p>
       <div role="tablist" aria-label={t("settings.mcp.agents")} className="flex flex-wrap gap-1">
         {list.map((s) => (
           <button
@@ -44,7 +44,11 @@ export default function McpConnect({ view, token }: { view: McpView; token: stri
             role="tab"
             aria-selected={s.id === current.id}
             onClick={() => setId(s.id)}
-            className={`canto-hit min-h-[24px] rounded-full border px-2.5 text-xs ${s.id === current.id ? "border-accent bg-accent/15 text-fg" : "border-line text-muted hover:text-fg"}`}
+            className={`canto-hit min-h-7 rounded-lg border px-2.5 text-xs transition-colors ${
+              s.id === current.id
+                ? "border-accent bg-accent/15 font-medium text-fg"
+                : "border-edge bg-panel/60 text-muted hover:border-line hover:bg-hover hover:text-fg"
+            }`}
           >
             {s.name}
           </button>
@@ -53,7 +57,7 @@ export default function McpConnect({ view, token }: { view: McpView; token: stri
       {agents.length > 0 && (
         <label className="flex items-center gap-2 text-xs text-muted">
           {t("settings.mcp.useToken")}
-          <select value={source} onChange={(e) => setSource(e.target.value)} className="min-w-0 flex-1 rounded-md border border-line bg-transparent px-1.5 py-0.5 text-xs text-fg">
+          <select value={source} onChange={(e) => setSource(e.target.value)} className="canto-select min-w-0 flex-1">
             <option value="default">{t("settings.mcp.tokenShared")}</option>
             {agents.map((a) => (
               <option key={a.id} value={a.id}>
@@ -66,7 +70,7 @@ export default function McpConnect({ view, token }: { view: McpView; token: stri
       <div className="flex items-center justify-between gap-2 text-[11px] text-faint">
         <span className="min-w-0 truncate">{current.file ? t("settings.mcp.agentFile", { file: current.file }) : t("settings.mcp.runInTerminal")}</span>
       </div>
-      <pre className="overflow-x-auto whitespace-pre-wrap break-all rounded-md bg-black/10 p-2 text-[11px] text-fg">{secret ? current.text.replace(secret, MASK) : "…"}</pre>
+      <pre className="overflow-x-auto whitespace-pre-wrap break-all rounded-lg border border-edge bg-ink/80 p-2.5 text-[11px] text-fg">{secret ? current.text.replace(secret, MASK) : "…"}</pre>
       <div className="flex flex-wrap items-center gap-2">
         {secret && <CopyButton text={current.text} label={`${t("settings.mcp.copyConfig")} ${current.name}`} text2={t("settings.mcp.copyConfig")} primary />}
         <span className="text-[11px] text-faint">{t("settings.mcp.tryAsking")}</span>

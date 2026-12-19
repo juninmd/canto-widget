@@ -1,8 +1,9 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { api, type MorningDigest } from "../../lib/api";
 import { useSectionError } from "./useSectionError";
 import { t } from "../../i18n";
 import { SettingsSection } from "./SettingsSection";
+import { Row, RowGroup, SwitchRow } from "./controls";
 import { DAY_BRIEF_LOCAL } from "../brief/briefEvents";
 
 const HOURS = [6, 7, 8, 9, 10, 11, 12];
@@ -12,7 +13,9 @@ export default function DigestSection({ onError }: { onError: (m: string) => voi
   const [cfg, setCfg] = useState<MorningDigest | null>(null);
   // Updated before each save, so a change made while a save is in flight builds on it.
   const latest = useRef<MorningDigest | null>(null);
+  const inFlight = useRef(0);
   const { error, fail, clear } = useSectionError(onError);
+  const hourId = useId();
 
   const show = (next: MorningDigest) => {
     latest.current = next;
@@ -27,50 +30,59 @@ export default function DigestSection({ onError }: { onError: (m: string) => voi
 
   async function change(patch: Partial<MorningDigest>) {
     if (!latest.current) return;
-    latest.current = { ...latest.current, ...patch };
+    const next = { ...latest.current, ...patch };
+    latest.current = next;
+    setCfg(next);
     clear();
+    inFlight.current += 1;
     try {
-      show(await api.morningDigestSet(latest.current));
+      const saved = await api.morningDigestSet(next);
+      // Only the last in-flight reply writes back; an older one must not overwrite a newer edit.
+      if (--inFlight.current === 0) show(saved);
     } catch (e) {
       fail(e);
-      await load();
+      if (--inFlight.current === 0) await load();
     }
   }
 
   const hours = cfg && !HOURS.includes(cfg.hour) ? [...HOURS, cfg.hour].sort((a, b) => a - b) : HOURS;
   return (
     <SettingsSection title={t("settings.digest.title")} error={error}>
-      <label className="flex min-h-[24px] items-center gap-2 text-xs text-muted">
-        <input type="checkbox" checked={cfg?.enabled ?? false} disabled={!cfg} onChange={(e) => void change({ enabled: e.target.checked })} className="canto-box" />
-        {t("settings.digest.enabled")}
-      </label>
-      <label className="flex min-h-[24px] items-center gap-2 text-xs text-muted">
-        {t("settings.digest.at")}
-        <select
-          value={cfg?.hour ?? 9}
-          disabled={!cfg?.enabled}
-          onChange={(e) => void change({ hour: Number(e.target.value) })}
-          className="rounded border border-edge bg-ink px-1.5 py-0.5 text-xs text-fg"
-        >
-          {hours.map((h) => (
-            <option key={h} value={h}>
-              {t("settings.digest.hourOption", { h })}
-            </option>
-          ))}
-        </select>
-      </label>
-      <label className="flex min-h-[24px] items-center gap-2 text-xs text-muted">
-        <input
-          type="checkbox"
+      <RowGroup>
+        <SwitchRow
+          checked={cfg?.enabled ?? false}
+          disabled={!cfg}
+          onChange={(enabled) => void change({ enabled })}
+          label={t("settings.digest.enabled")}
+        />
+        <Row label={t("settings.digest.at")} htmlFor={hourId}>
+          <select
+            id={hourId}
+            value={cfg?.hour ?? 9}
+            disabled={!cfg?.enabled}
+            onChange={(e) => void change({ hour: Number(e.target.value) })}
+            className="canto-select"
+          >
+            {hours.map((h) => (
+              <option key={h} value={h}>
+                {t("settings.digest.hourOption", { h })}
+              </option>
+            ))}
+          </select>
+        </Row>
+        <SwitchRow
           checked={cfg?.weekdays_only ?? true}
           disabled={!cfg?.enabled}
-          onChange={(e) => void change({ weekdays_only: e.target.checked })}
-          className="canto-box"
+          onChange={(weekdays_only) => void change({ weekdays_only })}
+          label={t("settings.digest.weekdays")}
         />
-        {t("settings.digest.weekdays")}
-      </label>
-      <p className="text-[11px] text-faint">{t("settings.digest.hint")}</p>
-      <button type="button" onClick={() => window.dispatchEvent(new Event(DAY_BRIEF_LOCAL))} className="self-start text-xs font-semibold text-accent-text hover:underline">
+      </RowGroup>
+      <p className="text-[11px] leading-snug text-faint">{t("settings.digest.hint")}</p>
+      <button
+        type="button"
+        onClick={() => window.dispatchEvent(new Event(DAY_BRIEF_LOCAL))}
+        className="canto-hit self-start rounded-lg border border-edge bg-ink/40 px-2.5 py-1 text-xs font-medium text-accent-text transition-colors hover:border-accent/60 hover:bg-accent/10"
+      >
         {t("brief.preview")}
       </button>
     </SettingsSection>

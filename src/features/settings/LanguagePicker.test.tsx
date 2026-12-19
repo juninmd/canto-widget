@@ -42,3 +42,17 @@ test("search finds a language by its native name or locale and persists the choi
   expect(localStorage.getItem("canto.language")).toBe("ja");
   expect(reloads).toBe(1);
 });
+
+test("search matches 'brasil' for Português (Brasil), clears on Escape, and reports empty results", async () => {
+  render(<LanguagePicker reload={() => {}} />);
+  const box = screen.getByRole("searchbox") as HTMLInputElement;
+  await act(async () => fireEvent.change(box, { target: { value: "brasil" } }));
+  expect(screen.getByRole("radio", { name: "Português (Brasil)" })).toBeTruthy();
+
+  await act(async () => fireEvent.change(box, { target: { value: "zzzz" } }));
+  expect(screen.getByRole("status").textContent).toBe("nenhum ajuste encontrado para “zzzz”");
+
+  await act(async () => fireEvent.keyDown(box, { key: "Escape" }));
+  expect(box.value).toBe("");
+  expect(screen.getByRole("radio", { name: "English" })).toBeTruthy();
+});

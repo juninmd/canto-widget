@@ -9,13 +9,13 @@ async function toSection(page: Page, title: RegExp) {
   await page.getByRole("searchbox", { name: "buscar ajuste" }).waitFor();
   await settle(page, 800);
   for (const id of ["appearance", "notifications", "privacy", "data", "app"]) {
-    const btn = page.locator(`#settings-group-${id}`);
+    const btn = page.locator(`#settings-${id}-header`);
     if ((await btn.getAttribute("aria-expanded")) === "false") await btn.click();
   }
   await settle(page, 1500);
   const heading = page.locator("h2, h3, h4, legend").filter({ hasText: title }).first();
   await expect(heading).toHaveCount(1, { timeout: 20_000 });
-  await heading.evaluate((el) => (el.closest("section, fieldset") ?? el).scrollIntoView({ block: "start" }));
+  await heading.evaluate((el) => (el.closest("[data-settings-section], section, fieldset") ?? el).scrollIntoView({ block: "start" }));
   await settle(page, 500);
 }
 

@@ -34,10 +34,10 @@ export const GROUPS = forPlatform(DESKTOP_GROUPS, IS_MOBILE);
 
 /** Search terms in both languages, so "tema" and "theme" find the same setting whatever the UI language. */
 const KEYWORDS: Record<SectionId, string> = {
-  skin: "tema skin cor cores aparência theme color appearance",
+  skin: "tema skin cor cores aparência escuro claro grafite dracula glass aurora theme color appearance dark light",
   density: "densidade compacto espaçamento tamanho density compact spacing size",
   language: "idioma língua português inglês language english",
-  tabs: "abas esconder ocultar tabs hide layout vertical horizontal lateral barra",
+  tabs: "abas esconder ocultar tabs hide layout vertical horizontal lateral barra dock fixar pin",
   profiles: "perfil perfis trabalho casa foco wi-fi wifi rede trocar profile profiles work home network switch",
   reminders: "lembrete lembretes antecedência reminders lead",
   digest: "resumo do dia manhã bom dia reuniões tarefas revisões menções digest summary morning",
@@ -48,7 +48,7 @@ const KEYWORDS: Record<SectionId, string> = {
   myPrAlerts: "meus prs pr mr ci falha parado menção github gitlab avisos alertas alerts mentions stalled aprovado aprovação merge conflito comentário atribuído resposta time times approved conflict assigned replies team",
   alertDisplay: "aparência avisos pop-up cartão por pr pilha limite bandeja horizontal vertical fechar sozinho automático tempo auto close alert appearance card stack tray layout timer",
   activity: "atividade apps aplicativos histórico limpar activity history clear",
-  focus: "foco estimativa tempo cronômetro focus estimate timer",
+  focus: "foco estimativa tempo cronômetro pomodoro pausa pausas ciclo ciclos bloco focus estimate timer break cycle",
   security: "segurança senha mestra bloqueio automático biometria hello touch id security password lock biometric",
   google: "google agenda calendário conta calendar account",
   clipboard: "clipboard área de transferência histórico copiado fixados fixar limite máximo pinned limit history copied",

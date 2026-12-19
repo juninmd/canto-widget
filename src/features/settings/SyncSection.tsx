@@ -77,22 +77,22 @@ export default function SyncSection({ onError }: { onError: (m: string) => void 
 
   return (
     <SettingsSection title={t("settings.sync.title")} error={error}>
-      <p className="text-xs text-muted">
+      <p className="text-xs leading-relaxed text-muted">
         {t("settings.sync.hint")}
       </p>
       {folder ? (
-        <p className="break-all rounded-lg border border-edge bg-ink/40 px-2.5 py-1.5 text-[11px] text-fg">
+        <p className="break-all rounded-xl border border-edge bg-ink/50 px-3 py-2 font-mono text-[11px] text-fg">
           {folder}
         </p>
       ) : (
-        <p className="text-[11px] text-faint">{t("settings.sync.none")}</p>
+        <p className="rounded-xl border border-dashed border-edge bg-ink/30 px-3 py-2 text-[11px] text-faint">{t("settings.sync.none")}</p>
       )}
       <div className="flex flex-wrap gap-2">
         <button
           type="button"
           disabled={busy}
           onClick={() => void choose()}
-          className="flex-1 rounded-lg bg-accent px-3 py-1.5 text-xs font-semibold text-on-accent disabled:opacity-40"
+          className="canto-hit flex-1 rounded-lg bg-accent px-3 py-1.5 text-xs font-semibold text-on-accent disabled:opacity-40"
         >
           {folder ? t("settings.sync.change") : t("settings.sync.choose")}
         </button>
@@ -102,7 +102,7 @@ export default function SyncSection({ onError }: { onError: (m: string) => void 
               type="button"
               disabled={busy}
               onClick={() => void syncNow()}
-              className="flex-1 rounded-lg bg-edge px-3 py-1.5 text-xs text-fg disabled:opacity-40"
+              className="canto-hit flex-1 rounded-lg border border-edge bg-panel px-3 py-1.5 text-xs font-medium text-fg transition-colors hover:border-line hover:bg-hover disabled:opacity-40"
             >
               {t("settings.sync.now")}
             </button>
@@ -111,7 +111,7 @@ export default function SyncSection({ onError }: { onError: (m: string) => void 
               yes={t("settings.sync.stopYes")}
               disabled={busy}
               onConfirm={() => void stop()}
-              className="rounded-lg bg-edge px-3 py-1.5 text-xs text-fg disabled:opacity-40"
+              className="canto-hit rounded-lg border border-edge bg-panel px-3 py-1.5 text-xs text-muted transition-colors hover:border-danger/60 hover:text-danger disabled:opacity-40"
             >
               {t("settings.sync.stop")}
             </ConfirmButton>
@@ -129,7 +129,10 @@ function SyncState({ status }: { status: SyncStatus }) {
   const error = status.lastExportError ?? status.lastMergeError;
   const last = Math.max(status.lastExportOkAt ?? 0, status.lastMergeOkAt ?? 0);
   return (
-    <p role="status" className={`text-[11px] ${error ? "text-danger" : "text-faint"}`}>
+    <p
+      role="status"
+      className={`text-[11px] ${error ? "rounded-lg border border-danger/30 bg-danger/10 px-2.5 py-1.5 text-danger" : "text-faint"}`}
+    >
       {error
         ? t("settings.sync.failing", { error, n: status.consecutiveFailures })
         : last

@@ -3,6 +3,7 @@ import { api } from "../../lib/api";
 import { useSectionError } from "./useSectionError";
 import { t } from "../../i18n";
 import { SettingsSection } from "./SettingsSection";
+import { RowGroup, SwitchRow } from "./controls";
 
 export default function AutostartSection({ onError }: { onError: (m: string) => void }) {
   const [autostart, setAutostart] = useState(false);
@@ -38,10 +39,9 @@ export default function AutostartSection({ onError }: { onError: (m: string) => 
 
   return (
     <SettingsSection title={t("settings.autostart.title")} error={error}>
-      <label className="flex min-h-[24px] items-center gap-2 text-xs text-muted">
-        <input type="checkbox" checked={autostart} disabled={busy} onChange={(e) => void toggle(e.target.checked)} className="canto-box" />
-        {t("settings.autostart")}
-      </label>
+      <RowGroup>
+        <SwitchRow checked={autostart} disabled={busy} onChange={(next) => void toggle(next)} label={t("settings.autostart")} />
+      </RowGroup>
     </SettingsSection>
   );
 }

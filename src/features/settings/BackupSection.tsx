@@ -64,16 +64,16 @@ export default function BackupSection({ onError }: { onError: (m: string) => voi
 
   return (
     <SettingsSection title={t("settings.backup.title")} error={error}>
-      <p className="text-xs text-muted">
-        {t("settings.backup.hint.before")} <code>.canto</code> {t("settings.backup.hint.middle")}{" "}
-        <span className="text-fg">{t("settings.backup.hint.emphasis")}</span> {t("settings.backup.hint.after")}
+      <p className="text-xs leading-relaxed text-muted">
+        {t("settings.backup.hint.before")} <code className="rounded bg-ink/80 px-1 py-0.5 text-[11px] text-fg">.canto</code> {t("settings.backup.hint.middle")}{" "}
+        <span className="font-medium text-fg">{t("settings.backup.hint.emphasis")}</span> {t("settings.backup.hint.after")}
       </p>
       <div className="flex gap-2">
         <button
           type="button"
           disabled={busy !== ""}
           onClick={() => run("exp", doExport)}
-          className="flex-1 rounded-lg bg-accent px-3 py-1.5 text-xs font-semibold text-on-accent disabled:opacity-40"
+          className="canto-hit flex-1 rounded-lg bg-accent px-3 py-1.5 text-xs font-semibold text-on-accent disabled:opacity-40"
         >
           {busy === "exp" ? t("settings.backup.exporting") : t("settings.backup.export")}
         </button>
@@ -81,35 +81,40 @@ export default function BackupSection({ onError }: { onError: (m: string) => voi
           type="button"
           disabled={busy !== ""}
           onClick={() => run("imp", doImport)}
-          className="flex-1 rounded-lg bg-edge px-3 py-1.5 text-xs text-fg disabled:opacity-40"
+          className="canto-hit flex-1 rounded-lg border border-edge bg-panel px-3 py-1.5 text-xs font-medium text-fg transition-colors hover:border-line hover:bg-hover disabled:opacity-40"
         >
           {busy === "imp" ? t("settings.backup.importing") : t("settings.backup.import")}
         </button>
       </div>
-      <p role={age.kind === "ok" ? undefined : "status"} className={`text-[11px] ${age.kind === "ok" ? "text-faint" : "text-warn"}`}>
+      <p
+        role={age.kind === "ok" ? undefined : "status"}
+        className={`rounded-lg border px-2.5 py-1.5 text-[11px] leading-snug ${
+          age.kind === "ok" ? "border-edge bg-ink/35 text-faint" : "border-warn/35 bg-warn/10 text-warn"
+        }`}
+      >
         {age.kind === "never" ? t("settings.backup.never") : t(age.kind === "stale" ? "settings.backup.stale" : "settings.backup.last", { days: age.days })}
       </p>
-      <p className="text-[11px] text-faint">{t("settings.backup.auto")}</p>
+      <p className="text-[11px] leading-snug text-faint">{t("settings.backup.auto")}</p>
       {copies.length > 0 && (
-        <details className="text-xs text-muted">
-          <summary className="cursor-pointer">{t("settings.backup.copies")}</summary>
-          <ul className="mt-1 flex flex-col gap-1">
+        <details className="rounded-xl border border-edge bg-ink/40 px-3 py-2 text-xs text-muted">
+          <summary className="cursor-pointer font-medium text-fg">{t("settings.backup.copies")}</summary>
+          <ul className="mt-2 flex flex-col gap-1.5 border-t border-edge/70 pt-2">
             {copies.map((c) => (
               <li key={c.name} className="flex items-center gap-2 text-[11px] text-faint">
-                <span className="flex-1">{copyLabel(c)}</span>
+                <span className="flex-1 text-muted">{copyLabel(c)}</span>
                 <button
                   type="button"
                   disabled={busy !== ""}
                   aria-label={`${t("settings.backup.restore")} — ${copyLabel(c)}`}
                   onClick={() => run("res", doRestore(c.name))}
-                  className="rounded bg-edge px-2 py-0.5 text-fg disabled:opacity-40"
+                  className="canto-hit rounded-md border border-edge bg-panel px-2 py-0.5 text-fg transition-colors hover:border-line hover:bg-hover disabled:opacity-40"
                 >
                   {t("settings.backup.restore")}
                 </button>
               </li>
             ))}
           </ul>
-          <p className="mt-1 text-[11px] text-faint">{t("settings.backup.restoreHint")}</p>
+          <p className="mt-2 text-[11px] leading-snug text-faint">{t("settings.backup.restoreHint")}</p>
         </details>
       )}
       {info && <p className="break-all text-[11px] text-accent-text">{info}</p>}

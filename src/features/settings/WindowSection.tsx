@@ -3,6 +3,7 @@ import { api } from "../../lib/api";
 import { useSectionError } from "./useSectionError";
 import { t } from "../../i18n";
 import { SettingsSection } from "./SettingsSection";
+import { RowGroup, SwitchRow } from "./controls";
 
 export default function WindowSection({ onError }: { onError: (m: string) => void }) {
   const [onTop, setOnTop] = useState(true);
@@ -38,21 +39,19 @@ export default function WindowSection({ onError }: { onError: (m: string) => voi
 
   return (
     <SettingsSection title={t("settings.window.title")} error={error}>
-      <label className="flex min-h-[24px] items-center gap-2 text-xs text-muted">
-        <input
-          type="checkbox"
+      <RowGroup>
+        <SwitchRow
           checked={onTop}
-          onChange={(e) => void act(() => api.windowSetAlwaysOnTop(e.target.checked))}
-          className="canto-box"
+          onChange={(next) => void act(() => api.windowSetAlwaysOnTop(next))}
+          label={t("settings.window.alwaysOnTop")}
+          hint={t("settings.window.hint")}
         />
-        {t("settings.window.alwaysOnTop")}
-      </label>
-      <p className="text-[11px] text-faint">{t("settings.window.hint")}</p>
+      </RowGroup>
       {moved && (
         <button
           type="button"
           onClick={() => void act(api.windowReset)}
-          className="canto-hit min-h-[24px] self-start rounded-lg bg-edge px-3 py-1.5 text-xs text-fg"
+          className="canto-hit min-h-7 self-start rounded-lg border border-edge bg-panel px-3 py-1.5 text-xs font-medium text-fg transition-colors hover:border-line hover:bg-hover"
         >
           {t("settings.window.reset")}
         </button>

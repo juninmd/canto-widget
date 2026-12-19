@@ -146,7 +146,7 @@ export default function StripSection({ onError }: { onError: (m: string) => void
                     aria-label={t("settings.strip.monitor")}
                     value={cfg.monitor ?? ""}
                     onChange={(e) => set({ monitor: e.target.value || null })}
-                    className="canto-field max-w-[180px] rounded-md px-1.5 py-0.5 text-xs"
+                    className="canto-select max-w-[180px]"
                   >
                     <option value="">{t("settings.strip.monitorAuto")}</option>
                     {monitors.map((m) => (
