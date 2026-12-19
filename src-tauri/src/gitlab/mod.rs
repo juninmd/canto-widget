@@ -114,7 +114,7 @@ struct HeadPipeline {
 /// One call: unlike GitHub, GitLab already embeds the head pipeline in the MR detail.
 pub fn mr_checks(acc: &Account, project: &str, iid: u64) -> Result<ChecksStatus> {
     if !valid_repo_path(project, 20) {
-        return Err(AppError::Format("projeto inválido".into()));
+        return Err(AppError::Format(crate::lang::tr("projeto inválido", "invalid project").into()));
     }
     let encoded = project.replace('/', "%2F");
     let url = format!("{}/api/v4/projects/{encoded}/merge_requests/{iid}", acc.base);

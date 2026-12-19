@@ -40,7 +40,7 @@ pub fn check_days(from_day: &str, to_day: &str) -> Result<()> {
     let parse = |d: &str| NaiveDate::parse_from_str(d, "%Y-%m-%d").ok().filter(|_| d.len() == 10);
     match (parse(from_day), parse(to_day)) {
         (Some(a), Some(b)) if a <= b && (b - a).num_days() < MAX_DAYS => Ok(()),
-        _ => Err(AppError::Config("período inválido".into())),
+        _ => Err(AppError::Config(crate::lang::tr("período inválido", "invalid period").into())),
     }
 }
 

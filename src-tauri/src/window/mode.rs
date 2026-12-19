@@ -73,6 +73,7 @@ pub fn set_max(win: &WebviewWindow, enabled: bool) -> tauri::Result<()> {
     if !enabled && win.try_state::<WindowState>().is_some_and(|s| s.cfg().sidebar) {
         crate::window::state::place(win)?;
     }
+    crate::resilient::wake_watchers();
     Ok(())
 }
 
@@ -143,6 +144,7 @@ pub fn set_mini(app: &tauri::AppHandle, enabled: bool) -> tauri::Result<()> {
     }
     // Leaving fullscreen or resizing may bring a native bar back on macOS.
     strip_chrome(&win)?;
+    crate::resilient::wake_watchers();
     app.emit(MODE_EVENT, enabled)
 }
 

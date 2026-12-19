@@ -88,7 +88,13 @@ test("choices lost with the webview's storage come back from the file, and new o
   await expect.poll(() => page.evaluate(() => localStorage.getItem("canto.hiddenTabs"))).toBe('["gitlab"]');
   expect(await page.evaluate(() => localStorage.getItem("canto.densidade"))).toBe("compacta");
   await page.evaluate(() => localStorage.setItem("canto.agendaView", "semana"));
-  await expect.poll(async () => (await calls(page)).some((c) => c.cmd === "prefs_set" && c.args.key === "canto.agendaView")).toBe(true);
+  await expect.poll(async () =>
+    (await calls(page)).some((c) =>
+      c.cmd === "prefs_set_many"
+        ? (c.args.entries as Record<string, string> | undefined)?.["canto.agendaView"] === "semana"
+        : c.cmd === "prefs_set" && c.args.key === "canto.agendaView" && c.args.value === "semana",
+    ),
+  ).toBe(true);
   await expect(page.getByRole("tab", { name: "Gmail", exact: true }).or(page.getByRole("button", { name: /mais/ })).first()).toBeVisible();
 });
 

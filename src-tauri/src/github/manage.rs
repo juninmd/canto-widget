@@ -230,14 +230,23 @@ pub fn plan(repo: &str, number: u64, action: &PrAction) -> Result<Step> {
         ),
         PrAction::React { target, id, emoji } => {
             valid_target(target, *id)?;
-            let content =
-                emoji_name(true, emoji).ok_or_else(|| AppError::Format("o GitHub não tem essa reação".into()))?;
+            let content = emoji_name(true, emoji).ok_or_else(|| {
+                AppError::Format(
+                    crate::lang::tr("o GitHub não tem essa reação", "GitHub does not have that reaction").into(),
+                )
+            })?;
             rest(Verb::Post, reactions_path(repo, number, target, *id), Some(json!({ "content": content })))
         }
         PrAction::Unreact { target, id, reaction } => {
             // GitHub only lists the reactions of the PR itself here; a comment's can be added, not taken back.
             if target != "pr" || *reaction == 0 || *id != 0 {
-                return Err(AppError::Format("só dá para desfazer a reação do próprio PR".into()));
+                return Err(AppError::Format(
+                    crate::lang::tr(
+                        "só dá para desfazer a reação do próprio PR",
+                        "only your own PR reaction can be undone",
+                    )
+                    .into(),
+                ));
             }
             rest(Verb::Delete, format!("repos/{repo}/issues/{number}/reactions/{reaction}"), None)
         }

@@ -210,7 +210,13 @@ impl Pages {
         match fetch(etag) {
             Ok(Fetched::NotModified) => {
                 let Some(mut p) = held else {
-                    return Err(AppError::Config("o GitHub/GitLab respondeu 'não modificado' sem cópia local".into()));
+                    return Err(AppError::Config(
+                        crate::lang::tr(
+                            "o GitHub/GitLab respondeu 'não modificado' sem cópia local",
+                            "GitHub/GitLab answered 'not modified' without a local copy",
+                        )
+                        .into(),
+                    ));
                 };
                 p.fetched_at = now;
                 self.put(forge, owner, page, p.clone(), generation);

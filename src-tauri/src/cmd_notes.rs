@@ -44,10 +44,20 @@ fn order(n: &Note) -> std::cmp::Reverse<(bool, i64)> {
 /// `before` is the stored note's (title, body) size: a note that arrived bigger via merge can still be edited, just not grown.
 pub fn check_size(title: &str, body: &str, before: (usize, usize)) -> Result<()> {
     if title.chars().count() > MAX_TITLE_CHARS.max(before.0) {
-        return Err(AppError::Config(format!("título grande demais: máximo de {MAX_TITLE_CHARS} caracteres")));
+        return Err(AppError::Config(format!(
+            "{} {MAX_TITLE_CHARS} {}",
+            crate::lang::tr("título grande demais: máximo de", "title too long: maximum of"),
+            crate::lang::tr("caracteres", "characters")
+        )));
     }
     if body.chars().count() > MAX_BODY_CHARS.max(before.1) {
-        return Err(AppError::Config("card grande demais: máximo de 100 mil caracteres".into()));
+        return Err(AppError::Config(
+            crate::lang::tr(
+                "card grande demais: máximo de 100 mil caracteres",
+                "card too large: maximum of 100 thousand characters",
+            )
+            .into(),
+        ));
     }
     Ok(())
 }
@@ -64,7 +74,7 @@ pub fn note_matches(n: &Note, needle: &str) -> bool {
 pub fn validate_link(link: &NoteLink) -> Result<()> {
     let (NoteLink::Task { id, label } | NoteLink::Event { id, label }) = link;
     if id.trim().is_empty() || label.trim().is_empty() {
-        return Err(AppError::Config("vínculo inválido".into()));
+        return Err(AppError::Config(crate::lang::tr("vínculo inválido", "invalid link").into()));
     }
     Ok(())
 }

@@ -26,16 +26,18 @@ impl AppState {
     pub fn change_password(&self, current_password: &str, new_password: &str) -> Result<PasswordChanged> {
         check_new_password(new_password)?;
         if new_password == current_password {
-            return Err(AppError::Config("a nova senha é igual à atual".into()));
+            return Err(AppError::Config(
+                crate::lang::tr("a nova senha é igual à atual", "the new password is the same as the current one")
+                    .into(),
+            ));
         }
         // Held start to finish: no watcher writes with the old key mid-change.
         let mut guard = self.session.lock_safe();
         let session = guard.as_mut().ok_or(AppError::Locked)?;
         let vault: SealedBlob = store::read_json(&store::vault_path(&self.dir))?.ok_or(AppError::NotFound)?;
-        vault
-            .derive_key(current_password)
-            .and_then(|k| vault.open(&k, VAULT_AAD))
-            .map_err(|_| AppError::Config("a senha atual não confere".into()))?;
+        vault.derive_key(current_password).and_then(|k| vault.open(&k, VAULT_AAD)).map_err(|_| {
+            AppError::Config(crate::lang::tr("a senha atual não confere", "the current password does not match").into())
+        })?;
 
         let salt = store::new_salt();
         // Same cost as before: a vault upgraded to a dearer profile keeps it across password changes.

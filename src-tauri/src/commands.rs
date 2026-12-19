@@ -1,4 +1,4 @@
-use tauri::State;
+use tauri::{Manager, State};
 
 use crate::error::{AppError, Result};
 use crate::model::{next_version, now_ms, Task};
@@ -8,7 +8,9 @@ use crate::vault::AppState;
 fn task_title(raw: &str) -> Result<String> {
     let clean = raw.trim();
     if clean.is_empty() {
-        return Err(AppError::Config("a tarefa precisa de um titulo".into()));
+        return Err(AppError::Config(
+            crate::lang::tr("a tarefa precisa de um titulo", "the task needs a title").into(),
+        ));
     }
     Ok(clean.to_string())
 }
@@ -40,15 +42,25 @@ pub fn vault_unlock(state: State<'_, AppState>, password: String) -> Result<()> 
 }
 
 /// Read here, not through `state` at rest: the log survives across sessions without needing the vault open.
-#[tauri::command]
-pub fn unlock_history(state: State<'_, AppState>) -> Vec<crate::unlock_log::UnlockEntry> {
-    crate::unlock_log::history(&state.dir)
+#[tauri::command(async)]
+pub async fn unlock_history(app: tauri::AppHandle) -> Vec<crate::unlock_log::UnlockEntry> {
+    crate::blocking::run(move || {
+        let state = app.state::<AppState>();
+        Ok(crate::unlock_log::history(&state.dir))
+    })
+    .await
+    .unwrap_or_default()
 }
 
 /// For the lock screen: "N failed attempts since the last access".
-#[tauri::command]
-pub fn unlock_failed_count(state: State<'_, AppState>) -> usize {
-    crate::unlock_log::failed_since_last_success(&state.dir)
+#[tauri::command(async)]
+pub async fn unlock_failed_count(app: tauri::AppHandle) -> usize {
+    crate::blocking::run(move || {
+        let state = app.state::<AppState>();
+        Ok(crate::unlock_log::failed_since_last_success(&state.dir))
+    })
+    .await
+    .unwrap_or(0)
 }
 
 #[tauri::command]
@@ -121,7 +133,9 @@ fn pr_url(raw: Option<String>) -> Result<Option<String>> {
         return Ok(None);
     }
     if !(clean.starts_with("https://") || clean.starts_with("http://")) {
-        return Err(AppError::Config("link precisa começar com http(s)://".into()));
+        return Err(AppError::Config(
+            crate::lang::tr("link precisa começar com http(s)://", "link must start with http(s)://").into(),
+        ));
     }
     Ok(Some(crate::web_url::parse_web_url(clean)?.into()))
 }

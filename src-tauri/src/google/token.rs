@@ -7,7 +7,11 @@ use crate::vault::AppState;
 /// A fresh Google access token; a refresh is persisted so the next call doesn't repeat it.
 pub fn fresh(state: &AppState) -> Result<String> {
     let cfg = state.drive_config()?;
-    let mut tokens = cfg.tokens.ok_or_else(|| AppError::Config("entre com o Google para ver a agenda".into()))?;
+    let mut tokens = cfg.tokens.ok_or_else(|| {
+        AppError::Config(
+            crate::lang::tr("entre com o Google para ver a agenda", "sign in to Google to see the agenda").into(),
+        )
+    })?;
     let before = tokens.access_token.clone();
     let token = drive::fresh_access_token(&mut tokens, &cfg.client_id, &cfg.client_secret)?;
     if tokens.access_token != before {

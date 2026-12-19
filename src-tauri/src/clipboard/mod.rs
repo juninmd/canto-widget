@@ -90,7 +90,11 @@ impl ClipHistory {
             return Ok(());
         };
         if !item.pinned && pinned_now >= max {
-            return Err(crate::error::AppError::Config(format!("limite de {max} itens fixados atingido")));
+            return Err(crate::error::AppError::Config(format!(
+                "{} {max} {}",
+                crate::lang::tr("limite de", "limit of"),
+                crate::lang::tr("itens fixados atingido", "pinned items reached")
+            )));
         }
         item.pinned = !item.pinned;
         Ok(())

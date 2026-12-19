@@ -159,10 +159,12 @@ pub fn sync(app: &tauri::AppHandle) {
         if win.show().is_ok() {
             let _ = win.emit_to(win.label(), crate::window::SHOWN_EVENT, true);
         }
+        crate::resilient::wake_watchers();
     } else if !show && visible {
         let _ = win.hide();
         // WebView2 keeps animating a hidden page; the UI listens for this to stop polling.
         let _ = win.emit_to(win.label(), crate::window::SHOWN_EVENT, false);
+        crate::resilient::wake_watchers();
     }
 }
 

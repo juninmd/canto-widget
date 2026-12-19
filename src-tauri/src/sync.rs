@@ -137,6 +137,7 @@ pub fn set_folder(state: &AppState, folder: PathBuf) -> Result<()> {
         &path(&state.dir),
         &Prefs { pasta: Some(folder.display().to_string()), ultimo_hash: None },
     )?;
+    crate::resilient::wake_watchers();
     // Unset on a failed pull: otherwise the next save would export over the remote file we never merged.
     if let Err(e) = poll_and_merge(state) {
         clear_folder(&state.dir)?;
@@ -146,7 +147,9 @@ pub fn set_folder(state: &AppState, folder: PathBuf) -> Result<()> {
 }
 
 pub fn clear_folder(dir: &Path) -> Result<()> {
-    store::write_json_atomic(&path(dir), &Prefs::default())
+    store::write_json_atomic(&path(dir), &Prefs::default())?;
+    crate::resilient::wake_watchers();
+    Ok(())
 }
 
 /// Copies the current encrypted vault into the synced folder, if one is configured, and remembers

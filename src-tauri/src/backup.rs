@@ -45,8 +45,9 @@ const TOO_BIG: &str = "arquivo grande demais para ser um backup do Canto";
 /// The bytes already read, so what a caller hashed is exactly what gets merged. `automatic` is the sync poll:
 /// it skips the safety copy when nothing would change and coalesces bursts into one copy.
 pub fn import_bytes(state: &AppState, bytes: &[u8], automatic: bool) -> Result<ImportSummary> {
-    let blob: SealedBlob =
-        serde_json::from_slice(bytes).map_err(|_| AppError::Format("o arquivo não é um backup do Canto".into()))?;
+    let blob: SealedBlob = serde_json::from_slice(bytes).map_err(|_| {
+        AppError::Format(crate::lang::tr("o arquivo não é um backup do Canto", "the file is not a Canto backup").into())
+    })?;
     let incoming = state.open_envelope(&blob)?;
     let now = now_ms();
     let summary =
@@ -167,8 +168,9 @@ pub fn restore(state: &AppState, name: &str) -> Result<ImportSummary> {
     }
     let path = backups_dir(&state.dir).join(name);
     let bytes = store::read_capped(&path, MAX_BYTES, TOO_BIG)?;
-    let blob: SealedBlob =
-        serde_json::from_slice(&bytes).map_err(|_| AppError::Format("o arquivo não é um backup do Canto".into()))?;
+    let blob: SealedBlob = serde_json::from_slice(&bytes).map_err(|_| {
+        AppError::Format(crate::lang::tr("o arquivo não é um backup do Canto", "the file is not a Canto backup").into())
+    })?;
     let restored = state.open_envelope(&blob)?;
     save(&state.dir, &import_name(now_ms()))?;
     state.mutate(|local| {

@@ -72,7 +72,10 @@ pub fn status_alerts_get(alerts: State<'_, StatusAlerts>) -> Vec<String> {
 #[tauri::command(async)]
 pub fn status_alerts_set(alerts: State<'_, StatusAlerts>, ids: Vec<String>) -> Result<Vec<String>> {
     if let Some(bad) = ids.iter().find(|id| !watchable(id)) {
-        return Err(AppError::Config(format!("serviço sem status ao vivo: {bad}")));
+        return Err(AppError::Config(format!(
+            "{}: {bad}",
+            crate::lang::tr("serviço sem status ao vivo", "service without live status")
+        )));
     }
     *alerts.ids.lock_safe() = ids.into_iter().collect();
     let saved = Saved { ids: alerts.snapshot() };

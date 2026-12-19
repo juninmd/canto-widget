@@ -312,13 +312,17 @@ pub fn mcp_set_enabled(
     Ok(view(&mcp))
 }
 
-#[tauri::command]
-pub fn mcp_set_perms(mcp: State<'_, McpState>, perms: Perms) -> Result<View> {
-    let _one = mcp.change.lock_safe();
-    let mut cfg = mcp.cfg.lock_safe().clone();
-    cfg.perms = perms;
-    mcp.save(&cfg)?;
-    Ok(view(&mcp))
+#[tauri::command(async)]
+pub async fn mcp_set_perms(app: AppHandle, perms: Perms) -> Result<View> {
+    crate::blocking::run(move || {
+        let mcp = app.state::<McpState>();
+        let _one = mcp.change.lock_safe();
+        let mut cfg = mcp.cfg.lock_safe().clone();
+        cfg.perms = perms;
+        mcp.save(&cfg)?;
+        Ok(view(&mcp))
+    })
+    .await
 }
 
 #[tauri::command(async)]

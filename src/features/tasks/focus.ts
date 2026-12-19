@@ -30,9 +30,12 @@ export type Running = {
 
 type Deps = { add: (id: string, secs: number) => Promise<unknown>; now: () => number; every: number };
 
+/** Periodic write during a long focus run: five minutes keeps the vault from re-sealing twice a minute. */
+export const FLUSH_MS = 5 * 60_000;
+
 /**
  * One task runs at a time. Time is counted from the wall clock (a hidden webview's timers sleep) and
- * flushed to the vault every minute and on pause, so a crash loses at most a minute.
+ * flushed to the vault every five minutes and on pause, hide or stop, so elapsed time stays exact.
  */
 export function createFocusStore(deps: Deps) {
   let running: Running | null = null;
@@ -141,7 +144,11 @@ export function createFocusStore(deps: Deps) {
       ++op;
       await halt();
     },
-    /** For a vault that just locked: nothing can be saved, and the last minute is the price. */
+    /** Flushes the pending seconds now (hiding the window, pagehide, an explicit pause). */
+    flush() {
+      return flush(true);
+    },
+    /** For a vault that just locked: nothing can be saved, and the last interval is the price. */
     discard() {
       ++op;
       halting = 0;
@@ -152,4 +159,15 @@ export function createFocusStore(deps: Deps) {
   };
 }
 
-export const focusStore = createFocusStore({ add: api.taskAddTime, now: Date.now, every: 60_000 });
+export const focusStore = createFocusStore({ add: api.taskAddTime, now: Date.now, every: FLUSH_MS });
+
+// A hidden webview may sleep its timers; persist as soon as it is hidden or the page goes away.
+if (typeof window !== "undefined") {
+  window.addEventListener("pagehide", () => void focusStore.flush());
+  window.addEventListener("beforeunload", () => void focusStore.flush());
+}
+if (typeof document !== "undefined") {
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "hidden" || document.hidden) void focusStore.flush();
+  });
+}

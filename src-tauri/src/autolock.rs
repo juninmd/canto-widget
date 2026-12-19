@@ -1,7 +1,7 @@
 //! How many idle minutes before the vault locks itself; a plain local file, nothing secret in it.
 use serde::{Deserialize, Serialize};
 use std::path::{Path, PathBuf};
-use tauri::State;
+use tauri::{AppHandle, Manager};
 
 use crate::error::{AppError, Result};
 use crate::store;
@@ -40,17 +40,30 @@ pub fn valid(minutes: i64) -> bool {
     OPTIONS.contains(&minutes)
 }
 
-#[tauri::command]
-pub fn autolock_get(state: State<'_, AppState>) -> i64 {
-    minutes(&state.dir)
+#[tauri::command(async)]
+pub async fn autolock_get(app: AppHandle) -> i64 {
+    crate::blocking::run(move || {
+        let state = app.state::<AppState>();
+        Ok(minutes(&state.dir))
+    })
+    .await
+    .unwrap_or(DEFAULT_MINUTES)
 }
 
-#[tauri::command]
-pub fn autolock_set(state: State<'_, AppState>, minutes: i64) -> Result<()> {
-    if !valid(minutes) {
-        return Err(AppError::Config("tempo de auto-trava inválido".into()));
-    }
-    store::write_json_atomic(&path(&state.dir), &Prefs { minutes })
+#[tauri::command(async)]
+pub async fn autolock_set(app: AppHandle, minutes: i64) -> Result<()> {
+    crate::blocking::run(move || {
+        if !valid(minutes) {
+            return Err(AppError::Config(
+                crate::lang::tr("tempo de auto-trava inválido", "invalid auto-lock time").into(),
+            ));
+        }
+        let state = app.state::<AppState>();
+        store::write_json_atomic(&path(&state.dir), &Prefs { minutes })?;
+        crate::resilient::wake_watchers();
+        Ok(())
+    })
+    .await
 }
 
 #[cfg(test)]

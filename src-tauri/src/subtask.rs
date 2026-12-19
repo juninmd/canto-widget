@@ -8,7 +8,9 @@ use crate::vault::AppState;
 fn subtask_title(raw: &str) -> Result<String> {
     let clean = raw.trim();
     if clean.is_empty() {
-        return Err(AppError::Config("a subtarefa precisa de um titulo".into()));
+        return Err(AppError::Config(
+            crate::lang::tr("a subtarefa precisa de um titulo", "the subtask needs a title").into(),
+        ));
     }
     Ok(clean.to_string())
 }

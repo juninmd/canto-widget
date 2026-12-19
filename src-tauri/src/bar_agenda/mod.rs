@@ -143,11 +143,15 @@ pub fn bar_agenda_get(state: State<'_, BarAgenda>) -> BarConfig {
     state.cfg()
 }
 
-#[tauri::command]
-pub fn bar_agenda_set(app: AppHandle, state: State<'_, BarAgenda>, config: BarConfig) -> Result<BarConfig> {
-    let saved = state.set(config)?;
-    refresh(&app, true);
-    Ok(saved)
+#[tauri::command(async)]
+pub async fn bar_agenda_set(app: AppHandle, config: BarConfig) -> Result<BarConfig> {
+    crate::blocking::run(move || {
+        let state = app.state::<BarAgenda>();
+        let saved = state.set(config)?;
+        refresh(&app, true);
+        Ok(saved)
+    })
+    .await
 }
 
 #[cfg(test)]

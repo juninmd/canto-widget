@@ -77,8 +77,12 @@ pub fn enable_verified(dir: &Path, password: &str, signer: &dyn Signer) -> Resul
         other => {
             let _ = disable(dir);
             Err(match other {
-                Err(AppError::Config(m)) if m.contains("não confere") => AppError::Config(
-                    "este dispositivo não gera assinatura estável; biometria não pode proteger a senha aqui".into(),
+                Err(AppError::Config(m)) if m.contains("não confere") || m.contains("don't match") => AppError::Config(
+                    crate::lang::tr(
+                        "este dispositivo não gera assinatura estável; biometria não pode proteger a senha aqui",
+                        "this device does not produce a stable signature; biometrics cannot protect the password here",
+                    )
+                    .into(),
                 ),
                 Err(e) => e,
                 Ok(_) => AppError::Crypto("biometria devolveu outra senha".into()),
@@ -88,17 +92,34 @@ pub fn enable_verified(dir: &Path, password: &str, signer: &dyn Signer) -> Resul
 }
 
 pub fn open(dir: &Path, signer: &dyn Signer) -> Result<Zeroizing<String>> {
-    let env: Envelope = store::read_json(&path(dir))?
-        .ok_or_else(|| AppError::Config("desbloqueio por biometria não está ativo".into()))?;
+    let env: Envelope = store::read_json(&path(dir))?.ok_or_else(|| {
+        AppError::Config(
+            crate::lang::tr("desbloqueio por biometria não está ativo", "biometric unlock is not enabled").into(),
+        )
+    })?;
     if env.version != VERSION {
-        return Err(AppError::Format("biometria de versão desconhecida; ative de novo".into()));
+        return Err(AppError::Format(
+            crate::lang::tr(
+                "biometria de versão desconhecida; ative de novo",
+                "unknown biometrics version; enable again",
+            )
+            .into(),
+        ));
     }
     let b = |s: &str| B64.decode(s).map_err(|e| AppError::Format(e.to_string()));
     let signature = Zeroizing::new(signer.sign(&b(&env.challenge)?)?);
-    let plain = derive_key(&signature)
-        .decrypt(&b(&env.nonce)?, &b(&env.ciphertext)?, AAD)
-        .map_err(|_| AppError::Config("a biometria não confere com a deste cofre; ative de novo".into()))?;
-    String::from_utf8(plain).map(Zeroizing::new).map_err(|_| AppError::Format("biometria corrompida".into()))
+    let plain = derive_key(&signature).decrypt(&b(&env.nonce)?, &b(&env.ciphertext)?, AAD).map_err(|_| {
+        AppError::Config(
+            crate::lang::tr(
+                "a biometria não confere com a deste cofre; ative de novo",
+                "biometrics don't match this vault's; enable again",
+            )
+            .into(),
+        )
+    })?;
+    String::from_utf8(plain)
+        .map(Zeroizing::new)
+        .map_err(|_| AppError::Format(crate::lang::tr("biometria corrompida", "corrupted biometrics").into()))
 }
 
 pub fn disable(dir: &Path) -> Result<()> {
@@ -122,7 +143,7 @@ mod tests {
     struct Canceled;
     impl Signer for Canceled {
         fn sign(&self, _: &[u8]) -> Result<Vec<u8>> {
-            Err(AppError::Config("cancelado".into()))
+            Err(AppError::Config(crate::lang::tr("cancelado", "canceled").into()))
         }
     }
 

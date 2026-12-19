@@ -4,7 +4,7 @@
 use crate::resilient::LockExt;
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
-use tauri::State;
+use tauri::{AppHandle, Manager, State};
 
 use super::{hash_token, new_token, McpState, Perms, View, AGENTS_AAD, AGENTS_FILE};
 use crate::error::{AppError, Result};
@@ -123,7 +123,12 @@ fn clean_name(raw: &str) -> Result<String> {
     let name: String = raw.split_whitespace().collect::<Vec<_>>().join(" ");
     let len = name.chars().count();
     if len == 0 || len > MAX_NAME {
-        return Err(AppError::Config(format!("o nome do agente precisa ter de 1 a {MAX_NAME} caracteres")));
+        return Err(AppError::Config(format!(
+            "{} 1 {} {MAX_NAME} {}",
+            crate::lang::tr("o nome do agente precisa ter de", "the agent name must be from"),
+            crate::lang::tr("a", "to"),
+            crate::lang::tr("caracteres", "characters")
+        )));
     }
     Ok(name)
 }
@@ -144,7 +149,11 @@ pub fn mcp_agent_add(
     let _one = mcp.change.lock_safe();
     let mut cfg = mcp.cfg.lock_safe().clone();
     if cfg.agents.len() >= MAX_AGENTS {
-        return Err(AppError::Config(format!("no máximo {MAX_AGENTS} agentes")));
+        return Err(AppError::Config(format!(
+            "{} {MAX_AGENTS} {}",
+            crate::lang::tr("no máximo", "at most"),
+            crate::lang::tr("agentes", "agents")
+        )));
     }
     let (id, token) = (new_id(), new_token());
     let mut tokens = mcp.agent_tokens(&state)?;
@@ -155,35 +164,44 @@ pub fn mcp_agent_add(
     Ok(super::view(&mcp))
 }
 
-#[tauri::command]
-pub fn mcp_agent_set_read_only(mcp: State<'_, McpState>, id: String, read_only: bool) -> Result<View> {
-    let _one = mcp.change.lock_safe();
-    let mut cfg = mcp.cfg.lock_safe().clone();
-    if id == DEFAULT_ID {
-        cfg.default_read_only = read_only;
-    } else {
-        cfg.agents.iter_mut().find(|a| a.id == id).ok_or(AppError::NotFound)?.read_only = read_only;
-    }
-    mcp.save(&cfg)?;
-    Ok(super::view(&mcp))
+#[tauri::command(async)]
+pub async fn mcp_agent_set_read_only(app: AppHandle, id: String, read_only: bool) -> Result<View> {
+    crate::blocking::run(move || {
+        let mcp = app.state::<McpState>();
+        let _one = mcp.change.lock_safe();
+        let mut cfg = mcp.cfg.lock_safe().clone();
+        if id == DEFAULT_ID {
+            cfg.default_read_only = read_only;
+        } else {
+            cfg.agents.iter_mut().find(|a| a.id == id).ok_or(AppError::NotFound)?.read_only = read_only;
+        }
+        mcp.save(&cfg)?;
+        Ok(super::view(&mcp))
+    })
+    .await
 }
 
 /// The token stops working at once (the hash leaves the config); the sealed copy is cleaned up when the vault is open.
-#[tauri::command]
-pub fn mcp_agent_remove(mcp: State<'_, McpState>, state: State<'_, AppState>, id: String) -> Result<View> {
-    let _one = mcp.change.lock_safe();
-    let mut cfg = mcp.cfg.lock_safe().clone();
-    let before = cfg.agents.len();
-    cfg.agents.retain(|a| a.id != id);
-    if cfg.agents.len() == before {
-        return Err(AppError::NotFound);
-    }
-    mcp.save(&cfg)?;
-    if let Ok(mut tokens) = mcp.agent_tokens(&state) {
-        tokens.remove(&id);
-        let _ = mcp.save_agent_tokens(&state, &tokens);
-    }
-    Ok(super::view(&mcp))
+#[tauri::command(async)]
+pub async fn mcp_agent_remove(app: AppHandle, id: String) -> Result<View> {
+    crate::blocking::run(move || {
+        let mcp = app.state::<McpState>();
+        let state = app.state::<AppState>();
+        let _one = mcp.change.lock_safe();
+        let mut cfg = mcp.cfg.lock_safe().clone();
+        let before = cfg.agents.len();
+        cfg.agents.retain(|a| a.id != id);
+        if cfg.agents.len() == before {
+            return Err(AppError::NotFound);
+        }
+        mcp.save(&cfg)?;
+        if let Ok(mut tokens) = mcp.agent_tokens(&state) {
+            tokens.remove(&id);
+            let _ = mcp.save_agent_tokens(&state, &tokens);
+        }
+        Ok(super::view(&mcp))
+    })
+    .await
 }
 
 #[tauri::command(async)]

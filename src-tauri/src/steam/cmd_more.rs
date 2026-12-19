@@ -39,7 +39,7 @@ fn library(cfg: &SteamConfig) -> Result<Vec<PlayGame>> {
 #[tauri::command]
 pub async fn steam_play(app: AppHandle, filter: String, term: String, page: usize, force: bool) -> Result<SteamPlay> {
     if term.chars().count() > 100 || page > 1000 {
-        return Err(AppError::Config("busca inválida".into()));
+        return Err(AppError::Config(crate::lang::tr("busca inválida", "invalid search").into()));
     }
     crate::blocking::run(move || {
         let state = app.state::<AppState>();
@@ -57,10 +57,17 @@ pub async fn steam_play(app: AppHandle, filter: String, term: String, page: usiz
 #[tauri::command(async)]
 pub fn steam_launch(appid: u32) -> Result<()> {
     if appid == 0 {
-        return Err(AppError::Config("jogo inválido".into()));
+        return Err(AppError::Config(crate::lang::tr("jogo inválido", "invalid game").into()));
     }
-    tauri_plugin_opener::open_url(format!("steam://rungameid/{appid}"), None::<&str>)
-        .map_err(|_| AppError::Config("não foi possível abrir a Steam; ela está instalada?".into()))
+    tauri_plugin_opener::open_url(format!("steam://rungameid/{appid}"), None::<&str>).map_err(|_| {
+        AppError::Config(
+            crate::lang::tr(
+                "não foi possível abrir a Steam; ela está instalada?",
+                "could not open Steam; is it installed?",
+            )
+            .into(),
+        )
+    })
 }
 
 /// The games whose updates matter: played in the last two weeks, then installed, last played first.
@@ -139,7 +146,7 @@ impl TopHistory {
 #[tauri::command]
 pub async fn steam_top(app: AppHandle, page: usize, only_mine: bool, force: bool) -> Result<SteamTop> {
     if page > 10 {
-        return Err(AppError::Config("busca inválida".into()));
+        return Err(AppError::Config(crate::lang::tr("busca inválida", "invalid search").into()));
     }
     crate::blocking::run(move || {
         let state = app.state::<AppState>();
@@ -186,7 +193,7 @@ pub async fn steam_top(app: AppHandle, page: usize, only_mine: bool, force: bool
 #[tauri::command]
 pub async fn steam_wishlist(app: AppHandle, page: usize, sort: String, force: bool) -> Result<SteamWishlist> {
     if page > 100 {
-        return Err(AppError::Config("busca inválida".into()));
+        return Err(AppError::Config(crate::lang::tr("busca inválida", "invalid search").into()));
     }
     crate::blocking::run(move || {
         let state = app.state::<AppState>();
