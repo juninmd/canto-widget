@@ -23,10 +23,12 @@ test("applies the resolved skin to the document but keeps the 'sistema' choice",
   system(true);
   applySkin("sistema");
   expect(document.documentElement.dataset.skin).toBe("claro");
+  expect(document.documentElement.dataset.theme).toBe("canto-claro");
   expect(loadSkin()).toBe("sistema");
   system(false);
   applySkin(loadSkin());
   expect(document.documentElement.dataset.skin).toBe("padrao");
+  expect(document.documentElement.dataset.theme).toBe("canto");
 });
 
 test("explicit glass skin is applied to the document and persisted", () => {

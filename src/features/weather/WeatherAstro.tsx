@@ -32,13 +32,13 @@ export default function WeatherAstro({ today, nowAt, lat, index }: { today: Weat
         <svg viewBox={`0 0 ${W} 78`} className="h-20 w-full" aria-hidden="true">
           <path d={`M10 ${BASE} A60 46 0 0 1 130 ${BASE}`} fill="none" stroke="var(--color-edge)" strokeWidth="2" strokeDasharray="3 4" />
           {known && f > 0 && (
-            <path d={`M10 ${BASE} A60 46 0 0 1 ${sx.toFixed(1)} ${sy.toFixed(1)}`} fill="none" stroke="#fbbf24" strokeWidth="2.5" strokeLinecap="round" />
+            <path d={`M10 ${BASE} A60 46 0 0 1 ${sx.toFixed(1)} ${sy.toFixed(1)}`} fill="none" stroke="var(--color-warn)" strokeWidth="2.5" strokeLinecap="round" />
           )}
           <line x1="2" y1={BASE} x2={W - 2} y2={BASE} stroke="var(--color-edge)" />
           {up && (
             <g>
-              <circle cx={sx} cy={sy} r="10" fill="#fbbf24" opacity=".25" />
-              <circle cx={sx} cy={sy} r="5.5" fill="#fbbf24" />
+              <circle cx={sx} cy={sy} r="10" fill="var(--color-warn)" opacity=".25" />
+              <circle cx={sx} cy={sy} r="5.5" fill="var(--color-warn)" />
             </g>
           )}
           <text x="4" y="76" fontSize="10" fill="var(--color-faint)">
@@ -57,7 +57,7 @@ export default function WeatherAstro({ today, nowAt, lat, index }: { today: Weat
         <div className="flex items-center gap-2">
           <svg viewBox="0 0 44 44" className="h-11 w-11 shrink-0" aria-hidden="true">
             <circle cx="22" cy="22" r="18" fill="var(--color-edge)" />
-            <path d={moonPath(m, lat < 0, 22, 18)} fill="#f1f5f9" />
+            <path d={moonPath(m, lat < 0, 22, 18)} fill="var(--color-fg)" />
           </svg>
           <div className="min-w-0 text-[10.5px] leading-snug text-faint">
             <b className="block truncate text-xs font-semibold text-fg">{t(`weather.moon.${m.phase}`)}</b>

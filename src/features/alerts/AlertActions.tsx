@@ -138,7 +138,7 @@ const AlertActions = forwardRef<HTMLButtonElement, Props>(function AlertActions(
             void api.mainShow();
             onDismiss("done");
           }}
-          className={`${PRIMARY} ${event.tag === "severe" ? "!bg-danger !shadow-danger/30 !text-white" : ""}`}
+          className={`${PRIMARY} ${event.tag === "severe" ? "!bg-danger !shadow-danger/30 !text-on-danger" : ""}`}
         >
           <ForecastIcon />
           {t("alert.openForecast")}
@@ -153,7 +153,7 @@ const AlertActions = forwardRef<HTMLButtonElement, Props>(function AlertActions(
             void api.mainShow();
             onDismiss("done");
           }}
-          className={`${PRIMARY} ${event.tag === "severe" ? "!bg-danger !shadow-danger/30 !text-white" : ""}`}
+          className={`${PRIMARY} ${event.tag === "severe" ? "!bg-danger !shadow-danger/30 !text-on-danger" : ""}`}
         >
           <PulseIcon size={14} />
           {t("alert.openSystem")}

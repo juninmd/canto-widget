@@ -14,7 +14,14 @@ export default function ForgeNextCard({ next, onOpen, titled = false }: Props) {
         <span className="line-clamp-1 block text-xs font-semibold text-fg">{item.title}</span>
         <span className="block text-[11px] text-muted">{reason === "mine" ? t("forge.next.mine") : t("forge.next.review", { wait: waitLabel(hours) })}</span>
       </span>
-      <button type="button" onClick={onOpen} aria-label={t("forge.next.openOf", { title: item.title })} className="canto-hit shrink-0 rounded-full bg-accent px-3 py-1 text-[11px] font-semibold text-on-accent hover:opacity-90">
+      <button
+        type="button"
+        onClick={onOpen}
+        aria-label={t("forge.next.openOf", { title: item.title })}
+        className={`canto-hit shrink-0 rounded-full px-3 py-1 text-[11px] font-semibold hover:opacity-90 ${
+          reason === "mine" ? "bg-danger text-on-danger" : "bg-accent text-on-accent"
+        }`}
+      >
         {t("forge.next.open")}
       </button>
     </div>

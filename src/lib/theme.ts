@@ -7,11 +7,11 @@ export const SKINS: { id: SkinId; name: string; sample: string }[] = [
   { id: "padrao", name: t("theme.skin.default"), sample: "#4ade80" },
   { id: "hueco-mundo", name: "Hueco Mundo", sample: "#e11d48" },
   { id: "dracula", name: t("theme.skin.dracula"), sample: "#bd93f9" },
-  { id: "glass", name: t("theme.skin.glass"), sample: "#0a84ff" },
+  { id: "glass", name: t("theme.skin.glass"), sample: "#38a6ff" },
   { id: "aurora", name: t("theme.skin.aurora"), sample: "linear-gradient(135deg, #ff7ad9 50%, #5eead4 50%)" },
-  { id: "claro", name: t("theme.skin.light"), sample: "#dbe3ec" },
-  { id: "grafite", name: t("theme.skin.graphite"), sample: "#0e0e11" },
-  { id: "sistema", name: t("theme.skin.system"), sample: "linear-gradient(135deg, #f8fafc 50%, #111826 50%)" },
+  { id: "claro", name: t("theme.skin.light"), sample: "#d8dee8" },
+  { id: "grafite", name: t("theme.skin.graphite"), sample: "#121215" },
+  { id: "sistema", name: t("theme.skin.system"), sample: "linear-gradient(135deg, #f3f5f8 50%, #101725 50%)" },
 ];
 
 const KEY = "canto.skin";

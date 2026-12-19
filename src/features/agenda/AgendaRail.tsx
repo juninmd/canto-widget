@@ -49,7 +49,7 @@ export default function AgendaRail({ items, tasks, now, live = true, clashes, op
     if (e.kind === "event") {
       const live = e.start <= at && at < e.end;
       return (
-        <Row key={e.id} tone={`${ended ? "opacity-60" : ""} ${clashes.has(e.id) ? "before:bg-danger" : ""}`} dot={live ? "border-accent bg-accent" : "border-sky-400"}>
+        <Row key={e.id} tone={`${ended ? "opacity-60" : ""} ${clashes.has(e.id) ? "before:bg-danger" : ""}`} dot={live ? "border-accent bg-accent" : "border-cat-meet"}>
           <AgendaCard event={e.item} conflicts={clashes.get(e.id)} open={open === e.id} onToggle={() => onToggle(e.id)} onOpen={onOpen} onRespond={onRespond} answering={answering === e.item.id} />
         </Row>
       );

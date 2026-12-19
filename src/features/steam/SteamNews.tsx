@@ -15,7 +15,7 @@ function Update({ item, index, open, onToggle }: { item: NewsItem; index: number
         <SteamArt art={headerArt(item.appid)} name={item.game} className="aspect-[460/215] w-16 shrink-0 rounded-md" />
         <span className="flex min-w-0 flex-1 flex-col">
           <span className="flex items-center gap-1.5">
-            {item.fresh && <span title={t("steam.news.new")} className="steam-dot-new size-2 shrink-0 rounded-full bg-[#66c0f4]" />}
+            {item.fresh && <span title={t("steam.news.new")} className="steam-dot-new size-2 shrink-0 rounded-full bg-steam-blue" />}
             <span className="truncate text-[13px] font-semibold text-fg">{item.title}</span>
           </span>
           <span className="truncate text-[11px] text-faint">
@@ -29,7 +29,7 @@ function Update({ item, index, open, onToggle }: { item: NewsItem; index: number
       <div className="steam-log" data-open={open ? "" : undefined} aria-hidden={!open} inert={!open}>
         <div>
           {item.lines.length > 0 ? (
-            <ul className="list-disc space-y-0.5 py-0.5 pl-8 pr-3 text-[11.5px] leading-relaxed text-muted marker:text-[#66c0f4]">
+            <ul className="list-disc space-y-0.5 py-0.5 pl-8 pr-3 text-[11.5px] leading-relaxed text-muted marker:text-steam-blue">
               {item.lines.map((line, i) => (
                 <li key={i}>{line}</li>
               ))}
@@ -40,7 +40,7 @@ function Update({ item, index, open, onToggle }: { item: NewsItem; index: number
           <button
             type="button"
             onClick={() => void api.openLink(item.url).catch(() => {})}
-            className="canto-hit mb-2 ml-8 mt-1 text-[11px] text-[#66c0f4] hover:underline"
+            className="canto-hit mb-2 ml-8 mt-1 text-[11px] text-steam-blue hover:underline"
           >
             {t("steam.news.open")} ↗
           </button>

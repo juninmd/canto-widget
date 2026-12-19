@@ -12,8 +12,8 @@ export default function SteamHero({ game, onError }: { game: PlayGame; onError: 
       <SteamArt art={game.art} name={game.name} className="steam-kenburns absolute inset-0 -z-20 h-full w-full" />
       <span aria-hidden="true" className="steam-hero-shade absolute inset-0 -z-10" />
       <div className="absolute bottom-3 left-3.5 right-28 text-white">
-        <p className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-widest text-[#66c0f4]">
-          <span className="size-1.5 rounded-full bg-[#66c0f4] shadow-[0_0_6px_#66c0f4]" />
+        <p className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-widest text-steam-blue">
+          <span className="size-1.5 rounded-full bg-steam-blue shadow-[0_0_6px_var(--steam-blue)]" />
           {when}
         </p>
         <h3 className="mt-0.5 truncate text-lg font-extrabold tracking-tight [text-shadow:0_2px_12px_rgb(0_0_0/0.6)]">{game.name}</h3>

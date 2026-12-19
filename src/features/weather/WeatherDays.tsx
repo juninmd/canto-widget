@@ -32,7 +32,7 @@ export default function WeatherDays({ days, selected, onPick, index }: Props) {
               <span className="sr-only">{t(conditionKey(day.condition))}</span>
               <span className="text-[13px] font-semibold text-fg">{degrees(day.max)}°</span>
               <span className="text-[11px] text-faint">{degrees(day.min)}°</span>
-              <span className={`min-h-[13px] text-[10px] font-semibold text-sky-400 ${day.rain >= 30 ? "" : "invisible"}`}>
+              <span className={`min-h-[13px] text-[10px] font-semibold text-cat-meet ${day.rain >= 30 ? "" : "invisible"}`}>
                 <span aria-hidden="true">💧</span>
                 {day.rain}%
               </span>

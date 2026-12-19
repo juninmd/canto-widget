@@ -4,14 +4,14 @@ import { t } from "../../i18n";
 import { SettingsSection } from "./SettingsSection";
 
 const SWATCH_BG: Record<SkinId, { bg: string; bar: string; dot?: string }> = {
-  padrao: { bg: "#111826", bar: "#1f2a3c" },
-  "hueco-mundo": { bg: "#0e0e11", bar: "#2c2c33" },
-  dracula: { bg: "#282a36", bar: "#44475a" },
-  glass: { bg: "linear-gradient(135deg, #131a2a, #1d2b48)", bar: "#2d4066" },
-  aurora: { bg: "linear-gradient(135deg, #1a1038, #120f2a)", bar: "#3a2e78" },
-  claro: { bg: "#fbfbfd", bar: "#dce1eb", dot: "#15803d" },
-  grafite: { bg: "#08080a", bar: "#222227", dot: "#4ade80" },
-  sistema: { bg: "linear-gradient(135deg, #fbfbfd 50%, #111826 50%)", bar: "#64748b" },
+  padrao: { bg: "#101725", bar: "#1e293d" },
+  "hueco-mundo": { bg: "#0e0e12", bar: "#24242b" },
+  dracula: { bg: "#282a36", bar: "#3d4054" },
+  glass: { bg: "linear-gradient(135deg, #111829, #1d2b48)", bar: "#273452" },
+  aurora: { bg: "linear-gradient(135deg, #1a1038, #130f2e)", bar: "#2d265e" },
+  claro: { bg: "#ffffff", bar: "#d8dee8", dot: "#15803d" },
+  grafite: { bg: "#121215", bar: "#26262c", dot: "#4ade80" },
+  sistema: { bg: "linear-gradient(135deg, #ffffff 50%, #101725 50%)", bar: "#64748b" },
 };
 
 /** Lives in Settings: visual swatch card with name visible, synced with profiles and command palette. */
