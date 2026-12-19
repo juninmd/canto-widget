@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { api, type AgendaItem, type ResolvedAlert } from "../../lib/api";
 import { outcomeLabel, resolvedToday, toneOf } from "./alerts";
 import { LOCALE, t } from "../../i18n";
@@ -8,6 +8,7 @@ import Avatar from "../agenda/Avatar";
 import { senderName } from "./alerts";
 import ErrorBanner from "../../components/ErrorBanner";
 import { BellIcon, CheckIcon, ChevronIcon } from "../../components/Icons";
+import useModalFocus from "../../components/useModalFocus";
 
 const SHOWN = 8;
 const heading = "flex items-center gap-2 text-[10px] uppercase tracking-widest text-faint";
@@ -40,42 +41,8 @@ export default function NotificationsPanel({
   const [failed, setFailed] = useState(0);
   const [busy, setBusy] = useState(false);
   const backButton = useRef<HTMLButtonElement>(null);
-  const root = useRef<HTMLDivElement>(null);
-  const previous = useRef<Element | null>(null);
-  const close = useRef(onClose);
-  close.current = onClose;
-
   // The screen covers the window but the bar behind it is not inert: Tab must run through here and come back.
-  function onTab(e: React.KeyboardEvent) {
-    if (e.key !== "Tab") return;
-    const items = [...(root.current?.querySelectorAll<HTMLElement>('button:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])') ?? [])];
-    const [first, last] = [items[0], items[items.length - 1]];
-    if (!first || !last) return;
-    if (e.shiftKey && document.activeElement === first) {
-      e.preventDefault();
-      last.focus();
-    } else if (!e.shiftKey && document.activeElement === last) {
-      e.preventDefault();
-      first.focus();
-    }
-  }
-
-  useEffect(() => {
-    previous.current = document.activeElement;
-    backButton.current?.focus();
-    // A click on the background moves focus out of the dialog, so Esc listens on the window, not on the panel.
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key !== "Escape") return;
-      e.preventDefault();
-      close.current();
-    };
-    window.addEventListener("keydown", onKey);
-    return () => {
-      window.removeEventListener("keydown", onKey);
-      // Returns focus to the bell: closing the alerts can't throw the keyboard to the top.
-      (previous.current as HTMLElement | null)?.focus?.();
-    };
-  }, []);
+  const root = useModalFocus<HTMLDivElement>({ onClose, initialFocus: backButton });
 
   // One reread once every close has answered; the ones that failed stay in the list.
   async function dismissAll() {
@@ -93,7 +60,6 @@ export default function NotificationsPanel({
       role="dialog"
       aria-modal="true"
       aria-label={t("notif.title")}
-      onKeyDown={onTab}
       className="absolute inset-0 z-40 flex flex-col gap-3 overflow-hidden rounded-2xl bg-panel p-4 text-fg motion-safe:animate-surgir motion-reduce:animate-fade"
     >
       <header className="flex shrink-0 items-center justify-between gap-2">

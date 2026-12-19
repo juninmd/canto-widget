@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { api, errText, type AgendaItem, type ClipItem, type Note, type RepoInfo, type Task, type TranscriptMeta } from "../lib/api";
+import useModalFocus from "../components/useModalFocus";
 import { useLatestRequest } from "../lib/useLatestRequest";
 import { fold, foldIncludes } from "../lib/fold";
 import { t } from "../i18n";
@@ -47,18 +48,11 @@ export default function GlobalSearch({ today, privacy, agenda = [], onNavigate, 
   // The query whose three lookups all settled: "nada encontrado" waits for it instead of flashing while they run.
   const [settled, setSettled] = useState("");
   const input = useRef<HTMLInputElement>(null);
-  const previous = useRef<Element | null>(null);
   const [transcripts, setTranscripts] = useState<TranscriptMeta[]>([]);
   const [repos, setRepos] = useState<RepoHit[]>([]);
-  const dialog = useRef<HTMLDivElement>(null);
+  const dialog = useModalFocus<HTMLDivElement>({ onClose, initialFocus: input });
   const { bump, isLatest } = useLatestRequest();
   const mask = privacy ? "blur-sm select-none" : "";
-
-  useEffect(() => {
-    previous.current = document.activeElement;
-    input.current?.focus();
-    return () => (previous.current as HTMLElement | null)?.focus?.();
-  }, []);
 
   useEffect(() => {
     const q = query.trim();
@@ -137,12 +131,7 @@ export default function GlobalSearch({ today, privacy, agenda = [], onNavigate, 
       aria-modal="true"
       aria-label={t("search.label")}
       ref={dialog}
-      onKeyDown={(e) => {
-        if (e.key === "Escape") {
-          e.stopPropagation();
-          onClose();
-        } else walk(e);
-      }}
+      onKeyDown={walk}
       className="absolute inset-0 z-40 flex flex-col gap-3 rounded-2xl bg-panel p-4 text-fg motion-safe:animate-surgir motion-reduce:animate-fade"
     >
       <input

@@ -4,6 +4,7 @@ import { highlight } from "../../lib/highlight";
 import { useLatestRequest } from "../../lib/useLatestRequest";
 import { useQuerySeed } from "../../lib/useQuerySeed";
 import EmptyState from "../../components/EmptyState";
+import SearchField from "../../components/SearchField";
 import GeminiDocs from "../google/GeminiDocs";
 import { NoteIcon, SearchIcon } from "../../components/Icons";
 import Skeleton from "../../components/Skeleton";
@@ -102,14 +103,12 @@ export default function TranscriptsTab({ privacy = false, initialQuery, querySeq
     <div className="flex h-full flex-col gap-2">
       <TranscriptFolder dir={dir} editing={editingDir} onEdit={() => setEditingDir(true)} onClose={() => setEditingDir(false)} onSave={saveDir} />
 
-      <input
-        type="search"
+      <SearchField
         value={query}
-        data-shortcut="search"
-        aria-label={t("transcripts.searchLabel")}
-        onChange={(e) => setQuery(e.target.value)}
+        onChange={setQuery}
+        label={t("transcripts.searchLabel")}
         placeholder={t("transcripts.searchPlaceholder")}
-        className="canto-field px-3 py-1.5 text-sm"
+        compact
       />
 
       <div className="flex-1 overflow-y-auto pr-1">

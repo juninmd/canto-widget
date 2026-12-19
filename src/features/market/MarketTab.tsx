@@ -143,7 +143,7 @@ export default function MarketTab() {
         <p className="shrink-0 text-xs text-faint">{t("browse.noResults")}</p>
       ) : layout === "table" ? (
         <div className="shrink-0">
-          <DataTable label={t("protos.market.watching")} columns={COLUMNS} rows={shown} rowKey={(quote) => quote.symbol} onRow={(quote) => setPicked(quote.symbol)} />
+          <DataTable label={t("protos.market.watching")} columns={COLUMNS} rows={shown} rowKey={(quote) => quote.symbol} onRow={(quote) => setPicked(quote.symbol)} selectedKey={hero.symbol} />
         </div>
       ) : (
         <ul className="shrink-0 overflow-hidden rounded-[14px] border border-edge bg-ink">

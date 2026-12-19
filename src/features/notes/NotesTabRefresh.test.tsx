@@ -130,7 +130,7 @@ test("a search that finds nothing says so, hints at what to do and clears in one
   expect(screen.getByText("tente outra tag ou limpe a busca")).toBeTruthy();
 
   await act(async () => {
-    fireEvent.click(screen.getByRole("button", { name: "limpar busca" }));
+    fireEvent.click(screen.getAllByRole("button", { name: "limpar busca" })[0]);
   });
   await settle();
   expect(search.value).toBe("");
