@@ -31,3 +31,7 @@ export const unused = <T extends DockerImage | DockerNamed>(list: T[]) => list.f
 
 export const shellCommand = (name: string) => `docker exec -it ${name} sh`;
 export const logsCommand = (name: string) => `docker logs -f --tail 100 ${name}`;
+
+export type LogFilter = "all" | "error" | "warn";
+export const filterLogs = (lines: string[], level: LogFilter) =>
+  lines.filter((l) => level === "all" || logLevel(l) === level || (level === "warn" && logLevel(l) === "error"));

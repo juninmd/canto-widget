@@ -1607,5 +1607,22 @@
   "tabs.home": "Home",
   "brief.n.done": "done",
   "brief.n.merged": "merged",
-  "brief.n.focus": "focus"
+  "brief.n.focus": "focus",
+  "dev.loading": "Loading…",
+  "dev.clear": "Clear",
+  "dev.ports.protocol": "Protocol",
+  "dev.ports.kpi.inUse": "in use",
+  "dev.ports.kpi.tcp": "TCP",
+  "dev.ports.kpi.exposed": "exposed",
+  "dev.ports.emptyFiltered": "No ports match these filters.",
+  "dev.docker.emptyFiltered": "No containers match these filters.",
+  "dev.docker.logLevel": "Log level",
+  "dev.docker.logsLoading": "Reading logs…",
+  "dev.git.filters": "Repository filters",
+  "dev.git.kpi.repos": "repos",
+  "dev.cron.filters": "Task filters",
+  "dev.cron.kpi.tasks": "tasks",
+  "dev.cron.kpi.active": "active",
+  "dev.cron.kpi.failed": "failed",
+  "dev.cron.noMatch": "No tasks match this filter."
 }

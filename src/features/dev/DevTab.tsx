@@ -30,8 +30,16 @@ export default function DevTab() {
   const [docker, setDocker] = useState<DockerState | null>(null);
   const visible = useWindowVisible();
   const live = useRef(true);
+  const root = useRef<HTMLDivElement>(null);
 
-  const loadDocker = useCallback(() => api.devDockerGet().then((d) => void (live.current && setDocker(d)), () => void (live.current && setDocker(null))), []);
+  const loadDocker = useCallback(
+    () =>
+      api.devDockerGet().then(
+        (d) => void (live.current && setDocker(d)),
+        () => void (live.current && setDocker(null)),
+      ),
+    [],
+  );
 
   useEffect(() => {
     live.current = true;
@@ -50,6 +58,7 @@ export default function DevTab() {
 
   function pick(next: DevSub) {
     setSub(next);
+    if (root.current) root.current.scrollTop = 0;
     try {
       localStorage.setItem(SUB_KEY, next);
     } catch {
@@ -58,7 +67,7 @@ export default function DevTab() {
   }
 
   return (
-    <div className="flex h-full min-h-0 flex-col gap-2.5 overflow-y-auto pr-0.5 [&>*]:shrink-0">
+    <div ref={root} data-dev-tab={current} className="flex h-full min-h-0 flex-col gap-2.5 overflow-y-auto pr-0.5 [&>*]:shrink-0">
       <SubTabs label={t("dev.subs")} value={current} onChange={pick} tabs={shown.map((s) => ({ key: s, label: t(`dev.sub.${s}`) }))} />
       {current === "ports" && <DevPorts />}
       {current === "docker" && docker && hasDocker && <DevDocker state={docker} reload={loadDocker} />}
