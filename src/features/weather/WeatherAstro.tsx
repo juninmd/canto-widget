@@ -23,9 +23,9 @@ export default function WeatherAstro({ today, nowAt, lat, index }: { today: Weat
   const sy = BASE - Math.sin(angle) * 46;
   const m = moon(Date.now());
   return (
-    <div data-weather-astro className="wx-rise grid shrink-0 grid-cols-[1.4fr_1fr] gap-1.5" style={{ "--i": index } as CSSProperties}>
-      <div className="wx-glass flex min-w-0 flex-col gap-1 p-2">
-        <h3 className="flex justify-between gap-1 text-[11px] text-faint">
+    <div data-weather-astro className="canto-rise grid shrink-0 grid-cols-[1.4fr_1fr] gap-1.5" style={{ "--i": index } as CSSProperties}>
+      <div className="canto-card flex min-w-0 flex-col gap-1 p-2">
+        <h3 className="flex justify-between gap-1 text-1xs text-faint">
           <span>{t("weather.sun")}</span>
           <span className="truncate tabular-nums">{up ? t("weather.daylightLeft", { time: hm(set - now) }) : known ? t("weather.sunDown") : ""}</span>
         </h3>
@@ -52,14 +52,14 @@ export default function WeatherAstro({ today, nowAt, lat, index }: { today: Weat
           {t("weather.sunrise")} {today?.sunrise ? clock(today.sunrise) : "–"}, {t("weather.sunset")} {today?.sunset ? clock(today.sunset) : "–"}
         </span>
       </div>
-      <div className="wx-glass flex min-w-0 flex-col gap-1 p-2">
-        <h3 className="text-[11px] text-faint">{t("weather.moon")}</h3>
+      <div className="canto-card flex min-w-0 flex-col gap-1 p-2">
+        <h3 className="text-1xs text-faint">{t("weather.moon")}</h3>
         <div className="flex items-center gap-2">
           <svg viewBox="0 0 44 44" className="h-11 w-11 shrink-0" aria-hidden="true">
             <circle cx="22" cy="22" r="18" fill="var(--color-edge)" />
             <path d={moonPath(m, lat < 0, 22, 18)} fill="var(--color-fg)" />
           </svg>
-          <div className="min-w-0 text-[10.5px] leading-snug text-faint">
+          <div className="min-w-0 text-2xs leading-snug text-faint">
             <b className="block truncate text-xs font-semibold text-fg">{t(`weather.moon.${m.phase}`)}</b>
             {t("weather.moon.lit", { n: Math.round(m.lit * 100) })}
             {m.phase !== "full" && m.toFull > 0 && <span className="block">{t("weather.moon.toFull", { n: m.toFull })}</span>}

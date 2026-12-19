@@ -10,15 +10,15 @@ export default function SystemNetwork({ snap }: { snap: SystemSnapshot }) {
   const n = snap.network;
   return (
     <div className="flex flex-col gap-2" data-system-network>
-      <Card index={0} icon={<SubIcon sub="network" />} title={t("system.sub.network")} aside={<span className="text-[10.5px] text-muted">{lastMinute()}</span>}>
+      <Card index={0} icon={<SubIcon sub="network" />} title={t("system.sub.network")} aside={<span className="text-2xs text-muted">{lastMinute()}</span>}>
         <div className="grid grid-cols-2 gap-2">
           <div>
-            <p className="text-[11px] text-accent-text">↓ {t("system.net.down")}</p>
-            <p className="text-[20px] font-semibold tabular-nums text-fg">{rate(n.down_bps)}</p>
+            <p className="text-1xs text-accent-text">↓ {t("system.net.down")}</p>
+            <p className="text-xl font-semibold tabular-nums text-fg">{rate(n.down_bps)}</p>
           </div>
           <div>
-            <p className="text-[11px] text-cat-meet">↑ {t("system.net.up")}</p>
-            <p className="text-[20px] font-semibold tabular-nums text-fg">{rate(n.up_bps)}</p>
+            <p className="text-1xs text-cat-meet">↑ {t("system.net.up")}</p>
+            <p className="text-xl font-semibold tabular-nums text-fg">{rate(n.up_bps)}</p>
           </div>
         </div>
         <SystemSpark values={snap.history.net_down} under={snap.history.net_up} height={48} label={t("system.sub.network")} />

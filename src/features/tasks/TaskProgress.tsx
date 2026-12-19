@@ -57,7 +57,7 @@ export default function TaskProgress({ done, total }: { done: number; total: num
           />
         </svg>
       </div>
-      <b className="whitespace-nowrap text-[13px] font-semibold tabular-nums text-fg">{t("uiTasksNotes.progress", { done, total })}</b>
+      <b className="whitespace-nowrap text-md font-semibold tabular-nums text-fg">{t("uiTasksNotes.progress", { done, total })}</b>
     </div>
   );
 }

@@ -4,7 +4,7 @@ import { MoreIcon } from "../../components/Icons";
 export type MenuAction = { label: string; title?: string; onSelect: () => void; danger?: boolean; disabled?: boolean };
 
 const ICON_BUTTON = "canto-hit grid h-[28px] w-[28px] shrink-0 place-items-center rounded-lg text-muted hover:bg-hover hover:text-fg active:bg-active";
-const ITEM = "canto-hit flex min-h-[32px] w-full items-center rounded-lg px-2.5 text-left text-[12.5px] hover:bg-hover active:bg-active disabled:opacity-50";
+const ITEM = "canto-hit flex min-h-[32px] w-full items-center rounded-lg px-2.5 text-left text-xs hover:bg-hover active:bg-active disabled:opacity-50";
 
 /** A "···" actions menu: opens on the first item, arrows rove, Escape and a pick hand focus back to the trigger. */
 export default function ClipAgendaMenu({ label, actions, footer }: { label: string; actions: MenuAction[]; footer?: ReactNode }) {
@@ -70,7 +70,7 @@ export default function ClipAgendaMenu({ label, actions, footer }: { label: stri
           {footer && (
             <>
               <hr className="mx-1 my-1 border-edge" />
-              <div className="px-2.5 py-1 text-[11px] text-faint">{footer}</div>
+              <div className="px-2.5 py-1 text-1xs text-faint">{footer}</div>
             </>
           )}
         </div>

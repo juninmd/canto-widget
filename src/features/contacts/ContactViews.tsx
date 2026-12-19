@@ -13,7 +13,7 @@ export function ContactGrid({ contacts, photos, open, onToggle }: Props) {
   return (
     <ul className="grid grid-cols-[repeat(auto-fill,minmax(8.5rem,1fr))] gap-2">
       {contacts.map((contact, i) => (
-        <li key={contact.id} data-contact={contact.id} className="wx-rise" style={{ "--i": Math.min(i, 12) } as CSSProperties}>
+        <li key={contact.id} data-contact={contact.id} className="canto-rise" style={{ "--i": Math.min(i, 12) } as CSSProperties}>
           <button
             type="button"
             aria-expanded={open === contact.id}
@@ -25,7 +25,7 @@ export function ContactGrid({ contacts, photos, open, onToggle }: Props) {
               {contact.starred && <span className="text-warn">★ </span>}
               <span>{contact.name}</span>
             </span>
-            <span className="w-full truncate text-[11px] text-muted">{subtitle(contact)}</span>
+            <span className="w-full truncate text-1xs text-muted">{subtitle(contact)}</span>
           </button>
         </li>
       ))}

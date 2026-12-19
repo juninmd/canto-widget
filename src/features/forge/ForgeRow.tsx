@@ -15,7 +15,7 @@ import type { AttentionReason } from "./forgeAttention";
 const STALE_DAYS = 7;
 // The icon's ring says the PR's state at a glance; the pills below spell it out, so color is never the only signal.
 const RING = { bad: "text-danger", info: "text-cat-meet", ok: "text-ok", none: "" };
-const ACTION = "canto-hit rounded-md px-1.5 text-[11px] text-muted hover:bg-hover hover:text-fg active:bg-active";
+const ACTION = "canto-hit rounded-md px-1.5 text-1xs text-muted hover:bg-hover hover:text-fg active:bg-active";
 
 type Props = { item: ForgeItem; login: string; forge: Forge; waiting: boolean; ci?: ChecksStatus; conflict?: boolean; review?: ReviewInfo; news?: number; onOpen?: () => void; onPeek?: () => void; grid?: boolean; avatar?: string; onSnooze?: (kind: SnoozeKind) => void; pinned?: boolean; onPin?: () => void; /** Why the item is in "precisa de mim"; names the one cause that put it there. */ reason?: AttentionReason | null };
 
@@ -84,7 +84,7 @@ export default function ForgeRow({ item, login, forge, waiting, ci, conflict, re
         } ${conflict ? "border-danger/60" : ""}`}
       >
         {grid && band && (
-          <span role="img" aria-label={band.label} className={`flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.1em] ${band.cls}`} title={band.title}>
+          <span role="img" aria-label={band.label} className={`flex items-center gap-1.5 text-2xs font-bold uppercase tracking-[0.1em] ${band.cls}`} title={band.title}>
             {band.label}
           </span>
         )}
@@ -105,7 +105,7 @@ export default function ForgeRow({ item, login, forge, waiting, ci, conflict, re
             )}
             {item.title}
           </span>
-          {grid && item.snippet && <span className="mt-1 line-clamp-3 block text-[11.5px] leading-snug text-muted">{item.snippet}</span>}
+          {grid && item.snippet && <span className="mt-1 line-clamp-3 block text-1xs leading-snug text-muted">{item.snippet}</span>}
           {grid && !!item.labels?.length && (
             <span className="mt-1.5 flex flex-wrap gap-1">
               {item.labels.map((name) => (
@@ -113,7 +113,7 @@ export default function ForgeRow({ item, login, forge, waiting, ci, conflict, re
               ))}
             </span>
           )}
-          <span className="mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-[11px] text-muted">
+          <span className="mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-1xs text-muted">
             {/* The other causes already have their own pill (CI, conflict, changes, overdue wait); this one has none. */}
             {reason === "others" && (
               <Pill tone="warn" title={t("forge.why.title")}>
@@ -144,13 +144,13 @@ export default function ForgeRow({ item, login, forge, waiting, ci, conflict, re
             {item.is_pr && checks === "loading" && <span className="text-faint">{t("forge.checks.loading")}</span>}
             <span className="truncate">{item.reference}</span>
             {item.is_pr && review && (
-              <span title={t("forge.item.diffTitle")} className="shrink-0 font-mono text-[10.5px] tabular-nums">
+              <span title={t("forge.item.diffTitle")} className="shrink-0 font-mono text-2xs tabular-nums">
                 <span className="text-ok">+{review.additions}</span> <span className="text-danger">−{review.deletions}</span>
                 <DiffBar add={review.additions} del={review.deletions} />
               </span>
             )}
             {grid && item.is_pr && review && (
-              <span title={t("forge.size.title", { size: prSize(review.additions, review.deletions) })} className="shrink-0 rounded-md border border-edge px-1.5 font-mono text-[10px] font-semibold leading-4 text-muted">
+              <span title={t("forge.size.title", { size: prSize(review.additions, review.deletions) })} className="shrink-0 rounded-md border border-edge px-1.5 font-mono text-2xs font-semibold leading-4 text-muted">
                 {prSize(review.additions, review.deletions)}
               </span>
             )}
@@ -175,7 +175,7 @@ export default function ForgeRow({ item, login, forge, waiting, ci, conflict, re
           </span>
         </span>
         {!grid && !(onPeek && item.is_pr) && (
-          <span aria-hidden="true" title={t("forge.openExternal")} className="shrink-0 self-start text-[11px] text-faint">
+          <span aria-hidden="true" title={t("forge.openExternal")} className="shrink-0 self-start text-1xs text-faint">
             ↗
           </span>
         )}

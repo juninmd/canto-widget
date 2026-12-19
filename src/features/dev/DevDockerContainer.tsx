@@ -55,15 +55,15 @@ export default function DevDockerContainer({
     <li className="transition-colors hover:bg-hover/20">
       <div className="flex items-start gap-2 px-3 py-2.5">
         <div className="min-w-0 flex-1">
-          <p className="flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[12.5px] font-semibold leading-tight text-fg">
+          <p className="flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs font-semibold leading-tight text-fg">
             <span className="truncate">{c.name}</span>
-            <span className={`inline-flex items-center gap-1 text-[10px] font-semibold ${stateClass}`}>
+            <span className={`inline-flex items-center gap-1 text-2xs font-semibold ${stateClass}`}>
               <span aria-hidden="true" className={`size-1.5 rounded-full ${STATE_TONE[stateTone]}`} />
               {stateText}
             </span>
           </p>
-          <p className="mt-1 truncate font-mono text-[10.5px] text-faint">{c.image}</p>
-          {up && <p className="mt-0.5 text-[11px] tabular-nums text-muted">{t("dev.docker.cpuMem", { cpu: c.cpu.toFixed(0), mem: bytes(c.mem) })}</p>}
+          <p className="mt-1 truncate font-mono text-2xs text-faint">{c.image}</p>
+          {up && <p className="mt-0.5 text-1xs tabular-nums text-muted">{t("dev.docker.cpuMem", { cpu: c.cpu.toFixed(0), mem: bytes(c.mem) })}</p>}
           {c.ports.length > 0 && (
             <div className="mt-1 flex flex-wrap gap-1">
               {c.ports.map((p) => (
@@ -73,7 +73,7 @@ export default function DevDockerContainer({
                   title={t("dev.docker.openPort", { port: p })}
                   aria-label={t("dev.docker.openPort", { port: p })}
                   onClick={() => onOpenPort(p)}
-                  className="canto-hit rounded-md bg-accent/10 px-1.5 py-0.5 font-mono text-[10.5px] font-medium text-accent-text transition-colors hover:bg-accent/18"
+                  className="canto-hit rounded-md bg-accent/10 px-1.5 py-0.5 font-mono text-2xs font-medium text-accent-text transition-colors hover:bg-accent/18"
                 >
                   :{p}
                 </button>
@@ -112,9 +112,9 @@ export default function DevDockerContainer({
                 {l === "all" ? t("dev.ports.all") : l.toUpperCase()}
               </Chip>
             ))}
-            <span className="ml-auto font-mono text-[10px] tabular-nums text-faint">{shown.length}</span>
+            <span className="ml-auto font-mono text-2xs tabular-nums text-faint">{shown.length}</span>
           </div>
-          <div className="max-h-44 overflow-auto rounded-lg border border-edge/70 bg-ink/70 p-2 font-mono text-[10.5px] leading-relaxed">
+          <div className="max-h-44 overflow-auto rounded-lg border border-edge/70 bg-ink/70 p-2 font-mono text-2xs leading-relaxed">
             {logsLoading ? (
               <span role="status" className="flex items-center gap-1.5 text-faint">
                 <Spinner />

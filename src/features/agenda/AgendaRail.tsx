@@ -60,9 +60,9 @@ export default function AgendaRail({ items, tasks, now, live = true, clashes, op
           <div className="rounded-xl border border-dashed border-line px-3 py-2">
             <span className="flex items-baseline justify-between gap-2">
               <span className="truncate text-sm text-fg">{e.task.title}</span>
-              <span className="shrink-0 rounded-full border border-line px-1.5 text-[10px] text-muted">{t("agenda.rail.task")}</span>
+              <span className="shrink-0 rounded-full border border-line px-1.5 text-2xs text-muted">{t("agenda.rail.task")}</span>
             </span>
-            <span className="font-mono text-[11px] tabular-nums text-muted">
+            <span className="font-mono text-1xs tabular-nums text-muted">
               {hhmm(e.start)}–{hhmm(e.end)} · {duration(e.end - e.start)}
             </span>
           </div>
@@ -107,7 +107,7 @@ export default function AgendaRail({ items, tasks, now, live = true, clashes, op
         {upcoming.map((e, i) => (
           <Fragment key={`${e.kind}-${e.id}`}>
             {i === lineAt && (
-              <li aria-label={t("plan.nowLine")} className="flex h-5 items-center gap-2 text-[10px] font-bold text-danger">
+              <li aria-label={t("plan.nowLine")} className="flex h-5 items-center gap-2 text-2xs font-bold text-danger">
                 <span className="canto-now-dot relative h-0.5 w-3.5 bg-danger" />
                 <span className="font-mono tabular-nums">{hhmm(at)}</span>
                 <span className="h-0.5 flex-1 bg-danger/70" />

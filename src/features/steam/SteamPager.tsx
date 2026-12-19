@@ -13,7 +13,7 @@ export function pageList(page: number, pages: number): (number | "gap")[] {
 /** Numbered pages, 0-based inside and 1-based on screen; hidden when everything fits in one. */
 export default function SteamPager({ page, pages, onPage }: { page: number; pages: number; onPage: (page: number) => void }) {
   if (pages <= 1) return null;
-  const button = "canto-hit grid min-h-7 min-w-7 place-items-center rounded-lg px-1.5 font-mono text-[11px] tabular-nums transition";
+  const button = "canto-hit grid min-h-7 min-w-7 place-items-center rounded-lg px-1.5 font-mono text-1xs tabular-nums transition";
   return (
     <nav aria-label={t("steam.pager.label")} className="flex shrink-0 items-center justify-center gap-0.5">
       <button
@@ -27,7 +27,7 @@ export default function SteamPager({ page, pages, onPage }: { page: number; page
       </button>
       {pageList(page, pages).map((p, i) =>
         p === "gap" ? (
-          <span key={`gap${i}`} className="px-0.5 text-[11px] text-faint">
+          <span key={`gap${i}`} className="px-0.5 text-1xs text-faint">
             …
           </span>
         ) : (

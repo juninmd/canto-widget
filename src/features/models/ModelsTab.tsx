@@ -150,7 +150,7 @@ export default function ModelsTab() {
 
   return (
     <div className="flex h-full flex-col gap-2">
-      <div className="flex items-center justify-between gap-2 text-[11px] text-faint">
+      <div className="flex items-center justify-between gap-2 text-1xs text-faint">
         <span className="truncate font-medium text-muted">{view.total > 0 ? t("models.header", { n: view.total }) : t("models.headerEmpty")}
           {view.index && ` · v${view.index}`}
         </span>
@@ -171,7 +171,7 @@ export default function ModelsTab() {
         onChange={setTab}
       />
       {tab === "rank" && (
-        <div className="flex items-start justify-between gap-2 text-[11px]">
+        <div className="flex items-start justify-between gap-2 text-1xs">
           <div role="group" aria-label={t("uima.sortBy")} className="flex min-w-0 flex-wrap items-center gap-1.5">
             <span className="text-faint">{t("uima.sortBy")}</span>
             {SORTS.map((k) => (
@@ -218,7 +218,7 @@ export default function ModelsTab() {
       )}
       {tab === "rank" && offered.length > 0 && (
         <FoldBlock tab="models" id="filters" title={filters.length === 0 ? t("fold.filters") : `${t("fold.filters")} •`}>
-        <div role="group" aria-label={t("models.filterLabel")} className="flex flex-wrap items-center gap-1.5 text-[11px]">
+        <div role="group" aria-label={t("models.filterLabel")} className="flex flex-wrap items-center gap-1.5 text-1xs">
           <span className="text-faint">{t("models.filterLabel")}</span>
           {offered.map((f) => {
             const on = filters.includes(f);
@@ -238,7 +238,7 @@ export default function ModelsTab() {
         </FoldBlock>
       )}
       {view.throttled && (
-        <p role="status" className="text-[11px] text-faint">
+        <p role="status" className="text-1xs text-faint">
           {t("models.throttled", { time: nextAt })}
         </p>
       )}
@@ -261,12 +261,12 @@ export default function ModelsTab() {
             {rows.map((r, i) => item(r, i))}
           </ol>
         )}
-        {tab === "rank" && <p className="mt-3 text-[10px] leading-snug text-faint">{t("models.alertsHint")}</p>}
+        {tab === "rank" && <p className="mt-3 text-2xs leading-snug text-faint">{t("models.alertsHint")}</p>}
         {tab === "rank" && marked.length > 0 && (
           <ModelsTray ids={marked} onGo={() => setTab("compare")} />
         )}
       </div>
-      <div className="flex items-center justify-between gap-2 text-[10px] text-faint">
+      <div className="flex items-center justify-between gap-2 text-2xs text-faint">
         <span>
           {t("models.source")}{" "}
           <button type="button" onClick={() => void api.openLink(SITE).catch((e) => setError(errText(e)))} className={LINK}>

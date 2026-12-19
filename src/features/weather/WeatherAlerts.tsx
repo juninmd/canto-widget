@@ -3,7 +3,7 @@ import { api, errText, WEATHER_ALERT_KINDS, type WeatherAlertKind } from "../../
 import { t } from "../../i18n";
 import { BellIcon } from "../../components/Icons";
 
-const CHIP = "canto-hit flex min-h-[28px] items-center gap-1.5 rounded-md border px-2 text-left text-[11.5px] transition";
+const CHIP = "canto-hit flex min-h-[28px] items-center gap-1.5 rounded-md border px-2 text-left text-1xs transition";
 
 /** Which weather alerts ring for the saved city: one switch per kind, folded by default so the forecast stays first. */
 export default function WeatherAlerts({ index }: { index: number }) {
@@ -33,7 +33,7 @@ export default function WeatherAlerts({ index }: { index: number }) {
   const all = list.length === WEATHER_ALERT_KINDS.length;
 
   return (
-    <section data-weather-alerts className="wx-glass wx-rise flex shrink-0 flex-col gap-2 p-2" style={{ "--i": index } as CSSProperties}>
+    <section data-weather-alerts className="canto-card canto-rise flex shrink-0 flex-col gap-2 p-2" style={{ "--i": index } as CSSProperties}>
       <button
         type="button"
         aria-expanded={open}
@@ -44,7 +44,7 @@ export default function WeatherAlerts({ index }: { index: number }) {
           <BellIcon on={list.length > 0} />
         </span>
         <span className="flex-1 font-semibold">{t("weather.alerts.title")}</span>
-        <span className="text-[11px] text-muted tabular-nums">
+        <span className="text-1xs text-muted tabular-nums">
           {list.length > 0 ? t("weather.alerts.count", { n: list.length, total: WEATHER_ALERT_KINDS.length }) : t("weather.alerts.off")}
         </span>
         <span aria-hidden="true" className={`text-faint transition-transform ${open ? "rotate-90" : ""}`}>
@@ -53,7 +53,7 @@ export default function WeatherAlerts({ index }: { index: number }) {
       </button>
       {open && (
         <>
-          <p className="text-[11px] leading-snug text-muted">{t("weather.alerts.hint")}</p>
+          <p className="text-1xs leading-snug text-muted">{t("weather.alerts.hint")}</p>
           <div className="grid grid-cols-2 gap-1">
             {WEATHER_ALERT_KINDS.map((kind) => {
               const active = list.includes(kind);
@@ -76,14 +76,14 @@ export default function WeatherAlerts({ index }: { index: number }) {
             type="button"
             disabled={on === null}
             onClick={() => void save(all ? [] : [...WEATHER_ALERT_KINDS])}
-            className="canto-hit self-end rounded-md px-2 text-[11px] text-accent-text hover:bg-hover"
+            className="canto-hit self-end rounded-md px-2 text-1xs text-accent-text hover:bg-hover"
           >
             {all ? t("weather.alerts.none") : t("weather.alerts.all")}
           </button>
         </>
       )}
       {error && (
-        <p role="alert" className="text-[11px] text-danger">
+        <p role="alert" className="text-1xs text-danger">
           {error}
         </p>
       )}

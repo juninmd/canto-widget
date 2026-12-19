@@ -18,9 +18,9 @@ const parse = (s: string): object | null => {
   }
 };
 const SECONDARY =
-  "canto-hit min-h-[28px] self-start rounded-md border border-edge/80 bg-ink/30 px-2.5 text-[11.5px] font-medium text-fg transition-colors hover:bg-hover";
+  "canto-hit min-h-[28px] self-start rounded-md border border-edge/80 bg-ink/30 px-2.5 text-1xs font-medium text-fg transition-colors hover:bg-hover";
 const PRIMARY =
-  "canto-hit min-h-[28px] self-start rounded-md border border-accent/45 bg-accent/15 px-3 text-[11.5px] font-semibold text-accent-text transition-colors hover:bg-accent/22";
+  "canto-hit min-h-[28px] self-start rounded-md border border-accent/45 bg-accent/15 px-3 text-1xs font-semibold text-accent-text transition-colors hover:bg-accent/22";
 
 /** Decode a token and check its signature, or write a header and payload and get a signed one. */
 export default function ToolJwt() {
@@ -104,7 +104,7 @@ export default function ToolJwt() {
                 </div>
                 <div className="flex min-w-0 flex-col gap-1">
                   <Label>{t("dev.jwt.claims")}</Label>
-                  <dl className="grid grid-cols-[auto_1fr] content-start gap-x-3 gap-y-1 rounded-lg border border-edge/70 bg-ink/60 p-2.5 text-[11px]">
+                  <dl className="grid grid-cols-[auto_1fr] content-start gap-x-3 gap-y-1 rounded-lg border border-edge/70 bg-ink/60 p-2.5 text-1xs">
                     {Object.entries(jwt.payload).map(([k, v]) => (
                       <div key={k} className="contents">
                         <dt className="text-faint">{CLAIMS.includes(k) ? t(`dev.jwt.claim.${k}` as MessageKey) : k}</dt>
@@ -134,7 +134,7 @@ export default function ToolJwt() {
             </div>
           </div>
           <div className="flex shrink-0 flex-wrap items-center gap-1">
-            <span className="mr-1 text-[10.5px] font-semibold uppercase tracking-[0.07em] text-faint">{t("dev.jwt.expire")}</span>
+            <span className="mr-1 text-2xs font-semibold uppercase tracking-[0.07em] text-faint">{t("dev.jwt.expire")}</span>
             {EXPIRES.map(([k, s]) => (
               <Chip key={k} on={false} onClick={() => setExpiry(s)}>
                 {t(`dev.jwt.exp.${k}` as MessageKey)}

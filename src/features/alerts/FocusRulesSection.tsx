@@ -48,7 +48,7 @@ export default function FocusRulesSection({ onError }: { onError: (m: string) =>
   const off = !cfg?.schedule;
   return (
     <SettingsSection title={t("settings.focusRules.title")} error={error}>
-      <p className="text-[11px] leading-snug text-faint">{t("settings.focusRules.hint")}</p>
+      <p className="text-1xs leading-snug text-faint">{t("settings.focusRules.hint")}</p>
       <RowGroup>
         <SwitchRow
           checked={cfg?.schedule ?? false}

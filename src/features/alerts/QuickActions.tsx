@@ -17,7 +17,7 @@ type Props = {
   align?: "left" | "right";
 };
 
-const ITEM = "flex h-7 w-full items-center gap-1.5 rounded-md px-2 text-left text-[12px] text-fg transition hover:bg-edge disabled:opacity-50";
+const ITEM = "flex h-7 w-full items-center gap-1.5 rounded-md px-2 text-left text-xs text-fg transition hover:bg-edge disabled:opacity-50";
 const TOP: Record<QuickId, string> = { accept: "text-ok", approve: "text-ok", merge: "text-ok", decline: "text-danger", closePr: "text-danger", maybe: "", changes: "", draft: "", react: "", reply: "", comment: "" };
 
 /** A floating panel over the card: the decisions a pull request or an invite asks for, one click away from the pop-up. */
@@ -111,9 +111,9 @@ export default function QuickActions({ event, back, info, onDone, onClose, align
       aria-label={t("alert.qa")}
       data-quick-actions
       style={fit.dx ? { transform: `translateX(${fit.dx}px)` } : undefined}
-      className={`absolute ${fit.below ? "top-full mt-1.5 before:-top-2" : "bottom-full mb-1.5 before:-bottom-2"} ${align === "right" ? "right-0" : "left-0"} z-30 before:absolute before:inset-x-0 before:h-2 before:content-[''] grid w-60 gap-0.5 rounded-xl border border-line/60 bg-panel p-1.5 shadow-2xl`}
+      className={`absolute ${fit.below ? "top-full mt-1.5 before:-top-2" : "bottom-full mb-1.5 before:-bottom-2"} ${align === "right" ? "right-0" : "left-0"} z-30 before:absolute before:inset-x-0 before:h-2 before:content-[''] grid w-60 gap-0.5 rounded-xl border border-line/60 bg-panel p-1.5 shadow-raised`}
     >
-      <p className="px-2 pb-0.5 text-[10px] font-semibold uppercase tracking-widest text-faint">{t("alert.qa")}</p>
+      <p className="px-2 pb-0.5 text-2xs font-semibold uppercase tracking-widest text-faint">{t("alert.qa")}</p>
       {ids.map((id) => (
         <button key={id} type="button" disabled={busy} onClick={() => pick(id)} className={`${ITEM} ${TOP[id]} ${asking === id ? "bg-danger/15 font-semibold" : ""}`}>
           {asking === id ? t("alert.qa.confirm", { action: label(id) }) : label(id)}
@@ -130,23 +130,23 @@ export default function QuickActions({ event, back, info, onDone, onClose, align
           />
           <div className="flex flex-wrap gap-1">
             {phrases.map((p) => (
-              <button key={p} type="button" onClick={() => setText(p)} className="rounded-full bg-edge px-2 py-0.5 text-[11px] text-muted hover:text-fg">
+              <button key={p} type="button" onClick={() => setText(p)} className="rounded-full bg-edge px-2 py-0.5 text-1xs text-muted hover:text-fg">
                 {p}
               </button>
             ))}
           </div>
-          <button type="button" disabled={busy || !text.trim()} onClick={() => void perform(writing, text.trim())} className="h-7 rounded-md bg-accent px-2 text-[12px] font-semibold text-on-accent disabled:opacity-50">
+          <button type="button" disabled={busy || !text.trim()} onClick={() => void perform(writing, text.trim())} className="h-7 rounded-md bg-accent px-2 text-xs font-semibold text-on-accent disabled:opacity-50">
             {t("alert.reply.send")}
           </button>
         </div>
       )}
       {said && (
-        <p role="status" className="m-0 px-2 text-[11px] text-ok">
+        <p role="status" className="m-0 px-2 text-1xs text-ok">
           {said}
         </p>
       )}
       {failed && (
-        <p role="alert" className="m-0 px-2 text-[11px] text-danger">
+        <p role="alert" className="m-0 px-2 text-1xs text-danger">
           {failed}
         </p>
       )}

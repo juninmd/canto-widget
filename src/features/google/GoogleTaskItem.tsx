@@ -41,7 +41,7 @@ function EditButton({ task, onEdit }: Pick<Props, "task" | "onEdit">) {
       type="button"
       onClick={onEdit}
       aria-label={t("gtasks.editOf", { title: task.title })}
-      className="canto-hit shrink-0 rounded-md px-1 text-[11px] text-faint hover:text-fg"
+      className="canto-hit shrink-0 rounded-md px-1 text-1xs text-faint hover:text-fg"
     >
       {t("gtasks.edit")}
     </button>
@@ -55,7 +55,7 @@ function Editing({ task, busy, onSave, onCancel }: Props) {
 function Due({ task, today }: Pick<Props, "task" | "today">) {
   if (!task.due) return null;
   return (
-    <span className={`shrink-0 rounded-md px-1.5 text-[10px] ${isLate(task.due, today) ? "bg-danger/15 text-danger" : "bg-edge/60 text-muted"}`}>
+    <span className={`shrink-0 rounded-md px-1.5 text-2xs ${isLate(task.due, today) ? "bg-danger/15 text-danger" : "bg-edge/60 text-muted"}`}>
       {dueDay(task.due)}
     </span>
   );
@@ -86,13 +86,13 @@ export function GoogleTaskRow(props: Props) {
             className="block w-full text-left"
           >
             <span className={`block text-fg ${expanded ? "whitespace-pre-wrap break-words" : "truncate"}`}>{task.title}</span>
-            {!expanded && task.notes.trim() && <span className="block truncate text-[11px] text-faint">{task.notes}</span>}
+            {!expanded && task.notes.trim() && <span className="block truncate text-1xs text-faint">{task.notes}</span>}
           </button>
         ) : (
           <span className="block truncate text-fg">{task.title}</span>
         )}
         {expanded && task.notes.trim() && (
-          <p data-gtask-notes className="mt-0.5 whitespace-pre-wrap break-words text-[11px] text-muted">
+          <p data-gtask-notes className="mt-0.5 whitespace-pre-wrap break-words text-1xs text-muted">
             {task.notes}
           </p>
         )}
@@ -122,7 +122,7 @@ export function GoogleTaskCard(props: Props) {
         <EditButton task={task} onEdit={onEdit} />
       </div>
       {task.notes.trim() && (
-        <p data-gtask-notes className="whitespace-pre-wrap break-words text-[11px] text-muted">
+        <p data-gtask-notes className="whitespace-pre-wrap break-words text-1xs text-muted">
           {task.notes}
         </p>
       )}

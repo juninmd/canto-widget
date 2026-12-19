@@ -2,7 +2,7 @@ import type { ForgeFilter } from "../../lib/api";
 import { kinds, type Forge } from "./forge";
 import { t } from "../../i18n";
 
-const CHIP = "canto-hit min-h-[24px] rounded-full px-2.5 text-[11px]";
+const CHIP = "canto-hit min-h-[24px] rounded-full px-2.5 text-1xs";
 const on = (p: boolean) => (p ? "bg-accent font-semibold text-on-accent" : "bg-edge text-muted hover:bg-active hover:text-fg");
 
 type Props = {
@@ -34,7 +34,7 @@ export default function ForgeFilterSheet(p: Props) {
             role="tab"
             aria-selected={p.view === v}
             onClick={() => p.onView(v)}
-            className={`canto-hit flex-1 rounded-lg py-1 text-center text-[11px] font-medium transition-colors ${p.view === v ? "bg-ink text-fg shadow-xs" : "text-muted hover:text-fg"}`}
+            className={`canto-hit flex-1 rounded-lg py-1 text-center text-1xs font-medium transition-colors ${p.view === v ? "bg-ink text-fg shadow-xs" : "text-muted hover:text-fg"}`}
           >
             {v === "items" ? t("forge.view.items") : t("forge.view.commenters", { n: p.commenters })}
           </button>
@@ -58,7 +58,7 @@ export default function ForgeFilterSheet(p: Props) {
             {t("forge.hideDrafts")}
           </button>
           <button type="button" onClick={p.onSearch} aria-label={t("forge.search.open")} title="Ctrl+K" className={`${CHIP} ml-auto ${on(false)}`}>
-            {t("forge.search.open")} <kbd className="font-mono text-[10px] text-faint">/</kbd>
+            {t("forge.search.open")} <kbd className="font-mono text-2xs text-faint">/</kbd>
           </button>
         </div>
       )}

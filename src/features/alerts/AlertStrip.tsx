@@ -141,9 +141,9 @@ export default function AlertStrip({ items, selected, onSelect }: Props) {
                 ) : (
                   <span aria-hidden="true" className={`size-1.5 shrink-0 rounded-full ${tone.dot}`} />
                 )}
-                <span className="truncate text-[11.5px] font-semibold text-fg">{e.title}</span>
+                <span className="truncate text-1xs font-semibold text-fg">{e.title}</span>
               </span>
-              <span className="block truncate text-[10.5px] text-muted">{summary(e)}</span>
+              <span className="block truncate text-2xs text-muted">{summary(e)}</span>
             </button>
           );
         })}
@@ -152,12 +152,12 @@ export default function AlertStrip({ items, selected, onSelect }: Props) {
         <ChevronIcon dir="right" />
       </button>
       {severe > 0 && (
-        <span className="flex shrink-0 items-center gap-1 rounded-full bg-danger/15 px-1.5 text-[10.5px] font-semibold leading-[18px] text-danger">
+        <span className="flex shrink-0 items-center gap-1 rounded-full bg-danger/15 px-1.5 text-2xs font-semibold leading-[18px] text-danger">
           <span aria-hidden="true" className="size-1.5 animate-pulse rounded-full bg-danger" />
           {t("alert.severeCount", { n: severe })}
         </span>
       )}
-      <span aria-live="polite" className="shrink-0 px-1 font-mono text-[10.5px] tabular-nums text-faint">
+      <span aria-live="polite" className="shrink-0 px-1 font-mono text-2xs tabular-nums text-faint">
         {t("alert.position", { n: index + 1, total: items.length })}
       </span>
     </div>

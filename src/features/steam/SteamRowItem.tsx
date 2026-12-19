@@ -22,19 +22,19 @@ export default function SteamRowItem({ row, rank, currency, index = 0, footer }:
         <SteamThumb art={row.art} name={title} />
         <span className="flex min-w-0 flex-1 flex-col gap-0.5">
           <span className="flex items-baseline gap-1.5">
-            {rank !== undefined && <span className="shrink-0 text-[11px] text-faint">#{rank}</span>}
+            {rank !== undefined && <span className="shrink-0 text-1xs text-faint">#{rank}</span>}
             <span className="min-w-0 flex-1 truncate text-sm text-fg">{title}</span>
             {row.discount > 0 && (
               <span
                 title={t("steam.row.discount", { n: row.discount })}
-                className={`canto-pop shrink-0 rounded px-1.5 text-[11px] font-semibold ${hot ? "steam-hot-badge" : "bg-accent/15 text-accent-text"}`}
+                className={`canto-pop shrink-0 rounded px-1.5 text-1xs font-semibold ${hot ? "steam-hot-badge" : "bg-accent/15 text-accent-text"}`}
               >
                 -{row.discount}%
               </span>
             )}
           </span>
           {row.review !== null && (
-            <span className="flex flex-wrap items-baseline gap-x-2 text-[11px]">
+            <span className="flex flex-wrap items-baseline gap-x-2 text-1xs">
               <span className={TONE[reviewTone(row.review_key)]} title={t("steam.row.review", { n: row.review })}>
                 {row.review}% {label && <span className="font-medium">{t(label)}</span>}
               </span>
@@ -50,7 +50,7 @@ export default function SteamRowItem({ row, rank, currency, index = 0, footer }:
               {row.original && <s className="text-faint">{row.original}</s>}
               <span className="font-semibold text-accent-text">{row.price}</span>
               {row.saved_cents > 0 && (
-                <span className="text-[11px] text-muted">{t("steam.row.saved", { value: money(row.saved_cents, currency) })}</span>
+                <span className="text-1xs text-muted">{t("steam.row.saved", { value: money(row.saved_cents, currency) })}</span>
               )}
             </span>
           )}

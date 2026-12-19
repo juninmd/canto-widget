@@ -95,11 +95,11 @@ export default function SteamPlay({ onError }: { onError: (m: string) => void })
             {t("steam.refresh")}
           </button>
         </form>
-        <p className="flex justify-between gap-2 text-[11px] text-muted tabular-nums">
+        <p className="flex justify-between gap-2 text-1xs text-muted tabular-nums">
           <span>{t("steam.play.summary", { n: count(data.total), time: playtime(data.minutes) })}</span>
           {data.pages > 1 && <span>{t("steam.pager.of", { n: page + 1, total: data.pages })}</span>}
         </p>
-        {!data.has_key && <p className="text-[11px] text-faint">{t("steam.play.noKey")}</p>}
+        {!data.has_key && <p className="text-1xs text-faint">{t("steam.play.noKey")}</p>}
         {error && <ErrorBanner message={error} onRetry={() => void run(true)} busy={busy} />}
         {data.items.length === 0 ? (
           <p className="text-xs text-faint">{t("steam.play.empty")}</p>

@@ -9,18 +9,18 @@ import { IconButton, Panel } from "./DevBits";
 
 const CARD = "flex flex-col divide-y divide-edge/60 overflow-hidden rounded-xl border border-edge/80 bg-ink/35";
 const ROW = "flex items-center gap-2 px-3 py-2.5";
-const NAME = "truncate font-mono text-[11.5px] font-medium text-fg";
+const NAME = "truncate font-mono text-1xs font-medium text-fg";
 
 function Cleaner({ text, count, onPrune }: { text: string; count: number; onPrune: () => void }) {
   return (
     <Panel className="flex-row items-center gap-2 py-2">
-      <span className="min-w-0 flex-1 text-[11.5px] leading-snug text-muted">{text}</span>
+      <span className="min-w-0 flex-1 text-1xs leading-snug text-muted">{text}</span>
       <ConfirmButton
         ask={t("dev.docker.pruneAsk")}
         yes={t("dev.docker.prune")}
         onConfirm={onPrune}
         disabled={count === 0}
-        className="canto-hit min-h-[26px] shrink-0 rounded-md border border-accent/40 bg-accent/12 px-2.5 text-[11px] font-semibold text-accent-text transition-colors hover:bg-accent/20 disabled:cursor-default disabled:opacity-40"
+        className="canto-hit min-h-[26px] shrink-0 rounded-md border border-accent/40 bg-accent/12 px-2.5 text-1xs font-semibold text-accent-text transition-colors hover:bg-accent/20 disabled:cursor-default disabled:opacity-40"
       >
         {t("dev.docker.prune")}
       </ConfirmButton>
@@ -53,7 +53,7 @@ export function DockerImagesPane({ state, onPrune, onAction }: { state: DockerSt
             <li key={i.id + i.name} className={ROW}>
               <div className="min-w-0 flex-1">
                 <p className={NAME}>{i.name}</p>
-                <p className="mt-0.5 flex flex-wrap items-center gap-x-1.5 text-[11px] text-faint">
+                <p className="mt-0.5 flex flex-wrap items-center gap-x-1.5 text-1xs text-faint">
                   <span className="tabular-nums">{bytes(i.size)}</span>
                   <span>·</span>
                   <span>{i.age}</span>
@@ -92,7 +92,7 @@ export function DockerVolumesPane({ state, onPrune, onAction }: { state: DockerS
             <li key={v.name} className={ROW}>
               <div className="min-w-0 flex-1">
                 <p className={NAME}>{v.name}</p>
-                <p className="mt-0.5 flex flex-wrap items-center gap-x-1.5 text-[11px] text-faint">
+                <p className="mt-0.5 flex flex-wrap items-center gap-x-1.5 text-1xs text-faint">
                   <span className={`inline-flex items-center gap-1 font-medium ${v.used ? "text-ok" : "text-warn"}`}>
                     <span aria-hidden="true" className={`size-1.5 rounded-full ${v.used ? "bg-ok" : "bg-warn"}`} />
                     {v.used ? t("dev.docker.inUse") : t("dev.docker.unused")}
@@ -120,7 +120,7 @@ export function DockerNetworksPane({ state }: { state: DockerState }) {
         <li key={n.name} className={ROW}>
           <div className="min-w-0 flex-1">
             <p className={NAME}>{n.name}</p>
-            <p className="mt-0.5 truncate text-[11px] text-faint">{n.detail}</p>
+            <p className="mt-0.5 truncate text-1xs text-faint">{n.detail}</p>
           </div>
         </li>
       ))}

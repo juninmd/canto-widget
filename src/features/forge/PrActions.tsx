@@ -37,7 +37,7 @@ export default function PrActions({ back, meta, checks, onDone }: { back: PrBack
   return (
     <div className="space-y-1">
       <div className="flex flex-wrap items-center gap-1.5">
-        {meta.state === "merged" && <span className="text-[11px] text-muted">{t("forge.pr.state.merged")}</span>}
+        {meta.state === "merged" && <span className="text-1xs text-muted">{t("forge.pr.state.merged")}</span>}
         {meta.state === "closed" && (
           <button type="button" disabled={busy} onClick={() => void run({ kind: "reopen" }, "forge.pr.did.reopen")} className={BTN}>
             {t("forge.pr.reopen")}
@@ -53,7 +53,7 @@ export default function PrActions({ back, meta, checks, onDone }: { back: PrBack
               <>
                 {meta.queue ? (
                   <>
-                    <span className="text-[11px] font-semibold text-accent-text">{meta.queue.position > 0 ? t("forge.pr.queuePos", { n: meta.queue.position }) : t("forge.pr.queueWaiting")}</span>
+                    <span className="text-1xs font-semibold text-accent-text">{meta.queue.position > 0 ? t("forge.pr.queuePos", { n: meta.queue.position }) : t("forge.pr.queueWaiting")}</span>
                     <button type="button" disabled={busy} onClick={() => void run({ kind: "dequeue" }, "forge.pr.did.dequeued")} className={BTN}>
                       {t("forge.pr.queueLeave")}
                     </button>
@@ -90,19 +90,19 @@ export default function PrActions({ back, meta, checks, onDone }: { back: PrBack
         )}
       </div>
       {meta.state === "open" && !meta.draft && back.autoMerge && checks === "running" && (
-        <label className="flex items-center gap-1.5 text-[11px] text-muted">
+        <label className="flex items-center gap-1.5 text-1xs text-muted">
           <input type="checkbox" checked={auto} onChange={(e) => setAuto(e.target.checked)} />
           {t("forge.pr.autoMerge")}
         </label>
       )}
-      {blocked && meta.state === "open" && <p className="m-0 text-[11px] text-warn">{blocked}</p>}
+      {blocked && meta.state === "open" && <p className="m-0 text-1xs text-warn">{blocked}</p>}
       {said && (
-        <p role="status" className="m-0 text-[11px] text-ok">
+        <p role="status" className="m-0 text-1xs text-ok">
           {t(said)}
         </p>
       )}
       {failed && (
-        <p role="alert" className="m-0 text-[11px] text-danger">
+        <p role="alert" className="m-0 text-1xs text-danger">
           {failed}
         </p>
       )}

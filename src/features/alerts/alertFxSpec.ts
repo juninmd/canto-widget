@@ -26,7 +26,7 @@ export function alertFx(e: AgendaItem, now = new Date()): AlertFxSpec {
   const danger = tone === "danger";
   const kind = kindOf(e);
   if (kind === "weather") return { scene: "weather", enter: weatherEnter(e.id), sky: weatherSky(e.id), tone, intense: danger };
-  const spec = (scene: FxScene, enter: string, sky: string, intense = danger): AlertFxSpec => ({ scene, enter: `wx-enter-${enter}`, sky, tone, intense });
+  const spec = (scene: FxScene, enter: string, sky: string, intense = danger): AlertFxSpec => ({ scene, enter: `canto-enter-${enter}`, sky, tone, intense });
   switch (kind) {
     case "meeting":
       // The closer the start, the faster today's cell beats.

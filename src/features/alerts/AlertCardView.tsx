@@ -55,7 +55,7 @@ const AlertCardView = forwardRef<HTMLButtonElement, Props>(function AlertCardVie
               <button
                 type="button"
                 onClick={() => onClose(card)}
-                className="inline-flex h-8 shrink-0 items-center whitespace-nowrap rounded-lg border border-line/60 bg-edge px-3 text-[13px] text-fg transition hover:brightness-125"
+                className="inline-flex h-8 shrink-0 items-center whitespace-nowrap rounded-lg border border-line/60 bg-edge px-3 text-md text-fg transition hover:brightness-125"
               >
                 {t("alert.dismissPr", { kind: card.ref.provider === "gitlab" ? "MR" : "PR" })}
               </button>

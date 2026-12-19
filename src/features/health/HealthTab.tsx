@@ -97,7 +97,7 @@ export default function HealthTab({ toolbar }: { toolbar?: HTMLElement | null })
           {t("uiStatus.add")}
         </button>
       </StatusToolbar>
-      <p className="text-[11.5px] text-faint">{t("health.header")}</p>
+      <p className="text-1xs text-faint">{t("health.header")}</p>
       {error && (
         <p role="alert" className="text-xs text-danger">
           {error}
@@ -123,7 +123,7 @@ export default function HealthTab({ toolbar }: { toolbar?: HTMLElement | null })
                 <StatePill tone={sum.down > 0 ? "bad" : "ok"}>{t("uiStatus.pill.down", { n: sum.down })}</StatePill>
                 <StatePill tone={sum.slow > 0 ? "warn" : "ok"}>{t("uiStatus.pill.slow", { n: sum.slow })}</StatePill>
                 <StatePill tone={sum.cert > 0 ? "warn" : "ok"}>{t("uiStatus.pill.cert", { n: sum.cert })}</StatePill>
-                <span className="ml-auto text-[11px] text-faint">{t("uiStatus.count", { n: views.length })}</span>
+                <span className="ml-auto text-1xs text-faint">{t("uiStatus.count", { n: views.length })}</span>
               </div>
             )}
             {worstFirst(views).map((v) =>
@@ -164,7 +164,7 @@ export default function HealthTab({ toolbar }: { toolbar?: HTMLElement | null })
             )}
           </>
         )}
-        <p className="mt-1 text-[10px] leading-snug text-faint">{t("health.hint")}</p>
+        <p className="mt-1 text-2xs leading-snug text-faint">{t("health.hint")}</p>
       </div>
     </div>
   );

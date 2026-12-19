@@ -35,7 +35,7 @@ export default function ModelPicker({ rows, picked, onChange }: Props) {
     <div className="flex flex-col gap-1.5">
       <div className="flex flex-wrap items-center gap-1.5">
         {picked.map((r, i) => (
-          <span key={r.id} className="canto-pop flex max-w-full items-center gap-1.5 rounded-full border border-edge bg-ink py-0.5 pr-1 pl-2 text-[11px] font-medium text-fg">
+          <span key={r.id} className="canto-pop flex max-w-full items-center gap-1.5 rounded-full border border-edge bg-ink py-0.5 pr-1 pl-2 text-1xs font-medium text-fg">
             <i aria-hidden="true" className="size-2 shrink-0 rounded-full" style={{ background: SERIES[i] }} />
             <span className="truncate">{r.name}</span>
             <button
@@ -54,7 +54,7 @@ export default function ModelPicker({ rows, picked, onChange }: Props) {
               type="button"
               onClick={() => setOpen((o) => !o)}
               aria-expanded={open}
-              className="canto-hit rounded-full border border-dashed border-edge px-2.5 py-0.5 text-[11px] text-muted hover:border-muted hover:text-fg"
+              className="canto-hit rounded-full border border-dashed border-edge px-2.5 py-0.5 text-1xs text-muted hover:border-muted hover:text-fg"
             >
               {t("models.cmp.add")}
             </button>
@@ -70,14 +70,14 @@ export default function ModelPicker({ rows, picked, onChange }: Props) {
                   }}
                   placeholder={t("models.cmp.search")}
                   aria-label={t("models.cmp.search")}
-                  className="mb-1 w-full rounded-lg border border-edge bg-ink px-2 py-1 text-[11.5px] text-fg outline-none focus:border-accent"
+                  className="mb-1 w-full rounded-lg border border-edge bg-ink px-2 py-1 text-1xs text-fg outline-none focus:border-accent"
                 />
                 <div className="flex max-h-52 flex-col overflow-y-auto">
                   {options.length === 0 ? (
-                    <span className="px-2 py-1.5 text-[11px] text-faint">{t("models.cmp.none")}</span>
+                    <span className="px-2 py-1.5 text-1xs text-faint">{t("models.cmp.none")}</span>
                   ) : (
                     options.map((r) => (
-                      <button key={r.id} type="button" onClick={() => add(r.id)} className="canto-hit flex shrink-0 justify-between gap-2 rounded-md px-2 py-1.5 text-left text-[11.5px] text-fg hover:bg-hover">
+                      <button key={r.id} type="button" onClick={() => add(r.id)} className="canto-hit flex shrink-0 justify-between gap-2 rounded-md px-2 py-1.5 text-left text-1xs text-fg hover:bg-hover">
                         <span className="truncate">{r.name}</span>
                         <span className="shrink-0 text-faint tabular-nums">
                           {r.creator} · {formatScore(r.score)}
@@ -91,7 +91,7 @@ export default function ModelPicker({ rows, picked, onChange }: Props) {
           </span>
         )}
       </div>
-      <div className="flex flex-wrap items-center gap-1 text-[10.5px]">
+      <div className="flex flex-wrap items-center gap-1 text-2xs">
         <span className="mr-0.5 text-faint">{t("models.cmp.presets")}</span>
         {PRESETS.map((p) => {
           const set = preset(rows, p);

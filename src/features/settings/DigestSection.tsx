@@ -77,7 +77,7 @@ export default function DigestSection({ onError }: { onError: (m: string) => voi
           label={t("settings.digest.weekdays")}
         />
       </RowGroup>
-      <p className="text-[11px] leading-snug text-faint">{t("settings.digest.hint")}</p>
+      <p className="text-1xs leading-snug text-faint">{t("settings.digest.hint")}</p>
       <button
         type="button"
         onClick={() => window.dispatchEvent(new Event(DAY_BRIEF_LOCAL))}

@@ -33,7 +33,7 @@ export default function AlertPrep({ event, onOpenNotes }: { event: AgendaItem; o
 
   return (
     <div className="mt-2 space-y-1">
-      {notes.length > 0 && <p className="text-[10px] uppercase tracking-widest text-faint">{t("alert.prep.related")}</p>}
+      {notes.length > 0 && <p className="text-2xs uppercase tracking-widest text-faint">{t("alert.prep.related")}</p>}
       {notes.map((n) => (
         <button key={n.id} type="button" onClick={onOpenNotes} title={t("alert.prep.open")} className={LINK}>
           📝 {n.title}
@@ -49,7 +49,7 @@ export default function AlertPrep({ event, onOpenNotes }: { event: AgendaItem; o
         </button>
       )}
       {err && (
-        <p role="alert" className="px-2 text-[11px] text-danger">
+        <p role="alert" className="px-2 text-1xs text-danger">
           {err}
         </p>
       )}

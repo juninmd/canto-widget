@@ -65,7 +65,7 @@ function AgentRow({ agent, busy, run }: { agent: McpAgent; busy: boolean; run: (
           {t("settings.mcp.agentRemove")}
         </ConfirmButton>
       </div>
-      {token && <code className="break-all rounded-lg border border-edge bg-ink/80 px-2 py-1 text-[11px] text-fg">{token}</code>}
+      {token && <code className="break-all rounded-lg border border-edge bg-ink/80 px-2 py-1 text-1xs text-fg">{token}</code>}
     </li>
   );
 }
@@ -81,9 +81,9 @@ function CallLog() {
     <details className="rounded-xl border border-edge bg-ink/40 px-3 py-2 text-xs text-muted" onToggle={(e) => e.currentTarget.open && void load()}>
       <summary className="cursor-pointer font-medium text-fg">{t("settings.mcp.calls")}</summary>
       {calls.length === 0 ? (
-        <p className="mt-1.5 text-[11px] text-faint">{t("settings.mcp.callsEmpty")}</p>
+        <p className="mt-1.5 text-1xs text-faint">{t("settings.mcp.callsEmpty")}</p>
       ) : (
-        <ul className="mt-1.5 flex max-h-40 flex-col gap-1 overflow-y-auto border-t border-edge/70 pt-1.5 text-[11px] text-faint">
+        <ul className="mt-1.5 flex max-h-40 flex-col gap-1 overflow-y-auto border-t border-edge/70 pt-1.5 text-1xs text-faint">
           {calls.map((c, i) => (
             <li key={`${c.at}-${i}`} title={new Date(c.at).toLocaleString(LOCALE)}>
               <span className="font-medium text-fg">{c.agent}</span> · {c.tool}
@@ -100,7 +100,7 @@ function CallLog() {
           {t("settings.mcp.callsClear")}
         </button>
       </div>
-      <p className="mt-1.5 text-[11px] leading-snug text-faint">{t("settings.mcp.callsHint")}</p>
+      <p className="mt-1.5 text-1xs leading-snug text-faint">{t("settings.mcp.callsHint")}</p>
     </details>
   );
 }
@@ -130,7 +130,7 @@ export default function McpAgents({
         />
       </RowGroup>
       <h4 className="text-xs font-semibold text-fg">{t("settings.mcp.ownTokens")}</h4>
-      <p className="text-[11px] leading-snug text-faint">{t("settings.mcp.ownTokensHint")}</p>
+      <p className="text-1xs leading-snug text-faint">{t("settings.mcp.ownTokensHint")}</p>
       {agents.length > 0 && (
         <ul className="flex flex-col gap-1.5">
           {agents.map((a) => (

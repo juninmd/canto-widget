@@ -9,7 +9,7 @@ export default function AgendaTray({ tasks, blocks, nowMin, onSchedule }: Props)
   if (tasks.length === 0) return null;
   return (
     <section className="space-y-1">
-      <p className="flex justify-between gap-2 text-[11px]">
+      <p className="flex justify-between gap-2 text-1xs">
         <span className="font-semibold text-muted">{t("plan.unscheduled")}</span>
         <span className="text-faint">{t("agenda.rail.trayHint")}</span>
       </p>

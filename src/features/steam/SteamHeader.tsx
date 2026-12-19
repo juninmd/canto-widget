@@ -78,7 +78,7 @@ export default function SteamHeader({
 
   return (
     <>
-      <div className="flex items-center gap-1 text-[11px] text-faint">
+      <div className="flex items-center gap-1 text-1xs text-faint">
         <SteamRegionPicker value={status.region} onChange={(code) => void chooseRegion(code)} />
         <button
           type="button"

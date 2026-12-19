@@ -17,7 +17,7 @@ export default function TaskNow({ task, titled = false }: { task: Task; /** Some
   const label = t(mine ? "focus.pause" : "focus.start", { title: task.title });
   return (
     <section aria-label={t("tasks.now.label")} className={`rounded-xl border bg-panel p-3 ${mine ? "border-accent" : "border-edge"}`}>
-      <div className="flex items-center gap-2 text-[11px] uppercase tracking-wider text-faint">
+      <div className="flex items-center gap-2 text-1xs uppercase tracking-wider text-faint">
         <span className="flex-1">{mine || !titled ? t(mine ? "tasks.now.running" : "tasks.now.next") : null}</span>
         {task.hora && <span className="tabular-nums normal-case tracking-normal">{task.hora}</span>}
         {task.priority && (
@@ -47,7 +47,7 @@ export default function TaskNow({ task, titled = false }: { task: Task; /** Some
         </button>
       </div>
       {est && (
-        <div className="mt-2 flex items-center gap-2 text-[11px] text-muted">
+        <div className="mt-2 flex items-center gap-2 text-1xs text-muted">
           <div className="h-1 flex-1 overflow-hidden rounded-full bg-edge" role="presentation">
             <div className={`h-full rounded-full ${over ? "bg-danger" : "bg-accent"}`} style={{ width: `${pct}%` }} />
           </div>

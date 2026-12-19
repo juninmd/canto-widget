@@ -18,8 +18,8 @@ export default function WeatherChips({
 }) {
   if (places.length === 0) return null;
   return (
-    <section aria-label={title} className="wx-rise flex flex-col gap-1.5" style={{ "--i": index } as CSSProperties}>
-      <h3 className="text-[11px] text-faint">{title}</h3>
+    <section aria-label={title} className="canto-rise flex flex-col gap-1.5" style={{ "--i": index } as CSSProperties}>
+      <h3 className="text-1xs text-faint">{title}</h3>
       <ul className="flex flex-wrap gap-1.5">
         {places.map((place) => (
           <li key={`${place.lat},${place.lon}`}>

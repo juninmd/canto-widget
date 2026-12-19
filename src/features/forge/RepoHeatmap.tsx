@@ -24,7 +24,7 @@ export default function RepoHeatmap({ calendar }: { calendar: Contributions }) {
           </div>
         ))}
       </div>
-      <figcaption className="flex items-center justify-between text-[10px] text-faint">
+      <figcaption className="flex items-center justify-between text-2xs text-faint">
         <span>{t("forge.repos.heatmapSummary", { n: shown })}</span>
         <span aria-hidden="true" className="flex items-center gap-[3px]">
           {t("forge.repos.less")}

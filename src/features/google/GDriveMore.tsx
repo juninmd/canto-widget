@@ -21,7 +21,7 @@ export default function GDriveMore({ loading, onMore }: { loading: boolean; onMo
       type="button"
       onClick={onMore}
       disabled={loading}
-      className="canto-hit shrink-0 rounded-lg border border-edge bg-ink/60 py-1.5 text-[11px] text-muted hover:border-accent/50 hover:text-fg disabled:opacity-60"
+      className="canto-hit shrink-0 rounded-lg border border-edge bg-ink/60 py-1.5 text-1xs text-muted hover:border-accent/50 hover:text-fg disabled:opacity-60"
     >
       {loading ? t("gdrive.loadingMore") : t("gdrive.more")}
     </button>

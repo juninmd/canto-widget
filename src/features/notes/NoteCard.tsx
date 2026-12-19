@@ -66,7 +66,7 @@ export default function NoteCard({ note: n, className, query, privacy, onOpen, o
               type="button"
               onClick={() => onOpenLink(n.link!.kind)}
               title={privacy ? undefined : n.link.kind === "task" ? t("notes.goToTasks") : t("notes.goToAgenda")}
-              className={`canto-hit min-h-[24px] max-w-full truncate rounded-md bg-edge px-1.5 text-[11px] text-muted hover:bg-active hover:text-fg ${mask}`}
+              className={`canto-hit min-h-[24px] max-w-full truncate rounded-md bg-edge px-1.5 text-1xs text-muted hover:bg-active hover:text-fg ${mask}`}
             >
               <NoteLinkKind kind={n.link.kind} />
               {n.link.label}
@@ -78,12 +78,12 @@ export default function NoteCard({ note: n, className, query, privacy, onOpen, o
               type="button"
               onClick={() => onTag(tag)}
               title={privacy ? undefined : t("notes.filterByTag", { tag })}
-              className={`canto-hit min-h-[24px] rounded-md bg-edge px-1.5 text-[11px] text-muted hover:bg-active hover:text-fg ${mask}`}
+              className={`canto-hit min-h-[24px] rounded-md bg-edge px-1.5 text-1xs text-muted hover:bg-active hover:text-fg ${mask}`}
             >
               #{tag}
             </button>
           ))}
-        <span className="ml-auto text-[11px] text-faint" title={new Date(n.updated_at).toLocaleString(LOCALE)}>
+        <span className="ml-auto text-1xs text-faint" title={new Date(n.updated_at).toLocaleString(LOCALE)}>
           {t("notes.edited", { ago: timeAgo(n.updated_at) })}
         </span>
       </div>

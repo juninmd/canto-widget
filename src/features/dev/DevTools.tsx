@@ -1,5 +1,5 @@
-import { useState } from "react";
 import { t } from "../../i18n";
+import { useStoredChoice } from "../../lib/useStoredChoice";
 import { ShieldGlyph } from "./DevIcons";
 import ToolJwt from "./ToolsJwt";
 import { ToolBase64, ToolJson, ToolUrl } from "./ToolsData";
@@ -9,26 +9,10 @@ export type Tool = "json" | "jwt" | "base64" | "url" | "uuid" | "hash" | "time" 
 export const TOOLS: Tool[] = ["json", "jwt", "base64", "url", "uuid", "hash", "time", "regex", "diff"];
 const KEY = "canto.devTool";
 
-function saved(): Tool {
-  try {
-    const raw = localStorage.getItem(KEY);
-    return TOOLS.includes(raw as Tool) ? (raw as Tool) : "json";
-  } catch {
-    return "json";
-  }
-}
-
 /** Nine small tools that run in the webview: nothing is sent anywhere. */
 export default function DevTools({ initial }: { initial?: Tool }) {
-  const [tool, setTool] = useState<Tool>(initial ?? saved);
-  const pick = (next: Tool) => {
-    setTool(next);
-    try {
-      localStorage.setItem(KEY, next);
-    } catch {
-      // Private mode: the tool lasts until the window closes.
-    }
-  };
+  const [tool, setTool] = useStoredChoice<Tool>(KEY, TOOLS, "json", initial);
+  const pick = (next: Tool) => setTool(next);
   function move(e: React.KeyboardEvent, i: number) {
     let to: number | undefined;
     if (e.key === "ArrowRight") to = (i + 1) % TOOLS.length;
@@ -54,7 +38,7 @@ export default function DevTools({ initial }: { initial?: Tool }) {
             tabIndex={tool === k ? 0 : -1}
             onClick={() => pick(k)}
             onKeyDown={(e) => move(e, i)}
-            className={`canto-hit relative -mb-px min-h-[30px] shrink-0 whitespace-nowrap border-b-2 px-0.5 text-[12px] transition-colors focus-visible:rounded-sm focus-visible:outline-offset-[-2px] ${
+            className={`canto-hit relative -mb-px min-h-[30px] shrink-0 whitespace-nowrap border-b-2 px-0.5 text-xs transition-colors focus-visible:rounded-sm focus-visible:outline-offset-[-2px] ${
               tool === k
                 ? "border-accent font-semibold text-fg"
                 : "border-transparent text-muted hover:border-line/50 hover:text-fg"
@@ -70,7 +54,7 @@ export default function DevTools({ initial }: { initial?: Tool }) {
         aria-labelledby={`dev-tool-tab-${tool}`}
         className="flex shrink-0 flex-col gap-3 rounded-xl border border-edge bg-ink/40 p-3"
       >
-        <p className="flex items-center gap-1.5 text-[11px] leading-snug text-faint">
+        <p className="flex items-center gap-1.5 text-1xs leading-snug text-faint">
           <span aria-hidden="true" className="shrink-0 text-accent-text">
             <ShieldGlyph />
           </span>

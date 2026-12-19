@@ -125,11 +125,11 @@ export default function DevDocker({ state, reload }: { state: DockerState; reloa
           <DockerGlyph size={16} />
         </span>
         <div className="min-w-0 flex-1">
-          <p className="flex items-center gap-1.5 truncate text-[12px] font-semibold text-fg">
+          <p className="flex items-center gap-1.5 truncate text-xs font-semibold text-fg">
             <span aria-hidden="true" className="size-1.5 shrink-0 rounded-full bg-ok" />
             {t("dev.docker.running")}
           </p>
-          <p className="mt-0.5 truncate text-[11px] text-muted">
+          <p className="mt-0.5 truncate text-1xs text-muted">
             {t("dev.docker.version", { v: state.version, up, total: state.containers.length })}
           </p>
         </div>
@@ -150,12 +150,12 @@ export default function DevDocker({ state, reload }: { state: DockerState; reloa
             tabIndex={sub === s ? 0 : -1}
             onClick={() => setSub(s)}
             onKeyDown={(e) => moveSub(e, i)}
-            className={`canto-hit relative -mb-px inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap border-b-2 px-0.5 pb-1.5 pt-0.5 text-[12px] transition-colors focus-visible:rounded-sm focus-visible:outline-offset-[-2px] ${
+            className={`canto-hit relative -mb-px inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap border-b-2 px-0.5 pb-1.5 pt-0.5 text-xs transition-colors focus-visible:rounded-sm focus-visible:outline-offset-[-2px] ${
               sub === s ? "border-accent font-semibold text-fg" : "border-transparent text-muted hover:border-line/50 hover:text-fg"
             }`}
           >
             {t(`dev.docker.sub.${s}`)}
-            <span aria-hidden="true" className={`rounded px-1 font-mono text-[9.5px] leading-4 tabular-nums ${sub === s ? "bg-accent/12 text-accent-text" : "bg-hover text-muted"}`}>
+            <span aria-hidden="true" className={`rounded px-1 font-mono text-3xs leading-4 tabular-nums ${sub === s ? "bg-accent/12 text-accent-text" : "bg-hover text-muted"}`}>
               {counts[s]}
             </span>
           </button>
@@ -182,7 +182,7 @@ export default function DevDocker({ state, reload }: { state: DockerState; reloa
                     <button
                       type="button"
                       onClick={clearFilters}
-                      className="canto-hit min-h-[28px] rounded-md border border-edge bg-ink/40 px-2.5 text-[11.5px] font-medium text-muted transition-colors hover:bg-hover hover:text-fg"
+                      className="canto-hit min-h-[28px] rounded-md border border-edge bg-ink/40 px-2.5 text-1xs font-medium text-muted transition-colors hover:bg-hover hover:text-fg"
                     >
                       {t("dev.clear")}
                     </button>
@@ -201,7 +201,7 @@ export default function DevDocker({ state, reload }: { state: DockerState; reloa
                         <button
                           type="button"
                           onClick={() => toggleGroup(list)}
-                          className="canto-hit min-h-[24px] rounded-md px-1.5 text-[11px] font-medium text-muted transition-colors hover:bg-hover hover:text-fg"
+                          className="canto-hit min-h-[24px] rounded-md px-1.5 text-1xs font-medium text-muted transition-colors hover:bg-hover hover:text-fg"
                         >
                           {allUp ? t("dev.docker.stopGroup") : t("dev.docker.startGroup")}
                         </button>

@@ -88,14 +88,14 @@ export function initials(name: string): string {
 }
 
 const TONES = [
-  "bg-sky-500/30",
-  "bg-violet-500/30",
-  "bg-amber-500/30",
-  "bg-rose-500/30",
-  "bg-emerald-500/30",
-  "bg-cyan-500/30",
-  "bg-fuchsia-500/30",
-  "bg-orange-500/30",
+  "bg-cat-meet/30",
+  "bg-cat-chat/30",
+  "bg-cat-docs/30",
+  "bg-cat-games/30",
+  "bg-accent/30",
+  "bg-cat-web/30",
+  "bg-danger/30",
+  "bg-warn/30",
 ];
 
 /** Same person, same color, on every event: a hash of the e-mail (or name) picks the tone. */

@@ -12,13 +12,13 @@ import { clockLabel } from "../../lib/clockLabel";
 import { t } from "../../i18n";
 import ErrorBanner from "../../components/ErrorBanner";
 import FoldBlock from "../../components/FoldBlock";
-import ForgeFilterBar from "./ForgeFilterBar";
+import ForgeBoardToolbar from "./ForgeBoardToolbar";
 import ForgeFilterSheet from "./ForgeFilterSheet";
 import ForgeHeader from "./ForgeHeader";
 import ForgeNextCard from "./ForgeNextCard";
 import { nextAction } from "./forgeNext";
 import { loadPins, togglePin } from "./forgePins";
-import { savedLayout, saveLayout, type ForgeLayout } from "./forgeLayout";
+import { savedLayout, type ForgeLayout } from "./forgeLayout";
 import ForgeQueue from "./ForgeQueue";
 import ForgeRow from "./ForgeRow";
 import ForgeSearch from "./ForgeSearch";
@@ -149,46 +149,18 @@ export default function ForgeBoard({ forge, login, host, lists: gh, ci, conflict
               }} need={stuck} />}
 
           {view === "items" && (
-            <ForgeFilterBar
+            <ForgeBoardToolbar
               forge={forge}
               filter={gh.filter}
               text={text}
               onText={setText}
               onApply={(f) => void gh.load(f, false)}
-              trailing={
-                <>
-                  <button
-                    type="button"
-                    aria-expanded={sheetOpen}
-                    aria-controls={`forge-${forge}-filters`}
-                    aria-label={activeFilters > 0 ? t("forge.filters.n", { n: activeFilters }) : t("forge.filters")}
-                    title={t("forge.filters")}
-                    onClick={() => setFiltersOpen(!filtersOpen)}
-                    className={`canto-hit flex min-h-[28px] shrink-0 items-center gap-1 rounded-full px-2 text-[11px] ${sheetOpen || activeFilters > 0 ? "bg-accent/15 text-accent-text" : "bg-edge text-muted hover:bg-active hover:text-fg"}`}
-                  >
-                    <span aria-hidden="true">⛉</span>
-                    {activeFilters > 0 && <span aria-hidden="true" className="tabular-nums">{activeFilters}</span>}
-                  </button>
-                  <div role="group" aria-label={t("forge.layout.label")} className="flex shrink-0 gap-0.5 rounded-full bg-edge/60 p-0.5">
-                    {([["list", "☰"], ["grid", "▦"], ["queue", "⇶"]] as const).map(([l, glyph]) => (
-                      <button
-                        key={l}
-                        type="button"
-                        aria-pressed={layout === l}
-                        aria-label={t(`forge.layout.${l}`)}
-                        title={t(`forge.layout.${l}`)}
-                        onClick={() => {
-                          saveLayout(l);
-                          setLayout(l);
-                        }}
-                        className={`canto-hit grid min-h-[24px] min-w-[24px] place-items-center rounded-full text-[12px] ${layout === l ? "bg-ink font-semibold text-fg shadow-xs" : "text-muted hover:text-fg"}`}
-                      >
-                        <span aria-hidden="true">{glyph}</span>
-                      </button>
-                    ))}
-                  </div>
-                </>
-              }
+              sheetOpen={sheetOpen}
+              activeFilters={activeFilters}
+              filtersOpen={filtersOpen}
+              onToggleFilters={() => setFiltersOpen(!filtersOpen)}
+              layout={layout}
+              onLayout={setLayout}
             />
           )}
           {sheetOpen && (
@@ -218,7 +190,7 @@ export default function ForgeBoard({ forge, login, host, lists: gh, ci, conflict
           {view === "items" ? (
             <>
               {fresh?.limitedUntil && (
-                <p role="status" className="text-[11px] text-muted">
+                <p role="status" className="text-1xs text-muted">
                   {t("forge.rateLimited", { time: clockLabel(fresh.limitedUntil) })}
                 </p>
               )}
@@ -245,7 +217,7 @@ export default function ForgeBoard({ forge, login, host, lists: gh, ci, conflict
                   />
                 )}
                 {!lists && gh.loading && <Skeleton label={t("forge.loading")} rows={4} />}
-                {lists && shown.length === 0 && <p className="rounded-xl border border-dashed border-edge px-3 py-3 text-center text-[11px] text-faint">{t("uiForge.focusEmpty")}</p>}
+                {lists && shown.length === 0 && <p className="rounded-xl border border-dashed border-edge px-3 py-3 text-center text-1xs text-faint">{t("uiForge.focusEmpty")}</p>}
                 {lists && showPinned && (
                   <ForgeSection
                     title={t("forge.pinned")}

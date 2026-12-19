@@ -9,7 +9,7 @@ function Keys({ keys }: { keys: string[] }) {
     <span className="flex shrink-0 items-center gap-1" aria-label={keys.join(" + ")}>
       {keys.map((k, i) => (
         <span key={k} className="flex items-center gap-1" aria-hidden="true">
-          {i > 0 && <span className="text-[11px] text-faint">+</span>}
+          {i > 0 && <span className="text-1xs text-faint">+</span>}
           <Kbd>{k}</Kbd>
         </span>
       ))}
@@ -51,7 +51,7 @@ export default function ShortcutsHelp({ onClose }: { onClose: () => void }) {
         <h2 id="atalhos-titulo" className="text-sm font-semibold">
           {t("shortcuts.title")}
         </h2>
-        <p id="atalhos-dica" className="mt-0.5 text-[11px] text-muted">
+        <p id="atalhos-dica" className="mt-0.5 text-1xs text-muted">
           {t("shortcuts.hint")}
         </p>
       </header>
@@ -59,7 +59,7 @@ export default function ShortcutsHelp({ onClose }: { onClose: () => void }) {
       <div className="-mx-1 min-h-0 flex-1 overflow-y-auto px-1">
         {SHORTCUT_GROUPS.map((g) => (
           <section key={g.title} className="mb-3 last:mb-0">
-            <h3 className="mb-1 text-[11px] font-semibold uppercase tracking-wider text-faint">{g.title}</h3>
+            <h3 className="mb-1 text-1xs font-semibold uppercase tracking-wider text-faint">{g.title}</h3>
             <ul className="divide-y divide-edge rounded-lg border border-edge bg-ink/40">
               {g.items.map((a) => (
                 <li key={a.description} className="flex items-center justify-between gap-3 px-2.5 py-2">

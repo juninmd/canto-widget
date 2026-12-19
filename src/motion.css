@@ -102,8 +102,26 @@
     animation: canto-pop 360ms cubic-bezier(0.3, 1.2, 0.5, 1) calc(var(--i, 0) * 50ms) backwards;
   }
 
+  .canto-rise {
+    animation: canto-rise 420ms var(--ease-entrar) calc(var(--i, 0) * 70ms) backwards;
+  }
+  .canto-spin {
+    animation: canto-turn 0.9s linear infinite;
+  }
+  .canto-bar {
+    transform-box: fill-box;
+    transform-origin: bottom;
+    animation: canto-bar-grow 600ms var(--ease-entrar) backwards;
+  }
+  .canto-chart-draw {
+    stroke-dasharray: 1;
+    animation: canto-chart-draw 1100ms ease-out 200ms backwards;
+  }
+  .canto-chart-area {
+    animation: canto-chart-area 900ms ease-out 500ms backwards;
+  }
   .canto-ci-spin {
-    animation: wx-turn 0.9s linear infinite;
+    animation: canto-turn 0.9s linear infinite;
   }
   .canto-ci-pass {
     animation: canto-pass 600ms ease-out;
@@ -413,8 +431,58 @@
     transform: scaleY(0.85) translateY(-4px);
   }
 }
+@keyframes canto-rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+@keyframes canto-turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes canto-bar-grow {
+  from {
+    transform: scaleY(0);
+  }
+}
+@keyframes canto-chart-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+@keyframes canto-chart-area {
+  from {
+    opacity: 0;
+  }
+}
 @keyframes canto-ring {
   from {
     stroke-dashoffset: 100;
   }
+}
+
+/* Alert pop-up: how the card arrives, the sky tint, and the pulse of a severe one. */
+.canto-enter-drop { animation: canto-e-drop 0.55s cubic-bezier(0.2, 0.9, 0.3, 1.3); }
+.canto-enter-shake { animation: canto-e-shake 0.6s cubic-bezier(0.36, 0.07, 0.19, 0.97); }
+.canto-enter-gust { animation: canto-e-gust 0.6s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.canto-enter-rise { animation: canto-e-rise 0.7s ease-out; }
+.canto-enter-frost { animation: canto-e-frost 0.8s ease-out; }
+.canto-enter-mist { animation: canto-e-mist 0.9s ease-out; }
+.canto-enter-glow { animation: canto-e-glow 0.7s ease-out; }
+.canto-sky { background: linear-gradient(160deg, color-mix(in srgb, var(--canto-sky) 55%, transparent), transparent 70%); }
+.canto-alarm { box-shadow: inset 0 0 40px color-mix(in srgb, var(--color-danger) 40%, transparent); animation: canto-alarm 1.2s ease-in-out infinite; }
+.canto-severe { animation: canto-glow-ring 1.6s ease-in-out infinite; }
+@keyframes canto-e-drop { from { transform: translateY(-40px); opacity: 0; } 60% { transform: translateY(4px); } }
+@keyframes canto-e-shake { from { transform: translateY(16px); opacity: 0; } 30% { transform: translateX(-6px); opacity: 1; } 45% { transform: translateX(6px); } 60% { transform: translateX(-4px); } 75% { transform: translateX(3px); } }
+@keyframes canto-e-gust { from { transform: translateX(-60px) skewX(8deg); opacity: 0; } 70% { transform: translateX(6px) skewX(-2deg); } }
+@keyframes canto-e-rise { from { transform: translateY(24px); opacity: 0; filter: blur(3px) saturate(1.6); } }
+@keyframes canto-e-frost { from { opacity: 0; filter: blur(4px) brightness(1.6); transform: scale(0.97); } }
+@keyframes canto-e-mist { from { opacity: 0; filter: blur(10px); } }
+@keyframes canto-e-glow { from { opacity: 0; transform: scale(0.94); filter: brightness(1.8); } }
+@keyframes canto-alarm { 0%, 100% { opacity: 0.25; } 50% { opacity: 1; } }
+@keyframes canto-glow-ring { 50% { box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-danger) 30%, transparent), 0 0 28px color-mix(in srgb, var(--color-danger) 28%, transparent); } }
+@media (prefers-reduced-motion: reduce) {
+  .canto-enter-drop, .canto-enter-shake, .canto-enter-gust, .canto-enter-rise, .canto-enter-frost, .canto-enter-mist, .canto-enter-glow, .canto-alarm, .canto-severe { animation: none; }
 }

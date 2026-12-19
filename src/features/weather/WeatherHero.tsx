@@ -6,7 +6,7 @@ import WeatherIcon from "./WeatherIcon";
 import WeatherSky from "./WeatherSky";
 
 const CHIP =
-  "canto-hit flex min-h-[28px] items-center justify-center rounded-full bg-white/15 px-2.5 text-[11px] font-medium text-white backdrop-blur-sm hover:bg-white/25 active:bg-white/30 disabled:opacity-60";
+  "canto-hit flex min-h-[28px] items-center justify-center rounded-full bg-on-media/15 px-2.5 text-1xs font-medium text-on-media backdrop-blur-sm hover:bg-on-media/25 active:bg-on-media/30 disabled:opacity-60";
 
 type Props = {
   place: WeatherPlace;
@@ -22,7 +22,7 @@ export default function WeatherHero({ place, forecast, loading, onRefresh, onCha
   const today = forecast.days[0];
   const alert = weatherAlert(forecast);
   return (
-    <section data-sky={now.condition} data-night={!now.is_day} className="wx-hero wx-rise shrink-0 rounded-2xl p-4" style={{ "--i": 0 } as CSSProperties}>
+    <section data-sky={now.condition} data-night={!now.is_day} className="wx-hero canto-rise shrink-0 rounded-2xl p-4" style={{ "--i": 0 } as CSSProperties}>
       <WeatherSky condition={now.condition} night={!now.is_day} />
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
@@ -30,11 +30,11 @@ export default function WeatherHero({ place, forecast, loading, onRefresh, onCha
             {place.city}
             {place.country && ` · ${place.country}`}
           </h2>
-          {place.admin1 && <p className="truncate text-[11px] text-white/80">{place.admin1}</p>}
+          {place.admin1 && <p className="truncate text-1xs text-on-media/80">{place.admin1}</p>}
         </div>
         <span className="flex shrink-0 items-center gap-1.5">
           <button type="button" onClick={onRefresh} disabled={loading} aria-label={t("weather.refresh")} title={t("weather.refreshTitle")} className={CHIP}>
-            <span aria-hidden="true" className={`inline-block text-sm leading-none ${loading ? "wx-spin" : ""}`}>
+            <span aria-hidden="true" className={`inline-block text-sm leading-none ${loading ? "canto-spin" : ""}`}>
               ↻
             </span>
           </button>
@@ -52,18 +52,18 @@ export default function WeatherHero({ place, forecast, loading, onRefresh, onCha
           </div>
           <p className="mt-1 text-sm font-medium">{t(conditionKey(now.condition))}</p>
           {today && (
-            <p className="text-[11px] tabular-nums text-white/85">
+            <p className="text-1xs tabular-nums text-on-media/85">
               {t("weather.highLow", { max: degrees(today.max), min: degrees(today.min) })}
             </p>
           )}
-          <p className="text-[11px] text-white/85">{t("weather.feels", { temp: degrees(now.feels) })}</p>
+          <p className="text-1xs text-on-media/85">{t("weather.feels", { temp: degrees(now.feels) })}</p>
         </div>
         <WeatherIcon condition={now.condition} night={!now.is_day} className="ml-auto h-24 w-24 shrink-0 drop-shadow-lg" />
       </div>
 
       {alert && <AlertPill alert={alert} />}
       {forecast.rain_from && (
-        <p className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-sky-300/25 px-2.5 py-1 text-[11px] font-medium">
+        <p className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-cat-meet/25 px-2.5 py-1 text-1xs font-medium">
           <span aria-hidden="true">💧</span>
           {t("weather.rainFrom", { time: clock(forecast.rain_from) })}
         </p>
@@ -73,8 +73,8 @@ export default function WeatherHero({ place, forecast, loading, onRefresh, onCha
 }
 
 const ALERT = {
-  danger: "wx-alert-danger bg-rose-400 text-rose-950",
-  warn: "bg-amber-300 text-amber-950",
+  danger: "wx-alert-danger bg-danger text-on-danger",
+  warn: "bg-warn text-on-warn",
 };
 
 function alertText(alert: Alert): string {
@@ -90,7 +90,7 @@ function AlertPill({ alert }: { alert: Alert }) {
     <p
       role="status"
       data-weather-alert={alert.level}
-      className={`mr-1.5 mt-2 inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold [text-shadow:none] ${ALERT[alert.level]}`}
+      className={`mr-1.5 mt-2 inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-1xs font-semibold [text-shadow:none] ${ALERT[alert.level]}`}
     >
       <svg viewBox="0 0 24 24" className="h-3 w-3" fill="currentColor" aria-hidden="true">
         <path d="M12 2 1 21h22L12 2Zm-1 7h2v6h-2V9Zm0 8h2v2h-2v-2Z" />

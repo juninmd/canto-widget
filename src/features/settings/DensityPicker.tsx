@@ -4,7 +4,7 @@ import { t } from "../../i18n";
 import { SettingsSection } from "./SettingsSection";
 
 const SAMPLE_SIZE: Record<DensityId, string> = {
-  compacta: "text-[10px]",
+  compacta: "text-2xs",
   padrao: "text-xs",
   confortavel: "text-sm",
 };

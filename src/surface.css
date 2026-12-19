@@ -4,6 +4,17 @@
  */
 
 @layer components {
+  /* Shared flat surfaces: cards and the vertical navigation rail are theme primitives, never owned by one feature. */
+  .canto-card {
+    border: 1px solid var(--color-edge);
+    border-radius: var(--canto-radius-card, 0.5rem);
+    background: color-mix(in oklab, var(--color-ink) 60%, var(--color-panel));
+  }
+  .canto-rail {
+    border-right: 1px solid var(--color-edge);
+    background: var(--color-panel);
+  }
+
   /* Blocos de cada aba numerados como capitulos (01, 02...) e com uma regua fina ate o chevron. */
   main[role="tabpanel"] {
     counter-reset: canto-bloco;
@@ -126,6 +137,42 @@
 }
 
 /*
+ * Shared text-tab segmented control: a flat underline row, same language as sub-tabs and the shared rail.
+ * Outside @layer on purpose so it wins over legacy boxed utility classes on components migrated to it.
+ */
+.canto-segmented {
+  display: flex;
+  gap: 0.625rem;
+  padding: 0;
+  border: 0;
+  border-bottom: 1px solid var(--color-edge);
+  border-radius: 0;
+  background: transparent;
+}
+.canto-segmented > :is(button, [role="tab"], a, label) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  margin-bottom: -1px;
+  padding: 0.125rem 0.125rem;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  color: var(--color-muted);
+  transition: color 120ms var(--ease-entrar), border-color 120ms var(--ease-entrar);
+}
+.canto-segmented > :is(button, [role="tab"], a, label):hover {
+  color: var(--color-fg);
+}
+.canto-segmented > :is([aria-pressed="true"], [aria-selected="true"], [aria-checked="true"]) {
+  border-bottom-color: var(--color-accent);
+  color: var(--color-fg);
+}
+
+/*
  * Varredura plana do app inteiro. Fora de @layer de proposito: vence os utilitarios do Tailwind (rounded-*, bg-*),
  * entao cada tela segue a linguagem sem reescrever cada className.
  */
@@ -144,7 +191,10 @@ button[class~="rounded-full"][aria-pressed]:not([class*="size-"]) {
   border-radius: var(--canto-radius-card, 0.5rem);
 }
 
-/* Seletores segmentados (caixa com botoes dentro): viram abas de texto sublinhado sobre uma linha fina, como as sub-abas. */
+/*
+ * Legacy boxed segmented controls still waiting to move to .canto-segmented keep the flat underline look.
+ * Remove this block once every feature uses the shared primitive.
+ */
 [class~="p-0.5"][class~="flex"]:is([class~="bg-ink/60"], [class~="bg-ink"], [class~="bg-edge/50"], [class~="bg-edge/60"]):has(> :is([aria-pressed], [aria-selected], [role="radio"])) {
   gap: 0.625rem;
   padding: 0;

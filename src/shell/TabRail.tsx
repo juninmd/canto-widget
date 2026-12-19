@@ -4,6 +4,7 @@ import { TAB_GROUP } from "./tabLayout";
 import { t } from "../i18n";
 import { panelId, tabId, type Tab, type TABS } from "./TabBar";
 import TabIcon from "./TabIcon";
+import VerticalRail, { RAIL_SHOWN } from "../components/VerticalRail";
 
 type Props = {
   current: Tab;
@@ -12,10 +13,6 @@ type Props = {
   pinned: boolean;
   onPinned: (pinned: boolean) => void;
 };
-
-// The rail opens over the content on hover or focus, so the labels cost no width until someone wants them.
-const OPEN = "group-hover/rail:w-[178px] group-has-[:focus-visible]/rail:w-[178px] group-data-[pinned=true]/rail:w-[178px]";
-const SHOWN = "hidden group-hover/rail:inline group-has-[:focus-visible]/rail:inline group-data-[pinned=true]/rail:inline";
 
 /** The vertical twin of TabBar: the same WAI-ARIA tabs pattern with up/down arrows, and every tab always in reach. */
 export default function TabRail({ current, onChange, tabs, pinned, onPinned }: Props) {
@@ -75,7 +72,7 @@ export default function TabRail({ current, onChange, tabs, pinned, onPinned }: P
         <span className={on ? "text-accent-text" : ""}>
           <TabIcon tab={tab.id} />
         </span>
-        <span aria-hidden="true" className={`${SHOWN} truncate`}>
+        <span aria-hidden="true" className={`${RAIL_SHOWN} truncate`}>
           {tab.label}
         </span>
       </button>
@@ -83,66 +80,47 @@ export default function TabRail({ current, onChange, tabs, pinned, onPinned }: P
   };
 
   let last: string | undefined;
+  const indicator = box ? (
+    <span
+      aria-hidden="true"
+      data-tab-indicator
+      className="canto-indicator pointer-events-none absolute left-0 top-0 w-[3px] rounded-r bg-accent"
+      style={{ height: Math.max(0, box.h - 16), transform: `translateY(${box.y + 8}px)` }}
+    />
+  ) : null;
+
   return (
-    <div data-pinned={pinned} className="group/rail relative z-30 w-[52px] shrink-0 data-[pinned=true]:w-[178px]">
-      <div
-        className={`absolute inset-y-0 left-0 flex w-[52px] flex-col overflow-hidden border-r border-edge bg-panel px-1.5 py-2 transition-[width,box-shadow] motion-reduce:transition-none group-data-[pinned=false]/rail:group-hover/rail:shadow-2xl ${OPEN}`}
-      >
-        <nav
-          ref={list}
-          role="tablist"
-          aria-orientation="vertical"
-          data-sliding={box ? "" : undefined}
-          aria-label={t("tabs.label")}
-          onKeyDown={onKeyDown}
-          className="canto-tabs relative flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto overflow-x-hidden [scrollbar-width:none]"
-        >
-          {items.map((tab) => {
-            const group = TAB_GROUP[tab.id];
-            const heading = group && group !== last ? group : undefined;
-            const gap = heading && last !== undefined;
-            last = group ?? last;
-            return (
-              <div key={tab.id} className="contents">
-                {heading && (
-                  <div aria-hidden="true" className={`flex h-4 shrink-0 items-center px-2.5 ${gap ? "mt-1.5" : ""}`}>
-                    <span className={`${SHOWN} truncate text-[10px] font-semibold uppercase tracking-widest text-faint`}>
-                      {t(`tabs.group.${heading}`)}
-                    </span>
-                    <span className="h-px flex-1 bg-edge group-hover/rail:hidden group-has-[:focus-visible]/rail:hidden group-data-[pinned=true]/rail:hidden" />
-                  </div>
-                )}
-                {tabButton(tab)}
+    <VerticalRail
+      label={t("tabs.label")}
+      pinned={pinned}
+      onPinned={onPinned}
+      navRef={list}
+      sliding={!!box}
+      onKeyDown={onKeyDown}
+      navClassName="canto-tabs relative flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto overflow-x-hidden [scrollbar-width:none]"
+      indicator={indicator}
+    >
+      {items.map((tab) => {
+        const group = TAB_GROUP[tab.id];
+        const heading = group && group !== last ? group : undefined;
+        const gap = heading && last !== undefined;
+        last = group ?? last;
+        return (
+          <div key={tab.id} className="contents">
+            {heading && (
+              <div aria-hidden="true" className={`flex h-4 shrink-0 items-center px-2.5 ${gap ? "mt-1.5" : ""}`}>
+                <span className={`${RAIL_SHOWN} truncate text-2xs font-semibold uppercase tracking-widest text-faint`}>
+                  {t(`tabs.group.${heading}`)}
+                </span>
+                <span className="h-px flex-1 bg-edge group-hover/rail:hidden group-has-[:focus-visible]/rail:hidden group-data-[pinned=true]/rail:hidden" />
               </div>
-            );
-          })}
-          <div className="min-h-2 flex-1" />
-          {settings && tabButton(settings)}
-          {box && (
-            <span
-              aria-hidden="true"
-              data-tab-indicator
-              className="canto-indicator pointer-events-none absolute left-0 top-0 w-[3px] rounded-r bg-accent"
-              style={{ height: Math.max(0, box.h - 16), transform: `translateY(${box.y + 8}px)` }}
-            />
-          )}
-        </nav>
-        <button
-          type="button"
-          aria-pressed={pinned}
-          title={pinned ? t("tabs.rail.unpin") : t("tabs.rail.pin")}
-          aria-label={pinned ? t("tabs.rail.unpin") : t("tabs.rail.pin")}
-          onClick={() => onPinned(!pinned)}
-          className="canto-hit mt-1 flex h-8 w-full shrink-0 items-center gap-3 rounded-lg border-t border-edge px-2.5 text-xs text-faint hover:bg-hover hover:text-fg"
-        >
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="shrink-0">
-            <path d="M5 4h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2ZM9 4v16" />
-          </svg>
-          <span aria-hidden="true" className={`${SHOWN} truncate`}>
-            {pinned ? t("tabs.rail.unpin") : t("tabs.rail.pin")}
-          </span>
-        </button>
-      </div>
-    </div>
+            )}
+            {tabButton(tab)}
+          </div>
+        );
+      })}
+      <div className="min-h-2 flex-1" />
+      {settings && tabButton(settings)}
+    </VerticalRail>
   );
 }

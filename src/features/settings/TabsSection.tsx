@@ -47,7 +47,7 @@ export default function TabsSection({ hidden, onChange, layout, onLayout, pinned
             );
           })}
         </div>
-        <p className="text-[11px] leading-snug text-faint">{t("settings.tabs.hint")}</p>
+        <p className="text-1xs leading-snug text-faint">{t("settings.tabs.hint")}</p>
       </SettingsSection>
     </div>
   );

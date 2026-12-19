@@ -105,7 +105,7 @@ export default function GoogleTasksSection({ today, onError }: Props) {
   };
 
   return (
-    <section aria-label={t("gtasks.title")} className={`wx-glass flex shrink-0 flex-col gap-1 overflow-y-auto p-2 ${view === "grid" ? "max-h-[62%]" : "max-h-[38%]"}`}>
+    <section aria-label={t("gtasks.title")} className={`canto-card flex shrink-0 flex-col gap-1 overflow-y-auto p-2 ${view === "grid" ? "max-h-[62%]" : "max-h-[38%]"}`}>
       <div className="flex items-center gap-1">
       <h3 className="min-w-0 flex-1">
         <button
@@ -119,7 +119,7 @@ export default function GoogleTasksSection({ today, onError }: Props) {
               // A blocked storage only forgets the choice.
             }
           }}
-          className="canto-hit flex w-full items-center gap-1 px-1 text-[11px] uppercase tracking-wider text-faint hover:text-fg"
+          className="canto-hit flex w-full items-center gap-1 px-1 text-1xs uppercase tracking-wider text-faint hover:text-fg"
         >
           <span className="flex-1 text-left">
             {t("gtasks.title")} · {tasks.length}
@@ -156,7 +156,7 @@ export default function GoogleTasksSection({ today, onError }: Props) {
                 type="button"
                 aria-pressed={withNotes}
                 onClick={() => setWithNotes(!withNotes)}
-                className={`canto-hit shrink-0 rounded-md px-1.5 text-[11px] ${withNotes ? "bg-accent/15 text-accent" : "text-faint hover:text-fg"}`}
+                className={`canto-hit shrink-0 rounded-md px-1.5 text-1xs ${withNotes ? "bg-accent/15 text-accent" : "text-faint hover:text-fg"}`}
               >
                 {t("gtasks.notesToggle")}
               </button>
@@ -180,7 +180,7 @@ export default function GoogleTasksSection({ today, onError }: Props) {
               />
             )}
           </form>
-          {tasks.length === 0 && <p className="px-1 py-1 text-[11px] text-faint">{t("gtasks.empty")}</p>}
+          {tasks.length === 0 && <p className="px-1 py-1 text-1xs text-faint">{t("gtasks.empty")}</p>}
           <ul
             ref={list}
             className={view === "grid" ? "grid grid-cols-[repeat(auto-fill,minmax(11rem,1fr))] gap-1.5" : undefined}

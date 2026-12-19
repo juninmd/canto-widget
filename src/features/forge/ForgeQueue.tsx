@@ -20,17 +20,17 @@ export default function ForgeQueue({ items, renderItem, onPeek }: Props) {
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
   }, [index, last]);
-  if (items.length === 0) return <p className="rounded-xl border border-dashed border-edge px-3 py-3 text-center text-[11px] text-faint">{t("forge.queue.empty")}</p>;
+  if (items.length === 0) return <p className="rounded-xl border border-dashed border-edge px-3 py-3 text-center text-1xs text-faint">{t("forge.queue.empty")}</p>;
   const item = items[index];
   return (
     <section aria-label={t("forge.layout.queue")} className="space-y-2">
-      <div className="flex items-center gap-2 text-[11px] text-muted">
+      <div className="flex items-center gap-2 text-1xs text-muted">
         <span className="tabular-nums">{t("forge.queue.pos", { n: index + 1, total: items.length })}</span>
         <span aria-hidden="true" className="h-1 flex-1 overflow-hidden rounded-full bg-edge">
           <i className="block h-full bg-accent" style={{ width: `${((index + 1) / items.length) * 100}%` }} />
         </span>
-        <kbd className="rounded border border-edge px-1 font-mono text-[10px]">J</kbd>
-        <kbd className="rounded border border-edge px-1 font-mono text-[10px]">K</kbd>
+        <kbd className="rounded border border-edge px-1 font-mono text-2xs">J</kbd>
+        <kbd className="rounded border border-edge px-1 font-mono text-2xs">K</kbd>
       </div>
       <ul className="space-y-1.5">{renderItem(item)}</ul>
       <div className="flex gap-1.5">

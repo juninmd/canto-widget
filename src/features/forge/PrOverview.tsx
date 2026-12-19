@@ -12,13 +12,13 @@ import PrMarkdown from "./PrMarkdown";
 import PrReactions, { foldReactions, GITHUB_EMOJI, GITLAB_EMOJI } from "./PrReactions";
 
 const BOX = "rounded-xl border border-edge bg-ink/60 p-2.5";
-const H = "m-0 text-[10.5px] font-semibold uppercase tracking-wide text-faint";
+const H = "m-0 text-2xs font-semibold uppercase tracking-wide text-faint";
 
 export function Avatar({ src, name, size = "size-6" }: { src?: string; name: string; size?: string }) {
   return src ? (
     <img src={src} alt="" className={`${size} shrink-0 rounded-full`} />
   ) : (
-    <span aria-hidden="true" className={`${size} grid shrink-0 place-items-center rounded-full bg-edge text-[10px] font-bold uppercase text-muted`}>
+    <span aria-hidden="true" className={`${size} grid shrink-0 place-items-center rounded-full bg-edge text-2xs font-bold uppercase text-muted`}>
       {name.slice(0, 1)}
     </span>
   );
@@ -53,20 +53,20 @@ export default function PrOverview({ back, detail, meta, login, onChanged, conv,
         <div className="flex items-center gap-2 px-2.5 py-2 text-xs">
           <h3 className={`${H} w-16`}>{t("forge.pr.checks")}</h3>
           <CiPill status={state} />
-          <span className="text-[11px] text-muted">{t("forge.pr.jobsCount", { n: detail.jobs.length })}</span>
+          <span className="text-1xs text-muted">{t("forge.pr.jobsCount", { n: detail.jobs.length })}</span>
         </div>
         <div className="flex items-center gap-2 px-2.5 py-2 text-xs">
           <h3 className={`${H} w-16`}>{t("forge.pr.reviews")}</h3>
           <span className={`font-semibold ${changes ? "text-danger" : approved > 0 ? "text-ok" : "text-muted"}`}>{changes ? t("forge.item.changes") : t("forge.pr.approvedCount", { n: approved })}</span>
-          <span className="text-[11px] text-muted">{t("forge.pr.askedCount", { n: detail.reviewers.length })}</span>
+          <span className="text-1xs text-muted">{t("forge.pr.askedCount", { n: detail.reviewers.length })}</span>
         </div>
         {inline.length > 0 && (
           <div className="flex items-center gap-2 px-2.5 py-2 text-xs">
             <h3 className={`${H} w-16`}>{t("forge.pr.threads")}</h3>
             <span className={`font-semibold ${open > 0 ? "text-warn" : "text-ok"}`}>{open > 0 ? t("forge.pr.threadsOpen", { n: open }) : t("forge.pr.threadsDone")}</span>
-            <span className="text-[11px] text-muted">{t("forge.pr.threadsOf", { n: inline.length })}</span>
+            <span className="text-1xs text-muted">{t("forge.pr.threadsOf", { n: inline.length })}</span>
             {open > 0 && onThreads && (
-              <button type="button" onClick={onThreads} className="canto-hit ml-auto min-h-[24px] rounded-md border border-edge px-2 text-[11px] text-muted hover:bg-hover hover:text-fg">
+              <button type="button" onClick={onThreads} className="canto-hit ml-auto min-h-[24px] rounded-md border border-edge px-2 text-1xs text-muted hover:bg-hover hover:text-fg">
                 {t("forge.pr.threadsSee")}
               </button>
             )}
@@ -82,7 +82,7 @@ export default function PrOverview({ back, detail, meta, login, onChanged, conv,
       {meta && (
         <section aria-label={t("forge.pr.labels")} className={`${BOX} space-y-2`}>
           <PrLabels back={back} labels={meta.labels} onChanged={onChanged} />
-          <p className="m-0 flex flex-wrap gap-x-3 text-[11px] text-muted">
+          <p className="m-0 flex flex-wrap gap-x-3 text-1xs text-muted">
             <span>
               {t("forge.pr.assignees")}: <b className="text-fg">{meta.assignees.length ? meta.assignees.map((a) => `@${a}`).join(", ") : t("forge.pr.nobody")}</b>
             </span>
@@ -96,17 +96,17 @@ export default function PrOverview({ back, detail, meta, login, onChanged, conv,
       )}
       <section aria-label={t("forge.pr.description")} className={`${BOX} space-y-2`}>
         {meta && (
-          <div className="flex items-center gap-2 text-[11px] text-muted">
+          <div className="flex items-center gap-2 text-1xs text-muted">
             <Avatar src={photo} name={meta.author} />
             <b className="text-fg">@{meta.author}</b>
             <span>{t("forge.pr.opened", { when: timeAgo(meta.created_at) })}</span>
-            <span className="rounded-full bg-accent/15 px-1.5 text-[10px] font-medium text-accent-text">{t("forge.pr.author")}</span>
+            <span className="rounded-full bg-accent/15 px-1.5 text-2xs font-medium text-accent-text">{t("forge.pr.author")}</span>
           </div>
         )}
         <div className="flex items-center">
           <h3 className={H}>{t("forge.pr.description")}</h3>
           {body && (
-            <button type="button" aria-pressed={source} onClick={() => setSource(!source)} className="canto-hit ml-auto min-h-[24px] rounded-md border border-edge px-2 text-[11px] text-muted hover:bg-hover hover:text-fg">
+            <button type="button" aria-pressed={source} onClick={() => setSource(!source)} className="canto-hit ml-auto min-h-[24px] rounded-md border border-edge px-2 text-1xs text-muted hover:bg-hover hover:text-fg">
               {t(source ? "forge.pr.viewRendered" : "forge.pr.viewSource")}
             </button>
           )}
@@ -114,18 +114,18 @@ export default function PrOverview({ back, detail, meta, login, onChanged, conv,
         {!body ? (
           <p className="m-0 text-xs text-faint">{t("forge.peek.noBody")}</p>
         ) : source ? (
-          <pre className="m-0 overflow-x-auto whitespace-pre-wrap break-words font-mono text-[11px] text-fg">{body}</pre>
+          <pre className="m-0 overflow-x-auto whitespace-pre-wrap break-words font-mono text-1xs text-fg">{body}</pre>
         ) : (
           <PrMarkdown back={back} text={body} />
         )}
         {meta && <PrReactions items={foldReactions(meta.reactions, login)} emojis={back.forge === "gitlab" ? GITLAB_EMOJI : GITHUB_EMOJI} onToggle={(e, mine) => void toggle(e, mine)} />}
         {failed && (
-          <p role="alert" className="m-0 text-[11px] text-danger">
+          <p role="alert" className="m-0 text-1xs text-danger">
             {failed}
           </p>
         )}
       </section>
-      <p className="m-0 text-[11px] text-muted">{t("forge.peek.files", { n: detail.changed_files })}</p>
+      <p className="m-0 text-1xs text-muted">{t("forge.peek.files", { n: detail.changed_files })}</p>
     </>
   );
 }

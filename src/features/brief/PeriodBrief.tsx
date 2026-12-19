@@ -38,20 +38,20 @@ export default function PeriodBrief({ period, today, onError }: { period: "week"
 
   return (
     <section aria-label={t("report.heading")}>
-      <h2 className="mb-4 mt-1 text-[22px] font-bold leading-tight tracking-tight">{periodTitle(period, bounds).replace(/^#+\s*/, "")}</h2>
+      <h2 className="mb-4 mt-1 text-[1.375rem] font-bold leading-tight tracking-tight">{periodTitle(period, bounds).replace(/^#+\s*/, "")}</h2>
       <div className="mb-5 grid grid-cols-4">
         <Stat n={v.done_total} label={t("brief.n.done")} />
         <Stat n={meetings.length} label={t("brief.n.meetings")} />
         <Stat n={merged} label={t("brief.n.merged")} />
         <Stat n={focus > 0 ? duration(focus) : "0"} label={t("brief.n.focus")} />
       </div>
-      {!ready && <p role="status" className="mb-3 text-[11px] text-faint">{t("report.loading")}</p>}
-      {empty && <p className="text-[12.5px] text-faint">{t("report.empty")}</p>}
+      {!ready && <p role="status" className="mb-3 text-1xs text-faint">{t("report.loading")}</p>}
+      {empty && <p className="text-xs text-faint">{t("report.empty")}</p>}
       {period === "week" && days.some((d) => d.tasks > 0 || d.minutes > 0) && (
         <FoldBlock tab={TAB} id="days" title={t("report.byWorkday")} className="mb-3">
           <ul>
             {days.map((d) => (
-              <li key={d.day} className="grid grid-cols-[92px_1fr_auto] items-center gap-3 py-1 text-[12.5px]">
+              <li key={d.day} className="grid grid-cols-[92px_1fr_auto] items-center gap-3 py-1 text-xs">
                 <span className="whitespace-nowrap text-muted">{shortDay(d.day, true)}</span>
                 <span className="h-1.5 bg-edge"><i className="block h-full bg-fg" style={{ width: `${(d.tasks / maxTasks) * 100}%` }} /></span>
                 <span className="tabular-nums text-faint">{d.tasks} · {duration(d.minutes)}</span>
@@ -65,8 +65,8 @@ export default function PeriodBrief({ period, today, onError }: { period: "week"
           <ul>
             {groups.map((g) => (
               <li key={g.title} className={rowCls}>
-                <span className="min-w-0 flex-1 truncate text-[13px]">{g.title}</span>
-                <span className="text-[11.5px] tabular-nums text-faint">{t("report.meetingGroup", { title: "", count: g.count, time: duration(g.minutes) }).trim()}</span>
+                <span className="min-w-0 flex-1 truncate text-md">{g.title}</span>
+                <span className="text-1xs tabular-nums text-faint">{t("report.meetingGroup", { title: "", count: g.count, time: duration(g.minutes) }).trim()}</span>
               </li>
             ))}
           </ul>
@@ -77,11 +77,11 @@ export default function PeriodBrief({ period, today, onError }: { period: "week"
           <ul>
             {v.done.map((task, i) => (
               <li key={`${task.day}-${i}`} className={rowCls}>
-                <span className="min-w-0 flex-1 text-[13px]">{task.title}</span>
-                <span className="text-[11px] text-faint">{shortDay(task.day)}</span>
+                <span className="min-w-0 flex-1 text-md">{task.title}</span>
+                <span className="text-1xs text-faint">{shortDay(task.day)}</span>
               </li>
             ))}
-            {v.done_total > v.done.length && <li className="py-1.5 text-[11.5px] text-faint">{t("report.more", { count: v.done_total - v.done.length })}</li>}
+            {v.done_total > v.done.length && <li className="py-1.5 text-1xs text-faint">{t("report.more", { count: v.done_total - v.done.length })}</li>}
           </ul>
         </FoldBlock>
       )}
@@ -91,12 +91,12 @@ export default function PeriodBrief({ period, today, onError }: { period: "week"
             <ul>
               {list.map((i) => (
                 <li key={i.url} className={rowCls}>
-                  <button type="button" onClick={() => open(i.url)} className="min-w-0 flex-1 truncate text-left text-[13px] hover:underline">
+                  <button type="button" onClick={() => open(i.url)} className="min-w-0 flex-1 truncate text-left text-md hover:underline">
                     <span className="text-accent-text">{i.reference}</span> {i.title}
                   </button>
                 </li>
               ))}
-              {count > list.length && <li className="py-1.5 text-[11.5px] text-faint">{t("report.more", { count: count - list.length })}</li>}
+              {count > list.length && <li className="py-1.5 text-1xs text-faint">{t("report.more", { count: count - list.length })}</li>}
             </ul>
           </FoldBlock>
         ) : null,
@@ -106,15 +106,15 @@ export default function PeriodBrief({ period, today, onError }: { period: "week"
           <ul>
             {v.notes.map((n, i) => (
               <li key={i} className={rowCls}>
-                <span className="min-w-0 flex-1 truncate text-[13px]">{n.title || "—"}</span>
-                <span className="text-[11px] text-faint">{t(n.created ? "report.noteCreated" : "report.noteEdited")}</span>
+                <span className="min-w-0 flex-1 truncate text-md">{n.title || "—"}</span>
+                <span className="text-1xs text-faint">{t(n.created ? "report.noteCreated" : "report.noteEdited")}</span>
               </li>
             ))}
           </ul>
         </FoldBlock>
       )}
-      {agenda?.error && <p className="text-[11px] text-faint">{t("report.agendaError", { error: agenda.error })}</p>}
-      {forges?.errors.map((e) => <p key={e} className="text-[11px] text-faint">{t("summary.forgeError", { error: e })}</p>)}
+      {agenda?.error && <p className="text-1xs text-faint">{t("report.agendaError", { error: agenda.error })}</p>}
+      {forges?.errors.map((e) => <p key={e} className="text-1xs text-faint">{t("summary.forgeError", { error: e })}</p>)}
     </section>
   );
 }

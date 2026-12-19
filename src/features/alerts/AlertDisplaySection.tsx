@@ -14,7 +14,7 @@ export default function AlertDisplaySection() {
 
   return (
     <SettingsSection id="alert-display-title" title={t("settings.alertDisplay.title")}>
-      <p className="text-[11px] leading-snug text-faint">{t("settings.alertDisplay.hint")}</p>
+      <p className="text-1xs leading-snug text-faint">{t("settings.alertDisplay.hint")}</p>
       <div role="radiogroup" aria-label={t("settings.alertDisplay.mode")} className="grid gap-2 sm:grid-cols-2">
         {(["card", "stack"] as const).map((mode) => (
           <button
@@ -28,7 +28,7 @@ export default function AlertDisplaySection() {
             }`}
           >
             <b className="text-xs font-semibold text-fg">{t(`settings.alertDisplay.${mode}`)}</b>
-            <span className="text-[11px] leading-snug text-faint">{t(`settings.alertDisplay.${mode}.hint`)}</span>
+            <span className="text-1xs leading-snug text-faint">{t(`settings.alertDisplay.${mode}.hint`)}</span>
           </button>
         ))}
       </div>

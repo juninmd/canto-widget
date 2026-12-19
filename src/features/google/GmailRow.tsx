@@ -5,7 +5,7 @@ import { avatarTone } from "../agenda/agenda";
 import { t } from "../../i18n";
 import { ArchiveIcon, ChecklistIcon, ExternalIcon, MailIcon, TrashIcon } from "../../components/Icons";
 
-export const MINI = "canto-hit rounded-md px-2 py-0.5 text-[11px] aria-disabled:opacity-60";
+export const MINI = "canto-hit rounded-md px-2 py-0.5 text-1xs aria-disabled:opacity-60";
 /** How a row leaves, so the motion says where the mail went. */
 const EXIT: Partial<Record<GmailAction, string>> = { archive: "canto-archive", trash: "canto-trash" };
 
@@ -40,7 +40,7 @@ export default function GmailRow({ mail, index, now, selected, busy, leaving, on
       data-flip={mail.id}
       data-selected={selected || undefined}
       aria-busy={busy || undefined}
-      className={`group wx-rise relative grid ${exit ? `${exit} pointer-events-none` : ""} grid-cols-[2.25rem_1fr] gap-x-3 px-3 py-2.5 transition-colors hover:bg-hover ${
+      className={`group canto-rise relative grid ${exit ? `${exit} pointer-events-none` : ""} grid-cols-[2.25rem_1fr] gap-x-3 px-3 py-2.5 transition-colors hover:bg-hover ${
         selected ? "bg-accent/10" : ""
       } ${mail.unread ? "before:absolute before:inset-y-0 before:left-0 before:w-[2px] before:bg-accent" : ""}`}
       style={{ "--i": Math.min(index + 1, 12) } as CSSProperties}
@@ -52,14 +52,14 @@ export default function GmailRow({ mail, index, now, selected, busy, leaving, on
         aria-keyshortcuts="J K X S U E # O"
         data-gmail-focus
         onClick={onSelect}
-        className={`canto-hit row-span-3 grid size-9 place-items-center self-start rounded-full text-[11px] font-bold text-fg transition-transform ${selected ? "bg-accent text-ink" : avatarTone(mail.from)}`}
+        className={`canto-hit row-span-3 grid size-9 place-items-center self-start rounded-full text-1xs font-bold text-fg transition-transform ${selected ? "bg-accent text-ink" : avatarTone(mail.from)}`}
       >
         {selected ? <span key="on" className="canto-pop">✓</span> : initials(mail.from)}
       </button>
       <span className="flex min-w-0 items-center gap-1.5">
         {mail.unread && <span role="img" aria-label={t("gmail.unreadDot")} className="sr-only" />}
-        <span title={mail.from} className={`min-w-0 flex-1 truncate text-[13px] ${mail.unread ? "font-semibold text-fg" : "text-muted"}`}>{mail.from}</span>
-        <span className={`shrink-0 text-[10.5px] tabular-nums ${mail.unread ? "font-semibold text-accent-text" : "text-faint"}`}>{shortWhen(new Date(mail.date), now)}</span>
+        <span title={mail.from} className={`min-w-0 flex-1 truncate text-md ${mail.unread ? "font-semibold text-fg" : "text-muted"}`}>{mail.from}</span>
+        <span className={`shrink-0 text-2xs tabular-nums ${mail.unread ? "font-semibold text-accent-text" : "text-faint"}`}>{shortWhen(new Date(mail.date), now)}</span>
         <button
           type="button"
           aria-pressed={mail.starred}
@@ -74,7 +74,7 @@ export default function GmailRow({ mail, index, now, selected, busy, leaving, on
         </button>
       </span>
       <span title={mail.subject || undefined} className={`truncate text-xs ${mail.unread ? "font-medium text-fg" : "text-muted"}`}>{mail.subject}</span>
-      {!compact && <span className="truncate text-[11px] text-faint">{mail.snippet}</span>}
+      {!compact && <span className="truncate text-1xs text-faint">{mail.snippet}</span>}
       {/* Actions float over the time like Gmail's own hover bar; on touch screens (no hover) they sit under the text. */}
       <span
         role="group"

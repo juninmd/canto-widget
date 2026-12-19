@@ -13,7 +13,7 @@ export default function ContactLetters({ letters, onJump }: Props) {
           type="button"
           aria-label={t("contacts.jump", { letter })}
           onClick={() => onJump(letter)}
-          className="canto-hit grid size-5 place-items-center rounded text-[10px] font-semibold text-muted hover:bg-accent/15 hover:text-accent-text"
+          className="canto-hit grid size-5 place-items-center rounded text-2xs font-semibold text-muted hover:bg-accent/15 hover:text-accent-text"
         >
           {letter}
         </button>

@@ -39,7 +39,7 @@ export default function ReadCard({
     <li
       data-read={article.id}
       style={{ "--i": Math.min(index, 10) } as CSSProperties}
-      className={`wx-rise flex gap-2 rounded-lg border border-edge/60 px-2 py-1.5 transition-[opacity,background-color,border-color] duration-300 motion-reduce:transition-none ${
+      className={`canto-rise flex gap-2 rounded-lg border border-edge/60 px-2 py-1.5 transition-[opacity,background-color,border-color] duration-300 motion-reduce:transition-none ${
         article.unread ? "" : "opacity-85"
       }`}
     >
@@ -53,19 +53,19 @@ export default function ReadCard({
         >
           {article.title}
         </button>
-        <div className="mt-0.5 flex items-center gap-1 text-[10px] text-faint">
+        <div className="mt-0.5 flex items-center gap-1 text-2xs text-faint">
           {icon ? (
             <img loading="lazy" decoding="async" src={icon} alt="" className="size-3 shrink-0 rounded-sm" />
           ) : (
-            <span className="grid size-3 shrink-0 place-items-center rounded-sm bg-edge text-[7px] uppercase text-muted">
+            <span className="grid size-3 shrink-0 place-items-center rounded-sm bg-edge text-[0.4375rem] uppercase text-muted">
               {Array.from(article.source)[0] ?? ""}
             </span>
           )}
           <span className="min-w-0 truncate">{article.source}</span>
           {article.published_at > 0 && <span className="shrink-0">· {timeAgo(article.published_at)}</span>}
         </div>
-        {article.summary && <p className="mt-1 line-clamp-2 text-[10px] leading-snug text-muted">{article.summary}</p>}
-        <div className="mt-1 flex items-center gap-1.5 text-[11px]">
+        {article.summary && <p className="mt-1 line-clamp-2 text-2xs leading-snug text-muted">{article.summary}</p>}
+        <div className="mt-1 flex items-center gap-1.5 text-1xs">
           <button
             type="button"
             onClick={() => void api.openLink(article.url).catch((e) => onError(String(e)))}

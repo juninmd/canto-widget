@@ -5,6 +5,7 @@ import { t } from "../../i18n";
 import { Badge } from "./SystemBits";
 import { AppsIcon, SubIcon } from "./SystemIcons";
 import { CrossIcon, SearchIcon } from "../../components/Icons";
+import SegmentedControl from "../../components/SegmentedControl";
 
 const SORTS: AppSort[] = ["cpu", "memory"];
 const FIRST = 6;
@@ -20,30 +21,31 @@ export default function SystemApps({ apps, by, onSort }: { apps: SystemApp[]; by
   const top = Math.max(...found.map(value), 0) || 1;
   const sortLabel = (s: AppSort) => (s === "cpu" ? t("system.sub.cpu") : t("system.sub.memory"));
   return (
-    <section data-system-apps={by} className="wx-glass wx-rise flex shrink-0 flex-col gap-2 p-2.5" style={{ "--i": 3 } as CSSProperties}>
-      <div className="flex items-center gap-2 text-[11px] text-muted">
-        <h3 className="flex flex-1 items-center gap-2 text-[12px] font-semibold text-fg">
+    <section data-system-apps={by} className="canto-card canto-rise flex shrink-0 flex-col gap-2 p-2.5" style={{ "--i": 3 } as CSSProperties}>
+      <div className="flex items-center gap-2 text-1xs text-muted">
+        <h3 className="flex flex-1 items-center gap-2 text-xs font-semibold text-fg">
           <Badge icon={<AppsIcon />} />
           {t("system.apps.title")}
-          <span className="text-[10.5px] font-normal text-faint tabular-nums">{apps.length}</span>
+          <span className="text-2xs font-normal text-faint tabular-nums">{apps.length}</span>
         </h3>
-        <div role="group" aria-label={t("system.apps.sortBy")} className="flex gap-0.5 rounded-lg border border-edge bg-ink/60 p-0.5">
-          {SORTS.map((s) => (
-            <button
-              key={s}
-              type="button"
-              aria-pressed={by === s}
-              aria-label={t("system.apps.sort", { by: sortLabel(s) })}
-              onClick={() => onSort(s)}
-              className={`canto-hit inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 transition-colors ${by === s ? "bg-raised font-semibold text-accent-text shadow-[var(--shadow-raised)]" : "hover:bg-hover hover:text-fg"}`}
-            >
-              <SubIcon sub={s} size={12} />
-              {sortLabel(s)}
-            </button>
-          ))}
-        </div>
+        <SegmentedControl
+          label={t("system.apps.sortBy")}
+          value={by}
+          onChange={onSort}
+          options={SORTS.map((s) => ({
+            value: s,
+            content: (
+              <>
+                <SubIcon sub={s} size={12} />
+                {sortLabel(s)}
+              </>
+            ),
+            ariaLabel: t("system.apps.sort", { by: sortLabel(s) }),
+            className: "px-1.5 py-0.5",
+          }))}
+        />
       </div>
-      <label className="canto-field flex h-7 items-center gap-1.5 px-2 text-[11.5px] text-muted">
+      <label className="canto-field flex h-7 items-center gap-1.5 px-2 text-1xs text-muted">
         <SearchIcon />
         <input
           value={query}
@@ -65,13 +67,13 @@ export default function SystemApps({ apps, by, onSort }: { apps: SystemApp[]; by
         )}
       </label>
       {apps.length === 0 ? (
-        <p className="px-1 py-2 text-[11px] text-faint">{t("system.apps.empty")}</p>
+        <p className="px-1 py-2 text-1xs text-faint">{t("system.apps.empty")}</p>
       ) : list.length === 0 ? (
-        <p className="px-1 py-2 text-[11px] text-faint">{t("system.apps.noMatch", { q: query.trim() })}</p>
+        <p className="px-1 py-2 text-1xs text-faint">{t("system.apps.noMatch", { q: query.trim() })}</p>
       ) : (
         <ul className="flex flex-col gap-0.5">
           {list.map((app, i) => (
-            <li key={app.name} className="canto-raise relative flex min-h-8 items-center gap-2 overflow-hidden rounded-lg px-2 text-[12px] hover:bg-hover/50">
+            <li key={app.name} className="canto-raise relative flex min-h-8 items-center gap-2 overflow-hidden rounded-lg px-2 text-xs hover:bg-hover/50">
               <span
                 aria-hidden="true"
                 className="canto-grow-x absolute inset-y-0 left-0 rounded-lg bg-accent/10 transition-[width] duration-700"
@@ -79,7 +81,7 @@ export default function SystemApps({ apps, by, onSort }: { apps: SystemApp[]; by
               />
               <span
                 aria-hidden="true"
-                className={`relative grid size-5 shrink-0 place-items-center rounded-md text-[10px] font-bold uppercase ${TINT[app.name.charCodeAt(0) % TINT.length]}`}
+                className={`relative grid size-5 shrink-0 place-items-center rounded-md text-2xs font-bold uppercase ${TINT[app.name.charCodeAt(0) % TINT.length]}`}
               >
                 {app.name.slice(0, 1)}
               </span>
@@ -97,7 +99,7 @@ export default function SystemApps({ apps, by, onSort }: { apps: SystemApp[]; by
           type="button"
           aria-expanded={all}
           onClick={() => setAll(!all)}
-          className="canto-hit self-center rounded-md px-2 text-[11px] text-accent-text hover:bg-hover"
+          className="canto-hit self-center rounded-md px-2 text-1xs text-accent-text hover:bg-hover"
         >
           {all ? t("system.apps.less") : t("system.apps.more", { n: found.length })}
         </button>

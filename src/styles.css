@@ -37,6 +37,12 @@
   --color-cat-web: #2dd4bf;
   --color-cat-other: #7b8ba1;
   --color-scrim: #03060c;
+  --color-on-media: #ffffff;
+  --color-hero-bg: #0f2540;
+  --color-on-bright: #0b0f16;
+  --color-medal-1: #fbbf24;
+  --color-medal-2: #94a3b8;
+  --color-medal-3: #fb923c;
 }
 
 /* Hueco Mundo: areia branca sob a lua, céu morto e o vermelho dos Espadas. */
@@ -63,6 +69,12 @@
   --color-cat-web: #5eead4;
   --color-cat-other: #857e78;
   --color-scrim: #020203;
+  --color-on-media: #ffffff;
+  --color-hero-bg: #0f2540;
+  --color-on-bright: #0b0f16;
+  --color-medal-1: #fbbf24;
+  --color-medal-2: #94a3b8;
+  --color-medal-3: #fb923c;
 }
 
 /* Claro: papel frio com bordas visíveis; cores de estado escurecidas para passar 4,5:1 no branco. */
@@ -90,6 +102,12 @@
   --color-cat-web: #0f766e;
   --color-cat-other: #64748b;
   --color-scrim: #0b1220;
+  --color-on-media: #ffffff;
+  --color-hero-bg: #0f2540;
+  --color-on-bright: #0b0f16;
+  --color-medal-1: #b45309;
+  --color-medal-2: #475569;
+  --color-medal-3: #9a3412;
 }
 
 /* Grafite: preto neutro e denso (estilo Linear/Raycast). Verde só em estado, cantos curtos. */
@@ -116,6 +134,12 @@
   --color-cat-web: #2dd4bf;
   --color-cat-other: #82828e;
   --color-scrim: #000000;
+  --color-on-media: #ffffff;
+  --color-hero-bg: #0f2540;
+  --color-on-bright: #0b0f16;
+  --color-medal-1: #fbbf24;
+  --color-medal-2: #94a3b8;
+  --color-medal-3: #fb923c;
 }
 
 /* Drácula: paleta oficial dracula-theme.com, com texto secundário clareado para 4,5:1. */
@@ -142,6 +166,12 @@
   --color-cat-web: #50fa7b;
   --color-cat-other: #7b88b8;
   --color-scrim: #0b0b12;
+  --color-on-media: #ffffff;
+  --color-hero-bg: #0f2540;
+  --color-on-bright: #0b0f16;
+  --color-medal-1: #fbbf24;
+  --color-medal-2: #94a3b8;
+  --color-medal-3: #fb923c;
 }
 
 /* Glass: vidro fosco azul-noite à la macOS; a translucidez fica só na moldura da janela. */
@@ -168,6 +198,12 @@
   --color-cat-web: #30d158;
   --color-cat-other: #98a2b3;
   --color-scrim: #02060d;
+  --color-on-media: #ffffff;
+  --color-hero-bg: #0f2540;
+  --color-on-bright: #0b0f16;
+  --color-medal-1: #fbbf24;
+  --color-medal-2: #94a3b8;
+  --color-medal-3: #fb923c;
 }
 
 /* Aurora: violeta profundo com rosa e ciano boreais. */
@@ -194,6 +230,12 @@
   --color-cat-web: #9687ff;
   --color-cat-other: #9e96c9;
   --color-scrim: #070416;
+  --color-on-media: #ffffff;
+  --color-hero-bg: #0f2540;
+  --color-on-bright: #0b0f16;
+  --color-medal-1: #fbbf24;
+  --color-medal-2: #94a3b8;
+  --color-medal-3: #fb923c;
 }
 
 /* Tailwind's spacing and text sizes are all rem: scaling the root font-size zooms everything at once. */
@@ -229,6 +271,12 @@
   --color-cat-web: var(--color-cat-web);
   --color-cat-other: var(--color-cat-other);
   --color-scrim: var(--color-scrim);
+  --color-on-media: var(--color-on-media);
+  --color-hero-bg: var(--color-hero-bg);
+  --color-on-bright: var(--color-on-bright);
+  --color-medal-1: var(--color-medal-1);
+  --color-medal-2: var(--color-medal-2);
+  --color-medal-3: var(--color-medal-3);
   /* Superficies derivadas da skin: nenhuma skin precisa redefinir estes. */
   --color-raised: color-mix(in oklab, var(--color-panel) 93%, var(--color-fg));
   --color-hover: color-mix(in oklab, var(--color-fg) 7%, transparent);
@@ -243,7 +291,12 @@
  * compositor (web.dev). Toda classe animada entra via `motion-safe:`; quem pede menos
  * movimento recebe no maximo um fade de opacidade (WCAG 2.3.3, MDN).
  */
+/* Rem type scale: compact/comfortable only change the root font-size, so every size follows density. */
 @theme {
+  --text-3xs: 0.5625rem;
+  --text-2xs: 0.625rem;
+  --text-1xs: 0.6875rem;
+  --text-md: 0.8125rem;
   --ease-entrar: cubic-bezier(0.2, 0, 0, 1);
   --ease-sair: cubic-bezier(0.4, 0, 1, 1);
   /* Entrada com fill backwards: ao terminar nao sobra transform criando stacking context. */

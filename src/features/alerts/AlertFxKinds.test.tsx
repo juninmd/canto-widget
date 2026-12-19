@@ -39,9 +39,9 @@ test("each kind of alert gets its own animated backdrop", async () => {
 
 test("a red alert pulses its border, a calm one does not", async () => {
   const red = await show(item("pr:ci:o/r#1", { tag: "ci" }));
-  expect(red.className).toContain("wx-severe");
-  expect(red.className).toContain("wx-enter-shake");
+  expect(red.className).toContain("canto-severe");
+  expect(red.className).toContain("canto-enter-shake");
   cleanup();
   const calm = await show(item("mention:1"));
-  expect(calm.className.includes("wx-severe")).toBe(false);
+  expect(calm.className.includes("canto-severe")).toBe(false);
 });

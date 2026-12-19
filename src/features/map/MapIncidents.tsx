@@ -14,8 +14,8 @@ export default function MapIncidents({ incidents, focused, onFocus }: Props) {
   const active = kind === "all" || present.includes(kind) ? kind : "all";
   const shown = filterIncidents(incidents, active);
   return (
-    <section data-map-incidents aria-labelledby="map-inc-title" className="wx-glass wx-rise flex shrink-0 flex-col gap-1.5 p-3" style={{ "--i": 4 } as CSSProperties}>
-      <h3 id="map-inc-title" className="flex items-center justify-between gap-2 text-[11px] font-medium text-faint">
+    <section data-map-incidents aria-labelledby="map-inc-title" className="canto-card canto-rise flex shrink-0 flex-col gap-1.5 p-3" style={{ "--i": 4 } as CSSProperties}>
+      <h3 id="map-inc-title" className="flex items-center justify-between gap-2 text-1xs font-medium text-faint">
         <span>
           {t("map.inc.title")} · {t("map.inc.count", { n: incidents.length })}
         </span>
@@ -29,7 +29,7 @@ export default function MapIncidents({ incidents, focused, onFocus }: Props) {
               type="button"
               aria-pressed={active === k}
               onClick={() => setKind(k)}
-              className="canto-hit min-h-[26px] rounded-full border border-edge px-2.5 text-[11px] text-muted aria-pressed:border-accent/60 aria-pressed:bg-accent/15 aria-pressed:text-fg"
+              className="canto-hit min-h-[26px] rounded-full border border-edge px-2.5 text-1xs text-muted aria-pressed:border-accent/60 aria-pressed:bg-accent/15 aria-pressed:text-fg"
             >
               {k === "all" ? t("map.inc.all") : t(`map.filter.${k}`)}
             </button>
@@ -52,12 +52,12 @@ export default function MapIncidents({ incidents, focused, onFocus }: Props) {
             <span className="row-span-2 flex h-7 w-7 items-center justify-center rounded-full" style={{ color, background: `color-mix(in srgb, ${color} 18%, transparent)` }}>
               <MapIncidentIcon kind={inc.kind} className="h-[15px] w-[15px]" />
             </span>
-            <b className="min-w-0 truncate text-[12.5px] font-semibold text-fg">{inc.text || t(`map.kind.${inc.kind}`)}</b>
-            <span className="row-span-2 text-right text-[11px] font-semibold" style={{ color }}>
+            <b className="min-w-0 truncate text-xs font-semibold text-fg">{inc.text || t(`map.kind.${inc.kind}`)}</b>
+            <span className="row-span-2 text-right text-1xs font-semibold" style={{ color }}>
               {inc.delay_s >= 60 && t("map.inc.delay", { n: Math.round(inc.delay_s / 60) })}
               <small className="block font-normal text-faint">{t("map.trips.km", { km: inc.km.toLocaleString(LOCALE) })}</small>
             </span>
-            <span className="col-start-2 min-w-0 truncate text-[11px] text-faint">{inc.road || t(`map.kind.${inc.kind}`)}</span>
+            <span className="col-start-2 min-w-0 truncate text-1xs text-faint">{inc.road || t(`map.kind.${inc.kind}`)}</span>
           </button>
         );
       })}

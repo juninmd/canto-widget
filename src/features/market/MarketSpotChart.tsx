@@ -66,8 +66,8 @@ export default function MarketSpotChart({ points, times, baseline, up, label, pr
             <line key={i} x1="0" x2={W} y1={y(value)} y2={y(value)} className="stroke-edge" strokeWidth="1" vectorEffect="non-scaling-stroke" />
           ))}
           <line x1="0" x2={W} y1={y(baseline)} y2={y(baseline)} className="stroke-muted" strokeOpacity="0.7" strokeDasharray="3 4" strokeWidth="1" vectorEffect="non-scaling-stroke" />
-          <path className="wx-area" d={area} fill={`url(#${gradient})`} />
-          <path className="wx-draw" d={line} pathLength={1} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+          <path className="canto-chart-area" d={area} fill={`url(#${gradient})`} />
+          <path className="canto-chart-draw" d={line} pathLength={1} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
           {hover !== null && <line x1={hover * step} x2={hover * step} y1="0" y2={H} className="stroke-muted" strokeWidth="1" vectorEffect="non-scaling-stroke" />}
         </svg>
         <span
@@ -79,7 +79,7 @@ export default function MarketSpotChart({ points, times, baseline, up, label, pr
         {hover !== null && (
           <span
             data-market-tip
-            className="pointer-events-none absolute -top-1 z-10 -translate-x-1/2 whitespace-nowrap rounded-md border border-edge bg-panel px-1.5 py-0.5 text-[11px] shadow-lg"
+            className="pointer-events-none absolute -top-1 z-10 -translate-x-1/2 whitespace-nowrap rounded-md border border-edge bg-panel px-1.5 py-0.5 text-1xs shadow-raised"
             style={{ left: `clamp(2.5rem, ${left}%, calc(100% - 2.5rem))` }}
           >
             <b className="font-semibold tabular-nums text-fg">{price(points[hover])}</b>
@@ -87,7 +87,7 @@ export default function MarketSpotChart({ points, times, baseline, up, label, pr
           </span>
         )}
       </div>
-      <div aria-hidden="true" className="relative w-12 shrink-0 font-mono text-[9.5px] tabular-nums text-faint">
+      <div aria-hidden="true" className="relative w-12 shrink-0 font-mono text-3xs tabular-nums text-faint">
         {[high, (high + low) / 2, low].map((value, i) => (
           <span key={i} className="absolute right-0 -translate-y-1/2" style={{ top: pct(value) }}>
             {price(value)}

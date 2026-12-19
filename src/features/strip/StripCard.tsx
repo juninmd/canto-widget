@@ -27,9 +27,9 @@ export default function StripCard({ item, lines, level, wide, onOpen, action }: 
             {ICONS[item]}
           </span>
           <span className="min-w-0 flex-1">
-            <span className="block truncate text-[10px] font-medium uppercase tracking-wide text-faint">{t(`strip.item.${item}`)}</span>
-            <span className={`tnum block truncate text-[15px] font-semibold leading-tight ${TONE[level]}`}>{lines.big}</span>
-            {lines.sub && <span className="block truncate text-[11px] text-muted">{lines.sub}</span>}
+            <span className="block truncate text-2xs font-medium uppercase tracking-wide text-faint">{t(`strip.item.${item}`)}</span>
+            <span className={`tnum block truncate text-[0.9375rem] font-semibold leading-tight ${TONE[level]}`}>{lines.big}</span>
+            {lines.sub && <span className="block truncate text-1xs text-muted">{lines.sub}</span>}
           </span>
         </button>
         {action}

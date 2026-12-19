@@ -84,7 +84,7 @@ export default function HealthForm({ onSave, onCancel }: { onSave: (e: HealthEnd
           </label>
         </div>
       )}
-      {e.kind === "dns" && <p className="text-[11px] text-faint">{t("health.dnsHint")}</p>}
+      {e.kind === "dns" && <p className="text-1xs text-faint">{t("health.dnsHint")}</p>}
       <div className="grid grid-cols-2 gap-2">
         <label className="flex flex-col gap-1">
           {t("health.field.every")}

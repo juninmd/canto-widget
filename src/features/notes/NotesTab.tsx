@@ -204,7 +204,7 @@ ${lim}`);
         role="status"
         title={announcement}
         key={announcement}
-        className={announcement ? "truncate rounded-md bg-edge px-2 py-1 text-[11px] text-fg motion-safe:animate-surgir" : "sr-only"}
+        className={announcement ? "truncate rounded-md bg-edge px-2 py-1 text-1xs text-fg motion-safe:animate-surgir" : "sr-only"}
       >
         {announcement}
       </p>

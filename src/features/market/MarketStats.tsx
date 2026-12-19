@@ -6,7 +6,7 @@ import { t } from "../../i18n";
 function RangeBar({ label, low, high, price, text }: { label: string; low: number; high: number; price: number; text: (v: number) => string }) {
   return (
     <div className="col-span-2 flex flex-col gap-1" data-market-range={label}>
-      <span className="text-[10px] uppercase tracking-wide text-faint">{label}</span>
+      <span className="text-2xs uppercase tracking-wide text-faint">{label}</span>
       <div className="relative h-1 rounded-full bg-gradient-to-r from-danger/60 via-edge to-ok/60">
         <span
           aria-hidden="true"
@@ -14,7 +14,7 @@ function RangeBar({ label, low, high, price, text }: { label: string; low: numbe
           style={{ left: `${rangePosition(price, low, high)}%` }}
         />
       </div>
-      <span className="flex justify-between text-[10.5px] tabular-nums text-muted">
+      <span className="flex justify-between text-2xs tabular-nums text-muted">
         <span>{text(low)}</span>
         <span>{text(high)}</span>
       </span>
@@ -35,7 +35,7 @@ export default function MarketStats({ quote }: { quote: MarketQuote }) {
       {pairs.map(([label, value]) =>
         value === null ? null : (
           <div key={label} className="flex min-w-0 flex-col gap-0.5">
-            <span className="text-[10px] uppercase tracking-wide text-faint">{label}</span>
+            <span className="text-2xs uppercase tracking-wide text-faint">{label}</span>
             <span className="text-xs font-semibold tabular-nums text-fg">{text(value)}</span>
           </div>
         ),

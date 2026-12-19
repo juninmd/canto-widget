@@ -45,7 +45,7 @@ export default function MapLeaveSetting({ status, onChanged }: { status: Traffic
           </select>
         </div>
       )}
-      <p className="mt-1 text-[11px] text-faint">{t("map.leaveAlert.hint")}</p>
+      <p className="mt-1 text-1xs text-faint">{t("map.leaveAlert.hint")}</p>
       {error && <p role="alert" className="mt-1 text-danger">{error}</p>}
     </section>
   );

@@ -10,7 +10,7 @@ import PrMarkdown from "./PrMarkdown";
 import PrReactions, { GITHUB_EMOJI, GITLAB_EMOJI } from "./PrReactions";
 import { filterThreads, groupThreads, type Thread, type ThreadFilter } from "./prThreads";
 
-const BTN = "canto-hit min-h-[24px] rounded-md border border-edge px-2 text-[11px] text-muted hover:bg-hover hover:text-fg disabled:opacity-60";
+const BTN = "canto-hit min-h-[24px] rounded-md border border-edge px-2 text-1xs text-muted hover:bg-hover hover:text-fg disabled:opacity-60";
 const FILTERS: ThreadFilter[] = ["all", "open", "resolved"];
 
 function Comment({ c, reply, back, onChanged }: { c: PrConvEntry; reply?: boolean; back: PrBackend; onChanged: () => void }) {
@@ -35,9 +35,9 @@ function Comment({ c, reply, back, onChanged }: { c: PrConvEntry; reply?: boolea
 
   return (
     <div className={`rounded-lg border border-edge bg-panel/60 p-1.5 ${reply ? "ml-3" : ""}`}>
-      <div className="flex items-center gap-1.5 text-[11px] text-muted">
+      <div className="flex items-center gap-1.5 text-1xs text-muted">
         <b className="min-w-0 truncate text-fg">@{c.author || "?"}</b>
-        {c.bot && <span className="rounded-full bg-edge px-1.5 text-[10px]">{t("forge.peek.bot")}</span>}
+        {c.bot && <span className="rounded-full bg-edge px-1.5 text-2xs">{t("forge.peek.bot")}</span>}
         <span className="text-faint">{timeAgo(c.created_at)}</span>
         <button type="button" onClick={() => void api.openLink(c.url).catch(() => {})} aria-label={t("forge.peek.openComment", { author: c.author })} title={t("forge.peek.openComment", { author: c.author })} className="canto-hit ml-auto grid size-5 shrink-0 place-items-center rounded-md text-faint hover:text-fg">
           ↗
@@ -50,7 +50,7 @@ function Comment({ c, reply, back, onChanged }: { c: PrConvEntry; reply?: boolea
         <PrReactions items={items} emojis={back.forge === "gitlab" ? GITLAB_EMOJI : GITHUB_EMOJI} onToggle={(e) => void react(e)} />
       </div>
       {failed && (
-        <p role="alert" className="m-0 mt-1 text-[11px] text-danger">
+        <p role="alert" className="m-0 mt-1 text-1xs text-danger">
           {failed}
         </p>
       )}
@@ -82,7 +82,7 @@ function ThreadCard({ th, back, onChanged }: { th: Thread; back: PrBackend; onCh
 
   if (th.resolved && !open)
     return (
-      <button type="button" aria-expanded="false" onClick={() => setOpen(true)} className="canto-hit flex w-full items-center gap-2 rounded-lg border border-edge px-2.5 py-1.5 text-left text-[11px] text-muted hover:bg-hover">
+      <button type="button" aria-expanded="false" onClick={() => setOpen(true)} className="canto-hit flex w-full items-center gap-2 rounded-lg border border-edge px-2.5 py-1.5 text-left text-1xs text-muted hover:bg-hover">
         <span>✓ {t("forge.pr.resolved")}</span>
         <span className="min-w-0 flex-1 truncate font-mono text-fg">{where}</span>
         <span>{t("forge.pr.msgs", { n: th.replies.length + 1 })} ▾</span>
@@ -91,7 +91,7 @@ function ThreadCard({ th, back, onChanged }: { th: Thread; back: PrBackend; onCh
   return (
     <li className="list-none space-y-1.5 rounded-xl border border-edge bg-ink/60 p-2">
       {where && (
-        <p className="m-0 flex items-center gap-1.5 text-[11px]">
+        <p className="m-0 flex items-center gap-1.5 text-1xs">
           <span className={th.resolved ? "text-ok" : "text-warn"}>{th.resolved ? `✓ ${t("forge.pr.resolved")}` : t("forge.pr.open")}</span>
           <span className="min-w-0 flex-1 break-all font-mono text-muted">{where}</span>
           {th.resolved && (
@@ -101,7 +101,7 @@ function ThreadCard({ th, back, onChanged }: { th: Thread; back: PrBackend; onCh
           )}
         </p>
       )}
-      {th.root.hunk && <pre aria-label={t("forge.peek.diff")} className="m-0 max-h-24 overflow-auto rounded-md bg-ink p-1 font-mono text-[10px] text-muted">{th.root.hunk}</pre>}
+      {th.root.hunk && <pre aria-label={t("forge.peek.diff")} className="m-0 max-h-24 overflow-auto rounded-md bg-ink p-1 font-mono text-2xs text-muted">{th.root.hunk}</pre>}
       <Comment c={th.root} back={back} onChanged={onChanged} />
       {th.replies.map((r) => (
         <Comment key={r.id} c={r} reply back={back} onChanged={onChanged} />
@@ -131,7 +131,7 @@ function ThreadCard({ th, back, onChanged }: { th: Thread; back: PrBackend; onCh
         </div>
       )}
       {failed && (
-        <p role="alert" className="m-0 text-[11px] text-danger">
+        <p role="alert" className="m-0 text-1xs text-danger">
           {failed}
         </p>
       )}
@@ -145,7 +145,7 @@ export default function PrConversation({ back, conv }: { back: PrBackend; conv: 
   const [bots, setBots] = useState(true);
   if (conv.error)
     return (
-      <p role="alert" className="m-0 text-[11px] text-danger">
+      <p role="alert" className="m-0 text-1xs text-danger">
         {conv.error}
       </p>
     );
@@ -166,7 +166,7 @@ export default function PrConversation({ back, conv }: { back: PrBackend; conv: 
           </button>
         )}
       </div>
-      {shown.length === 0 && <p className="m-0 text-[11px] text-faint">{t("forge.peek.convEmpty")}</p>}
+      {shown.length === 0 && <p className="m-0 text-1xs text-faint">{t("forge.peek.convEmpty")}</p>}
       <ul aria-label={t("forge.peek.convLabel")} className="m-0 space-y-2 p-0">
         {shown.map((th) => (
           <ThreadCard key={th.key} th={th} back={back} onChanged={conv.reload} />

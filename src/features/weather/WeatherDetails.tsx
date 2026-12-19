@@ -5,8 +5,8 @@ import { LOCALE, t } from "../../i18n";
 
 function Tile({ label, index, children }: { label: string; index: number; children: ReactNode }) {
   return (
-    <div className="wx-glass wx-rise flex min-w-0 flex-col gap-0.5 p-2" style={{ "--i": index } as CSSProperties}>
-      <span className="truncate text-[10px] uppercase tracking-wide text-faint" title={label}>
+    <div className="canto-card canto-rise flex min-w-0 flex-col gap-0.5 p-2" style={{ "--i": index } as CSSProperties}>
+      <span className="truncate text-2xs uppercase tracking-wide text-faint" title={label}>
         {label}
       </span>
       {children}
@@ -15,8 +15,8 @@ function Tile({ label, index, children }: { label: string; index: number; childr
 }
 
 const VALUE = "flex items-baseline gap-0.5 text-sm font-semibold tabular-nums text-fg";
-const UNIT = "text-[10px] font-normal text-faint";
-const NOTE = "truncate text-[10px] text-muted";
+const UNIT = "text-2xs font-normal text-faint";
+const NOTE = "truncate text-2xs text-muted";
 /** From this dew point on the air feels sticky. */
 const MUGGY = 18;
 /** Under this many km the view is noticeably shorter. */
@@ -110,7 +110,7 @@ export default function WeatherDetails({ now, today, air, first }: { now: Weathe
         {air != null ? (
           <>
             <span className={VALUE}>
-              <span aria-hidden="true" className="mr-0.5 text-[10px]" style={{ color: airLevel(air).color }}>
+              <span aria-hidden="true" className="mr-0.5 text-2xs" style={{ color: airLevel(air).color }}>
                 ●
               </span>
               {air}

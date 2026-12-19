@@ -13,8 +13,8 @@ export function ActivityUnsupported() {
   return (
     <div className="grid min-h-[22rem] place-content-center justify-items-center gap-3.5 p-6 text-center">
       <span className={ORB}><PulseIcon size={26} /></span>
-      <h2 className="text-[17px] font-semibold text-fg">{t("activity.unsupportedTitle")}</h2>
-      <p className="max-w-[34ch] text-[12.5px] text-muted">{t("activity.unsupported")}</p>
+      <h2 className="text-[1.0625rem] font-semibold text-fg">{t("activity.unsupportedTitle")}</h2>
+      <p className="max-w-[34ch] text-xs text-muted">{t("activity.unsupported")}</p>
     </div>
   );
 }
@@ -30,8 +30,8 @@ export function ActivityOff({ onEnable }: { onEnable: () => void }) {
   return (
     <div className="grid min-h-[22rem] place-content-center justify-items-center gap-3.5 p-6 text-center">
       <span className={ORB}><PulseIcon size={26} /></span>
-      <h2 className="text-[17px] font-semibold text-fg">{t("activity.off")}</h2>
-      <p className="max-w-[34ch] text-[12.5px] text-muted">{t("activity.offBody")}</p>
+      <h2 className="text-[1.0625rem] font-semibold text-fg">{t("activity.off")}</h2>
+      <p className="max-w-[34ch] text-xs text-muted">{t("activity.offBody")}</p>
       <ul className="grid w-full max-w-[19.5rem] gap-2 rounded-xl border border-edge bg-panel p-3.5 text-left text-xs">
         {rows.map((r) => (
           <li key={r.label} className="grid grid-cols-[1rem_minmax(0,1fr)] items-start gap-2 text-muted">
@@ -42,7 +42,7 @@ export function ActivityOff({ onEnable }: { onEnable: () => void }) {
           </li>
         ))}
       </ul>
-      <button type="button" onClick={onEnable} className="canto-hit min-h-[36px] rounded-xl bg-accent px-5 text-[13px] font-bold text-on-accent hover:brightness-110 active:brightness-95">
+      <button type="button" onClick={onEnable} className="canto-hit min-h-[36px] rounded-xl bg-accent px-5 text-md font-bold text-on-accent hover:brightness-110 active:brightness-95">
         {t("activity.enable")}
       </button>
     </div>
@@ -61,7 +61,7 @@ export function ActivityEmpty() {
             </svg>
             <div className="absolute inset-0 grid place-content-center text-center">
               <b className="font-mono text-[1.45rem] font-bold leading-none text-fg">0</b>
-              <span className="mt-1 text-[10.5px] text-faint">{t("activity.activeWord")}</span>
+              <span className="mt-1 text-2xs text-faint">{t("activity.activeWord")}</span>
             </div>
           </div>
           <div>
@@ -84,7 +84,7 @@ export function ActivityEmpty() {
 }
 
 export const ActivityFooter = ({ updatedAt }: { updatedAt?: number | null }) => (
-  <p className="flex flex-wrap items-center justify-center gap-x-1.5 px-2 pb-3 pt-3 text-center text-[11px] text-faint">
+  <p className="flex flex-wrap items-center justify-center gap-x-1.5 px-2 pb-3 pt-3 text-center text-1xs text-faint">
     <LockIcon />
     <span>{t("activity.footer")}</span>
     {updatedAt ? <span>· {t("common.updatedAt", { time: clockLabel(updatedAt) })}</span> : null}

@@ -31,7 +31,7 @@ export default function SystemCpu({ snap, sort, onSort }: { snap: SystemSnapshot
         {temp !== null ? (
           <SystemSpark values={snap.history.cpu_temp} max={110} height={30} tone="var(--color-warn)" />
         ) : (
-          <p className="text-[11px] leading-snug text-muted">{t("system.cpu.noTemp")}</p>
+          <p className="text-1xs leading-snug text-muted">{t("system.cpu.noTemp")}</p>
         )}
       </Card>
       <div className="grid grid-cols-3 gap-2">

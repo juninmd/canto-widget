@@ -71,17 +71,17 @@ export default function SteamRegionPicker({ value, onChange }: { value: string; 
         aria-expanded={open}
         aria-label={t("steam.region")}
         title={`${names.country} · ${names.currency}`}
-        className={`canto-hit flex items-center gap-1.5 rounded-lg border bg-ink py-0.5 pl-1 pr-2 text-[11px] font-semibold text-fg transition ${open ? "border-accent" : "border-edge hover:border-line"}`}
+        className={`canto-hit flex items-center gap-1.5 rounded-lg border bg-ink py-0.5 pl-1 pr-2 text-1xs font-semibold text-fg transition ${open ? "border-accent" : "border-edge hover:border-line"}`}
       >
         <SteamFlag country={current.country} />
         <span>{current.currency}</span>
         <span className="font-mono font-normal text-muted">{current.symbol}</span>
-        <span aria-hidden="true" className={`text-[8px] text-faint transition-transform ${open ? "rotate-180" : ""}`}>
+        <span aria-hidden="true" className={`text-[0.5rem] text-faint transition-transform ${open ? "rotate-180" : ""}`}>
           ▼
         </span>
       </button>
       {open && (
-        <div className="steam-pop absolute left-0 top-full z-30 mt-1.5 flex w-64 flex-col gap-1.5 rounded-xl border border-edge bg-panel p-2 shadow-2xl">
+        <div className="steam-pop absolute left-0 top-full z-30 mt-1.5 flex w-64 flex-col gap-1.5 rounded-xl border border-edge bg-panel p-2 shadow-raised">
           <input
             autoFocus
             value={query}
@@ -95,7 +95,7 @@ export default function SteamRegionPicker({ value, onChange }: { value: string; 
             className="canto-field px-2 py-1 text-xs"
           />
           <ul role="listbox" aria-label={t("steam.region")} className="max-h-72 space-y-px overflow-y-auto">
-            {rows.length === 0 && <li className="p-2 text-center text-[11px] text-faint">{t("steam.region.empty")}</li>}
+            {rows.length === 0 && <li className="p-2 text-center text-1xs text-faint">{t("steam.region.empty")}</li>}
             {rows.map((r, i) => (
               <li
                 key={r.region.code}
@@ -109,9 +109,9 @@ export default function SteamRegionPicker({ value, onChange }: { value: string; 
                 <SteamFlag country={r.region.country} />
                 <span className="flex min-w-0 flex-1 flex-col">
                   <span className="truncate">{r.country}</span>
-                  <span className="truncate text-[10px] text-faint">{r.currency}</span>
+                  <span className="truncate text-2xs text-faint">{r.currency}</span>
                 </span>
-                <span className="rounded bg-ink px-1.5 font-mono text-[10px] text-muted">{r.region.currency}</span>
+                <span className="rounded bg-ink px-1.5 font-mono text-2xs text-muted">{r.region.currency}</span>
                 <span aria-hidden="true" className="w-3 text-center font-bold text-accent-text">
                   {r.region.code === value ? "✓" : ""}
                 </span>

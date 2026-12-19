@@ -26,7 +26,7 @@ const ARROW = "canto-hit grid h-6 w-6 place-items-center rounded-md text-muted h
 export default function StripItemsEditor({ items, onChange }: Props) {
   return (
     <div className="flex flex-col gap-1.5">
-      <p className="text-[11px] text-faint">{t("settings.strip.itemsHint")}</p>
+      <p className="text-1xs text-faint">{t("settings.strip.itemsHint")}</p>
       <ul className="flex flex-col divide-y divide-edge overflow-hidden rounded-xl border border-edge bg-ink/40">
         {editorRows(items).map((item) => {
           const on = items.includes(item);

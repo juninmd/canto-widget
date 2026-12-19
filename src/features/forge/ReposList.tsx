@@ -119,7 +119,7 @@ export default function ReposList({ forge, repos, stats, onStats }: Props) {
             value={sort}
             aria-label={t("forge.repos.sort")}
             onChange={(e) => chooseSort(e.target.value as RepoSort)}
-            className="canto-field min-w-0 flex-1 px-1.5 py-1 text-[11px]"
+            className="canto-field min-w-0 flex-1 px-1.5 py-1 text-1xs"
           >
             {SORTS.map((s) => (
               <option key={s} value={s}>
@@ -132,7 +132,7 @@ export default function ReposList({ forge, repos, stats, onStats }: Props) {
             aria-pressed={stats}
             onClick={chooseStats}
             title={t("forge.repos.statsTitle")}
-            className={`canto-hit min-h-[24px] rounded-full border px-2 text-[11px] transition-colors ${stats ? "border-accent-text text-accent-text" : "border-edge text-muted hover:bg-hover hover:text-fg"}`}
+            className={`canto-hit min-h-[24px] rounded-full border px-2 text-1xs transition-colors ${stats ? "border-accent-text text-accent-text" : "border-edge text-muted hover:bg-hover hover:text-fg"}`}
           >
             {t("forge.repos.stats")}
           </button>
@@ -140,7 +140,7 @@ export default function ReposList({ forge, repos, stats, onStats }: Props) {
             type="button"
             aria-pressed={onlyPinned}
             onClick={() => setOnlyPinned(!onlyPinned)}
-            className={`canto-hit min-h-[24px] rounded-full border px-2 text-[11px] transition-colors ${onlyPinned ? "border-accent-text text-accent-text" : "border-edge text-muted hover:bg-hover hover:text-fg"}`}
+            className={`canto-hit min-h-[24px] rounded-full border px-2 text-1xs transition-colors ${onlyPinned ? "border-accent-text text-accent-text" : "border-edge text-muted hover:bg-hover hover:text-fg"}`}
           >
             {t("forge.repos.pinnedFilter", { n: pins.size })}
           </button>
@@ -156,7 +156,7 @@ export default function ReposList({ forge, repos, stats, onStats }: Props) {
               type="button"
               aria-pressed={topic === name}
               onClick={() => setTopic(topic === name ? null : name)}
-              className={`canto-hit min-h-[24px] shrink-0 rounded-full px-2 text-[11px] transition-colors ${topic === name ? "bg-accent font-semibold text-on-accent" : "bg-accent/15 text-accent-text hover:bg-accent/25"}`}
+              className={`canto-hit min-h-[24px] shrink-0 rounded-full px-2 text-1xs transition-colors ${topic === name ? "bg-accent font-semibold text-on-accent" : "bg-accent/15 text-accent-text hover:bg-accent/25"}`}
             >
               {name}
             </button>
@@ -165,7 +165,7 @@ export default function ReposList({ forge, repos, stats, onStats }: Props) {
         </FoldBlock>
       )}
       {all.length > 0 && (
-        <p role="status" className="m-0 flex flex-wrap items-center gap-x-2 text-[11px] text-muted">
+        <p role="status" className="m-0 flex flex-wrap items-center gap-x-2 text-1xs text-muted">
           <span>{summary}</span>
           {syncing && <span className="text-faint">{t("forge.repos.syncing", { n: all.length })}</span>}
           {partial && !limitedUntil && <span className="text-faint">{t("forge.repos.partial", { n: all.length })}</span>}
@@ -175,20 +175,20 @@ export default function ReposList({ forge, repos, stats, onStats }: Props) {
       {error && <ErrorBanner message={error} onRetry={() => void repos.load(true)} busy={syncing} />}
       {stats && (
         <section aria-label={t("forge.repos.statsLabel")} className="max-h-[40%] shrink-0 space-y-2 overflow-y-auto rounded-xl border border-edge bg-ink/60 p-2.5">
-          {all.length > 0 && <p className="m-0 text-[11px] text-muted">{t("forge.repos.totals", { repos: all.length, groups: groupCount(all), stars: stars(all) })}</p>}
+          {all.length > 0 && <p className="m-0 text-1xs text-muted">{t("forge.repos.totals", { repos: all.length, groups: groupCount(all), stars: stars(all) })}</p>}
           {calendarError && <ErrorBanner message={calendarError} onRetry={() => void repos.loadCalendar(true)} busy={calendarLoading} />}
           {!calendar && calendarLoading && <Skeleton label={t("forge.repos.heatmapLoading")} rows={2} />}
-          {calendar && (calendar.days.length > 0 ? <RepoHeatmap calendar={calendar} /> : <p className="text-[11px] text-faint">{t("forge.repos.heatmapEmpty")}</p>)}
+          {calendar && (calendar.days.length > 0 ? <RepoHeatmap calendar={calendar} /> : <p className="text-1xs text-faint">{t("forge.repos.heatmapEmpty")}</p>)}
         </section>
       )}
       {all.length === 0 && syncing && <Skeleton label={t("forge.repos.loading")} rows={4} />}
       {all.length === 0 && repos.loaded && !syncing && !error && (
-        <p className="rounded-xl border border-dashed border-edge px-3 py-3 text-center text-[11px] text-faint">
+        <p className="rounded-xl border border-dashed border-edge px-3 py-3 text-center text-1xs text-faint">
           {t(forge === "gitlab" ? "forge.repos.emptyGitlab" : "forge.repos.empty")}
         </p>
       )}
       {all.length > 0 && shown.length === 0 && (
-        <p className="rounded-xl border border-dashed border-edge px-3 py-3 text-center text-[11px] text-faint">{t("forge.repos.emptyFiltered")}</p>
+        <p className="rounded-xl border border-dashed border-edge px-3 py-3 text-center text-1xs text-faint">{t("forge.repos.emptyFiltered")}</p>
       )}
       {shown.length > 0 && (
         <RepoTree

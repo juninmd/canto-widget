@@ -27,9 +27,9 @@ type Props = {
 };
 
 const PRIMARY =
-  "inline-flex h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg bg-accent px-2.5 text-[13px] font-semibold text-on-accent shadow-md shadow-accent/30 transition hover:-translate-y-px hover:brightness-110 active:translate-y-0 active:scale-[.97]";
+  "inline-flex h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg bg-accent px-2.5 text-md font-semibold text-on-accent shadow-md shadow-accent/30 transition hover:-translate-y-px hover:brightness-110 active:translate-y-0 active:scale-[.97]";
 const SECONDARY =
-  "inline-flex h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border border-line/60 bg-edge px-3 text-[13px] text-fg transition hover:-translate-y-px hover:brightness-125 active:translate-y-0 active:scale-[.97]";
+  "inline-flex h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border border-line/60 bg-edge px-3 text-md text-fg transition hover:-translate-y-px hover:brightness-125 active:translate-y-0 active:scale-[.97]";
 
 /** Buttons change with the kind of alert: only calendar events and tasks can be snoozed, only services muted. */
 const AlertActions = forwardRef<HTMLButtonElement, Props>(function AlertActions(
@@ -186,7 +186,7 @@ const AlertActions = forwardRef<HTMLButtonElement, Props>(function AlertActions(
         </>
       )}
       {failed && (
-        <span role="alert" title={failed} className="min-w-0 truncate text-[11px] text-danger">
+        <span role="alert" title={failed} className="min-w-0 truncate text-1xs text-danger">
           {failed}
         </span>
       )}
@@ -223,11 +223,11 @@ const AlertActions = forwardRef<HTMLButtonElement, Props>(function AlertActions(
           onClick={onCloseAll}
           aria-label={t("alert.closeAll")}
           title={t("alert.closeAll")}
-          className="ml-auto inline-flex h-8 shrink-0 items-center gap-1 whitespace-nowrap rounded-lg bg-edge px-2 text-[13px] text-fg transition hover:brightness-125 active:scale-[.97]"
+          className="ml-auto inline-flex h-8 shrink-0 items-center gap-1 whitespace-nowrap rounded-lg bg-edge px-2 text-md text-fg transition hover:brightness-125 active:scale-[.97]"
         >
           <CrossIcon />
           <span className={event.meet ? "hidden @[480px]:inline" : "hidden @[360px]:inline"}>{t("alert.closeAll")}</span>
-          {count ? <span className="font-mono text-[11px] text-muted">{count}</span> : null}
+          {count ? <span className="font-mono text-1xs text-muted">{count}</span> : null}
         </button>
       )}
       {!hideClose && (
@@ -235,7 +235,7 @@ const AlertActions = forwardRef<HTMLButtonElement, Props>(function AlertActions(
           type="button"
           onClick={() => onDismiss()}
           title="Esc"
-          className={`${onCloseAll ? "" : "ml-auto "}inline-flex h-8 items-center gap-1.5 rounded-lg px-3 text-[13px] text-muted hover:bg-edge hover:text-fg`}
+          className={`${onCloseAll ? "" : "ml-auto "}inline-flex h-8 items-center gap-1.5 rounded-lg px-3 text-md text-muted hover:bg-edge hover:text-fg`}
         >
           <CrossIcon />
           {t("alert.close")}
