@@ -130,7 +130,7 @@ export default function TranscriptsTab({ privacy = false, initialQuery, querySeq
               >
                 <div className="flex items-baseline justify-between gap-2">
                   <p className={`truncate text-sm font-medium text-fg ${mask}`}>{highlight(item.name, query)}</p>
-                  <span className="shrink-0 text-[11px] text-faint">
+                  <span className="shrink-0 text-1xs text-faint">
                     {new Date(item.modified_at).toLocaleDateString(LOCALE)}
                   </span>
                 </div>
@@ -155,7 +155,7 @@ export default function TranscriptsTab({ privacy = false, initialQuery, querySeq
             <EmptyState icon={query ? <SearchIcon /> : <NoteIcon />} title={query ? t("transcripts.emptySearch") : t("transcripts.empty")} />
           )}
         </ul>
-        <p role="status" className={reading ? "mt-2 text-[11px] text-faint" : ""}>
+        <p role="status" className={reading ? "mt-2 text-1xs text-faint" : ""}>
           {reading ? t("transcripts.opening", { name: reading }) : ""}
         </p>
       </div>

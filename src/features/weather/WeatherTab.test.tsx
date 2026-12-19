@@ -111,7 +111,7 @@ test("with a city the card shows the sky, the details, the hours and the days", 
   expect(hours[0].textContent).toContain("22°");
   expect(hours[1].textContent).toContain("11:00");
   expect(hours[1].textContent).toContain("70%");
-  expect(document.querySelector("[data-weather-hours] path.wx-draw")?.getAttribute("d")).toContain("C");
+  expect(document.querySelector("[data-weather-hours] path.canto-chart-draw")?.getAttribute("d")).toContain("C");
 
   const days = document.querySelectorAll("[data-weather-day]");
   expect(days).toHaveLength(3);
@@ -142,10 +142,10 @@ test("the chart switches to rain and wind, and the feels-like line only belongs 
   await act(async () => fireEvent.click(screen.getByRole("button", { name: "chuva" })));
   const hours = document.querySelectorAll("[data-weather-hour]");
   expect(hours[1].textContent).toContain("1,2 mm");
-  expect(document.querySelectorAll("[data-weather-hours] rect.wx-bar")).toHaveLength(4);
+  expect(document.querySelectorAll("[data-weather-hours] rect.canto-bar")).toHaveLength(4);
   expect(screen.queryByRole("button", { name: "sensação térmica" })).toBeNull();
   await act(async () => fireEvent.click(screen.getByRole("button", { name: "vento" })));
-  expect(document.querySelector("[data-weather-hours] path.wx-draw")).toBeTruthy();
+  expect(document.querySelector("[data-weather-hours] path.canto-chart-draw")).toBeTruthy();
 });
 
 test("a storm now puts a warning on the sky", async () => {

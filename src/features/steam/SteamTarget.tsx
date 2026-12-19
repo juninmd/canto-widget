@@ -13,7 +13,7 @@ export default function SteamTarget({ name, target, cents, currency, onSet }: {
   const [editing, setEditing] = useState(false);
   const [text, setText] = useState("");
   const hit = target > 0 && cents !== undefined && cents > 0 && cents <= target;
-  const btn = "canto-hit min-h-7 rounded-lg border border-edge px-2 text-[11px] text-muted hover:bg-hover hover:text-fg";
+  const btn = "canto-hit min-h-7 rounded-lg border border-edge px-2 text-1xs text-muted hover:bg-hover hover:text-fg";
 
   const save = () => {
     const typed = parseMoney(text);
@@ -62,7 +62,7 @@ export default function SteamTarget({ name, target, cents, currency, onSet }: {
       >
         {target > 0 ? t("steam.target.chip", { value: money(target, currency) }) : t("steam.target.add")}
       </button>
-      {hit && <span className="rounded bg-accent/15 px-1.5 text-[11px] font-semibold text-accent-text">{t("steam.target.hit")}</span>}
+      {hit && <span className="rounded bg-accent/15 px-1.5 text-1xs font-semibold text-accent-text">{t("steam.target.hit")}</span>}
     </div>
   );
 }

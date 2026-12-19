@@ -64,7 +64,7 @@ export default function SteamCatalog() {
       >
         {t("steam.catalog.search")}
       </button>
-      <label className="flex shrink-0 items-center gap-1 text-[11px] text-muted">
+      <label className="flex shrink-0 items-center gap-1 text-1xs text-muted">
         <input
           type="checkbox"
           className="canto-box"
@@ -77,7 +77,7 @@ export default function SteamCatalog() {
         aria-label={t("steam.catalog.sort")}
         value={sort}
         onChange={(e) => setSort(e.target.value as Sort)}
-        className="canto-hit shrink-0 rounded border border-edge bg-ink px-1 py-0.5 text-[11px] text-muted"
+        className="canto-hit shrink-0 rounded border border-edge bg-ink px-1 py-0.5 text-1xs text-muted"
       >
         {SORTS.map((option) => (
           <option key={option} value={option}>

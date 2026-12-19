@@ -33,7 +33,7 @@ export default function SystemPower({ snap }: { snap: SystemSnapshot }) {
   if (!b) {
     return (
       <Card index={0} icon={<SubIcon sub="power" />} title={t("system.sub.power")}>
-        <p className="text-[11.5px] leading-snug text-muted">{t("system.power.none")}</p>
+        <p className="text-1xs leading-snug text-muted">{t("system.power.none")}</p>
       </Card>
     );
   }
@@ -41,18 +41,18 @@ export default function SystemPower({ snap }: { snap: SystemSnapshot }) {
   const worn = b.health > 0 && b.health < 80;
   return (
     <div className="flex flex-col gap-2" data-system-power>
-      <section className="wx-glass wx-rise relative flex flex-col items-center gap-2 overflow-hidden p-4">
+      <section className="canto-card canto-rise relative flex flex-col items-center gap-2 overflow-hidden p-4">
         <span aria-hidden="true" className="pointer-events-none absolute -top-10 left-1/2 size-40 -translate-x-1/2 rounded-full bg-accent/15 blur-3xl" />
         <div className="relative flex items-center gap-3">
           <BatteryGlyph b={b} />
           <span className="relative tabular-nums text-fg">
-            <span className="text-[34px] font-semibold leading-none">
+            <span className="text-[2.125rem] font-semibold leading-none">
               <CountUp value={b.percent} format={(n) => fixed(n)} />
             </span>
             <span className="ml-0.5 text-sm text-muted">%</span>
           </span>
         </div>
-        <span className="relative rounded-full border border-edge bg-ink/40 px-2.5 py-0.5 text-[11px] text-muted">
+        <span className="relative rounded-full border border-edge bg-ink/40 px-2.5 py-0.5 text-1xs text-muted">
           {t(`system.power.state.${b.state}`)}
           {time && ` · ${time}`}
         </span>
@@ -67,11 +67,11 @@ export default function SystemPower({ snap }: { snap: SystemSnapshot }) {
         </dl>
         {b.design_wh > 0 && (
           <div className="mt-1 flex flex-col gap-1.5 border-t border-edge pt-2">
-            <div className="flex justify-between text-[10.5px] text-muted">
+            <div className="flex justify-between text-2xs text-muted">
               <span>{t("system.power.full")}</span>
               <span>{t("system.power.design")}</span>
             </div>
-            <div className="flex justify-between text-[15px] font-semibold tabular-nums text-fg">
+            <div className="flex justify-between text-[0.9375rem] font-semibold tabular-nums text-fg">
               <span>{fixed(b.full_wh, 1)} Wh</span>
               <span>{fixed(b.design_wh, 1)} Wh</span>
             </div>

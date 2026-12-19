@@ -39,7 +39,7 @@ export default function LanguagePicker({ reload = () => location.reload() }: { r
             type="button"
             onClick={() => setSearch("")}
             aria-label={t("common.cancel")}
-            className="canto-hit absolute right-1 top-0.5 grid size-6 place-items-center rounded-md text-[11px] text-faint hover:bg-hover hover:text-fg"
+            className="canto-hit absolute right-1 top-0.5 grid size-6 place-items-center rounded-md text-1xs text-faint hover:bg-hover hover:text-fg"
           >
             ✕
           </button>
@@ -82,7 +82,7 @@ export default function LanguagePicker({ reload = () => location.reload() }: { r
           })
         )}
       </div>
-      <p className="text-[11px] leading-snug text-faint">{t("settings.language.translationNote")}</p>
+      <p className="text-1xs leading-snug text-faint">{t("settings.language.translationNote")}</p>
     </SettingsSection>
   );
 }

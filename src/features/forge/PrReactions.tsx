@@ -18,7 +18,7 @@ export function foldReactions(list: { emoji: string; user: string }[], login: st
   return [...by.values()];
 }
 
-const PILL = "canto-hit inline-flex min-h-[24px] items-center gap-1 rounded-full border px-2 text-[11.5px] disabled:opacity-60";
+const PILL = "canto-hit inline-flex min-h-[24px] items-center gap-1 rounded-full border px-2 text-1xs disabled:opacity-60";
 
 /** Emoji pills with a count and a picker; a pill toggles your own reaction when `onToggle` knows how to undo it. */
 export default function PrReactions({ items, emojis, disabled, onToggle }: { items: ReactionItem[]; emojis: string[]; disabled?: boolean; onToggle: (emoji: string, mine: boolean) => void }) {
@@ -35,7 +35,7 @@ export default function PrReactions({ items, emojis, disabled, onToggle }: { ite
         ☺ +
       </button>
       {picking && (
-        <div role="menu" aria-label={t("forge.pr.react")} className="absolute left-0 top-full z-20 mt-1 flex flex-wrap gap-1 rounded-xl border border-edge bg-panel p-1.5 shadow-2xl">
+        <div role="menu" aria-label={t("forge.pr.react")} className="absolute left-0 top-full z-20 mt-1 flex flex-wrap gap-1 rounded-xl border border-edge bg-panel p-1.5 shadow-raised">
           {emojis.map((e) => (
             <button key={e} type="button" role="menuitem" aria-label={t("forge.pr.reactWith", { emoji: e })} onClick={() => (setPicking(false), onToggle(e, items.some((i) => i.emoji === e && i.mine)))} className="canto-hit grid size-8 place-items-center rounded-lg text-base hover:bg-hover">
               {e}

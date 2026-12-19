@@ -91,12 +91,12 @@ export default function CardStrip({ cards, selected, onSelect, vertical, collaps
               title={t(off ? "alert.group.expand" : "alert.group.collapse", { name: providerName(provider) })}
               onClick={() => onToggle(provider)}
               style={{ background: color }}
-              className="inline-flex h-6 shrink-0 items-center gap-1.5 self-center rounded-lg px-2 text-[10.5px] font-bold text-[#0b0f16] hover:brightness-110"
+              className="inline-flex h-6 shrink-0 items-center gap-1.5 self-center rounded-lg px-2 text-2xs font-bold text-on-bright hover:brightness-110"
             >
               <ProviderLogo provider={provider} />
               {providerName(provider)}
               <span className="font-mono font-semibold opacity-70">{list.length}</span>
-              <span aria-hidden="true" className="text-[9px] opacity-80">{off ? "▸" : "▾"}</span>
+              <span aria-hidden="true" className="text-3xs opacity-80">{off ? "▸" : "▾"}</span>
             </button>
             {!off &&
               list.map((c) => {
@@ -118,9 +118,9 @@ export default function CardStrip({ cards, selected, onSelect, vertical, collaps
                       ) : (
                         <span aria-hidden="true" className={`size-1.5 shrink-0 rounded-full ${tone.dot}`} />
                       )}
-                      <span className="truncate text-[11.5px] font-semibold text-fg">{title(c)}</span>
+                      <span className="truncate text-1xs font-semibold text-fg">{title(c)}</span>
                     </span>
-                    <span className="block truncate text-[10.5px] text-muted">{sub(c)}</span>
+                    <span className="block truncate text-2xs text-muted">{sub(c)}</span>
                   </button>
                 );
               })}
@@ -134,12 +134,12 @@ export default function CardStrip({ cards, selected, onSelect, vertical, collaps
         </button>
       )}
       {severe > 0 && (
-        <span className="flex shrink-0 items-center gap-1 rounded-full bg-danger/15 px-1.5 text-[10.5px] font-semibold leading-[18px] text-danger">
+        <span className="flex shrink-0 items-center gap-1 rounded-full bg-danger/15 px-1.5 text-2xs font-semibold leading-[18px] text-danger">
           <span aria-hidden="true" className="size-1.5 animate-pulse rounded-full bg-danger" />
           {t("alert.severeCount", { n: severe })}
         </span>
       )}
-      <span aria-live="polite" className="shrink-0 px-1 font-mono text-[10.5px] tabular-nums text-faint">
+      <span aria-live="polite" className="shrink-0 px-1 font-mono text-2xs tabular-nums text-faint">
         {t("alert.position", { n: index + 1, total: cards.length })}
       </span>
       </div>

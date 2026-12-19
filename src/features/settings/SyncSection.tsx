@@ -81,11 +81,11 @@ export default function SyncSection({ onError }: { onError: (m: string) => void 
         {t("settings.sync.hint")}
       </p>
       {folder ? (
-        <p className="break-all rounded-xl border border-edge bg-ink/50 px-3 py-2 font-mono text-[11px] text-fg">
+        <p className="break-all rounded-xl border border-edge bg-ink/50 px-3 py-2 font-mono text-1xs text-fg">
           {folder}
         </p>
       ) : (
-        <p className="rounded-xl border border-dashed border-edge bg-ink/30 px-3 py-2 text-[11px] text-faint">{t("settings.sync.none")}</p>
+        <p className="rounded-xl border border-dashed border-edge bg-ink/30 px-3 py-2 text-1xs text-faint">{t("settings.sync.none")}</p>
       )}
       <div className="flex flex-wrap gap-2">
         <button
@@ -119,7 +119,7 @@ export default function SyncSection({ onError }: { onError: (m: string) => void 
         )}
       </div>
       {folder && status && <SyncState status={status} />}
-      {info && <p className="text-[11px] text-accent-text">{info}</p>}
+      {info && <p className="text-1xs text-accent-text">{info}</p>}
     </SettingsSection>
   );
 }
@@ -131,7 +131,7 @@ function SyncState({ status }: { status: SyncStatus }) {
   return (
     <p
       role="status"
-      className={`text-[11px] ${error ? "rounded-lg border border-danger/30 bg-danger/10 px-2.5 py-1.5 text-danger" : "text-faint"}`}
+      className={`text-1xs ${error ? "rounded-lg border border-danger/30 bg-danger/10 px-2.5 py-1.5 text-danger" : "text-faint"}`}
     >
       {error
         ? t("settings.sync.failing", { error, n: status.consecutiveFailures })

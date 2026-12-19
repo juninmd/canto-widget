@@ -48,15 +48,15 @@ test("a weather alert shows its sky, its number under the icon and a clear sever
   expect(screen.getByText("16:00", { selector: "span.font-mono" })).toBeTruthy();
   expect(screen.getByText("grave")).toBeTruthy();
   expect(screen.getByText("Trovoadas (16:00). Evite sair.")).toBeTruthy();
-  expect(screen.getByRole("alertdialog").className).toContain("wx-severe");
-  expect(screen.getByRole("alertdialog").className).toContain("wx-enter-shake");
+  expect(screen.getByRole("alertdialog").className).toContain("canto-severe");
+  expect(screen.getByRole("alertdialog").className).toContain("canto-enter-shake");
 });
 
 test("a calm weather alert gets no alarm and says to pay attention", async () => {
   await show([rain]);
   expect(screen.getByText("atenção")).toBeTruthy();
-  expect(screen.getByRole("alertdialog").className.includes("wx-severe")).toBe(false);
-  expect(screen.getByRole("alertdialog").className).toContain("wx-enter-drop");
+  expect(screen.getByRole("alertdialog").className.includes("canto-severe")).toBe(false);
+  expect(screen.getByRole("alertdialog").className).toContain("canto-enter-drop");
 });
 
 test("the pending strip counts the severe ones", async () => {

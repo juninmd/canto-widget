@@ -10,7 +10,7 @@ export const copyText = (text: string) => void navigator.clipboard?.writeText(te
 export function CopyLine({ text, label }: { text: string; label?: string }) {
   const [copied, flash] = useCopied();
   return (
-    <div className="flex min-w-0 items-center gap-1 rounded-lg border border-edge/70 bg-ink/45 py-0.5 pl-2.5 pr-0.5 font-mono text-[11px] text-muted">
+    <div className="flex min-w-0 items-center gap-1 rounded-lg border border-edge/70 bg-ink/45 py-0.5 pl-2.5 pr-0.5 font-mono text-1xs text-muted">
       <code className="min-w-0 flex-1 truncate select-all" title={text}>
         {text}
       </code>
@@ -34,7 +34,7 @@ export function Chip({ on, onClick, children, label }: { on: boolean; onClick: (
       aria-pressed={on}
       aria-label={label}
       onClick={onClick}
-      className={`canto-hit min-h-[26px] rounded-md border px-2 text-[11px] font-medium transition-colors ${
+      className={`canto-hit min-h-[26px] rounded-md border px-2 text-1xs font-medium transition-colors ${
         on
           ? "border-accent/65 bg-accent/12 text-accent-text"
           : "border-edge bg-ink/40 text-muted hover:border-line/70 hover:bg-hover/60 hover:text-fg"
@@ -136,8 +136,8 @@ export function FilterTile({
           : "border-edge bg-ink/40 hover:border-line/70 hover:bg-hover/50"
       }`}
     >
-      <span className={`font-mono text-[14px] font-semibold leading-tight tabular-nums ${VALUE_TONE[tone]}`}>{value}</span>
-      <span className={`max-w-full truncate text-[9.5px] font-semibold uppercase tracking-[0.07em] ${active ? "text-accent-text" : "text-faint"}`}>
+      <span className={`font-mono text-sm font-semibold leading-tight tabular-nums ${VALUE_TONE[tone]}`}>{value}</span>
+      <span className={`max-w-full truncate text-3xs font-semibold uppercase tracking-[0.07em] ${active ? "text-accent-text" : "text-faint"}`}>
         {label}
       </span>
     </button>
@@ -151,7 +151,7 @@ export function Panel({ children, className = "" }: { children: ReactNode; class
 export function GroupLabel({ children, right }: { children: ReactNode; right?: ReactNode }) {
   return (
     <div className="flex items-center gap-2 px-0.5">
-      <h3 className="min-w-0 flex-1 truncate text-[10.5px] font-semibold uppercase tracking-[0.08em] text-muted">{children}</h3>
+      <h3 className="min-w-0 flex-1 truncate text-2xs font-semibold uppercase tracking-[0.08em] text-muted">{children}</h3>
       {right}
     </div>
   );

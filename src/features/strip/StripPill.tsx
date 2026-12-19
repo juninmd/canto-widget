@@ -10,8 +10,8 @@ export type PillLook = Pick<StripConfig, "density" | "icons" | "labels"> & Parti
 
 /** Solid is the theme's panel; glass lets the wallpaper through; outline keeps only the line. */
 const SURFACE = {
-  solid: "bg-panel shadow-lg",
-  glass: "bg-panel/60 shadow-lg backdrop-blur-md",
+  solid: "bg-panel shadow-raised",
+  glass: "bg-panel/60 shadow-raised backdrop-blur-md",
   outline: "bg-transparent",
 } as const;
 
@@ -41,7 +41,7 @@ export default function StripPill({ items, snap, look, open = false, onToggle, d
       aria-expanded={open}
       aria-label={t("strip.aria")}
       className={`canto-hit flex items-center whitespace-nowrap rounded-full border font-medium ${SURFACE[look.surface ?? "solid"]} ${
-        compact ? "h-6 gap-2 px-2.5 text-[11px]" : "h-8 gap-2.5 px-3.5 text-xs"
+        compact ? "h-6 gap-2 px-2.5 text-1xs" : "h-8 gap-2.5 px-3.5 text-xs"
       } ${open ? "border-accent" : "border-edge"}`}
     >
       {shown.map(({ item, text }, i) => (

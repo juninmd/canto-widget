@@ -22,7 +22,7 @@ export default function PersonCard({ login }: { login: string }) {
   const meta = [profile.company, profile.location].filter(Boolean).join(" · ");
   const facts = t("forge.person.facts", { repos: profile.public_repos, followers: profile.followers, year: profile.since });
   return (
-    <section aria-label={t("forge.person.label", { login })} className="rounded-xl border border-edge bg-ink/60 px-3 py-2 text-[11px]">
+    <section aria-label={t("forge.person.label", { login })} className="rounded-xl border border-edge bg-ink/60 px-3 py-2 text-1xs">
       <p className="font-semibold text-fg">{profile.name || `@${profile.login}`}</p>
       {meta && <p className="text-muted">{meta}</p>}
       {profile.bio && <p className="mt-1 text-fg">{profile.bio}</p>}

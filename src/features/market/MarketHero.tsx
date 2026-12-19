@@ -42,16 +42,16 @@ export default function MarketHero({ quote }: { quote: MarketQuote }) {
   return (
     <section
       data-market-hero={quote.symbol}
-      className={`wx-glass wx-rise relative flex shrink-0 flex-col gap-2 overflow-hidden bg-gradient-to-br p-3 ${up ? "from-ok/10" : "from-danger/10"} to-transparent`}
+      className={`canto-card canto-rise relative flex shrink-0 flex-col gap-2 overflow-hidden p-3 ${up ? "border-ok/35" : "border-danger/35"}`}
     >
       <div className="flex items-start justify-between gap-2">
         <div className="flex min-w-0 items-center gap-2">
-          <span aria-hidden="true" className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-hover text-[11px] font-bold text-fg">
+          <span aria-hidden="true" className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-hover text-1xs font-bold text-fg">
             {quoteGlyph(quote.symbol)}
           </span>
           <div className="min-w-0">
-            <span className="block text-[10px] uppercase tracking-wide text-faint">{quote.symbol}</span>
-            <h3 className="truncate text-[13px] font-semibold text-fg">{name}</h3>
+            <span className="block text-2xs uppercase tracking-wide text-faint">{quote.symbol}</span>
+            <h3 className="truncate text-md font-semibold text-fg">{name}</h3>
           </div>
         </div>
         <div role="group" aria-label={t("protos.market.periods")} className="flex shrink-0 gap-0.5">
@@ -61,7 +61,7 @@ export default function MarketHero({ quote }: { quote: MarketQuote }) {
               type="button"
               aria-pressed={r === range}
               onClick={() => setRange(r)}
-              className={`canto-hit rounded-md px-1.5 py-0.5 text-[11px] font-medium transition-colors ${
+              className={`canto-hit rounded-md px-1.5 py-0.5 text-1xs font-medium transition-colors ${
                 r === range ? (up ? "bg-ok/15 text-ok" : "bg-danger/15 text-danger") : "text-muted hover:bg-hover hover:text-fg"
               }`}
             >
@@ -71,10 +71,10 @@ export default function MarketHero({ quote }: { quote: MarketQuote }) {
         </div>
       </div>
       <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
-        <p className="text-[28px] font-semibold leading-none tabular-nums tracking-tight text-fg">
-          {unit.before && <span className="mr-1 text-[13px] font-medium text-muted">{unit.before}</span>}
+        <p className="text-[1.75rem] font-semibold leading-none tabular-nums tracking-tight text-fg">
+          {unit.before && <span className="mr-1 text-md font-medium text-muted">{unit.before}</span>}
           <PriceTick key={quote.symbol} value={quote.price} text={formatPrice(quote, quote.price)} className="rounded px-0.5 -mx-0.5" />
-          {unit.after && <span className="ml-1 text-[13px] font-medium text-muted">{unit.after}</span>}
+          {unit.after && <span className="ml-1 text-md font-medium text-muted">{unit.after}</span>}
         </p>
         <span data-market-move className={`text-xs font-semibold tabular-nums ${up ? "text-ok" : "text-danger"}`}>
           {signedMove(quote, delta, quote.price)} ({signedPercent(percent)}%) <span className="font-normal text-faint">{t(`protos.market.since.${shown}`)}</span>
@@ -93,7 +93,7 @@ export default function MarketHero({ quote }: { quote: MarketQuote }) {
         />
       </div>
       {failed === key && (
-        <p className="flex items-center gap-2 text-[11px] text-warn">
+        <p className="flex items-center gap-2 text-1xs text-warn">
           <span className="min-w-0 flex-1">{t("protos.market.history_error")}</span>
           <button
             type="button"

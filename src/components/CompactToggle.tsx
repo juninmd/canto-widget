@@ -8,7 +8,7 @@ export default function CompactToggle({ on, onChange }: { on: boolean; onChange:
       aria-pressed={on}
       onClick={() => onChange(!on)}
       title={t("browse.compactHint")}
-      className={`canto-hit h-7 shrink-0 rounded-lg border px-2 text-[11px] transition-colors ${
+      className={`canto-hit h-7 shrink-0 rounded-lg border px-2 text-1xs transition-colors ${
         on ? "border-accent bg-accent/15 text-accent-text" : "border-edge bg-ink/60 text-muted hover:bg-hover hover:text-fg"
       }`}
     >

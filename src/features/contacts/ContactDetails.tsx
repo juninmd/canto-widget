@@ -3,7 +3,7 @@ import type { Contact } from "../../lib/api";
 import { birthdayLabel, composeLink, whatsappLink } from "./contactExtras";
 import { t } from "../../i18n";
 
-export const MINI = "canto-hit rounded-md px-2 py-0.5 text-[11px]";
+export const MINI = "canto-hit rounded-md px-2 py-0.5 text-1xs";
 const WA = `${MINI} bg-ok/15 text-ok hover:bg-ok/25`;
 
 type Props = { contact: Contact; onCopy: (value: string) => void; onCopyCard: () => void; onOpen: (url: string) => void };
@@ -11,7 +11,7 @@ type Props = { contact: Contact; onCopy: (value: string) => void; onCopyCard: ()
 function Row({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div className="flex items-start gap-2">
-      <span className="w-[4.75rem] shrink-0 pt-0.5 text-[10px] uppercase tracking-wider text-faint">{label}</span>
+      <span className="w-[4.75rem] shrink-0 pt-0.5 text-2xs uppercase tracking-wider text-faint">{label}</span>
       <span className="flex min-w-0 flex-1 flex-wrap items-center gap-1.5">{children}</span>
     </div>
   );
@@ -79,7 +79,7 @@ export default function ContactDetails({ contact, onCopy, onCopyCard, onOpen }: 
       {plain(t("contacts.relation"), contact.relations)}
       {plain(t("contacts.note"), [contact.note], true)}
       {contact.emails.length + contact.phones.length === 0 && !hasMore && !contact.birthday && (
-        <p className="text-[11px] text-faint">{t("contacts.noDetails")}</p>
+        <p className="text-1xs text-faint">{t("contacts.noDetails")}</p>
       )}
       <span className="flex flex-wrap gap-1 pt-0.5">
         {contact.link && (

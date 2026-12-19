@@ -14,6 +14,7 @@ import EmptyRetry from "../../components/EmptyRetry";
 import { PulseIcon } from "../../components/Icons";
 import SearchField from "../../components/SearchField";
 import ViewSwitch from "../../components/ViewSwitch";
+import SegmentedControl from "../../components/SegmentedControl";
 import ResultsMeta from "../../components/ResultsMeta";
 import DataTable, { type Column } from "../../components/DataTable";
 import MarketDelta from "./MarketDelta";
@@ -78,7 +79,7 @@ export default function MarketTab() {
   return (
     <div className="flex h-full flex-col gap-2 overflow-y-auto pr-0.5">
       {failure && <ErrorBanner message={failure} busy={loading} onRetry={() => void load(true)} />}
-      <div className="flex shrink-0 items-center gap-2 text-[11px] text-muted">
+      <div className="flex shrink-0 items-center gap-2 text-1xs text-muted">
         {state && (
           <span data-market-state={state.kind} className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-edge py-0.5 pl-1.5 pr-2">
             <span aria-hidden="true" className={`size-1.5 rounded-full ${state.kind === "closed" ? "bg-faint" : "canto-endpoint bg-ok"}`} />
@@ -90,7 +91,7 @@ export default function MarketTab() {
             <span className="canto-grow-x bg-ok" style={{ width: `${(ups / view.quotes.length) * 100}%` }} />
             <span className="bg-danger" style={{ width: `${(downs / view.quotes.length) * 100}%` }} />
           </div>
-          <span className="flex justify-between text-[10px] tabular-nums">
+          <span className="flex justify-between text-2xs tabular-nums">
             <span className="text-ok">▲ {t("protos.market.up", { n: ups })}</span>
             <span className="text-danger">{t("protos.market.down", { n: downs })} ▼</span>
           </span>
@@ -102,24 +103,17 @@ export default function MarketTab() {
           aria-label={t("weather.refresh")}
           className="canto-hit flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-muted hover:bg-hover hover:text-fg disabled:opacity-60"
         >
-          <span aria-hidden="true" className={`inline-block text-sm leading-none ${loading ? "wx-spin" : ""}`}>
+          <span aria-hidden="true" className={`inline-block text-sm leading-none ${loading ? "canto-spin" : ""}`}>
             ↻
           </span>
         </button>
       </div>
-      <div role="group" aria-label={t("protos.market.groups")} className="flex shrink-0 gap-1 rounded-[10px] border border-edge bg-ink p-0.5">
-        {GROUPS.map((g) => (
-          <button
-            key={g}
-            type="button"
-            aria-pressed={g === group}
-            onClick={() => setGroup(g)}
-            className={`flex-1 rounded-lg py-1 text-[11px] transition-colors ${g === group ? "bg-panel font-semibold text-fg shadow-sm" : "text-muted hover:text-fg"}`}
-          >
-            {t(`protos.market.group.${g}`)}
-          </button>
-        ))}
-      </div>
+      <SegmentedControl
+        label={t("protos.market.groups")}
+        value={group}
+        onChange={setGroup}
+        options={GROUPS.map((g) => ({ value: g, content: t(`protos.market.group.${g}`), ariaLabel: t(`protos.market.group.${g}`), className: "flex-1 py-1" }))}
+      />
       <div className="flex shrink-0 gap-2">
         <SearchField className="flex-1" value={query} onChange={setQuery} label={t("market.find.label")} placeholder={t("market.find.placeholder")} />
         <ViewSwitch value={layout} options={VIEWS} onChange={setLayout} />
@@ -128,7 +122,7 @@ export default function MarketTab() {
       <FoldBlock tab="market" id="hero" title={t("fold.market.hero")} summary={hero.symbol}>
         <MarketHero key={hero.symbol} quote={hero} />
       </FoldBlock>
-      <div className="flex shrink-0 items-center justify-between px-0.5 text-[11px] text-faint">
+      <div className="flex shrink-0 items-center justify-between px-0.5 text-1xs text-faint">
         <h3>{t("protos.market.watching")}</h3>
         <button
           type="button"
@@ -153,7 +147,7 @@ export default function MarketTab() {
         </ul>
       )}
       <MarketWallet quotes={view.quotes} />
-      <p className="mt-auto pb-1 text-center text-[10px] text-faint">
+      <p className="mt-auto pb-1 text-center text-2xs text-faint">
         {t("protos.market.source")}
         {view.fetched_at > 0 && ` · ${t("weather.updated", { time: fetchedClock(view.fetched_at) })}`}
         {` · ${t("protos.market.delay")}`}

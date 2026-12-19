@@ -3,7 +3,7 @@ import { t } from "../../i18n";
 import { MoreIcon } from "../../components/Icons";
 
 const ICON_BUTTON = "canto-hit grid h-[28px] w-[28px] place-items-center rounded-lg text-muted hover:bg-hover hover:text-fg active:bg-active";
-const ITEM = "canto-hit flex min-h-[32px] w-full items-center rounded-lg px-2.5 text-left text-[12.5px] text-fg hover:bg-hover active:bg-active";
+const ITEM = "canto-hit flex min-h-[32px] w-full items-center rounded-lg px-2.5 text-left text-xs text-fg hover:bg-hover active:bg-active";
 
 /** The "···" actions menu: opens on the first item, arrows rove, Escape and a pick hand focus back to the trigger. */
 export default function ActivityMenu({ day, onCopy, onRefresh, onGoal }: { day: boolean; onCopy: () => void; onRefresh: () => void; onGoal: () => void }) {

@@ -8,7 +8,7 @@ import PriceTick from "./PriceTick";
 /** One line of the watchlist: badge, name and ticker, the day's mini curve, price and variation. */
 export default function MarketRow({ quote, picked, index, onPick }: { quote: MarketQuote; picked: boolean; index: number; onPick: () => void }) {
   return (
-    <li className="wx-rise border-t border-edge first:border-t-0" style={{ "--i": Math.min(index, 8) } as CSSProperties}>
+    <li className="canto-rise border-t border-edge first:border-t-0" style={{ "--i": Math.min(index, 8) } as CSSProperties}>
       <button
         type="button"
         data-market-quote={quote.symbol}
@@ -18,12 +18,12 @@ export default function MarketRow({ quote, picked, index, onPick }: { quote: Mar
           picked ? "bg-accent/10 shadow-[inset_3px_0_0_var(--color-accent)]" : ""
         }`}
       >
-        <span aria-hidden="true" className="flex size-7 items-center justify-center rounded-lg bg-hover text-[10px] font-bold text-fg">
+        <span aria-hidden="true" className="flex size-7 items-center justify-center rounded-lg bg-hover text-2xs font-bold text-fg">
           {quoteGlyph(quote.symbol)}
         </span>
         <span className="min-w-0">
           <span className="block truncate text-xs font-semibold text-fg">{quoteLabel(quote.symbol)}</span>
-          <span className="block truncate text-[10px] text-faint">{quote.symbol}</span>
+          <span className="block truncate text-2xs text-faint">{quote.symbol}</span>
         </span>
         <MarketChart points={quote.points} up={quote.change >= 0} baseline={quote.prev_close} width={56} height={22} />
         <span className="flex flex-col items-end gap-0.5">

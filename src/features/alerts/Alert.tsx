@@ -146,16 +146,16 @@ export default function Alert({ events, onDismiss, onCompleted, onOpenModels, on
         onPointerLeave={() => setPaused(false)}
         onFocusCapture={(e) => e.target instanceof HTMLElement && e.target.matches("textarea, input") && setPaused(true)}
         onBlurCapture={(e) => e.target instanceof HTMLElement && e.target.matches("textarea, input") && setPaused(false)}
-        style={{ "--wx-sky": fx.sky } as CSSProperties}
-        className={`relative isolate flex w-full flex-col gap-2 overflow-hidden rounded-2xl border bg-panel p-3 text-fg shadow-2xl ${tone.border} has-[[data-quick-actions]]:min-h-80 ${fx.enter} ${severe ? "wx-severe" : ""}`}
+        style={{ "--canto-sky": fx.sky } as CSSProperties}
+        className={`relative isolate flex w-full flex-col gap-2 overflow-hidden rounded-2xl border bg-panel p-3 text-fg shadow-2xl ${tone.border} has-[[data-quick-actions]]:min-h-80 ${fx.enter} ${severe ? "canto-severe" : ""}`}
       >
-        <span aria-hidden="true" className="wx-sky pointer-events-none absolute inset-0 -z-20" />
+        <span aria-hidden="true" className="canto-sky pointer-events-none absolute inset-0 -z-20" />
         {fx.scene === "weather" ? (
           <WeatherAlertFx key={event.id + String(severe)} id={event.id} severe={severe} />
         ) : (
           <AlertFx key={event.id + fx.scene + String(fx.intense)} scene={fx.scene} tone={fx.tone} intense={fx.intense} />
         )}
-        {severe && <span aria-hidden="true" className="wx-alarm pointer-events-none absolute inset-0 -z-10 rounded-2xl" />}
+        {severe && <span aria-hidden="true" className="canto-alarm pointer-events-none absolute inset-0 -z-10 rounded-2xl" />}
         <span aria-hidden="true" className={`pointer-events-none absolute inset-x-0 top-0 h-12 bg-gradient-to-b from-current to-transparent opacity-10 ${tone.text}`} />
         <Watermark provider={card.provider} />
         <button

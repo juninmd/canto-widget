@@ -21,16 +21,16 @@ export default function CardTimeline({ card }: { card: AlertCardData }) {
         const settled = !card.open.includes(e);
         const who = kindOf(e) === "mention" || e.sender ? senderName(e) : "";
         return (
-          <li key={e.id} data-settled={settled || undefined} className={`flex min-w-0 items-center gap-2 text-[11.5px] ${settled ? "text-faint line-through" : "text-fg"}`}>
+          <li key={e.id} data-settled={settled || undefined} className={`flex min-w-0 items-center gap-2 text-1xs ${settled ? "text-faint line-through" : "text-fg"}`}>
             <span aria-hidden="true" className={`size-1.5 shrink-0 rounded-full ${DOT[priorityOf(e)]}`} />
             <span className="min-w-0 flex-1 truncate">{[summary(e), who].filter(Boolean).join(" · ")}</span>
-            {e.start && <time className="shrink-0 font-mono text-[10.5px] text-faint">{timeAgo(e.start)}</time>}
+            {e.start && <time className="shrink-0 font-mono text-2xs text-faint">{timeAgo(e.start)}</time>}
           </li>
         );
       })}
       {hidden > 0 && (
         <li>
-          <button type="button" onClick={() => setAll(true)} className="text-[11px] text-muted hover:text-fg">
+          <button type="button" onClick={() => setAll(true)} className="text-1xs text-muted hover:text-fg">
             {t("alert.timeline.more", { n: hidden })}
           </button>
         </li>

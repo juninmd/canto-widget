@@ -53,8 +53,8 @@ export default function WeatherHours({ hours, days, title, isToday, index }: Pro
   const curve = smoothCurve(values, xs, CHART, 8, range);
   const feelsCurve = mode === "temp" && feels ? smoothCurve(feelsValues, xs, CHART, 8, range).line : "";
   return (
-    <section className="wx-glass wx-rise flex shrink-0 flex-col gap-1.5 p-2" style={{ "--i": index } as CSSProperties}>
-      <h3 className="flex items-center justify-between gap-2 px-1 text-[11px] text-faint">
+    <section className="canto-card canto-rise flex shrink-0 flex-col gap-1.5 p-2" style={{ "--i": index } as CSSProperties}>
+      <h3 className="flex items-center justify-between gap-2 px-1 text-1xs text-faint">
         <span>{title}</span>
         {mode === "temp" && (
           <button type="button" aria-pressed={feels} onClick={() => setFeels(!feels)} className="canto-hit wx-toggle flex items-center gap-1.5 rounded-full px-1 hover:text-fg">
@@ -70,7 +70,7 @@ export default function WeatherHours({ hours, days, title, isToday, index }: Pro
             type="button"
             aria-pressed={mode === m}
             onClick={() => setMode(m)}
-            className="canto-hit rounded-full border border-edge px-2.5 py-0.5 text-[11px] text-muted hover:text-fg aria-pressed:border-accent/50 aria-pressed:bg-accent/15 aria-pressed:text-accent-text"
+            className="canto-hit rounded-full border border-edge px-2.5 py-0.5 text-1xs text-muted hover:text-fg aria-pressed:border-accent/50 aria-pressed:bg-accent/15 aria-pressed:text-accent-text"
           >
             {t(`weather.mode.${m}`)}
           </button>
@@ -97,7 +97,7 @@ export default function WeatherHours({ hours, days, title, isToday, index }: Pro
               aria-hidden="true"
             >
               <defs>
-                <linearGradient id="wx-area" x1="0" y1="0" x2="0" y2="1">
+                <linearGradient id="canto-chart-area" x1="0" y1="0" x2="0" y2="1">
                   <stop offset="0" stopColor="currentColor" stopOpacity="0.35" />
                   <stop offset="1" stopColor="currentColor" stopOpacity="0" />
                 </linearGradient>
@@ -113,13 +113,13 @@ export default function WeatherHours({ hours, days, title, isToday, index }: Pro
               {mode === "rain" ? (
                 hours.map((hour, i) => {
                   const h = Math.max(2, (hour.rain / 100) * (CHART - 6));
-                  return <rect key={hour.at} className="wx-bar" x={xs[i] - 11} y={CHART - h} width="22" height={h} rx="4" fill="var(--color-cat-meet)" opacity={0.3 + hour.rain / 140} />;
+                  return <rect key={hour.at} className="canto-bar" x={xs[i] - 11} y={CHART - h} width="22" height={h} rx="4" fill="var(--color-cat-meet)" opacity={0.3 + hour.rain / 140} />;
                 })
               ) : (
                 <>
-                  <path key={`a${mode}`} className="wx-area" d={curve.area} fill="url(#wx-area)" />
+                  <path key={`a${mode}`} className="canto-chart-area" d={curve.area} fill="url(#canto-chart-area)" />
                   {feelsCurve && <path d={feelsCurve} fill="none" stroke="var(--color-warn)" strokeWidth="1.6" strokeDasharray="4 4" />}
-                  <path key={`l${mode}`} className="wx-draw" d={curve.line} pathLength={1} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+                  <path key={`l${mode}`} className="canto-chart-draw" d={curve.line} pathLength={1} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
                 </>
               )}
               {isToday && <line x1={xs[0]} y1="0" x2={xs[0]} y2={CHART} stroke="var(--color-fg)" strokeOpacity=".3" strokeDasharray="2 3" />}
@@ -133,7 +133,7 @@ export default function WeatherHours({ hours, days, title, isToday, index }: Pro
                   className="grid shrink-0 justify-items-center text-fg"
                   style={{ width: COL, gridTemplateRows: ROWS.map((r) => `${r}px`).join(" ") }}
                 >
-                  <span className="text-[10px] tabular-nums text-faint">{i === 0 && isToday ? t("weather.now") : clock(hour.at)}</span>
+                  <span className="text-2xs tabular-nums text-faint">{i === 0 && isToday ? t("weather.now") : clock(hour.at)}</span>
                   <WeatherIcon condition={hour.condition} night={isNight(hour.at, days)} className="h-6 w-6" />
                   <span className="text-xs font-semibold tabular-nums">
                     {mode === "temp" && `${degrees(hour.temp)}°`}
@@ -165,7 +165,7 @@ function RainPill({ hour, mode }: { hour: WeatherHour; mode: Mode }) {
   const wet = mode === "rain" ? mm >= 0.1 : hour.rain >= 10;
   return (
     <span
-      className={`flex h-[18px] w-[44px] items-center justify-center rounded-full text-[10px] font-semibold tabular-nums ${wet ? "bg-cat-meet/20 text-fg" : "bg-edge/60 text-faint"}`}
+      className={`flex h-[18px] w-[44px] items-center justify-center rounded-full text-2xs font-semibold tabular-nums ${wet ? "bg-cat-meet/20 text-fg" : "bg-edge/60 text-faint"}`}
     >
       {!wet ? "–" : mode === "rain" ? `${mm.toLocaleString(LOCALE, { maximumFractionDigits: 1 })} mm` : `${hour.rain}%`}
     </span>

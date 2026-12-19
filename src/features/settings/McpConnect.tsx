@@ -35,7 +35,7 @@ export default function McpConnect({ view, token }: { view: McpView; token: stri
   return (
     <div className="flex flex-col gap-2.5 rounded-xl border border-edge bg-ink/40 p-3">
       <h4 className="text-xs font-semibold text-fg">{t("settings.mcp.agents")}</h4>
-      <p className="text-[11px] leading-snug text-faint">{t("settings.mcp.agentsHint")}</p>
+      <p className="text-1xs leading-snug text-faint">{t("settings.mcp.agentsHint")}</p>
       <div role="tablist" aria-label={t("settings.mcp.agents")} className="flex flex-wrap gap-1">
         {list.map((s) => (
           <button
@@ -67,13 +67,13 @@ export default function McpConnect({ view, token }: { view: McpView; token: stri
           </select>
         </label>
       )}
-      <div className="flex items-center justify-between gap-2 text-[11px] text-faint">
+      <div className="flex items-center justify-between gap-2 text-1xs text-faint">
         <span className="min-w-0 truncate">{current.file ? t("settings.mcp.agentFile", { file: current.file }) : t("settings.mcp.runInTerminal")}</span>
       </div>
-      <pre className="overflow-x-auto whitespace-pre-wrap break-all rounded-lg border border-edge bg-ink/80 p-2.5 text-[11px] text-fg">{secret ? current.text.replace(secret, MASK) : "…"}</pre>
+      <pre className="overflow-x-auto whitespace-pre-wrap break-all rounded-lg border border-edge bg-ink/80 p-2.5 text-1xs text-fg">{secret ? current.text.replace(secret, MASK) : "…"}</pre>
       <div className="flex flex-wrap items-center gap-2">
         {secret && <CopyButton text={current.text} label={`${t("settings.mcp.copyConfig")} ${current.name}`} text2={t("settings.mcp.copyConfig")} primary />}
-        <span className="text-[11px] text-faint">{t("settings.mcp.tryAsking")}</span>
+        <span className="text-1xs text-faint">{t("settings.mcp.tryAsking")}</span>
       </div>
     </div>
   );

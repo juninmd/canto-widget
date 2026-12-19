@@ -39,11 +39,11 @@ export default function MapTrips({ status, routes, selected, onSelect, onChanged
   }
 
   return (
-    <section data-map-trips aria-labelledby="map-trips-title" className="wx-glass wx-rise flex shrink-0 flex-col gap-1.5 p-3" style={{ "--i": 2 } as CSSProperties}>
-      <h3 id="map-trips-title" className="flex items-center justify-between text-[11px] font-medium text-faint">
+    <section data-map-trips aria-labelledby="map-trips-title" className="canto-card canto-rise flex shrink-0 flex-col gap-1.5 p-3" style={{ "--i": 2 } as CSSProperties}>
+      <h3 id="map-trips-title" className="flex items-center justify-between text-1xs font-medium text-faint">
         {t("map.trips.title")}
         {!adding && status.trips.length < 6 && (
-          <button type="button" onClick={() => setAdding(true)} className="canto-hit min-h-[24px] rounded-full border border-edge px-2.5 text-[11px] text-muted hover:bg-hover hover:text-fg">
+          <button type="button" onClick={() => setAdding(true)} className="canto-hit min-h-[24px] rounded-full border border-edge px-2.5 text-1xs text-muted hover:bg-hover hover:text-fg">
             {t("map.trips.add")}
           </button>
         )}
@@ -60,14 +60,14 @@ export default function MapTrips({ status, routes, selected, onSelect, onChanged
               <span className="row-span-2 flex h-[30px] w-[30px] items-center justify-center rounded-lg bg-accent/15 text-accent-text">
                 <MapTripIcon icon={trip.icon} />
               </span>
-              <span className="min-w-0 truncate text-[13px] font-semibold text-fg">{trip.name}</span>
+              <span className="min-w-0 truncate text-md font-semibold text-fg">{trip.name}</span>
               <span className="row-span-2 text-right">
                 <b className="block text-lg font-bold tabular-nums text-fg">{ok ? t("map.trips.minutes", { n: r.minutes }) : "–"}</b>
-                <small className="text-[10px] font-semibold" style={{ color }}>
+                <small className="text-2xs font-semibold" style={{ color }}>
                   {!ok ? (r?.error ? t("map.trips.failed") : t("map.trips.noData")) : extra > 1 ? t("map.trips.extra", { n: extra }) : t("map.trips.normal")}
                 </small>
               </span>
-              <span className="col-start-2 min-w-0 truncate text-[11px] text-faint">
+              <span className="col-start-2 min-w-0 truncate text-1xs text-faint">
                 {ok ? `${t("map.trips.km", { km: r.km.toLocaleString(LOCALE) })} · ${trip.to.name}` : trip.to.name}
               </span>
               {ok && (
@@ -83,7 +83,7 @@ export default function MapTrips({ status, routes, selected, onSelect, onChanged
               aria-disabled={removing !== null}
               aria-busy={removing === trip.id}
               onClick={() => void remove(trip)}
-              className="canto-hit absolute -right-1 -top-1 hidden h-5 w-5 items-center justify-center rounded-full border border-edge bg-panel text-[10px] text-faint hover:text-danger aria-disabled:opacity-60 group-hover:flex group-focus-within:flex"
+              className="canto-hit absolute -right-1 -top-1 hidden h-5 w-5 items-center justify-center rounded-full border border-edge bg-panel text-2xs text-faint hover:text-danger aria-disabled:opacity-60 group-hover:flex group-focus-within:flex"
             >
               ✕
             </button>
@@ -145,13 +145,13 @@ function TripForm({ onCancel, onSaved }: { onCancel: () => void; onSaved: (s: Tr
           }
         }}
       />
-      {!name.trim() && <p className="text-[11px] text-faint">{t("map.trips.nameFirst")}</p>}
+      {!name.trim() && <p className="text-1xs text-faint">{t("map.trips.nameFirst")}</p>}
       {error && (
         <p role="alert" className="text-xs text-danger">
           {error}
         </p>
       )}
-      <button type="button" onClick={onCancel} className="canto-hit min-h-[28px] self-start rounded-md px-2 text-[11px] text-faint hover:bg-hover hover:text-fg">
+      <button type="button" onClick={onCancel} className="canto-hit min-h-[28px] self-start rounded-md px-2 text-1xs text-faint hover:bg-hover hover:text-fg">
         {t("map.cancel")}
       </button>
     </div>

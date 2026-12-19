@@ -19,7 +19,7 @@ export default function ClipNote() {
   return (
     <p
       title={`${t("clipboard.historyNote")} ${t("clipboard.historyNoteEmphasis")}`}
-      className="flex min-w-0 max-w-full items-center self-start gap-1.5 rounded-full border border-edge bg-ink/60 py-0.5 pl-2.5 pr-0.5 text-[11px] text-muted"
+      className="flex min-w-0 max-w-full items-center self-start gap-1.5 rounded-full border border-edge bg-ink/60 py-0.5 pl-2.5 pr-0.5 text-1xs text-muted"
     >
       <span aria-hidden="true" className="shrink-0 text-accent-text">
         <LockIcon />

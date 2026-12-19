@@ -17,7 +17,7 @@ const DOT = "before:size-1.5 before:shrink-0 before:rounded-full before:content-
 /** A small label: the word carries the meaning, the tone's dot only reinforces it. */
 export function Pill({ tone, title, children }: { tone: PillTone; title?: string; children: ReactNode }) {
   return (
-    <span title={title} className={`inline-flex shrink-0 items-center gap-1 whitespace-nowrap text-[10.5px] font-medium leading-[18px] ${DOT} ${TONE[tone]}`}>
+    <span title={title} className={`inline-flex shrink-0 items-center gap-1 whitespace-nowrap text-2xs font-medium leading-[18px] ${DOT} ${TONE[tone]}`}>
       {children}
     </span>
   );
@@ -42,7 +42,7 @@ export function CiPill({ status }: { status: ChecksStatus }) {
       role="img"
       aria-label={text}
       title={text}
-      className={`inline-flex shrink-0 items-center gap-1 whitespace-nowrap text-[10.5px] font-medium leading-[18px] ${TONE[tone]}`}
+      className={`inline-flex shrink-0 items-center gap-1 whitespace-nowrap text-2xs font-medium leading-[18px] ${TONE[tone]}`}
     >
       {status === "running" && <i aria-hidden="true" data-ci-spin className="canto-ci-spin size-2 rounded-full border-[1.5px] border-current border-t-transparent" />}
       {settled && <i key={status} aria-hidden="true" data-ci-settled={status} className={`size-1.5 rounded-full bg-current ${status === "success" ? "canto-ci-pass" : "canto-ci-fail"}`} />}
@@ -58,7 +58,7 @@ export function LabelChip({ name }: { name: string }) {
   const h = hueOf(name);
   return (
     <span
-      className="max-w-full truncate rounded-sm border px-1 text-[10px] font-medium leading-4"
+      className="max-w-full truncate rounded-sm border px-1 text-2xs font-medium leading-4"
       style={{ borderColor: `hsl(${h} 70% 55% / .45)`, color: `color-mix(in srgb, hsl(${h} 70% 55%) 65%, var(--color-fg))` }}
     >
       {name}

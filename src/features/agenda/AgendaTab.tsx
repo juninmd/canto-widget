@@ -148,7 +148,7 @@ export default function AgendaTab({
       {view !== "meetings" && tasksError && <ErrorBanner message={t("agenda.tasksFailed", { error: tasksError })} onRetry={() => setReloadTasks((n) => n + 1)} />}
 
       {view === "today" && isToday && items.length > 0 && (
-        <p role="status" className="rounded-md bg-edge/60 px-2 py-1 text-[11px] font-medium text-muted">
+        <p role="status" className="rounded-md bg-edge/60 px-2 py-1 text-1xs font-medium text-muted">
           {freeLabel(nextFree(items, at), at)}
         </p>
       )}
@@ -170,7 +170,7 @@ export default function AgendaTab({
               {allDay.length > 0 && (
                 <ul className="flex flex-wrap gap-1.5">
                   {allDay.map((e) => (
-                    <li key={e.id} className="rounded-full bg-hover px-2.5 py-0.5 text-[11px] text-muted">
+                    <li key={e.id} className="rounded-full bg-hover px-2.5 py-0.5 text-1xs text-muted">
                       {e.title} · {t("agenda.allDay")}
                     </li>
                   ))}

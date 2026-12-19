@@ -44,7 +44,7 @@ export default function AppHeader(p: Props) {
           {t("app.name")}
         </span>
       </span>
-      <div className="flex shrink-0 items-center gap-0.5 text-[11px] text-muted">
+      <div className="flex shrink-0 items-center gap-0.5 text-1xs text-muted">
         {!p.online && (
           <span
             role="status"
@@ -69,7 +69,7 @@ export default function AppHeader(p: Props) {
             >
               <BellIcon on={p.pending > 0} />
               {p.pending > 0 && (
-                <span aria-hidden="true" className="absolute -right-0.5 -top-0.5 min-w-3.5 rounded-full bg-warn px-1 text-center text-[9px] font-semibold leading-3.5 text-on-warn">
+                <span aria-hidden="true" className="absolute -right-0.5 -top-0.5 min-w-3.5 rounded-full bg-warn px-1 text-center text-3xs font-semibold leading-3.5 text-on-warn">
                   {p.pending}
                 </span>
               )}

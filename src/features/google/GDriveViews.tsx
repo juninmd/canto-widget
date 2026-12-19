@@ -11,7 +11,7 @@ type Props = { files: DriveFile[]; now: Date; onActivate: (file: DriveFile) => v
 const badge = (file: DriveFile) => (
   <span
     aria-hidden="true"
-    className="grid shrink-0 place-items-center rounded-md text-[9px] font-bold tracking-wide"
+    className="grid shrink-0 place-items-center rounded-md text-3xs font-bold tracking-wide"
     style={{ color: KIND_COLOR[file.kind], background: `color-mix(in srgb, ${KIND_COLOR[file.kind]} 18%, transparent)`, width: "100%", height: "3.5rem" }}
   >
     {t(`gdrive.kind.${file.kind}`)}
@@ -23,7 +23,7 @@ export function GDriveGrid({ files, now, onActivate }: Props) {
   return (
     <ul className="grid grid-cols-[repeat(auto-fill,minmax(8.5rem,1fr))] gap-2">
       {files.map((file, i) => (
-        <li key={file.id} data-drive-file={file.id} className="wx-rise" style={{ "--i": Math.min(i, 12) } as CSSProperties}>
+        <li key={file.id} data-drive-file={file.id} className="canto-rise" style={{ "--i": Math.min(i, 12) } as CSSProperties}>
           <button
             type="button"
             onClick={() => onActivate(file)}
@@ -35,7 +35,7 @@ export function GDriveGrid({ files, now, onActivate }: Props) {
               {file.starred && <span className="text-warn">★ </span>}
               <span>{file.name}</span>
             </span>
-            <span className="truncate text-[10px] text-faint">{shortWhen(new Date(file.modified), now)}</span>
+            <span className="truncate text-2xs text-faint">{shortWhen(new Date(file.modified), now)}</span>
           </button>
         </li>
       ))}

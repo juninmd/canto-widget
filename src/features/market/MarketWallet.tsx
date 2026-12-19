@@ -94,7 +94,7 @@ export default function MarketWallet({ quotes }: { quotes: MarketQuote[] }) {
             void add();
           }}
         >
-          <label className="text-[10px] text-faint">
+          <label className="text-2xs text-faint">
             {t("market.wallet.asset")}
             <select className={FIELD} value={symbol} onChange={(e) => setSymbol(e.target.value)}>
               {quotes.map((q) => (
@@ -102,11 +102,11 @@ export default function MarketWallet({ quotes }: { quotes: MarketQuote[] }) {
               ))}
             </select>
           </label>
-          <label className="text-[10px] text-faint">
+          <label className="text-2xs text-faint">
             {t("market.wallet.quantity")}
             <input className={FIELD} inputMode="decimal" value={qty} onChange={(e) => setQty(e.target.value)} />
           </label>
-          <label className="text-[10px] text-faint">
+          <label className="text-2xs text-faint">
             {t("market.wallet.average")}
             <input className={FIELD} inputMode="decimal" value={avg} onChange={(e) => setAvg(e.target.value)} />
           </label>
@@ -114,7 +114,7 @@ export default function MarketWallet({ quotes }: { quotes: MarketQuote[] }) {
             {t("market.wallet.add")}
           </button>
         </form>
-        <p className="text-[10px] text-faint">{t("market.wallet.hint")}</p>
+        <p className="text-2xs text-faint">{t("market.wallet.hint")}</p>
         {error && <p role="alert" className="text-danger">{error}</p>}
       </section>
     </FoldBlock>

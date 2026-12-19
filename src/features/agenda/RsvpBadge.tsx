@@ -12,7 +12,7 @@ const LOOK: Record<Rsvp, { icon: string; tone: string }> = {
 export default function RsvpBadge({ response }: { response: Rsvp }) {
   const { icon, tone } = LOOK[response];
   return (
-    <span className={`inline-flex items-center gap-1 rounded-full border px-1.5 text-[10px] font-semibold ${tone}`}>
+    <span className={`inline-flex items-center gap-1 rounded-full border px-1.5 text-2xs font-semibold ${tone}`}>
       <span aria-hidden="true">{icon}</span>
       {t(`agenda.rsvp.${response}`)}
     </span>
@@ -27,7 +27,7 @@ export function ConflictBadge({ titles }: { titles: string[] }) {
   return (
     <span
       title={detail}
-      className="inline-flex items-center gap-1 rounded-full border border-danger/60 px-1.5 text-[10px] font-semibold text-danger"
+      className="inline-flex items-center gap-1 rounded-full border border-danger/60 px-1.5 text-2xs font-semibold text-danger"
     >
       <span aria-hidden="true">⚠</span>
       {t("agenda.conflict")}

@@ -7,6 +7,7 @@ import { t } from "../../i18n";
 import ErrorBanner from "../../components/ErrorBanner";
 import Skeleton from "../../components/Skeleton";
 import SubTabs from "../../components/SubTabs";
+import { useStoredChoice } from "../../lib/useStoredChoice";
 import SystemOverview from "./SystemOverview";
 import SystemCpu from "./SystemCpu";
 import SystemGpu from "./SystemGpu";
@@ -24,15 +25,6 @@ const SUBS: SystemSub[] = ["overview", "cpu", "gpu", "memory", "disk", "network"
 /** Same pace as `HISTORY` in `sysmon.rs`: 30 readings draw the last minute. */
 export const POLL_MS = 2000;
 const SUB_KEY = "canto.systemSub";
-
-function savedSub(): SystemSub {
-  try {
-    const raw = localStorage.getItem(SUB_KEY);
-    return SUBS.includes(raw as SystemSub) ? (raw as SystemSub) : "overview";
-  } catch {
-    return "overview";
-  }
-}
 
 /** The reading as plain text, to paste in a chat or a ticket. */
 export function summaryText(s: SystemSnapshot): string {
@@ -53,7 +45,7 @@ export function summaryText(s: SystemSnapshot): string {
 export default function SystemTab() {
   const [snap, setSnap] = useState<SystemSnapshot | null>(null);
   const [error, setError] = useState("");
-  const [sub, setSub] = useState<SystemSub>(savedSub);
+  const [sub, setSub] = useStoredChoice<SystemSub>(SUB_KEY, SUBS, "overview");
   const [cpuSort, setCpuSort] = useState<AppSort>("cpu");
   const [memSort, setMemSort] = useState<AppSort>("memory");
   const [paused, setPaused] = useState(false);
@@ -84,11 +76,6 @@ export default function SystemTab() {
 
   function pick(next: SystemSub) {
     setSub(next);
-    try {
-      localStorage.setItem(SUB_KEY, next);
-    } catch {
-      // Private mode: the sub-tab lasts until the window closes.
-    }
   }
 
   if (!snap) return error ? <ErrorBanner message={error} onRetry={() => void load()} /> : <Skeleton label={t("system.loading")} rows={4} />;
@@ -112,7 +99,7 @@ export default function SystemTab() {
 
   return (
     <div className="flex h-full flex-col gap-2 overflow-y-auto pr-0.5" data-system-tab={shown}>
-      <div className="flex items-center gap-2 px-0.5 text-[11px] text-muted">
+      <div className="flex items-center gap-2 px-0.5 text-1xs text-muted">
         <span
           data-system-live={paused ? "paused" : "live"}
           className={`inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 font-medium ${paused ? "border-edge text-muted" : "border-accent/35 bg-accent/10 text-accent-text"}`}

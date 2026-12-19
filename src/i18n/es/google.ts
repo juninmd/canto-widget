@@ -90,6 +90,7 @@ export const google: Record<keyof typeof source, string> = {
   "gmail.view.unread": "No leídos",
   "gmail.view.starred": "Destacados",
   "gmail.view.inbox": "Recibidos",
+  "gmail.view.label": "Gmail folders",
   "gmail.search": "buscar en Gmail",
   "gmail.compose": "redactar",
   "gmail.openInbox": "abrir Gmail",

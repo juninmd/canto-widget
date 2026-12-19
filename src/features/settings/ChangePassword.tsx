@@ -130,7 +130,7 @@ export default function ChangePassword({ onChanged }: { onChanged: () => void })
           {error}
         </p>
       )}
-      <p className="text-[11px] leading-snug text-faint">
+      <p className="text-1xs leading-snug text-faint">
         {t("settings.password.backupsNote")}
       </p>
       <div className="flex gap-2">

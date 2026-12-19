@@ -10,9 +10,9 @@ export default function GmailBulkBar({ count, total, onAll, onClear, onAct }: Pr
     <div
       role="toolbar"
       aria-label={t("gmail.selected", { n: count })}
-      className="canto-bar-up wx-glass sticky bottom-0 z-10 flex shrink-0 flex-wrap items-center gap-1 border border-accent/40 bg-panel/95 p-2 backdrop-blur"
+      className="canto-bar-up canto-card sticky bottom-0 z-10 flex shrink-0 flex-wrap items-center gap-1 border border-accent/40 bg-panel/95 p-2 backdrop-blur"
     >
-      <span key={count} className="canto-roll mr-auto text-[11px] font-semibold text-accent-text">{t("gmail.selected", { n: count })}</span>
+      <span key={count} className="canto-roll mr-auto text-1xs font-semibold text-accent-text">{t("gmail.selected", { n: count })}</span>
       {count < total && (
         <button type="button" className={`${MINI} bg-edge/60 hover:bg-hover`} onClick={onAll}>
           {t("gmail.selectAll")}

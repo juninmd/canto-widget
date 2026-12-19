@@ -43,7 +43,7 @@ export default function TabLayoutPicker({ layout, onLayout, pinned, onPinned }: 
                 <span className="flex-1 rounded-sm bg-edge/60" />
               </span>
               <span className="text-xs font-semibold text-fg">{t(`settings.tabs.${option}`)}</span>
-              <span className="text-[11px] leading-snug text-faint">{t(`settings.tabs.${option}Hint`)}</span>
+              <span className="text-1xs leading-snug text-faint">{t(`settings.tabs.${option}Hint`)}</span>
             </button>
           );
         })}

@@ -52,7 +52,7 @@ export default function TabDock({ current, onChange, tabs, attention = {} }: Pro
           role="dialog"
           aria-modal="true"
           aria-label={t("tabs.all")}
-          className="absolute bottom-full left-3 right-3 z-30 mb-1 grid max-h-[60vh] grid-cols-4 gap-1.5 overflow-y-auto rounded-2xl border border-edge bg-panel p-2 shadow-2xl motion-safe:animate-aba motion-reduce:animate-fade"
+          className="absolute bottom-full left-3 right-3 z-30 mb-1 grid max-h-[60vh] grid-cols-4 gap-1.5 overflow-y-auto rounded-2xl border border-edge bg-panel p-2 shadow-raised motion-safe:animate-aba motion-reduce:animate-fade"
         >
           {tabs.map((tab) => (
             <button
@@ -60,7 +60,7 @@ export default function TabDock({ current, onChange, tabs, attention = {} }: Pro
               type="button"
               aria-current={current === tab.id ? "page" : undefined}
               onClick={() => pick(tab.id)}
-              className={`canto-hit relative flex min-h-14 flex-col items-center justify-center gap-1 rounded-xl border px-1 text-[11px] transition-colors hover:bg-hover active:bg-active ${
+              className={`canto-hit relative flex min-h-14 flex-col items-center justify-center gap-1 rounded-xl border px-1 text-1xs transition-colors hover:bg-hover active:bg-active ${
                 current === tab.id ? "border-accent font-semibold text-fg" : "border-edge text-muted"
               }`}
             >
@@ -74,7 +74,7 @@ export default function TabDock({ current, onChange, tabs, attention = {} }: Pro
       <nav
         role="tablist"
         aria-label={t("tabs.label")}
-        className="flex gap-1 rounded-2xl border border-edge bg-panel/95 p-1 shadow-2xl"
+        className="flex gap-1 rounded-2xl border border-edge bg-panel/95 p-1 shadow-raised"
       >
         {shown.map((tab) => (
           <button

@@ -2,7 +2,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { t } from "../../i18n";
 import { MoreIcon } from "../../components/Icons";
 
-const ITEM = "canto-hit flex min-h-[32px] w-full items-center rounded-lg px-2.5 text-left text-[12.5px] text-fg hover:bg-hover active:bg-active";
+const ITEM = "canto-hit flex min-h-[32px] w-full items-center rounded-lg px-2.5 text-left text-xs text-fg hover:bg-hover active:bg-active";
 
 type Props = { canClearDone: boolean; onSummary: () => void; onCarryOver: () => void; onClearDone: () => void };
 

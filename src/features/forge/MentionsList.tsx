@@ -12,8 +12,8 @@ import ErrorBanner from "../../components/ErrorBanner";
 import { IssueIcon, PullIcon } from "../../components/Icons";
 import Skeleton from "../../components/Skeleton";
 
-const CHIP = "canto-hit min-h-[24px] rounded-sm border px-2 text-[11px] transition-colors";
-const LINK = "canto-hit min-h-[24px] rounded-md px-1.5 text-[11px] text-muted hover:bg-hover hover:text-fg active:bg-active";
+const CHIP = "canto-hit min-h-[24px] rounded-sm border px-2 text-1xs transition-colors";
+const LINK = "canto-hit min-h-[24px] rounded-md px-1.5 text-1xs text-muted hover:bg-hover hover:text-fg active:bg-active";
 
 /** Who mentioned the user, in which thread and what they wrote; a click opens the thread in the browser. */
 export default function MentionsList({ forge, mentions }: { forge: Forge; mentions: MentionsState }) {
@@ -32,7 +32,7 @@ export default function MentionsList({ forge, mentions }: { forge: Forge; mentio
   const chip = (on: boolean) => `${CHIP} ${on ? "border-accent-text text-accent-text" : "border-edge text-muted hover:bg-hover hover:text-fg"}`;
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-2">
-      <p className="text-[11px] text-faint">{t(gitlab ? "forge.mentions.noteGitlab" : "forge.mentions.note")}</p>
+      <p className="text-1xs text-faint">{t(gitlab ? "forge.mentions.noteGitlab" : "forge.mentions.note")}</p>
       <div className="flex flex-wrap items-center gap-1.5">
         <input
           type="search"
@@ -71,7 +71,7 @@ export default function MentionsList({ forge, mentions }: { forge: Forge; mentio
         )}
       </div>
       {reply?.limited_until && (
-        <p role="status" className="text-[11px] text-muted">
+        <p role="status" className="text-1xs text-muted">
           {t("forge.rateLimited", { time: clockLabel(reply.limited_until) })}
         </p>
       )}
@@ -79,7 +79,7 @@ export default function MentionsList({ forge, mentions }: { forge: Forge; mentio
       <div className="flex-1 overflow-y-auto pr-1">
         {!rows && loading && <Skeleton label={t("forge.mentions.loading")} rows={4} />}
         {rows && shown.length === 0 && (
-          <p className="border-y border-dashed border-edge px-3 py-3 text-center text-[11px] text-faint">
+          <p className="border-y border-dashed border-edge px-3 py-3 text-center text-1xs text-faint">
             {rows.length > 0 ? t("forge.mentions.emptyFiltered") : t(gitlab ? "forge.mentions.emptyGitlab" : "forge.mentions.empty")}
           </p>
         )}
@@ -131,16 +131,16 @@ function Row({ row, mentions, concluded, onConclude, onReopen }: { row: MentionR
             {row.sender ? (
               <>
                 <span className="block truncate text-xs font-semibold text-fg">{who}</span>
-                {row.sender.name && <span className="block truncate text-[11px] text-muted">@{login}</span>}
+                {row.sender.name && <span className="block truncate text-1xs text-muted">@{login}</span>}
               </>
             ) : (
-              <span className="block text-[11px] text-faint">{t("forge.mentions.noPreview")}</span>
+              <span className="block text-1xs text-faint">{t("forge.mentions.noPreview")}</span>
             )}
           </span>
-          {row.done && <span className="shrink-0 self-start rounded-sm border border-edge px-1 text-[10px] text-muted">{t("forge.mentions.doneTag")}</span>}
-          {row.muted && <span className="shrink-0 self-start rounded-sm border border-edge px-1 text-[10px] text-muted">{t("forge.mentions.mutedTag")}</span>}
-          <span className="shrink-0 self-start text-[11px] text-faint">{row.at && timeAgo(row.at)}</span>
-          <span aria-hidden="true" title={t("forge.openExternal")} className="shrink-0 self-start text-[11px] text-faint">
+          {row.done && <span className="shrink-0 self-start rounded-sm border border-edge px-1 text-2xs text-muted">{t("forge.mentions.doneTag")}</span>}
+          {row.muted && <span className="shrink-0 self-start rounded-sm border border-edge px-1 text-2xs text-muted">{t("forge.mentions.mutedTag")}</span>}
+          <span className="shrink-0 self-start text-1xs text-faint">{row.at && timeAgo(row.at)}</span>
+          <span aria-hidden="true" title={t("forge.openExternal")} className="shrink-0 self-start text-1xs text-faint">
             ↗
           </span>
         </span>
@@ -149,7 +149,7 @@ function Row({ row, mentions, concluded, onConclude, onReopen }: { row: MentionR
             {row.preview}
           </span>
         )}
-        <span className="flex min-w-0 items-center gap-1.5 text-[11px] text-muted">
+        <span className="flex min-w-0 items-center gap-1.5 text-1xs text-muted">
           <span className="shrink-0 text-accent-text" role="img" aria-label={row.is_pr ? t("forge.item.pr") : t("forge.item.issue")}>
             {row.is_pr ? <PullIcon /> : <IssueIcon />}
           </span>
@@ -217,7 +217,7 @@ function Row({ row, mentions, concluded, onConclude, onReopen }: { row: MentionR
         )}
       </div>
       {why && (
-        <div ref={tip} id={`why-${row.id}`} role="tooltip" className="mx-1.5 mb-1.5 space-y-1 rounded-lg border border-line bg-hover p-2 text-[11px]">
+        <div ref={tip} id={`why-${row.id}`} role="tooltip" className="mx-1.5 mb-1.5 space-y-1 rounded-lg border border-line bg-hover p-2 text-1xs">
           <p className="font-semibold text-fg">{t("forge.mentions.whyLabel")}</p>
           <p className="text-muted">{t("forge.mentions.whyBody")}</p>
           <p className="text-faint">{t("forge.mentions.whyHint")}</p>

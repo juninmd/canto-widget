@@ -89,6 +89,7 @@ export const google = {
   "gmail.view.unread": "Não lidos",
   "gmail.view.starred": "Com estrela",
   "gmail.view.inbox": "Entrada",
+  "gmail.view.label": "Pastas do Gmail",
   "gmail.search": "buscar no Gmail",
   "gmail.compose": "escrever",
   "gmail.openInbox": "abrir o Gmail",

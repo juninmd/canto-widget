@@ -8,8 +8,8 @@
   --steam-hot: #c2410c;
 }
 .steam-hot-badge {
-  color: #fff;
-  background: linear-gradient(135deg, #ea580c, #be123c);
+  color: var(--color-on-warn);
+  background: linear-gradient(135deg, var(--steam-hot), var(--color-danger));
   box-shadow: 0 0 10px color-mix(in oklab, var(--steam-hot) 55%, transparent);
 }
 .steam-hot-row {
@@ -33,12 +33,9 @@
 .steam-fill {
   background: linear-gradient(90deg, color-mix(in oklab, var(--steam-blue) 14%, transparent), transparent);
 }
-.steam-medal-1 { color: #f59e0b; }
-.steam-medal-2 { color: #94a3b8; }
-.steam-medal-3 { color: #ea580c; }
-:root[data-skin="claro"] .steam-medal-1 { color: #b45309; }
-:root[data-skin="claro"] .steam-medal-2 { color: #475569; }
-:root[data-skin="claro"] .steam-medal-3 { color: #9a3412; }
+.steam-medal-1 { color: var(--color-medal-1); }
+.steam-medal-2 { color: var(--color-medal-2); }
+.steam-medal-3 { color: var(--color-medal-3); }
 .steam-log {
   display: grid;
   grid-template-rows: 0fr;
@@ -162,7 +159,7 @@
 @keyframes steam-flame {
   50% {
     transform: scale(1.08) rotate(-2deg);
-    box-shadow: 0 0 18px color-mix(in oklab, #f97316 90%, transparent);
+    box-shadow: 0 0 18px color-mix(in oklab, var(--steam-hot) 90%, transparent);
   }
 }
 @keyframes steam-sweep {
@@ -177,7 +174,7 @@
 }
 @keyframes steam-live {
   from {
-    box-shadow: 0 0 0 0 rgb(239 68 68 / 0.7);
+    box-shadow: 0 0 0 0 color-mix(in oklab, var(--color-danger) 70%, transparent);
   }
   to {
     box-shadow: 0 0 0 8px transparent;
@@ -185,7 +182,7 @@
 }
 @keyframes steam-new {
   from {
-    box-shadow: 0 0 0 0 color-mix(in oklab, #66c0f4 70%, transparent);
+    box-shadow: 0 0 0 0 color-mix(in oklab, var(--steam-blue) 70%, transparent);
   }
   to {
     box-shadow: 0 0 0 7px transparent;

@@ -57,15 +57,15 @@ export default function ModelsTable({ rows }: { rows: readonly ModelRow[] }) {
   let group = "";
   return (
     <>
-      <div className="flex items-center justify-between text-[10px] font-semibold tracking-wider text-faint uppercase">
+      <div className="flex items-center justify-between text-2xs font-semibold tracking-wider text-faint uppercase">
         <span>{t("models.cmp.table")}</span>
-        <label className="flex items-center gap-1.5 text-[10.5px] font-normal tracking-normal text-muted normal-case">
+        <label className="flex items-center gap-1.5 text-2xs font-normal tracking-normal text-muted normal-case">
           <input type="checkbox" checked={onlyDiff} onChange={(e) => setOnlyDiff(e.target.checked)} className="accent-[var(--color-accent)]" />
           {t("models.cmp.onlyDiff")}
         </label>
       </div>
       <div className="overflow-x-auto rounded-xl border border-edge bg-panel">
-        <table className="w-full border-collapse text-[10.5px] tabular-nums">
+        <table className="w-full border-collapse text-2xs tabular-nums">
           <thead>
             <tr>
               <td className="sticky left-0 bg-panel" />
@@ -84,7 +84,7 @@ export default function ModelsTable({ rows }: { rows: readonly ModelRow[] }) {
               return [
                 head && (
                   <tr key={`g-${l.group}`}>
-                    <td colSpan={rows.length + 1} className="border-t border-edge bg-ink px-2 py-1 text-[9.5px] tracking-wider text-faint uppercase">
+                    <td colSpan={rows.length + 1} className="border-t border-edge bg-ink px-2 py-1 text-3xs tracking-wider text-faint uppercase">
                       {t(`models.group.${l.group}` as "models.group.sheet")}
                     </td>
                   </tr>

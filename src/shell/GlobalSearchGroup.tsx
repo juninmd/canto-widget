@@ -10,12 +10,12 @@ export function Group({ title, more, onOpen, children }: GroupProps) {
         type="button"
         data-row
         onClick={onOpen}
-        className="mb-1 text-[11px] font-semibold uppercase tracking-wider text-faint hover:text-accent-text"
+        className="mb-1 text-1xs font-semibold uppercase tracking-wider text-faint hover:text-accent-text"
       >
         {title} →
       </button>
       <ul className="divide-y divide-edge rounded-lg border border-edge bg-ink/40">{children}</ul>
-      {!!more && <p className="mt-1 px-1 text-[11px] text-faint">{t("search.more", { n: more })}</p>}
+      {!!more && <p className="mt-1 px-1 text-1xs text-faint">{t("search.more", { n: more })}</p>}
     </section>
   );
 }

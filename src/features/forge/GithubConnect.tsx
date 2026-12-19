@@ -117,7 +117,7 @@ export default function GithubConnect({ device, onConnected }: { device: boolean
           placeholder="github_pat_..."
           className={FIELD}
         />
-        <p className="text-[11px] text-faint">
+        <p className="text-1xs text-faint">
           {t("github.tokenHint")} <em>{t("github.readOnly")}</em>.{" "}
           <button type="button" onClick={() => openPage(TOKEN_URL)} className="canto-hit rounded-md px-1.5 hover:bg-hover hover:text-fg active:bg-active">
             {t("github.createToken")}

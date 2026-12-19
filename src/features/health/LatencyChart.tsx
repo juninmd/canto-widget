@@ -14,7 +14,7 @@ export default function LatencyChart({ name, samples, limit, state }: { name: st
       {c.ticks.map((tick) => (
         <g key={tick.label}>
           <line x1={34} x2={W - 8} y1={tick.y} y2={tick.y} className="stroke-edge" />
-          <text x={29} y={tick.y + 3} textAnchor="end" className="fill-faint text-[10px]">
+          <text x={29} y={tick.y + 3} textAnchor="end" className="fill-faint text-2xs">
             {tick.label}
           </text>
         </g>
@@ -23,16 +23,16 @@ export default function LatencyChart({ name, samples, limit, state }: { name: st
         <rect key={d.x} x={d.x} y={10} width={d.w} height={H - 30} className="fill-danger" opacity={0.18} />
       ))}
       <line x1={34} x2={W - 8} y1={c.limitY} y2={c.limitY} strokeDasharray="4 3" className="stroke-warn" />
-      <text x={W - 8} y={c.limitY - 4} textAnchor="end" className="fill-warn text-[10px]">
+      <text x={W - 8} y={c.limitY - 4} textAnchor="end" className="fill-warn text-2xs">
         {t("health.chart.limit", { ms: limit })}
       </text>
-      <path className="wx-area" d={c.area} fill="currentColor" opacity={0.12} />
-      <path className="wx-draw" d={c.line} pathLength={1} fill="none" stroke="currentColor" strokeWidth={2} strokeLinejoin="round" />
+      <path className="canto-chart-area" d={c.area} fill="currentColor" opacity={0.12} />
+      <path className="canto-chart-draw" d={c.line} pathLength={1} fill="none" stroke="currentColor" strokeWidth={2} strokeLinejoin="round" />
       {c.last && <circle className="canto-endpoint" cx={c.last.x} cy={c.last.y} r={3.5} fill="currentColor" />}
-      <text x={34} y={H - 4} className="fill-faint text-[10px]">
+      <text x={34} y={H - 4} className="fill-faint text-2xs">
         {t("health.chart.before")}
       </text>
-      <text x={W - 8} y={H - 4} textAnchor="end" className="fill-faint text-[10px]">
+      <text x={W - 8} y={H - 4} textAnchor="end" className="fill-faint text-2xs">
         {t("health.now")}
       </text>
     </svg>

@@ -4,7 +4,7 @@ import { t, type MessageKey } from "../../i18n";
 import type { PrBackend } from "./prApi";
 import PersonCard from "./PersonCard";
 
-const BTN = "canto-hit min-h-[26px] rounded-md border border-edge px-2.5 text-[11px] text-muted hover:bg-hover hover:text-fg disabled:opacity-60";
+const BTN = "canto-hit min-h-[26px] rounded-md border border-edge px-2.5 text-1xs text-muted hover:bg-hover hover:text-fg disabled:opacity-60";
 const STATE: Record<PrReviewer["state"], { label: MessageKey; tone: string }> = {
   approved: { label: "forge.peek.state.approved", tone: "text-ok" },
   changes: { label: "forge.peek.state.changes", tone: "text-danger" },
@@ -41,7 +41,7 @@ export default function PrReviewers({ back, detail, item, login, onDone }: { bac
   return (
     <div className="space-y-3">
       <ul aria-label={t("forge.peek.reviewers")} className="m-0 list-none space-y-1 p-0 text-xs">
-        {detail.reviewers.length === 0 && <li className="text-[11px] text-faint">{t("forge.peek.noReviewers")}</li>}
+        {detail.reviewers.length === 0 && <li className="text-1xs text-faint">{t("forge.peek.noReviewers")}</li>}
         {detail.reviewers.map((r) => (
           <li key={r.login} className={`flex items-center gap-2 ${STATE[r.state].tone}`}>
             {back.profiles ? (
@@ -51,15 +51,15 @@ export default function PrReviewers({ back, detail, item, login, onDone }: { bac
             ) : (
               <span>@{r.login}</span>
             )}
-            <span className="ml-auto text-[11px]">{t(STATE[r.state].label)}</span>
+            <span className="ml-auto text-1xs">{t(STATE[r.state].label)}</span>
           </li>
         ))}
       </ul>
       {who && <PersonCard login={who} />}
       <section aria-label={t("forge.pr.yourReview")} className="space-y-2 rounded-xl border border-edge bg-ink/60 p-2.5">
-        <h3 className="m-0 text-[10.5px] font-semibold uppercase tracking-wide text-faint">{t("forge.pr.yourReview")}</h3>
+        <h3 className="m-0 text-2xs font-semibold uppercase tracking-wide text-faint">{t("forge.pr.yourReview")}</h3>
         {mine ? (
-          <p className="m-0 text-[11px] text-muted">{t("forge.pr.mine", { kind: back.kind })}</p>
+          <p className="m-0 text-1xs text-muted">{t("forge.pr.mine", { kind: back.kind })}</p>
         ) : (
           <>
             <textarea value={text} maxLength={2000} rows={2} onChange={(e) => setText(e.target.value)} aria-label={t("forge.pr.reasonLabel")} placeholder={t("forge.pr.reasonPlaceholder")} className="canto-field w-full resize-none px-2 py-1 text-xs" />
@@ -74,7 +74,7 @@ export default function PrReviewers({ back, detail, item, login, onDone }: { bac
               )}
             </div>
             {ask && (
-              <div role="group" aria-label={t("forge.pr.confirmAsk")} className="flex flex-wrap items-center gap-1.5 text-[11px] text-muted">
+              <div role="group" aria-label={t("forge.pr.confirmAsk")} className="flex flex-wrap items-center gap-1.5 text-1xs text-muted">
                 <span>{t(ask === "approve" ? "forge.pr.approveAsk" : "forge.pr.changesAsk", { kind: back.kind, host: back.host })}</span>
                 <button type="button" disabled={busy || (needsText && text.trim() === "")} onClick={() => void send(ask)} className={`${BTN} border-accent-text text-accent-text`}>
                   {t(ask === "approve" ? "forge.peek.approveSure" : "forge.pr.changesSure")}
@@ -87,12 +87,12 @@ export default function PrReviewers({ back, detail, item, login, onDone }: { bac
           </>
         )}
         {sent && (
-          <p role="status" className="m-0 text-[11px] text-ok">
+          <p role="status" className="m-0 text-1xs text-ok">
             {t(sent === "approve" ? "forge.peek.approved" : "forge.pr.changesSent")}
           </p>
         )}
         {failed && (
-          <p role="alert" className="m-0 text-[11px] text-danger">
+          <p role="alert" className="m-0 text-1xs text-danger">
             {failed}
           </p>
         )}

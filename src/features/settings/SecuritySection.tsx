@@ -108,7 +108,7 @@ export default function SecuritySection({ onError }: { onError: (m: string) => v
       {history.length > 0 && (
         <details className="rounded-xl border border-edge bg-ink/40 px-3 py-2 text-xs text-muted">
           <summary className="cursor-pointer font-medium text-fg">{t("settings.security.history")}</summary>
-          <ul className="mt-2 flex flex-col gap-1 border-t border-edge/70 pt-2 text-[11px] text-faint">
+          <ul className="mt-2 flex flex-col gap-1 border-t border-edge/70 pt-2 text-1xs text-faint">
             {[...history]
               .reverse()
               .slice(0, 10)

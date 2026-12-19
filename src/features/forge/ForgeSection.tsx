@@ -64,11 +64,11 @@ export default function ForgeSection({ title, section, forge, list, login, filte
       open={!closed.has(foldKey)}
       onToggle={() => setClosed(toggleClosed(closed, foldKey))}
       headingClassName="sticky top-0 z-10 -mx-0.5 mb-1.5 bg-panel"
-      buttonClassName="min-h-[28px] gap-1.5 rounded px-0.5 py-1 text-[10.5px] font-bold uppercase tracking-[0.12em] text-muted hover:text-fg"
+      buttonClassName="min-h-[28px] gap-1.5 rounded px-0.5 py-1 text-2xs font-bold uppercase tracking-[0.12em] text-muted hover:text-fg"
       title={
         <>
           <span className="canto-fold-title flex items-center gap-1.5">{title}</span>
-          <span className="text-[10px] font-medium normal-case tracking-normal tabular-nums text-faint">{list.total}</span>
+          <span className="text-2xs font-medium normal-case tracking-normal tabular-nums text-faint">{list.total}</span>
           <span aria-hidden="true" className="h-px min-w-4 flex-1 bg-edge" />
         </>
       }
@@ -77,13 +77,13 @@ export default function ForgeSection({ title, section, forge, list, login, filte
         <button
           type="button"
           onClick={() => setShowSnoozed(!showSnoozed)}
-          className="mb-1 min-h-[24px] text-[11px] text-muted canto-hit rounded-md px-1.5 hover:bg-hover hover:text-fg active:bg-active"
+          className="mb-1 min-h-[24px] text-1xs text-muted canto-hit rounded-md px-1.5 hover:bg-hover hover:text-fg active:bg-active"
         >
           {showSnoozed ? t("forge.snoozedHide") : t("forge.snoozedShow", { n: hidden.length })}
         </button>
       )}
       {list.items.length === 0 || onlyDrafts ? (
-        <p className="border-y border-dashed border-edge px-3 py-3 text-center text-[11px] text-faint">{filtered || onlyDrafts ? t("forge.emptyFiltered") : t("forge.empty")}</p>
+        <p className="border-y border-dashed border-edge px-3 py-3 text-center text-1xs text-faint">{filtered || onlyDrafts ? t("forge.emptyFiltered") : t("forge.empty")}</p>
       ) : (
         <ul className={grid ? "grid grid-cols-2 gap-1.5 max-[420px]:grid-cols-1" : ""}>
           {rows.map((it) => (
@@ -114,7 +114,7 @@ export default function ForgeSection({ title, section, forge, list, login, filte
           type="button"
           onClick={onMore}
           disabled={loadingMore}
-          className="canto-hit mt-1.5 min-h-7 w-full rounded-xl bg-edge text-[11px] text-muted hover:bg-active hover:text-fg active:bg-active disabled:opacity-60"
+          className="canto-hit mt-1.5 min-h-7 w-full rounded-xl bg-edge text-1xs text-muted hover:bg-active hover:text-fg active:bg-active disabled:opacity-60"
         >
           {loadingMore ? t("forge.loadingMore") : t("forge.showMore", { n: rest })}
         </button>

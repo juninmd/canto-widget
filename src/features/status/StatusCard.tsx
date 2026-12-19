@@ -61,9 +61,9 @@ export default function StatusCard({ result, open, watched, onToggle, onWatch, w
               <ChevronIcon dir="right" />
             </span>
           </span>
-          <span className="truncate text-[11px] text-faint">{result.error ? t("status.unavailable") : last > 0 ? timeAgo(last) : t("status.noIncidents")}</span>
+          <span className="truncate text-1xs text-faint">{result.error ? t("status.unavailable") : last > 0 ? timeAgo(last) : t("status.noIncidents")}</span>
           {result.live && state !== "ok" && (
-            <span className={`truncate text-[11px] ${tone.text}`} title={result.live.description}>
+            <span className={`truncate text-1xs ${tone.text}`} title={result.live.description}>
               {result.live.description}
             </span>
           )}
@@ -85,9 +85,9 @@ export default function StatusCard({ result, open, watched, onToggle, onWatch, w
       {open && (
         <div id={bodyId} className="border-t border-edge/60 px-2.5 pt-1.5 pb-2">
           {result.error ? (
-            <p className="text-[11px] text-faint">{t("status.unavailableWithError", { error: result.error })}</p>
+            <p className="text-1xs text-faint">{t("status.unavailableWithError", { error: result.error })}</p>
           ) : result.items.length === 0 ? (
-            <p className="text-[11px] text-faint">{t("status.noRecentIncidents")}</p>
+            <p className="text-1xs text-faint">{t("status.noRecentIncidents")}</p>
           ) : (
             <ul className="space-y-0.5">
               {result.items.map((it) => (
@@ -97,7 +97,7 @@ export default function StatusCard({ result, open, watched, onToggle, onWatch, w
                     onClick={() => void api.openLink(it.link)}
                     disabled={!it.link}
                     title={it.link}
-                    className="canto-hit w-full truncate rounded px-1 py-0.5 text-left text-[11px] text-muted hover:bg-edge hover:text-fg disabled:hover:bg-transparent"
+                    className="canto-hit w-full truncate rounded px-1 py-0.5 text-left text-1xs text-muted hover:bg-edge hover:text-fg disabled:hover:bg-transparent"
                   >
                     {it.published_at > 0 && <span className="text-faint">{timeAgo(it.published_at)} · </span>}
                     {it.title}

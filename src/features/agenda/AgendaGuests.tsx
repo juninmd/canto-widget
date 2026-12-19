@@ -39,17 +39,17 @@ export default function AgendaGuests({ guests, total, photos = {}, needsConsent 
             >
               <Avatar name={g.name} email={g.email} size="md" photo={photos[g.email]} />
               <span className="flex min-w-0 flex-col">
-                <span className={`truncate text-[11px] font-semibold ${g.response === "declined" ? "text-faint line-through" : "text-fg"}`}>
+                <span className={`truncate text-1xs font-semibold ${g.response === "declined" ? "text-faint line-through" : "text-fg"}`}>
                   {g.name}
                 </span>
-                <span className={`truncate text-[10px] font-medium ${tone.text}`}>
+                <span className={`truncate text-2xs font-medium ${tone.text}`}>
                   <span aria-hidden="true">{GUEST_ICON[g.response]} </span>
                   {answer}
                 </span>
                 {tags.length > 0 && (
                   <span className="flex flex-wrap gap-1 pt-0.5">
                     {tags.map((tag) => (
-                      <span key={tag} className="rounded bg-edge px-1 text-[9px] leading-4 text-muted">
+                      <span key={tag} className="rounded bg-edge px-1 text-3xs leading-4 text-muted">
                         {tag}
                       </span>
                     ))}

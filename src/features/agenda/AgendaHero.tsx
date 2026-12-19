@@ -21,7 +21,7 @@ export default function AgendaHero({ items, now, relative = true, clashes, onDet
   if (hero.kind === "done") {
     return (
       <section aria-label={t("agenda.hero.done")} className="rounded-2xl border border-edge bg-ink/60 p-3">
-        <p className="text-[11px] font-semibold uppercase tracking-wide text-muted">{t("agenda.hero.done")}</p>
+        <p className="text-1xs font-semibold uppercase tracking-wide text-muted">{t("agenda.hero.done")}</p>
         <h2 className="mt-1 text-base font-semibold text-fg">
           {hero.count === 1 ? t("agenda.hero.doneTitle.one", { duration: duration(hero.minutes) }) : t("agenda.hero.doneTitle", { count: hero.count, duration: duration(hero.minutes) })}
         </h2>
@@ -45,7 +45,7 @@ export default function AgendaHero({ items, now, relative = true, clashes, onDet
       <div className="flex items-start gap-3">
         {live && <AgendaRing left={hero.left} pct={hero.pct} label={endsIn} />}
         <div className="min-w-0 flex-1">
-          <p className={`flex justify-between gap-2 text-[11px] font-semibold uppercase tracking-wide ${live ? "text-accent-text" : "text-muted"}`}>
+          <p className={`flex justify-between gap-2 text-1xs font-semibold uppercase tracking-wide ${live ? "text-accent-text" : "text-muted"}`}>
             <span>{live ? t("agenda.hero.now") : t("agenda.hero.next")}</span>
             <span>{live ? endsIn : relative ? status(e, now).label : ""}</span>
           </p>

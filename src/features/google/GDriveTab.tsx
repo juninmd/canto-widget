@@ -24,7 +24,7 @@ const VIEWS = ["list", "grid", "table"] as const;
 const CREATE = ["doc", "sheet", "slide"] as const;
 const DRIVE = "https://drive.google.com/drive/my-drive";
 const CHIP =
-  "canto-hit rounded-full border border-edge px-2.5 py-0.5 text-[11px] text-muted aria-pressed:border-accent/50 aria-pressed:bg-accent/15 aria-pressed:text-accent-text";
+  "canto-hit rounded-full border border-edge px-2.5 py-0.5 text-1xs text-muted aria-pressed:border-accent/50 aria-pressed:bg-accent/15 aria-pressed:text-accent-text";
 
 type Crumb = { id: string; name: string };
 
@@ -72,11 +72,11 @@ export default function GDriveTab({ onNotice }: Props) {
   let index = 0;
   return (
     <div className="flex h-full flex-col gap-2 overflow-y-auto pr-0.5">
-      <section className="wx-glass wx-rise flex flex-col gap-2 bg-gradient-to-br from-accent/15 via-accent/5 to-transparent p-3">
+      <section className="canto-card canto-rise flex flex-col gap-2 p-3">
         <div className="flex items-center gap-3">
           <span aria-hidden="true" className="canto-float grid size-10 shrink-0 place-items-center rounded-xl bg-accent/15 text-xl">📂</span>
           <div className="min-w-0 flex-1">
-            <span className="text-[11px] text-muted">{t("gdrive.storage")}</span>
+            <span className="text-1xs text-muted">{t("gdrive.storage")}</span>
             <p data-drive-quota className="truncate text-sm font-semibold tabular-nums text-fg">
               {quota
                 ? quota.limit > 0
@@ -85,7 +85,7 @@ export default function GDriveTab({ onNotice }: Props) {
                 : "—"}
             </p>
           </div>
-          <button type="button" onClick={() => open(DRIVE)} aria-label={t("gdrive.openDrive")} className="canto-hit rounded-md bg-edge/60 px-2 py-0.5 text-[11px] hover:bg-hover">
+          <button type="button" onClick={() => open(DRIVE)} aria-label={t("gdrive.openDrive")} className="canto-hit rounded-md bg-edge/60 px-2 py-0.5 text-1xs hover:bg-hover">
             ↗
           </button>
           <button
@@ -98,7 +98,7 @@ export default function GDriveTab({ onNotice }: Props) {
             aria-label={t("google.refresh")}
             className="canto-hit flex size-6 items-center justify-center rounded-full text-muted hover:bg-hover hover:text-fg disabled:opacity-60"
           >
-            <span aria-hidden="true" className={`inline-block text-sm leading-none ${loading ? "wx-spin" : ""}`}>↻</span>
+            <span aria-hidden="true" className={`inline-block text-sm leading-none ${loading ? "canto-spin" : ""}`}>↻</span>
           </button>
         </div>
         {quota && quota.limit > 0 && (
@@ -113,7 +113,7 @@ export default function GDriveTab({ onNotice }: Props) {
               type="button"
               aria-label={t("gdrive.new", { kind: t(`gdrive.new.${id}`) })}
               onClick={() => open(NEW_FILE[id])}
-              className="canto-hit canto-stack rounded-md border border-edge bg-ink/60 px-2 py-0.5 text-[11px] text-fg hover:border-accent/50"
+              className="canto-hit canto-stack rounded-md border border-edge bg-ink/60 px-2 py-0.5 text-1xs text-fg hover:border-accent/50"
               style={{ "--i": i, color: KIND_COLOR[id] } as CSSProperties}
             >
               + {t(`gdrive.new.${id}`)}
@@ -140,7 +140,7 @@ export default function GDriveTab({ onNotice }: Props) {
             type="button"
             aria-pressed={kind === id}
             onClick={() => setKind(id)}
-            className="canto-hit flex items-center gap-1 rounded-md px-2 py-0.5 text-[11px] text-muted hover:bg-hover aria-pressed:bg-edge/70 aria-pressed:text-fg"
+            className="canto-hit flex items-center gap-1 rounded-md px-2 py-0.5 text-1xs text-muted hover:bg-hover aria-pressed:bg-edge/70 aria-pressed:text-fg"
           >
             {id && <span aria-hidden="true" className="size-1.5 rounded-full" style={{ background: KIND_COLOR[id] }} />}
             {t(`gdrive.type.${id || "all"}`)}
@@ -149,7 +149,7 @@ export default function GDriveTab({ onNotice }: Props) {
       </div>
       </FoldBlock>
       {browsing && (
-        <nav aria-label={t("gdrive.path")} className="flex min-w-0 flex-wrap items-center gap-0.5 text-[11px] text-muted">
+        <nav aria-label={t("gdrive.path")} className="flex min-w-0 flex-wrap items-center gap-0.5 text-1xs text-muted">
           {[{ id: "", name: t("gdrive.myDrive") }, ...path].map((crumb, i, all) => (
             <span key={crumb.id || "root"} className="flex min-w-0 items-center gap-0.5">
               {i > 0 && <span aria-hidden="true" className="text-faint">›</span>}
@@ -181,7 +181,7 @@ export default function GDriveTab({ onNotice }: Props) {
       {files === null ? (
         !error && <Skeleton label={t("google.fetching")} rows={5} />
       ) : files.length === 0 ? (
-        <p className="wx-glass wx-rise flex items-center gap-2 p-3 text-xs text-muted">
+        <p className="canto-card canto-rise flex items-center gap-2 p-3 text-xs text-muted">
           <span aria-hidden="true" className="canto-float inline-block text-base">🗂️</span>
           {t("gdrive.empty")}
         </p>
@@ -190,7 +190,7 @@ export default function GDriveTab({ onNotice }: Props) {
       ) : layout === "table" ? (
         <GDriveTable key={`${folder}|${kind}|${search}|${filter}`} files={files} now={now} onActivate={activate} />
       ) : browsing ? (
-        <section key={`${folder}|${kind}|${search}`} aria-label={path.at(-1)?.name ?? t("gdrive.myDrive")} className="wx-glass shrink-0">
+        <section key={`${folder}|${kind}|${search}`} aria-label={path.at(-1)?.name ?? t("gdrive.myDrive")} className="canto-card shrink-0">
           <ul className="divide-y divide-edge">
             {files.map((file) => (
               <GDriveRow key={file.id} file={file} index={index++} now={now} onOpen={open} onCopy={(f) => void copy(f)} onEnter={enter} />
@@ -199,8 +199,8 @@ export default function GDriveTab({ onNotice }: Props) {
         </section>
       ) : (
         groups.map((group) => (
-          <section key={`${filter}|${kind}|${search}|${group.day}`} aria-label={t(`gdrive.day.${group.day}`)} className="wx-glass shrink-0">
-            <h3 className="px-3 pb-0.5 pt-2 text-[10px] font-semibold uppercase tracking-widest text-accent-text">{t(`gdrive.day.${group.day}`)}</h3>
+          <section key={`${filter}|${kind}|${search}|${group.day}`} aria-label={t(`gdrive.day.${group.day}`)} className="canto-card shrink-0">
+            <h3 className="px-3 pb-0.5 pt-2 text-2xs font-semibold uppercase tracking-widest text-accent-text">{t(`gdrive.day.${group.day}`)}</h3>
             <ul className="divide-y divide-edge">
               {group.files.map((file) => (
                 <GDriveRow key={file.id} file={file} index={index++} now={now} onOpen={open} onCopy={(f) => void copy(f)} onEnter={enter} />

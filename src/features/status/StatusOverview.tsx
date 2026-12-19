@@ -32,7 +32,7 @@ export default function StatusOverview({ counts, bad, ok, filter, onFilter }: Pr
           {SEGMENTS.map((s) => (counts[s.key] > 0 ? <i key={s.key} className={`canto-grow-x ${s.color} min-w-1`} style={{ flexGrow: counts[s.key] }} /> : null))}
         </div>
       </div>
-      <div role="group" aria-label={t("uiStatus.filter.label")} className="flex flex-wrap gap-1 text-[11px]">
+      <div role="group" aria-label={t("uiStatus.filter.label")} className="flex flex-wrap gap-1 text-1xs">
         {CHIPS.map((c) => (
           <button
             key={c.key}

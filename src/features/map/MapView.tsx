@@ -68,7 +68,7 @@ export default function MapView({ origin, live, route, incidents, focused, onFoc
   const end = route && route.points.length > 0 ? at(...route.points[route.points.length - 1]) : null;
   const toggle = (k: keyof Layers) => setLayers((l) => ({ ...l, [k]: !l[k] }));
   return (
-    <section data-map-view aria-label={t("map.view")} className="map-frame wx-rise relative h-[230px] shrink-0 touch-none select-none overflow-hidden rounded-2xl border border-edge">
+    <section data-map-view aria-label={t("map.view")} className="map-frame canto-rise relative h-[230px] shrink-0 touch-none select-none overflow-hidden rounded-2xl border border-edge">
       <div className="absolute inset-0 cursor-grab active:cursor-grabbing" onPointerDown={onDown} onPointerMove={onMove} onPointerUp={() => (drag.current = null)}>
         <div className="absolute left-1/2 top-1/2" style={{ transform: `translate(${pan[0]}px, ${pan[1]}px)` }}>
           {tiles?.tiles.map((tile) => (
@@ -121,7 +121,7 @@ export default function MapView({ origin, live, route, incidents, focused, onFoc
       <div className="pointer-events-none absolute inset-x-2 top-2 flex items-start justify-between gap-2">
         <div className="map-glass pointer-events-auto min-w-0 rounded-xl px-2.5 py-1.5">
           <b className="block truncate text-xs text-fg">{origin.name}</b>
-          <span className="flex items-center gap-1.5 text-[10px] text-faint">
+          <span className="flex items-center gap-1.5 text-2xs text-faint">
             {live && <span className="map-live h-1.5 w-1.5 rounded-full" />}
             {live ? updated : t("map.noTraffic")}
           </span>
@@ -145,7 +145,7 @@ export default function MapView({ origin, live, route, incidents, focused, onFoc
                 type="button"
                 aria-pressed={layers[k]}
                 onClick={() => toggle(k)}
-                className="canto-hit min-h-[24px] rounded-full px-2 text-[11px] text-muted aria-pressed:bg-accent/15 aria-pressed:text-fg"
+                className="canto-hit min-h-[24px] rounded-full px-2 text-1xs text-muted aria-pressed:bg-accent/15 aria-pressed:text-fg"
               >
                 {t(`map.layer.${k}`)}
               </button>
@@ -154,7 +154,7 @@ export default function MapView({ origin, live, route, incidents, focused, onFoc
         ) : (
           <span />
         )}
-        <span className="map-glass rounded-md px-1.5 py-0.5 text-[9px] text-faint">{osm || !tiles ? "© OpenStreetMap" : "© TomTom · © OpenStreetMap"}</span>
+        <span className="map-glass rounded-md px-1.5 py-0.5 text-3xs text-faint">{osm || !tiles ? "© OpenStreetMap" : "© TomTom · © OpenStreetMap"}</span>
       </div>
       {error && (
         <p role="alert" className="absolute inset-x-2 top-1/2 -translate-y-1/2 rounded-lg bg-panel/90 p-2 text-center text-xs text-danger">

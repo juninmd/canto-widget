@@ -75,7 +75,7 @@ export default function StripSection({ onError }: { onError: (m: string) => void
 
   return (
     <SettingsSection title={t("settings.strip.title")} error={error}>
-      <p className="text-[11px] leading-snug text-faint">{t("settings.strip.hint")}</p>
+      <p className="text-1xs leading-snug text-faint">{t("settings.strip.hint")}</p>
       <RowGroup>
         <SwitchRow checked={cfg.enabled} onChange={(enabled) => set({ enabled })} label={t("settings.strip.enable")} />
       </RowGroup>
@@ -97,7 +97,7 @@ export default function StripSection({ onError }: { onError: (m: string) => void
           {page === "items" && (
             <div className="flex flex-col gap-2.5">
               <div className="flex flex-wrap items-center gap-1.5">
-                <span className="text-[11px] font-medium text-faint">{t("settings.strip.presets")}</span>
+                <span className="text-1xs font-medium text-faint">{t("settings.strip.presets")}</span>
                 {(Object.keys(PRESETS) as PresetId[]).map((id) => (
                   <button
                     key={id}

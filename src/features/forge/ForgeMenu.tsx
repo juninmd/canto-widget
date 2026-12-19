@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
 const ICON_BUTTON = "canto-hit inline-flex h-[28px] min-w-[28px] items-center justify-center gap-1 rounded-lg px-1.5 text-muted hover:bg-hover hover:text-fg active:bg-active";
-const ITEM = "canto-hit flex min-h-[32px] w-full items-center gap-2 rounded-lg px-2.5 text-left text-[12.5px] hover:bg-hover active:bg-active";
+const ITEM = "canto-hit flex min-h-[32px] w-full items-center gap-2 rounded-lg px-2.5 text-left text-xs hover:bg-hover active:bg-active";
 
 export type ForgeMenuItem = {
   key: string;

@@ -19,7 +19,7 @@ export default function ForgeSortMenu({ forge, filter, onApply }: Props) {
       icon={
         <>
           <SortIcon />
-          <span aria-hidden="true" className="text-[11px]">
+          <span aria-hidden="true" className="text-1xs">
             {desc ? "↓" : "↑"}
           </span>
         </>

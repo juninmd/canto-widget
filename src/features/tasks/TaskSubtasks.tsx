@@ -54,7 +54,7 @@ export default function TaskSubtasks({ taskId, subtasks, onError, onChange }: Pr
   return (
     <div className="ml-6 flex flex-col gap-1.5 rounded-lg border border-edge bg-ink/60 p-2 text-xs text-muted motion-safe:animate-aba">
       {subtasks.length > 0 && (
-        <span className="text-[11px] text-faint">{t("tasks.subtaskCount", { done, total: subtasks.length })}</span>
+        <span className="text-1xs text-faint">{t("tasks.subtaskCount", { done, total: subtasks.length })}</span>
       )}
       <ul ref={list} className="flex flex-col gap-1">
         {subtasks.map((s) => (

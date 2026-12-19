@@ -29,7 +29,7 @@ export function repoHeight(r: RepoInfo): number {
 }
 const heightOf = (row: Row) => (row.kind === "group" ? GROUP_H : repoHeight(row.repo));
 const domId = (key: string) => `rr-${key || "root"}`;
-const TAG = "shrink-0 rounded-full bg-edge px-1.5 text-[10px] text-muted";
+const TAG = "shrink-0 rounded-full bg-edge px-1.5 text-2xs text-muted";
 
 type Props = {
   forge: Forge;
@@ -188,14 +188,14 @@ export default function RepoTree({ forge, rows, flat, selected, label, onToggle,
                 aria-label={t("forge.repos.groupLabel", { name, n: row.count })}
                 onClick={() => press(row)}
                 style={place}
-                className={`absolute inset-x-0 flex cursor-pointer items-center gap-1.5 rounded-md px-1 text-[11px] font-semibold uppercase tracking-wide text-muted hover:text-fg ${mark}`}
+                className={`absolute inset-x-0 flex cursor-pointer items-center gap-1.5 rounded-md px-1 text-1xs font-semibold uppercase tracking-wide text-muted hover:text-fg ${mark}`}
               >
                 <span aria-hidden="true" className={`inline-block transition-transform ${row.open ? "rotate-90" : ""}`}>
                   ▸
                 </span>
                 <RepoIcon src={icons(row.avatar)} name={name} size="sm" />
                 <span className="min-w-0 truncate">{name}</span>
-                <span className="rounded-full bg-edge px-1.5 text-[10px] font-normal normal-case text-faint">{row.count}</span>
+                <span className="rounded-full bg-edge px-1.5 text-2xs font-normal normal-case text-faint">{row.count}</span>
               </div>
             );
           }
@@ -220,14 +220,14 @@ export default function RepoTree({ forge, rows, flat, selected, label, onToggle,
                   {r.private && <span className={TAG}>{t("forge.repos.private")}</span>}
                   {r.fork && <span className={TAG}>{t("forge.repos.fork")}</span>}
                   {r.archived && <span className={TAG}>{t("forge.repos.archived")}</span>}
-                  <span className="shrink-0 text-[11px] text-muted" title={t("forge.repos.stars", { n: r.stars })}>
+                  <span className="shrink-0 text-1xs text-muted" title={t("forge.repos.stars", { n: r.stars })}>
                     ★ {r.stars}
                   </span>
-                  <span className="w-9 shrink-0 text-right text-[11px] text-faint">{r.updated_at && timeAgo(r.updated_at)}</span>
+                  <span className="w-9 shrink-0 text-right text-1xs text-faint">{r.updated_at && timeAgo(r.updated_at)}</span>
                 </div>
                 <div className={`text-xs leading-4 ${r.description ? "line-clamp-2 h-8 text-muted" : "truncate text-faint"}`}>{r.description || t("forge.repos.noDescription")}</div>
                 {hasMeta(r) && (
-                  <div className="flex min-w-0 items-center gap-2.5 truncate text-[11px] leading-4 text-faint">
+                  <div className="flex min-w-0 items-center gap-2.5 truncate text-1xs leading-4 text-faint">
                     {r.language && (
                       <span className="inline-flex items-center gap-1">
                         <i aria-hidden="true" className="size-1.5 rounded-full bg-accent-text/70" />
@@ -241,11 +241,11 @@ export default function RepoTree({ forge, rows, flat, selected, label, onToggle,
                 {r.topics.length > 0 && (
                   <div className="flex h-5 min-w-0 items-center gap-1 overflow-hidden">
                     {r.topics.slice(0, TOPICS_SHOWN).map((name) => (
-                      <span key={name} className={`shrink-0 truncate rounded-full px-1.5 text-[10px] ${name === topic ? "bg-accent font-semibold text-on-accent" : "bg-accent/15 text-accent-text"}`}>
+                      <span key={name} className={`shrink-0 truncate rounded-full px-1.5 text-2xs ${name === topic ? "bg-accent font-semibold text-on-accent" : "bg-accent/15 text-accent-text"}`}>
                         {name}
                       </span>
                     ))}
-                    {r.topics.length > TOPICS_SHOWN && <span className="shrink-0 text-[10px] text-faint">+{r.topics.length - TOPICS_SHOWN}</span>}
+                    {r.topics.length > TOPICS_SHOWN && <span className="shrink-0 text-2xs text-faint">+{r.topics.length - TOPICS_SHOWN}</span>}
                   </div>
                 )}
               </div>

@@ -47,7 +47,7 @@ export default function ReviewAlertsSection({ onError }: { onError: (m: string) 
         />
       </RowGroup>
       {connected === false && (
-        <p role="status" className="text-[11px] text-accent-text">
+        <p role="status" className="text-1xs text-accent-text">
           {t("settings.githubHint")}
         </p>
       )}

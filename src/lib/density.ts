@@ -21,8 +21,8 @@ export function loadDensity(): DensityId {
 
 const DENSITY_EVENT = "canto:density";
 
-/** Everything in the UI is Tailwind's default rem units, so scaling the root font-size zooms the
- * whole widget (text and spacing together) without touching a single class. */
+/** Every type token in styles.css is in rem, so scaling the root font-size zooms the whole
+ * widget (text and spacing together) while compact/comfortable keep the same proportions. */
 export function applyDensity(density: DensityId): void {
   document.documentElement.dataset.density = density;
   try {

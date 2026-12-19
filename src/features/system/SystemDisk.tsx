@@ -41,18 +41,18 @@ export default function SystemDisk({ snap }: { snap: SystemSnapshot }) {
         index={1}
         icon={<PulseIcon />}
         title={t("system.disk.activity")}
-        aside={<span className="text-[10.5px] text-muted">{`${t("system.disk.allDisks")} · ${lastMinute()}`}</span>}
+        aside={<span className="text-2xs text-muted">{`${t("system.disk.allDisks")} · ${lastMinute()}`}</span>}
       >
         <div className="grid grid-cols-2 gap-2">
           <div className="min-w-0">
-            <p className="text-[11px] text-cat-meet">{t("system.disk.read")}</p>
-            <p className="text-[17px] font-semibold tabular-nums text-fg">{rate(io.down_bps)}</p>
-            <p className="truncate text-[10px] text-muted">{t("system.disk.readTotal", { n: bytes(io.down_total) })}</p>
+            <p className="text-1xs text-cat-meet">{t("system.disk.read")}</p>
+            <p className="text-[1.0625rem] font-semibold tabular-nums text-fg">{rate(io.down_bps)}</p>
+            <p className="truncate text-2xs text-muted">{t("system.disk.readTotal", { n: bytes(io.down_total) })}</p>
           </div>
           <div className="min-w-0">
-            <p className="text-[11px] text-danger">{t("system.disk.write")}</p>
-            <p className="text-[17px] font-semibold tabular-nums text-fg">{rate(io.up_bps)}</p>
-            <p className="truncate text-[10px] text-muted">{t("system.disk.writeTotal", { n: bytes(io.up_total) })}</p>
+            <p className="text-1xs text-danger">{t("system.disk.write")}</p>
+            <p className="text-[1.0625rem] font-semibold tabular-nums text-fg">{rate(io.up_bps)}</p>
+            <p className="truncate text-2xs text-muted">{t("system.disk.writeTotal", { n: bytes(io.up_total) })}</p>
           </div>
         </div>
         <SystemSpark values={snap.history.disk_write} under={snap.history.disk_read} tone="var(--color-danger)" height={32} />
@@ -62,7 +62,7 @@ export default function SystemDisk({ snap }: { snap: SystemSnapshot }) {
           index={2}
           icon={<SubIcon sub="disk" />}
           title={t("system.disk.volumes")}
-          aside={<span className="text-[10.5px] text-faint tabular-nums">{others.length}</span>}
+          aside={<span className="text-2xs text-faint tabular-nums">{others.length}</span>}
         >
           {kinds.length > 2 && (
             <div role="group" aria-label={t("system.disk.filter")} className="flex flex-wrap gap-1">
@@ -74,7 +74,7 @@ export default function SystemDisk({ snap }: { snap: SystemSnapshot }) {
                     type="button"
                     aria-pressed={by === f}
                     onClick={() => setFilter(f)}
-                    className={`canto-hit inline-flex items-center gap-1 rounded-full border px-2 text-[11px] transition-colors ${by === f ? "border-accent/50 bg-accent/12 font-semibold text-accent-text" : "border-edge text-muted hover:bg-hover hover:text-fg"}`}
+                    className={`canto-hit inline-flex items-center gap-1 rounded-full border px-2 text-1xs transition-colors ${by === f ? "border-accent/50 bg-accent/12 font-semibold text-accent-text" : "border-edge text-muted hover:bg-hover hover:text-fg"}`}
                   >
                     {t(`system.disk.kind.${f}`)}
                     <span className="tabular-nums text-faint">{n}</span>
@@ -88,16 +88,16 @@ export default function SystemDisk({ snap }: { snap: SystemSnapshot }) {
               const share = percent(d.total - d.available, d.total);
               const tags = [d.fs, d.ssd === true ? "SSD" : d.ssd === false ? t("system.disk.hdd") : "", d.removable ? t("system.disk.removable") : ""].filter(Boolean);
               return (
-                <li key={`${d.mount}|${d.name}`} className="wx-rise flex flex-col gap-1" style={{ "--i": i } as React.CSSProperties}>
-                  <div className="flex items-baseline justify-between gap-2 text-[11.5px]">
+                <li key={`${d.mount}|${d.name}`} className="canto-rise flex flex-col gap-1" style={{ "--i": i } as React.CSSProperties}>
+                  <div className="flex items-baseline justify-between gap-2 text-1xs">
                     <span className="min-w-0 truncate text-fg">
                       {d.mount}
-                      {tags.length > 0 && <span className="ml-1.5 text-[10px] text-faint">{tags.join(" · ")}</span>}
+                      {tags.length > 0 && <span className="ml-1.5 text-2xs text-faint">{tags.join(" · ")}</span>}
                     </span>
                     <span className="shrink-0 tabular-nums text-muted">{fixed(share)}%</span>
                   </div>
                   <Meter value={share} level={level(share, 90, 95)} label={d.mount} />
-                  <span className="text-[10px] text-muted">{t("system.disk.free", { free: bytes(d.available), total: bytes(d.total) })}</span>
+                  <span className="text-2xs text-muted">{t("system.disk.free", { free: bytes(d.available), total: bytes(d.total) })}</span>
                 </li>
               );
             })}

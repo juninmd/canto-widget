@@ -24,7 +24,7 @@ export default function MapKey({ onSaved }: { onSaved: (s: TrafficStatus) => voi
   }
 
   return (
-    <section data-map-key aria-labelledby="map-key-title" className="wx-rise flex shrink-0 flex-col gap-2 rounded-2xl border border-dashed border-accent/50 p-3">
+    <section data-map-key aria-labelledby="map-key-title" className="canto-rise flex shrink-0 flex-col gap-2 rounded-2xl border border-dashed border-accent/50 p-3">
       <h3 id="map-key-title" className="text-sm font-semibold text-fg">
         {t("map.key.title")}
       </h3>
@@ -54,7 +54,7 @@ export default function MapKey({ onSaved }: { onSaved: (s: TrafficStatus) => voi
           {error}
         </p>
       )}
-      <button type="button" onClick={() => void api.openLink(SIGNUP)} className="canto-hit min-h-[24px] self-start text-[11px] text-accent-text underline-offset-2 hover:underline">
+      <button type="button" onClick={() => void api.openLink(SIGNUP)} className="canto-hit min-h-[24px] self-start text-1xs text-accent-text underline-offset-2 hover:underline">
         {t("map.key.howto")}
       </button>
     </section>

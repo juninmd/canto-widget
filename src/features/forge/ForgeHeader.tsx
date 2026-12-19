@@ -18,9 +18,9 @@ type Props = {
 /** Who is connected and how fresh the lists are; "atualizar" is an icon button, "desconectar" lives in the "···" menu. */
 export default function ForgeHeader({ login, host, cached, fetchedAt, busy, onRefresh, onDisconnect }: Props) {
   return (
-    <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 text-[11px] text-faint">
+    <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 text-1xs text-faint">
       <span className="flex min-w-0 items-center gap-1.5">
-        <span aria-hidden="true" className="grid size-[22px] shrink-0 place-items-center rounded-full bg-accent/20 text-[11px] font-semibold uppercase text-accent-text">
+        <span aria-hidden="true" className="grid size-[22px] shrink-0 place-items-center rounded-full bg-accent/20 text-1xs font-semibold uppercase text-accent-text">
           {login.slice(0, 1)}
         </span>
         <span className="min-w-0 truncate text-xs font-semibold text-fg">

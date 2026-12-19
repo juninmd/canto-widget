@@ -8,7 +8,7 @@ import EmptyState from "../../components/EmptyState";
 import { NoteIcon, SearchIcon } from "../../components/Icons";
 import Skeleton from "../../components/Skeleton";
 
-const LABEL = "px-1 pt-1 text-[11px] uppercase tracking-wider text-faint";
+const LABEL = "px-1 pt-1 text-1xs uppercase tracking-wider text-faint";
 
 type Props = {
   notes: Note[];

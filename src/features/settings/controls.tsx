@@ -8,7 +8,7 @@ export function Row({ label, hint, children, htmlFor }: { label: string; hint?: 
         <label htmlFor={htmlFor} className="block text-xs font-medium text-fg">
           {label}
         </label>
-        {hint && <p className="mt-0.5 text-[11px] leading-snug text-faint">{hint}</p>}
+        {hint && <p className="mt-0.5 text-1xs leading-snug text-faint">{hint}</p>}
       </div>
       <div className="flex shrink-0 items-center gap-2">{children}</div>
     </div>
@@ -33,7 +33,7 @@ export function SwitchRow({ checked, onChange, label, hint, disabled = false }: 
     >
       <span className="min-w-0 flex-1">
         <span className="block text-xs font-medium text-fg">{label}</span>
-        {hint && <span id={hintId} className="mt-0.5 block text-[11px] leading-snug text-faint">{hint}</span>}
+        {hint && <span id={hintId} className="mt-0.5 block text-1xs leading-snug text-faint">{hint}</span>}
       </span>
       <Switch checked={checked} onChange={onChange} label={label} describedBy={hint ? hintId : undefined} disabled={disabled} />
     </label>
@@ -64,7 +64,7 @@ export function CheckRow({
         />
         <span className="min-w-0 flex-1">
           <span className="block text-xs font-medium text-fg">{label}</span>
-          {hint && <span id={hintId} className="mt-0.5 block text-[11px] leading-snug text-faint">{hint}</span>}
+          {hint && <span id={hintId} className="mt-0.5 block text-1xs leading-snug text-faint">{hint}</span>}
         </span>
       </label>
       {trailing && <div className="flex shrink-0 items-center gap-2">{trailing}</div>}

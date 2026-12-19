@@ -79,12 +79,12 @@ export default function DaySummary({
         {text}
       </pre>
       {!opened && (
-        <p role="status" className="text-[11px] text-faint">
+        <p role="status" className="text-1xs text-faint">
           {t("summary.loadingForges")}
         </p>
       )}
       {opened?.errors.map((e) => (
-        <p key={e} className="text-[11px] text-faint">
+        <p key={e} className="text-1xs text-faint">
           {t("summary.forgeError", { error: e })}
         </p>
       ))}

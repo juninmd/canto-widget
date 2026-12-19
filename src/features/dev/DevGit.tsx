@@ -179,7 +179,7 @@ export default function DevGit() {
       {view === null && !error ? (
         <Skeleton label={t(roots.length > 0 ? "dev.git.loading" : "dev.git.loadingFirst")} rows={3} />
       ) : busy ? (
-        <p role="status" className="flex shrink-0 items-center gap-2 px-1 text-[11.5px] text-muted">
+        <p role="status" className="flex shrink-0 items-center gap-2 px-1 text-1xs text-muted">
           <Spinner />
           {t(roots.length > 0 ? "dev.git.loading" : "dev.git.loadingFirst")}
         </p>
@@ -202,19 +202,19 @@ export default function DevGit() {
           {groups.map(([root, list]) => (
             <section key={root} className="flex shrink-0 flex-col gap-1.5">
               <div className="flex min-w-0 items-center gap-1.5 px-0.5">
-                <h3 className="min-w-0 truncate text-[10.5px] font-semibold uppercase tracking-[0.08em] text-muted" title={root}>
+                <h3 className="min-w-0 truncate text-2xs font-semibold uppercase tracking-[0.08em] text-muted" title={root}>
                   {root}
                 </h3>
-                <span className="shrink-0 font-mono text-[10px] text-faint tabular-nums">{list.length}</span>
+                <span className="shrink-0 font-mono text-2xs text-faint tabular-nums">{list.length}</span>
               </div>
               <ul className={LIST}>
                 {list.map((r) => (
                   <li key={r.path} className="transition-colors hover:bg-hover/25">
                     <div className="flex items-start gap-2 px-3 py-2.5">
                       <div className="min-w-0 flex-1">
-                        <p className="truncate text-[12.5px] font-semibold leading-tight text-fg">{r.name}</p>
-                        <p className="mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[11px] leading-snug text-faint">
-                          <span className="max-w-full truncate rounded-md bg-hover/70 px-1.5 py-px font-mono text-[10.5px] text-muted">{r.branch}</span>
+                        <p className="truncate text-xs font-semibold leading-tight text-fg">{r.name}</p>
+                        <p className="mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-1xs leading-snug text-faint">
+                          <span className="max-w-full truncate rounded-md bg-hover/70 px-1.5 py-px font-mono text-2xs text-muted">{r.branch}</span>
                           {r.dirty ? (
                             <span className="font-medium text-warn">{t("dev.git.dirty", { n: r.dirty })}</span>
                           ) : (
@@ -256,7 +256,7 @@ export default function DevGit() {
                     <button
                       type="button"
                       onClick={clearFilters}
-                      className="canto-hit min-h-[28px] rounded-md border border-edge bg-ink/40 px-2.5 text-[11.5px] font-medium text-muted transition-colors hover:bg-hover hover:text-fg"
+                      className="canto-hit min-h-[28px] rounded-md border border-edge bg-ink/40 px-2.5 text-1xs font-medium text-muted transition-colors hover:bg-hover hover:text-fg"
                     >
                       {t("dev.clear")}
                     </button>

@@ -11,7 +11,7 @@ export default function TranscriptFolder({ dir, editing, onEdit, onClose, onSave
       type="button"
       onClick={onEdit}
       title={dir ? `${dir}\n${t("transcripts.changeDirTitle")}` : t("transcripts.changeDirTitle")}
-      className="canto-hit min-h-[24px] truncate text-left text-[11px] text-faint hover:text-muted"
+      className="canto-hit min-h-[24px] truncate text-left text-1xs text-faint hover:text-muted"
     >
       {t("transcripts.folder", { dir: dir || t("transcripts.folderUnset") })}
     </button>
@@ -44,12 +44,12 @@ function FolderForm({ dir, onClose, onSave }: Pick<Props, "dir" | "onClose" | "o
         value={draft}
         aria-label={t("transcripts.folderLabel")}
         onChange={(e) => setDraft(e.target.value)}
-        className="canto-field min-w-0 flex-1 px-2 py-1 text-[11px]"
+        className="canto-field min-w-0 flex-1 px-2 py-1 text-1xs"
       />
-      <button type="submit" disabled={saving} className="canto-hit rounded-lg disabled:opacity-60 bg-accent px-2 text-[11px] font-semibold text-on-accent">
+      <button type="submit" disabled={saving} className="canto-hit rounded-lg disabled:opacity-60 bg-accent px-2 text-1xs font-semibold text-on-accent">
         {t("transcripts.saveDir")}
       </button>
-      <button type="button" onClick={onClose} className="canto-hit rounded-lg bg-edge px-2 text-[11px] text-fg">
+      <button type="button" onClick={onClose} className="canto-hit rounded-lg bg-edge px-2 text-1xs text-fg">
         {t("transcripts.cancelDir")}
       </button>
     </form>

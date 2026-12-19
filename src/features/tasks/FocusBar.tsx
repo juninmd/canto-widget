@@ -55,7 +55,7 @@ export default function FocusBar({ onDone, onError }: { onDone: () => void; onEr
     return (
       <section aria-label={t("focus.cycle.restLabel")} className="shrink-0 border-t border-edge bg-ink/60">
         <div className="flex items-center gap-2 px-3 py-1.5 text-xs">
-          <span className="shrink-0 rounded-full border border-warn px-1.5 text-[10px] text-warn">{t(rest.long ? "focus.cycle.restLongBadge" : "focus.cycle.restBadge")}</span>
+          <span className="shrink-0 rounded-full border border-warn px-1.5 text-2xs text-warn">{t(rest.long ? "focus.cycle.restLongBadge" : "focus.cycle.restBadge")}</span>
           <span className="min-w-0 flex-1 truncate text-fg">{rest.task.title}</span>
           <span className="shrink-0 font-mono tabular-nums text-warn" role="timer">{left > 0 ? clock(left) : t("focus.cycle.over")}</span>
           <button type="button" onClick={() => { cycleStore.endRest(); void focusStore.start(rest.task); }} className="min-h-[24px] shrink-0 rounded border border-line px-2 hover:text-fg">
@@ -96,7 +96,7 @@ export default function FocusBar({ onDone, onError }: { onDone: () => void; onEr
         </div>
       )}
       <div className="flex items-center gap-2 px-3 py-1.5 text-xs">
-        <span className="shrink-0 rounded-full border border-accent px-1.5 text-[10px] text-accent-text">{t("focus.badge")}</span>
+        <span className="shrink-0 rounded-full border border-accent px-1.5 text-2xs text-accent-text">{t("focus.badge")}</span>
         <span className="min-w-0 flex-1 truncate text-fg">{run.title}</span>
         {cfg.on && (
           <span className="shrink-0 text-faint" title={blocks === 1 ? t("focus.cycle.blocksOne") : t("focus.cycle.blocks", { n: blocks })}>

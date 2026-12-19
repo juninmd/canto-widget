@@ -22,7 +22,7 @@ export default function RsvpActions({ current, busy = false, onAnswer }: Props) 
             aria-pressed={pressed}
             disabled={busy || pressed}
             onClick={() => onAnswer(answer)}
-            className={`inline-flex min-h-7 items-center gap-1 rounded-full border px-2.5 text-[11px] font-semibold transition hover:bg-hover disabled:cursor-default ${tone} ${pressed ? "bg-edge" : ""} ${busy && !pressed ? "opacity-50" : ""}`}
+            className={`inline-flex min-h-7 items-center gap-1 rounded-full border px-2.5 text-1xs font-semibold transition hover:bg-hover disabled:cursor-default ${tone} ${pressed ? "bg-edge" : ""} ${busy && !pressed ? "opacity-50" : ""}`}
           >
             <span aria-hidden="true">{icon}</span>
             {t(`agenda.respond.${answer}`)}

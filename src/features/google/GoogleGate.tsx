@@ -21,7 +21,7 @@ export default function GoogleGate({ kind, onConnected }: Props) {
     }
   };
   return (
-    <section className="wx-glass wx-rise flex flex-col gap-2 bg-gradient-to-b from-accent/10 to-transparent p-4 text-xs">
+    <section className="canto-card canto-rise flex flex-col gap-2 p-4 text-xs">
       <h3 className="text-sm font-semibold text-fg">{t(kind === "connect" ? "google.connect.title" : "google.reconnect.title")}</h3>
       <p className="text-muted">{t(kind === "connect" ? "google.connect.hint" : "google.reconnect.hint")}</p>
       <button

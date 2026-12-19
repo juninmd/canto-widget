@@ -22,7 +22,7 @@ export default function StatusTab() {
             { key: "mine", label: t("health.sub.mine") },
           ]}
         />
-        <div ref={setToolbar} className="ml-auto flex items-center gap-2 text-[11px] text-faint" />
+        <div ref={setToolbar} className="ml-auto flex items-center gap-2 text-1xs text-faint" />
       </div>
       <div className="min-h-0 flex-1">{sub === "services" ? <StatusServices toolbar={toolbar} /> : <HealthTab toolbar={toolbar} />}</div>
     </div>

@@ -83,7 +83,7 @@ export default function MyPrAlertsSection({ onError }: { onError: (m: string) =>
           }
         />
       </RowGroup>
-      <p className="text-[11px] leading-snug text-faint">{t("settings.myPrAlerts.hint")}</p>
+      <p className="text-1xs leading-snug text-faint">{t("settings.myPrAlerts.hint")}</p>
       <RowGroup>
         {own.map(([key, label]) => (
           <CheckRow
@@ -95,7 +95,7 @@ export default function MyPrAlertsSection({ onError }: { onError: (m: string) =>
           />
         ))}
       </RowGroup>
-      <p className="text-[11px] leading-snug text-faint">{t("settings.myPrAlerts.ownHint")}</p>
+      <p className="text-1xs leading-snug text-faint">{t("settings.myPrAlerts.ownHint")}</p>
       <RowGroup>
         <CheckRow
           checked={cfg?.mentions ?? false}
@@ -113,7 +113,7 @@ export default function MyPrAlertsSection({ onError }: { onError: (m: string) =>
         />
       </RowGroup>
       {connected === false && (
-        <p role="status" className="text-[11px] text-accent-text">
+        <p role="status" className="text-1xs text-accent-text">
           {t("settings.githubHint")}
         </p>
       )}

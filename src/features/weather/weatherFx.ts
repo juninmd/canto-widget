@@ -18,5 +18,5 @@ const SKY: Record<WeatherFxKind, string> = {
   rain: "#1e3a5f", storm: "#2e1f4a", heat: "#5a2a12", cold: "#123a52", wind: "#1f3b3a", uv: "#4a2a5e", air: "#3b3424", fog: "#2a3340", dry: "#4a3418", snow: "#25384f", swing: "#1d3354",
 };
 
-export const weatherEnter = (id: string) => `wx-enter-${ENTER[weatherAlertKind(id)]}`;
+export const weatherEnter = (id: string) => `canto-enter-${ENTER[weatherAlertKind(id)]}`;
 export const weatherSky = (id: string) => SKY[weatherAlertKind(id)];

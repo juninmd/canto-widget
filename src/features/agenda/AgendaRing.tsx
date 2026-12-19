@@ -24,7 +24,7 @@ export default function AgendaRing({ left, pct, label }: { left: number; pct: nu
       </svg>
       <span aria-hidden="true" className="absolute inset-0 grid place-content-center text-center leading-none">
         <b className="font-mono text-sm tabular-nums text-fg">{value}</b>
-        {unit && <small className="mt-0.5 text-[9px] text-faint">{unit}</small>}
+        {unit && <small className="mt-0.5 text-3xs text-faint">{unit}</small>}
       </span>
     </div>
   );

@@ -47,13 +47,13 @@ test("a system alert says what is wrong, how bad, and shakes when severe", async
   expect(screen.getByText("sistema")).toBeTruthy();
   expect(screen.getByText("grave")).toBeTruthy();
   expect(screen.getByText("Restam 18,4 GB livres em C:.")).toBeTruthy();
-  expect(screen.getByRole("alertdialog").className).toContain("wx-enter-shake");
+  expect(screen.getByRole("alertdialog").className).toContain("canto-enter-shake");
 });
 
 test("a calm one asks for attention and rises", async () => {
   await show([memory]);
   expect(screen.getByText("atenção")).toBeTruthy();
-  expect(screen.getByRole("alertdialog").className).toContain("wx-enter-rise");
+  expect(screen.getByRole("alertdialog").className).toContain("canto-enter-rise");
 });
 
 test("open System goes to the Sistema tab and closes the alert", async () => {

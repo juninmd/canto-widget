@@ -41,7 +41,7 @@ export default function PrImageDiff({ back, file, base, head }: { back: PrBacken
     src === null ? (
       <span role="img" aria-label={alt} className="block h-20 w-full animate-pulse rounded-lg bg-edge" />
     ) : src === false ? (
-      <span className="block rounded-lg border border-dashed border-edge p-2 text-[11px] text-faint">{t("forge.pr.imageGone")}</span>
+      <span className="block rounded-lg border border-dashed border-edge p-2 text-1xs text-faint">{t("forge.pr.imageGone")}</span>
     ) : (
       <button type="button" onClick={() => setZoom({ src, alt })} aria-label={t("forge.pr.imageOpen", { alt })} className="block w-full cursor-zoom-in">
         <img src={src} alt={alt} className="block max-h-64 w-full rounded-lg border border-edge object-contain" />
@@ -54,7 +54,7 @@ export default function PrImageDiff({ back, file, base, head }: { back: PrBacken
       {modes.length > 1 && (
         <div role="group" aria-label={t("forge.pr.img.mode")} className="flex gap-1 rounded-lg bg-edge/50 p-0.5">
           {modes.map((m) => (
-            <button key={m} type="button" aria-pressed={shown === m} onClick={() => setMode(m)} className="canto-hit min-h-[24px] flex-1 rounded-md px-1 text-[11px] text-muted aria-pressed:bg-panel aria-pressed:font-semibold aria-pressed:text-accent-text">
+            <button key={m} type="button" aria-pressed={shown === m} onClick={() => setMode(m)} className="canto-hit min-h-[24px] flex-1 rounded-md px-1 text-1xs text-muted aria-pressed:bg-panel aria-pressed:font-semibold aria-pressed:text-accent-text">
               {t(`forge.pr.img.${m}` as MessageKey)}
             </button>
           ))}
@@ -64,13 +64,13 @@ export default function PrImageDiff({ back, file, base, head }: { back: PrBacken
         <div className={`grid gap-2 ${file.status === "modified" ? "grid-cols-2" : ""}`}>
           {(file.status === "modified" || removed) && (
             <figure className="m-0 space-y-1">
-              <figcaption className="text-[10.5px] uppercase text-faint">{a}</figcaption>
+              <figcaption className="text-2xs uppercase text-faint">{a}</figcaption>
               {pic(before, a)}
             </figure>
           )}
           {!removed && (
             <figure className="m-0 space-y-1">
-              <figcaption className="text-[10.5px] uppercase text-faint">{b}</figcaption>
+              <figcaption className="text-2xs uppercase text-faint">{b}</figcaption>
               {pic(after, b)}
             </figure>
           )}

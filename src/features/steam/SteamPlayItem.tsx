@@ -16,7 +16,7 @@ function Tags({ game, dots = false }: { game: PlayGame; dots?: boolean }) {
     return (
       <span className="flex gap-1">
         {tags.map((tag) => (
-          <span key={tag.key} title={tag.label} className={`size-2 rounded-full ring-2 ring-black/40 ${tag.dot}`} />
+          <span key={tag.key} title={tag.label} className={`size-2 rounded-full ring-2 ring-scrim/40 ${tag.dot}`} />
         ))}
       </span>
     );
@@ -24,7 +24,7 @@ function Tags({ game, dots = false }: { game: PlayGame; dots?: boolean }) {
   return (
     <>
       {tags.map((tag) => (
-        <span key={tag.key} className={`shrink-0 rounded px-1.5 text-[9.5px] font-bold uppercase tracking-wide ${tag.tone}`}>
+        <span key={tag.key} className={`shrink-0 rounded px-1.5 text-3xs font-bold uppercase tracking-wide ${tag.tone}`}>
           {tag.label}
         </span>
       ))}
@@ -77,15 +77,15 @@ export default function SteamPlayItem({
       <li data-steam={game.appid} style={style} className="steam-tile group relative min-w-0">
         <button type="button" onClick={open} title={t("steam.row.open", { name: game.name })} className="canto-hit block w-full min-w-0 text-left">
           <SteamArt art={game.cover} name={game.name} className="steam-lift aspect-[2/3] w-full rounded-xl border border-edge" />
-          <span className="mt-1 block truncate text-[11px] font-semibold text-fg">{game.name}</span>
-          <span className="block truncate text-[10px] text-faint tabular-nums">
+          <span className="mt-1 block truncate text-1xs font-semibold text-fg">{game.name}</span>
+          <span className="block truncate text-2xs text-faint tabular-nums">
             {playtime(game.total_min)} · {when}
           </span>
         </button>
         <span className="absolute left-1.5 top-1.5">
           <Tags game={game} dots />
         </span>
-        {play("absolute left-1/2 top-[30%] size-9 -translate-x-1/2 rounded-full bg-accent text-on-accent opacity-0 shadow-lg group-hover:opacity-100 focus-visible:opacity-100")}
+        {play("absolute left-1/2 top-[30%] size-9 -translate-x-1/2 rounded-full bg-accent text-on-accent opacity-0 shadow-raised group-hover:opacity-100 focus-visible:opacity-100")}
       </li>
     );
   }
@@ -100,9 +100,9 @@ export default function SteamPlayItem({
           className="steam-lift canto-hit relative block w-full overflow-hidden rounded-2xl border border-edge text-left"
         >
           <SteamArt art={game.art} name={game.name} className="aspect-[460/215] w-full" />
-          <span className="steam-card-shade absolute inset-x-0 bottom-0 flex flex-col gap-0.5 px-3 pb-2.5 pt-7 pr-24 text-white">
+          <span className="steam-card-shade absolute inset-x-0 bottom-0 flex flex-col gap-0.5 px-3 pb-2.5 pt-7 pr-24 text-on-media">
             <span className="truncate text-sm font-bold">{game.name}</span>
-            <span className="truncate text-[11px] text-white/75 tabular-nums">
+            <span className="truncate text-1xs text-on-media/75 tabular-nums">
               {t("steam.play.total", { time: playtime(game.total_min) })} · {when}
             </span>
             {bar}
@@ -135,7 +135,7 @@ export default function SteamPlayItem({
         <SteamArt art={game.art} name={game.name} className="aspect-[460/215] w-32 shrink-0 rounded-lg" />
         <span className="flex min-w-0 flex-1 flex-col gap-0.5">
           <span className="truncate text-sm font-semibold text-fg">{game.name}</span>
-          <span className="truncate text-[11px] text-faint tabular-nums">
+          <span className="truncate text-1xs text-faint tabular-nums">
             {playtime(game.total_min)} · {when}
             {game.installed && game.size_bytes > 0 && <> · {t("steam.play.size", { size: diskSize(game.size_bytes) })}</>}
           </span>
