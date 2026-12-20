@@ -8,14 +8,18 @@ const DEFAULT_HOURS: UpdateNoticeHours = 6;
 
 /** Nothing saved, or a value that isn't one of the offered options, keeps the default. */
 export function parseNoticeHours(raw: string | null): UpdateNoticeHours {
-  if (raw === null) return DEFAULT_HOURS;
+  if (raw === null || raw.trim() === "") return DEFAULT_HOURS;
   const n = Number(raw);
   return (UPDATE_NOTICE_OPTIONS as readonly number[]).includes(n) ? (n as UpdateNoticeHours) : DEFAULT_HOURS;
 }
 
 const listeners = new Set<() => void>();
 
+// Kept in memory too, so a blocked storage still honours the choice until the app restarts.
+let session: UpdateNoticeHours | null = null;
+
 function read(): UpdateNoticeHours {
+  if (session !== null) return session;
   try {
     return parseNoticeHours(localStorage.getItem(KEY));
   } catch {
@@ -24,6 +28,7 @@ function read(): UpdateNoticeHours {
 }
 
 export function setUpdateNoticeHours(next: UpdateNoticeHours): void {
+  session = next;
   try {
     localStorage.setItem(KEY, String(next));
   } catch {

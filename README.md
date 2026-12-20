@@ -308,6 +308,7 @@ Drive and Contacts tabs start hidden, one checkbox away in Settings.
 Master password change, Windows Hello, `.canto` backup, a synced folder with automatic merge (Dropbox,
 OneDrive, Syncthing...), start with the system and the **Updates** section, with the **installed version** and
 the **latest published** one side by side and a button to update and restart.
+The notice for a new version is opt-out: choose to be told every 1, 6 (default), 12 or 24 hours, or turn it off.
 
 **Backup reminder:** the daily copy sits in the app folder, so Settings → Data and accounts shows how long ago you
 last exported a `.canto` file and warns (never exported, or 30+ days) to save one outside that folder.

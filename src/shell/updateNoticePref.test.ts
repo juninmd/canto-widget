@@ -7,6 +7,10 @@ test("nothing saved keeps checking every 6 h; 0 is a real choice (off)", () => {
   expect(parseNoticeHours("12")).toBe(12);
 });
 
+test("an empty saved value is treated as nothing saved, not as off", () => {
+  expect(parseNoticeHours("")).toBe(6);
+});
+
 test("a value that is not offered falls back to the default", () => {
   expect(parseNoticeHours("7")).toBe(6);
   expect(parseNoticeHours("abc")).toBe(6);
