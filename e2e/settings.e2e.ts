@@ -51,3 +51,13 @@ test("Settings search filters groups, clears with Esc and keeps focus in the fie
   await expect(box).toHaveValue("");
   await expect(box).toBeFocused();
 });
+
+test("the new-version notice interval is chosen in Updates and remembered", async ({ page }) => {
+  await page.getByRole("searchbox", { name: "buscar ajuste" }).fill("atualiza");
+  const select = page.getByLabel("Avisar quando houver nova versão");
+  await expect(select).toHaveValue("6");
+  await select.selectOption("0");
+  expect(await page.evaluate(() => localStorage.getItem("canto.updateNoticeHours"))).toBe("0");
+  await select.selectOption("12");
+  await expect(select).toHaveValue("12");
+});

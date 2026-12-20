@@ -1624,5 +1624,9 @@
   "dev.cron.kpi.tasks": "tasks",
   "dev.cron.kpi.active": "active",
   "dev.cron.kpi.failed": "failed",
-  "dev.cron.noMatch": "No tasks match this filter."
+  "dev.cron.noMatch": "No tasks match this filter.",
+  "update.notify.label": "Notify me about new versions",
+  "update.notify.hint": "Canto checks in the background and tells you once per version.",
+  "update.notify.off": "off",
+  "update.notify.every": "every {hours} h"
 }
