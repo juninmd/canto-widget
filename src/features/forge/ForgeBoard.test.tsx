@@ -486,3 +486,25 @@ test("folding the start-here block keeps only its title and the choice is rememb
   expect(screen.getByRole("button", { name: /Comece por aqui/ }).getAttribute("aria-expanded")).toBe("false");
   expect(localStorage.getItem("canto.fold.github")).toContain("next");
 });
+
+test("a PR row's ⋯ menu merges after asking, marks as draft at once and opens the browser", async () => {
+  responses.github_pr_meta = () => Promise.resolve({ title: "x", state: "open", draft: false, conflict: false, merge_methods: ["squash", "merge"], labels: [], assignees: [], reactions: [] });
+  await mountGithub();
+  const menu = () => screen.getByRole("button", { name: "ações rápidas de Meu PR verde" });
+  fireEvent.click(menu());
+  const items = screen.getAllByRole("menuitem").map((i) => i.textContent);
+  expect(items.some((x) => x?.includes("GitHub"))).toBe(true);
+  expect(items).toContain("virar rascunho");
+  fireEvent.click(screen.getByRole("menuitem", { name: "virar rascunho" }));
+  await act(async () => {});
+  expect(calls.find((c) => c.cmd === "github_pr_act")?.args).toEqual({ repo: "acme/atlas", number: 3, action: { kind: "draft", on: true } });
+  calls = [];
+  fireEvent.click(screen.getByRole("status")); // dismiss the result
+  fireEvent.click(menu());
+  fireEvent.click(screen.getByRole("menuitem", { name: "mesclar" }));
+  await act(async () => {});
+  expect(calls.some((c) => c.cmd === "github_pr_act")).toBe(false); // asks first
+  fireEvent.click(screen.getByRole("button", { name: "confirmar mesclagem" }));
+  await act(async () => {});
+  expect(calls.find((c) => c.cmd === "github_pr_act")?.args).toEqual({ repo: "acme/atlas", number: 3, action: { kind: "merge", method: "squash" } });
+});

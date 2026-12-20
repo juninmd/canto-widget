@@ -11,6 +11,7 @@ import { CiPill, LabelChip, Pill } from "./ForgePills";
 import { IssueIcon, PullIcon } from "../../components/Icons";
 import { prSize } from "./forgeSize";
 import type { AttentionReason } from "./forgeAttention";
+import PrQuickActions from "./PrQuickActions";
 
 const STALE_DAYS = 7;
 // The icon's ring says the PR's state at a glance; the pills below spell it out, so color is never the only signal.
@@ -180,7 +181,7 @@ export default function ForgeRow({ item, login, forge, waiting, ci, conflict, re
           </span>
         )}
       </button>
-      {(onSnooze || canCheck || onPeek || canWatch || onPin) && (
+      {(onSnooze || canCheck || onPeek || canWatch || onPin || item.is_pr) && (
         <div className={`absolute top-1.5 flex items-center gap-0.5 rounded-md border border-edge bg-panel p-0.5 opacity-0 transition-opacity group-focus-within:opacity-100 group-hover:opacity-100 motion-reduce:transition-none ${grid ? "inset-x-1.5 flex-wrap justify-end" : "right-7 whitespace-nowrap"}`}>
           {onPeek && (
             <button type="button" onClick={onPeek} aria-label={t("forge.peek.openOf", { title: item.title })} className={ACTION}>
@@ -220,6 +221,7 @@ export default function ForgeRow({ item, login, forge, waiting, ci, conflict, re
               {t("forge.checks.show")}
             </button>
           )}
+          {item.is_pr && <PrQuickActions item={item} forge={forge} />}
         </div>
       )}
     </li>
