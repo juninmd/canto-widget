@@ -38,7 +38,7 @@ on:
 jobs:
   verify:
     runs-on: ubuntu-22.04
-    timeout-minutes: 60
+    timeout-minutes: 45
     permissions:
       contents: read
     env:
@@ -60,6 +60,11 @@ jobs:
           workspaces: src-tauri -> target
           shared-key: debug
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+      - uses: actions/cache@v4
+        with:
+          path: ~/.bun/install/cache
+          key: bun-${{ runner.os }}-${{ hashFiles('bun.lock') }}
+          restore-keys: bun-${{ runner.os }}-
       - run: bun install --frozen-lockfile --ignore-scripts
       - run: bun run lint
       - run: bun test
@@ -72,6 +77,7 @@ jobs:
   # Runs beside verify: only publicar waits for it, so the installers no longer queue behind the checks.
   prepare:
     runs-on: ubuntu-24.04
+    timeout-minutes: 10
     permissions:
       contents: write
     outputs:
@@ -132,7 +138,7 @@ jobs:
             args: ""
             cache-key: windows-x86_64
     runs-on: ${{ matrix.platform }}
-    timeout-minutes: 60
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -151,6 +157,11 @@ jobs:
           workspaces: src-tauri -> target
           shared-key: release-${{ matrix.cache-key }}
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+      - uses: actions/cache@v4
+        with:
+          path: ~/.bun/install/cache
+          key: bun-${{ runner.os }}-${{ hashFiles('bun.lock') }}
+          restore-keys: bun-${{ runner.os }}-
       - run: bun install --frozen-lockfile --ignore-scripts
       - name: Set version for this commit
         shell: bash
@@ -208,6 +219,7 @@ jobs:
   publicar:
     needs: [verify, prepare, instaladores]
     runs-on: ubuntu-24.04
+    timeout-minutes: 15
     permissions:
       contents: write
     steps:
