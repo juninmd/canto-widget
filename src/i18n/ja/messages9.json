@@ -1631,5 +1631,9 @@
   "settings.alertPlace.right": "right",
   "settings.alertPlace.monitor": "monitor",
   "settings.alertPlace.monitorAuto": "the one under the pointer",
-  "settings.alertPlace.hint": "Corner of the screen the alert pop-up rings in."
+  "settings.alertPlace.hint": "Corner of the screen the alert pop-up rings in.",
+  "update.notify.label": "Notify me about new versions",
+  "update.notify.hint": "Canto checks in the background and tells you once per version.",
+  "update.notify.off": "off",
+  "update.notify.every": "every {hours} h"
 }

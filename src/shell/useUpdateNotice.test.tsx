@@ -56,3 +56,25 @@ test("being offline in the background does not raise an error toast", async () =
   await advance(5_000);
   expect(toasts).toEqual([]);
 });
+
+test("with the notice turned off nothing is checked", async () => {
+  cleanup();
+  localStorage.setItem("canto.updateNoticeHours", "0");
+  toasts = [];
+  renderHook(() => useUpdateNotice((t) => toasts.push(t), () => opened++));
+  await advance(SIX_HOURS);
+  expect(toasts).toEqual([]);
+  localStorage.removeItem("canto.updateNoticeHours");
+});
+
+test("the chosen interval sets how often it checks", async () => {
+  cleanup();
+  localStorage.setItem("canto.updateNoticeHours", "1");
+  toasts = [];
+  renderHook(() => useUpdateNotice((t) => toasts.push(t), () => opened++));
+  await advance(5_000);
+  check = () => Promise.resolve(available("0.4.0"));
+  await advance(60 * 60 * 1000);
+  expect(toasts.map((t) => t.message)).toEqual(["Canto 0.2.0 disponível", "Canto 0.4.0 disponível"]);
+  localStorage.removeItem("canto.updateNoticeHours");
+});
