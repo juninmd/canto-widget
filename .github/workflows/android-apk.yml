@@ -3,13 +3,10 @@ name: android-apk
 # Builds a debug-signed APK (installable without a keystore) and uploads it as an artifact.
 on:
   workflow_dispatch:
-  push:
-    branches: [claude/project-thread-vufw4p]
-    paths: [.github/workflows/android-apk.yml]
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 permissions:
   contents: write
@@ -17,7 +14,7 @@ permissions:
 jobs:
   apk:
     runs-on: ubuntu-24.04
-    timeout-minutes: 60
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -31,6 +28,11 @@ jobs:
           shared-key: mobile-aarch64-linux-android
           save-if: false
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+      - uses: actions/cache@v4
+        with:
+          path: ~/.bun/install/cache
+          key: bun-${{ runner.os }}-${{ hashFiles('bun.lock') }}
+          restore-keys: bun-${{ runner.os }}-
       - uses: actions/setup-java@v4
         with:
           distribution: temurin

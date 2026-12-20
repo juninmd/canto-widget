@@ -1,10 +1,9 @@
 name: Release
 
+# Release packaging builds two macOS (10x) and one Windows (2x) installer; keep it off every push.
 on:
   push:
-    branches: [main]
-  schedule:
-    - cron: "17 */6 * * *"
+    tags: ['v*']
   workflow_dispatch:
 
 permissions:
@@ -17,6 +16,7 @@ concurrency:
 jobs:
   plan:
     runs-on: ubuntu-24.04
+    timeout-minutes: 10
     outputs:
       candidate: ${{ steps.releases.outputs.candidate }}
       more: ${{ steps.releases.outputs.more }}
@@ -58,6 +58,7 @@ jobs:
     needs: [plan, publish]
     if: needs.plan.outputs.more == 'true'
     runs-on: ubuntu-24.04
+    timeout-minutes: 5
     permissions:
       actions: write
     steps:
