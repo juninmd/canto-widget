@@ -504,6 +504,7 @@ test("a PR row's ⋯ menu merges after asking, marks as draft at once and opens 
   fireEvent.click(screen.getByRole("menuitem", { name: "mesclar" }));
   await act(async () => {});
   expect(calls.some((c) => c.cmd === "github_pr_act")).toBe(false); // asks first
+  expect(document.activeElement?.textContent).toBe("confirmar mesclagem"); // focus follows the step
   fireEvent.click(screen.getByRole("button", { name: "confirmar mesclagem" }));
   await act(async () => {});
   expect(calls.find((c) => c.cmd === "github_pr_act")?.args).toEqual({ repo: "acme/atlas", number: 3, action: { kind: "merge", method: "squash" } });

@@ -152,7 +152,7 @@ it. A **start here** card points at your own PR that cannot move on or the oldes
 lists the PRs someone else opened in your repositories — even the ones nobody asked you to review — and a new one
 rings a pop-up and an OS notification (on by default, with its switch in Settings). When someone **requests your
 review**, an OS notification tells you too. Filter by text, `repo:` or `label:`, PRs only or issues only, sort by update, creation or comments, and
-scroll with **show more**. Switch to the **Comments** view to see a **Commenters catalog** grid of everyone who commented on your PRs (avatars, human vs bot badges, comment counts, search, bot filter, progressive pagination) and their comments. Also supports **GitLab.com and self-hosted GitLab**, with a 5-minute cache that
+scroll with **show more**. Switch to the **Comments** view to see a **Commenters catalog** grid of everyone who commented on your PRs (avatars, human vs bot badges, comment counts, search, bot filter, progressive pagination) and their comments. **Quick actions**: hover a PR or MR row and the **⋯** button opens it in the browser, merges it (asks first, follows the merge queue when the repository uses one), turns it into a draft or ready, or closes it (asks first), without opening the PR. Also supports **GitLab.com and self-hosted GitLab**, with a 5-minute cache that
 respects the rate limit. Sign in with a read-only personal token or from the browser (device flow).
 
 </td>

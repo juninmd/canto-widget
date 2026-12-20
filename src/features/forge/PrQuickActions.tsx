@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { api, errText, type ForgeItem, type PrMergeMethod, type PrMeta } from "../../lib/api";
 import { requestRefresh } from "../../lib/refreshEvent";
 import { t, type MessageKey } from "../../i18n";
@@ -15,6 +15,16 @@ type Step = { kind: "merge"; meta: PrMeta; method: PrMergeMethod } | { kind: "cl
 export default function PrQuickActions({ item, forge }: { item: ForgeItem; forge: Forge }) {
   const [step, setStep] = useState<Step>(null);
   const back = prBackend(forge, item);
+  const root = useRef<HTMLSpanElement>(null);
+  const seen = useRef(false);
+
+  // Each step swaps the focused control for another: hand focus to the new one so keyboard users are not dropped on the page.
+  useEffect(() => {
+    if (step?.kind === "busy") return;
+    if (step) seen.current = true;
+    else if (!seen.current) return;
+    root.current?.querySelector<HTMLElement>("button")?.focus();
+  }, [step]);
 
   async function run(action: Parameters<typeof back.act>[0], done: MessageKey) {
     setStep({ kind: "busy" });
@@ -42,18 +52,19 @@ export default function PrQuickActions({ item, forge }: { item: ForgeItem; forge
     }
   }
 
-  if (step?.kind === "busy") return <span role="status" className="px-1.5 text-[11px] text-muted">…</span>;
+  const wrap = (n: React.ReactNode) => <span ref={root} className="contents">{n}</span>;
+  if (step?.kind === "busy") return wrap(<span role="status" className="px-1.5 text-[11px] text-muted">…</span>);
   if (step?.kind === "say") {
-    return (
+    return wrap(
       <button type="button" role={step.bad ? "alert" : "status"} onClick={() => setStep(null)} title={t("common.cancel")} className={`${BTN} max-w-[14rem] truncate ${step.bad ? "text-danger" : "text-ok"}`}>
         {step.text}
-      </button>
+      </button>,
     );
   }
   if (step) {
     const merge = step.kind === "merge";
     const ask = merge ? t("forge.pr.mergeAsk", { kind: back.kind, method: t(`forge.pr.method.${step.method}` as MessageKey) }) : t("forge.pr.closeAsk", { kind: back.kind });
-    return (
+    return wrap(
       <span role="group" aria-label={ask} className="flex items-center gap-0.5 whitespace-nowrap">
         <button type="button" title={ask} className={`${BTN} font-semibold ${merge ? "text-accent-text" : "text-danger"}`} onClick={() => void (merge ? run({ kind: "merge", method: step.method }, "forge.pr.did.merge") : run({ kind: "close" }, "forge.pr.did.close"))}>
           {t(merge ? "forge.pr.mergeYes" : "forge.pr.closeYes")}
@@ -61,11 +72,11 @@ export default function PrQuickActions({ item, forge }: { item: ForgeItem; forge
         <button type="button" className={BTN} onClick={() => setStep(null)}>
           {t("common.cancel")}
         </button>
-      </span>
+      </span>,
     );
   }
 
-  return (
+  return wrap(
     <ForgeMenu
       label={t("forge.quick.of", { title: item.title })}
       title={t("forge.quick.title")}
@@ -81,6 +92,6 @@ export default function PrQuickActions({ item, forge }: { item: ForgeItem; forge
             ]),
         { key: "close", label: t("forge.pr.close", { kind: back.kind }), danger: true, divider: true, onSelect: () => setStep({ kind: "close" }) },
       ]}
-    />
+    />,
   );
 }
