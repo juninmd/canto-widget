@@ -266,6 +266,8 @@ pub fn run() {
             window::sidebar::window_sidebar_set,
             #[cfg(desktop)]
             window::sidebar::window_sidebar_target,
+            #[cfg(desktop)]
+            window::alert_place::alert_placement_set,
             github::cmd::github_status,
             github::cmd::github_save_token,
             github::cmd::github_device_start,
