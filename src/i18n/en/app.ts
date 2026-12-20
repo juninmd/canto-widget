@@ -315,6 +315,13 @@ export const app: Record<keyof typeof source, string> = {
   "settings.window.sidebar": "auto-hiding sidebar",
   "settings.window.sidebarHint":
     "Docks the window to the screen edge at full height. When the mouse leaves it, it tucks away leaving a thin strip; touch that edge to bring it back. Mini mode and full screen take priority.",
+  "settings.alertPlace.title": "Where alerts appear",
+  "settings.alertPlace.side": "screen side",
+  "settings.alertPlace.left": "left",
+  "settings.alertPlace.right": "right",
+  "settings.alertPlace.monitor": "monitor",
+  "settings.alertPlace.monitorAuto": "the one under the pointer",
+  "settings.alertPlace.hint": "Corner of the screen the alert pop-up rings in.",
   "settings.sidebar.title": "Sidebar",
   "settings.sidebar.side": "screen side",
   "settings.sidebar.left": "left",

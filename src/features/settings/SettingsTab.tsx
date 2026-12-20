@@ -7,6 +7,7 @@ import GoogleSection from "../google/GoogleSection";
 import McpSection from "./McpSection";
 import WindowSection from "./WindowSection";
 import SidebarSection from "./SidebarSection";
+import AlertPlaceSection from "./AlertPlaceSection";
 import StripSection from "./StripSection";
 import SecuritySection from "./SecuritySection";
 import SkinPicker from "./SkinPicker";
@@ -74,6 +75,7 @@ export default function SettingsTab({ onError, hiddenTabs, onHiddenTabs, layout,
     digest: <DigestSection onError={onError} />,
     dnd: <DoNotDisturbSection onError={onError} />,
     alertDisplay: <AlertDisplaySection />,
+    alertPlace: <AlertPlaceSection onError={onError} />,
     focusRules: <FocusRulesSection onError={onError} />,
     fullscreen: <FullscreenHoldSection onError={onError} />,
     reviewAlerts: <ReviewAlertsSection onError={onError} />,

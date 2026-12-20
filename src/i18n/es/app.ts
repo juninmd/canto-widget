@@ -315,6 +315,13 @@ export const app: Record<keyof typeof source, string> = {
   "settings.window.sidebar": "barra lateral que se oculta sola",
   "settings.window.sidebarHint":
     "Pega la ventana al borde de la pantalla, en altura completa. Al sacar el mouse, se oculta y deja solo una franja fina; toca ese borde para volver. El modo mini y la pantalla completa tienen prioridad.",
+  "settings.alertPlace.title": "Dónde aparece el aviso",
+  "settings.alertPlace.side": "lado de la pantalla",
+  "settings.alertPlace.left": "izquierda",
+  "settings.alertPlace.right": "derecha",
+  "settings.alertPlace.monitor": "monitor",
+  "settings.alertPlace.monitorAuto": "el que tenga el puntero",
+  "settings.alertPlace.hint": "Esquina de la pantalla donde suena el aviso emergente.",
   "settings.sidebar.title": "Barra lateral",
   "settings.sidebar.side": "lado de la pantalla",
   "settings.sidebar.left": "izquierda",
