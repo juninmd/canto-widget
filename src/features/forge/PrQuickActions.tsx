@@ -70,7 +70,7 @@ export default function PrQuickActions({ item, forge }: { item: ForgeItem; forge
       label={t("forge.quick.of", { title: item.title })}
       title={t("forge.quick.title")}
       icon={<span aria-hidden="true">⋯</span>}
-      className="!rounded-md !px-1 text-[13px]"
+      className="!h-[24px] !min-w-[24px] !rounded-md !px-1 text-[13px]"
       items={[
         { key: "browser", label: t("forge.quick.browser", { host: back.host }), onSelect: () => void api.openLink(item.url) },
         ...(item.draft
