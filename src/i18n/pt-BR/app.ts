@@ -310,6 +310,13 @@ export const app = {
   "settings.window.sidebar": "barra lateral que se esconde sozinha",
   "settings.window.sidebarHint":
     "Gruda a janela na borda da tela, em altura total. Ao tirar o mouse dela, some e deixa só uma faixa fina; encoste o mouse na borda para voltar. O modo mini e a tela cheia têm prioridade.",
+  "settings.alertPlace.title": "Onde o aviso aparece",
+  "settings.alertPlace.side": "lado da tela",
+  "settings.alertPlace.left": "esquerda",
+  "settings.alertPlace.right": "direita",
+  "settings.alertPlace.monitor": "monitor",
+  "settings.alertPlace.monitorAuto": "o que o mouse estiver",
+  "settings.alertPlace.hint": "Canto da tela em que o pop-up dos avisos toca.",
   "settings.sidebar.title": "Barra lateral",
   "settings.sidebar.side": "lado da tela",
   "settings.sidebar.left": "esquerda",

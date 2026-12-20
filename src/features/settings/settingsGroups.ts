@@ -5,7 +5,7 @@ export type GroupId = "appearance" | "notifications" | "privacy" | "data" | "app
 
 export type SectionId =
   | "skin" | "density" | "language" | "tabs" | "profiles"
-  | "reminders" | "digest" | "dnd" | "focusRules" | "fullscreen" | "reviewAlerts" | "myPrAlerts" | "alertDisplay"
+  | "reminders" | "digest" | "dnd" | "focusRules" | "fullscreen" | "reviewAlerts" | "myPrAlerts" | "alertDisplay" | "alertPlace"
   | "activity" | "focus" | "security"
   | "google" | "clipboard" | "backup" | "sync"
   | "mcp" | "window" | "sidebar" | "strip" | "barAgenda" | "autostart" | "shortcuts" | "update";
@@ -13,7 +13,7 @@ export type SectionId =
 type Group = { id: GroupId; sections: SectionId[]; sensitive: SectionId[] };
 
 /** Window, tray, global shortcut, focused-app and updater settings; the phone has no such thing (the store updates the app). */
-export const DESKTOP_ONLY_SECTIONS: readonly SectionId[] = ["fullscreen", "activity", "mcp", "window", "sidebar", "strip", "barAgenda", "autostart", "shortcuts", "update", "sync"];
+export const DESKTOP_ONLY_SECTIONS: readonly SectionId[] = ["fullscreen", "alertPlace", "activity", "mcp", "window", "sidebar", "strip", "barAgenda", "autostart", "shortcuts", "update", "sync"];
 
 /** What a phone keeps of each group; a group left with nothing goes away. */
 export function forPlatform(groups: Group[], mobile: boolean): Group[] {
@@ -25,7 +25,7 @@ export function forPlatform(groups: Group[], mobile: boolean): Group[] {
 /** Password, backup and sync sit apart in each group, under "Zona sensível". */
 const DESKTOP_GROUPS: Group[] = [
   { id: "appearance", sections: ["profiles", "skin", "density", "language", "tabs"], sensitive: [] },
-  { id: "notifications", sections: ["reminders", "digest", "dnd", "focusRules", "fullscreen", "reviewAlerts", "myPrAlerts", "alertDisplay"], sensitive: [] },
+  { id: "notifications", sections: ["reminders", "digest", "dnd", "focusRules", "fullscreen", "reviewAlerts", "myPrAlerts", "alertDisplay", "alertPlace"], sensitive: [] },
   { id: "privacy", sections: ["activity", "focus"], sensitive: ["security"] },
   { id: "data", sections: ["google", "clipboard"], sensitive: ["backup", "sync"] },
   { id: "app", sections: ["mcp", "window", "sidebar", "strip", "barAgenda", "autostart", "shortcuts", "update"], sensitive: [] },
@@ -48,6 +48,7 @@ const KEYWORDS: Record<SectionId, string> = {
   reviewAlerts: "revisão review pull request pr github avisos alertas alerts",
   myPrAlerts: "meus prs pr mr ci falha parado menção github gitlab avisos alertas alerts mentions stalled aprovado aprovação merge conflito comentário atribuído resposta time times approved conflict assigned replies team",
   alertDisplay: "aparência avisos pop-up cartão por pr pilha limite bandeja horizontal vertical fechar sozinho automático tempo auto close alert appearance card stack tray layout timer",
+  alertPlace: "lado posição monitor tela esquerda direita onde aparece aviso pop-up canto side position monitor screen left right where alert corner",
   activity: "atividade apps aplicativos histórico limpar activity history clear",
   focus: "foco estimativa tempo cronômetro pomodoro pausa pausas ciclo ciclos bloco focus estimate timer break cycle",
   security: "segurança senha mestra bloqueio automático biometria hello touch id security password lock biometric",
@@ -88,6 +89,7 @@ const SECTION_PREFIXES: Record<SectionId, readonly string[]> = {
   reviewAlerts: ["settings.reviewAlerts."],
   myPrAlerts: ["settings.myPrAlerts."],
   alertDisplay: ["settings.alertDisplay."],
+  alertPlace: ["settings.alertPlace."],
   activity: ["activity.settings"],
   focus: ["focus.settings"],
   security: ["settings.security.", "settings.password."],

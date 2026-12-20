@@ -1,3 +1,4 @@
+pub mod alert_place;
 #[cfg(desktop)]
 pub mod mode;
 #[cfg(desktop)]
@@ -9,6 +10,7 @@ use crate::resilient::LockExt;
 use tauri::{Emitter, LogicalSize, Manager, WebviewWindow};
 
 use crate::calendar::AgendaItem;
+use state::Side;
 
 #[path = "alert_queue.rs"]
 mod alert_queue;
@@ -24,7 +26,8 @@ pub fn anchor_bottom_right(win: &WebviewWindow) -> tauri::Result<()> {
 pub fn anchor_bottom_right_sized(win: &WebviewWindow, size: Option<(f64, f64)>) -> tauri::Result<()> {
     #[cfg(not(target_os = "macos"))]
     {
-        let Some(monitor) = win.current_monitor()?.or(win.primary_monitor()?) else {
+        let chosen = alert_place::chosen_monitor(win)?;
+        let Some(monitor) = chosen.or(win.current_monitor()?).or(win.primary_monitor()?) else {
             return Ok(());
         };
         let scale = monitor.scale_factor();
@@ -40,7 +43,8 @@ pub fn anchor_bottom_right_sized(win: &WebviewWindow, size: Option<(f64, f64)>) 
             f64::from(area.size.width),
             f64::from(area.size.height),
         );
-        let (x, y) = anchored_physical(rect, scale, (size.width, size.height));
+        let side = alert_place::prefs(win).0;
+        let (x, y) = anchored_physical(rect, scale, (size.width, size.height), side);
         win.set_position(tauri::PhysicalPosition::new(x, y))?;
         Ok(())
     }
@@ -53,9 +57,9 @@ pub fn anchor_bottom_right_sized(win: &WebviewWindow, size: Option<(f64, f64)>) 
     }
 }
 
-/// Physical top-left corner anchored to a monitor's bottom-right work area.
-pub fn anchored_physical(area: (f64, f64, f64, f64), scale: f64, logical_size: (f64, f64)) -> (i32, i32) {
-    let x = area.0 + area.2 - (logical_size.0 + MARGIN) * scale;
+/// Physical top-left corner anchored to a bottom corner of a monitor's work area.
+pub fn anchored_physical(area: (f64, f64, f64, f64), scale: f64, logical_size: (f64, f64), side: Side) -> (i32, i32) {
+    let x = alert_place::x_in(side, area.0, area.2, logical_size.0 * scale, MARGIN * scale);
     let y = area.1 + area.3 - (logical_size.1 + MARGIN) * scale;
     (x.round() as i32, y.round() as i32)
 }
@@ -79,6 +83,9 @@ pub fn bottom_gap(work: (f64, f64, f64, f64), full: (f64, f64, f64, f64), macos:
 /// A hidden window still reports the monitor it last sat on, which may be unplugged or the wrong one; the pop-up
 /// goes where the user is looking: the monitor under the pointer, else the widget's, else the primary.
 fn alert_monitor(win: &WebviewWindow) -> tauri::Result<Option<tauri::Monitor>> {
+    if let Some(m) = alert_place::chosen_monitor(win)? {
+        return Ok(Some(m));
+    }
     if win.is_visible().unwrap_or(false) {
         if let Some(m) = win.current_monitor()? {
             return Ok(Some(m));
@@ -148,7 +155,7 @@ pub fn anchored_position_sized(win: &WebviewWindow, size: Option<(f64, f64)>) ->
         cfg!(target_os = "macos"),
     );
 
-    let x = origin.x + bounds.width - size.width - MARGIN;
+    let x = alert_place::x_in(alert_place::prefs(win).0, origin.x, bounds.width, size.width, MARGIN);
     let y = (origin.y + bounds.height - size.height - gap).max(origin.y);
     Ok(Some((x, y)))
 }
@@ -481,8 +488,18 @@ mod tests {
     #[test]
     fn physical_corner_anchor_scales_margin_and_logical_size() {
         // 4K monitor at 2.0x scale: 420x580 logical + 16px margin -> (872, 1192) physical inset.
-        assert_eq!(super::anchored_physical((0.0, 0.0, 3840.0, 2080.0), 2.0, (420.0, 580.0)), (2968, 888));
+        assert_eq!(
+            super::anchored_physical((0.0, 0.0, 3840.0, 2080.0), 2.0, (420.0, 580.0), super::Side::Right),
+            (2968, 888)
+        );
+        assert_eq!(
+            super::anchored_physical((0.0, 0.0, 3840.0, 2080.0), 2.0, (420.0, 580.0), super::Side::Left),
+            (32, 888)
+        );
         // Secondary monitor offset to the right at 1.5x scale.
-        assert_eq!(super::anchored_physical((3840.0, 0.0, 2560.0, 1400.0), 1.5, (420.0, 580.0)), (5746, 506));
+        assert_eq!(
+            super::anchored_physical((3840.0, 0.0, 2560.0, 1400.0), 1.5, (420.0, 580.0), super::Side::Right),
+            (5746, 506)
+        );
     }
 }
