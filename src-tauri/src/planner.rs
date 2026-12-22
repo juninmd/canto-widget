@@ -84,8 +84,9 @@ fn range_days(from_day: &str, to_day: &str) -> Result<Vec<String>> {
     let count = to - from + 1;
     if count > MAX_RANGE_DAYS {
         return Err(AppError::Config(format!(
-            "{}: {MAX_RANGE_DAYS}",
-            tr("intervalo máximo, em dias", "longest range, in days")
+            "{} {MAX_RANGE_DAYS} {}",
+            tr("intervalo máximo de", "maximum range of"),
+            tr("dias", "days")
         )));
     }
     Ok((0..count).map(|offset| civil_from_days(from + offset)).collect())
