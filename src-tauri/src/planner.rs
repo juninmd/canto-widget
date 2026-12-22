@@ -2,6 +2,7 @@ use serde::Serialize;
 use tauri::State;
 
 use crate::error::{AppError, Result};
+use crate::lang::tr;
 use crate::model::{next_version, now_ms, Task, VaultData};
 use crate::vault::AppState;
 
@@ -37,7 +38,8 @@ fn parse_day(day: &str) -> Option<(i64, u32, u32)> {
 }
 
 fn validate_day(day: &str) -> Result<(i64, u32, u32)> {
-    parse_day(day).ok_or_else(|| AppError::Config("data inválida, use YYYY-MM-DD".into()))
+    parse_day(day)
+        .ok_or_else(|| AppError::Config(tr("data inválida, use YYYY-MM-DD", "invalid date, use YYYY-MM-DD").into()))
 }
 
 /// Days since 1970-01-01 for a civil date (Howard Hinnant's algorithm).
@@ -71,11 +73,20 @@ fn range_days(from_day: &str, to_day: &str) -> Result<Vec<String>> {
     let from = days_from_civil(fy, fm, fd);
     let to = days_from_civil(ty, tm, td);
     if to < from {
-        return Err(AppError::Config("intervalo inválido: o dia final vem antes do inicial".into()));
+        return Err(AppError::Config(
+            tr(
+                "intervalo inválido: o dia final vem antes do inicial",
+                "invalid range: the last day comes before the first",
+            )
+            .into(),
+        ));
     }
     let count = to - from + 1;
     if count > MAX_RANGE_DAYS {
-        return Err(AppError::Config(format!("intervalo máximo de {MAX_RANGE_DAYS} dias")));
+        return Err(AppError::Config(format!(
+            "{}: {MAX_RANGE_DAYS}",
+            tr("intervalo máximo, em dias", "longest range, in days")
+        )));
     }
     Ok((0..count).map(|offset| civil_from_days(from + offset)).collect())
 }
@@ -111,11 +122,17 @@ fn range_with_instances(data: &mut VaultData, from_day: &str, to_day: &str, now:
 fn move_task(data: &mut VaultData, id: &str, day: &str, now: i64) -> Result<()> {
     validate_day(day)?;
     let Some(index) = data.tasks.iter().position(|t| t.id == id) else {
-        return Err(AppError::Config("tarefa não encontrada".into()));
+        return Err(AppError::Config(tr("tarefa não encontrada", "task not found").into()));
     };
     let task = &data.tasks[index];
     if task.series.is_some() || task.repeat.is_some() || task.extended_repeat.is_some() {
-        return Err(AppError::Config("tarefas de série recorrente não podem ser movidas de dia".into()));
+        return Err(AppError::Config(
+            tr(
+                "tarefas de série recorrente não podem ser movidas de dia",
+                "tasks in a repeating series cannot be moved to another day",
+            )
+            .into(),
+        ));
     }
     if task.day == day {
         return Ok(());
