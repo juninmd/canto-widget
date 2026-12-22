@@ -6,7 +6,7 @@ use zeroize::Zeroizing;
 use crate::capped::Capped;
 use crate::crypto::VaultKey;
 use crate::error::{AppError, Result};
-use crate::model::{now_ms, VaultData};
+use crate::model::{next_version, now_ms, VaultData};
 use crate::store::{self, SealedBlob, VAULT_AAD};
 
 /// Kept short deliberately so short passwords remain allowed while passphrases up to 128 characters fit.
@@ -18,10 +18,18 @@ pub const MAX_PASSWORD_LEN: usize = 128;
 pub fn check_new_password(password: &str) -> Result<()> {
     let len = password.chars().count();
     if len < MIN_PASSWORD_LEN {
-        return Err(AppError::Config(format!("a senha mestra precisa de ao menos {MIN_PASSWORD_LEN} caracteres")));
+        return Err(AppError::Config(format!(
+            "{} {MIN_PASSWORD_LEN} {}",
+            crate::lang::tr("a senha mestra precisa de ao menos", "the master password needs at least"),
+            crate::lang::tr("caracteres", "characters")
+        )));
     }
     if len > MAX_PASSWORD_LEN {
-        return Err(AppError::Config(format!("a senha mestra pode ter no máximo {MAX_PASSWORD_LEN} caracteres")));
+        return Err(AppError::Config(format!(
+            "{} {MAX_PASSWORD_LEN} {}",
+            crate::lang::tr("a senha mestra pode ter no máximo", "the master password can be at most"),
+            crate::lang::tr("caracteres", "characters")
+        )));
     }
     Ok(())
 }
@@ -155,6 +163,7 @@ impl AppState {
         self.sync_after_persist();
         *self.session.lock_safe() = Some(session);
         self.touch();
+        crate::resilient::wake_watchers();
         Ok(())
     }
 
@@ -167,6 +176,7 @@ impl AppState {
         crate::password::finish_interrupted(&self.dir, &salt)?;
         *self.session.lock_safe() = Some(Session { key, password: Zeroizing::new(password.to_string()), salt, data });
         self.touch();
+        crate::resilient::wake_watchers();
         // Best-effort: images of notes deleted before the last lock are no longer undoable.
         let _ = self.note_images_gc(crate::note_images::ORPHAN_GRACE);
         // Best-effort: whatever showed up in a synced folder merges in right away.
@@ -179,7 +189,11 @@ impl AppState {
     pub fn unlock_attempt(&self, password: &str, method: &str, now: i64) -> Result<()> {
         let wait = self.throttle.lock_safe().remaining_secs(now);
         if wait > 0 {
-            return Err(AppError::Config(format!("aguarde {wait} s para tentar de novo")));
+            return Err(AppError::Config(format!(
+                "{} {wait} s {}",
+                crate::lang::tr("aguarde", "wait"),
+                crate::lang::tr("para tentar de novo", "before trying again")
+            )));
         }
         match self.unlock(password) {
             Ok(()) => {
@@ -205,6 +219,7 @@ impl AppState {
 
     pub fn lock(&self) {
         *self.session.lock_safe() = None;
+        crate::resilient::wake_watchers();
         self.trash.clear();
         self.forges.clear();
         self.guest_photos.clear();
@@ -276,6 +291,31 @@ impl AppState {
         self.with_session(f)
     }
 
+    /// Hot path of the focus timer: changes one task's tracked seconds without cloning the whole vault,
+    /// restoring the previous values if the sealed write fails. Returns whether the task still exists.
+    pub fn add_task_time(&self, id: &str, secs: u32) -> Result<bool> {
+        let mut guard = self.session.lock_safe();
+        let session = guard.as_mut().ok_or(AppError::Locked)?;
+        let Some(i) = session.data.tasks.iter().position(|t| t.id == id) else { return Ok(false) };
+        let before = (session.data.tasks[i].tracked_secs, session.data.tasks[i].updated_at);
+        let new_secs = before.0.saturating_add(secs);
+        let new_at = next_version(before.1, now_ms());
+        {
+            let task = &mut session.data.tasks[i];
+            task.tracked_secs = new_secs;
+            task.updated_at = new_at;
+        }
+        if let Err(e) = self.persist(&*session, &session.data) {
+            let task = &mut session.data.tasks[i];
+            task.tracked_secs = before.0;
+            task.updated_at = before.1;
+            return Err(e);
+        }
+        drop(guard);
+        self.sync_after_persist();
+        Ok(true)
+    }
+
     /// User mutation that might change nothing: persists only if `f` returns `true`.
     pub fn mutate_if(&self, f: impl FnOnce(&mut VaultData) -> bool) -> Result<()> {
         self.touch();
@@ -324,7 +364,13 @@ impl AppState {
         self.derives.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
         let key = blob.derive_key(&password)?;
         let plain = blob.open(&key, VAULT_AAD).map_err(|e| match e {
-            AppError::WrongPassword => AppError::Config("o backup foi criado com outra senha mestra".into()),
+            AppError::WrongPassword => AppError::Config(
+                crate::lang::tr(
+                    "o backup foi criado com outra senha mestra",
+                    "the backup was created with another master password",
+                )
+                .into(),
+            ),
             other => other,
         })?;
         Ok(serde_json::from_slice(&plain)?)

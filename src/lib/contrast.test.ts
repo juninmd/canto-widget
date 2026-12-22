@@ -22,7 +22,7 @@ const ratio = (a: string, b: string) => {
 test("every skin was found, with the tokens the checks below read", () => {
   expect(Object.keys(skins).sort()).toEqual(["aurora", "claro", "dracula", "glass", "grafite", "hueco-mundo", "padrao"]);
   for (const t of Object.values(skins)) {
-    for (const k of ["ink", "panel", "edge", "fg", "muted", "faint", "line", "accent", "accent-text", "on-accent", "danger", "on-danger", "ok", "warn", "on-warn"]) {
+    for (const k of ["ink", "panel", "edge", "fg", "muted", "faint", "line", "accent", "accent-text", "on-accent", "danger", "on-danger", "ok", "warn", "on-warn", "scrim"]) {
       expect(t[k], k).toMatch(/^#[0-9a-f]{6}$/i);
     }
   }

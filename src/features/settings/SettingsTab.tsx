@@ -7,6 +7,7 @@ import GoogleSection from "../google/GoogleSection";
 import McpSection from "./McpSection";
 import WindowSection from "./WindowSection";
 import SidebarSection from "./SidebarSection";
+import AlertPlaceSection from "./AlertPlaceSection";
 import StripSection from "./StripSection";
 import SecuritySection from "./SecuritySection";
 import SkinPicker from "./SkinPicker";
@@ -30,7 +31,7 @@ import AutostartSection from "./AutostartSection";
 import ShortcutsSection from "./ShortcutsSection";
 import SettingsGroup from "./SettingsGroup";
 import { SensitiveZone } from "./SettingsSection";
-import { SearchIcon } from "../../components/Icons";
+import SearchField from "../../components/SearchField";
 import type { Tab } from "../../shell/TabBar";
 import type { TabLayout } from "../../shell/tabLayout";
 import type { LeadMinutes } from "../alerts/reminderLead";
@@ -53,8 +54,16 @@ type Props = {
 
 export default function SettingsTab({ onError, hiddenTabs, onHiddenTabs, layout, onLayout, pinned, onPinned, reminderLead, onReminderLead, onShowShortcuts, focus = null }: Props) {
   const [open, setOpen] = useState<GroupId[]>(() => withFocus(loadOpenGroups(), focus));
+  const [mounted, setMounted] = useState<GroupId[]>(open);
+  const [revealed, setRevealed] = useState<SectionId[]>([]);
   const [query, setQuery] = useState("");
   const searching = query.trim() !== "";
+
+  const markMounted = (ids: GroupId[]) =>
+    setMounted((prev) => {
+      const add = ids.filter((id) => !prev.includes(id));
+      return add.length ? [...prev, ...add] : prev;
+    });
 
   const sections: Record<SectionId, ReactNode> = {
     profiles: <ProfilesSection hidden={hiddenTabs} onHidden={onHiddenTabs} onError={onError} />,
@@ -66,6 +75,7 @@ export default function SettingsTab({ onError, hiddenTabs, onHiddenTabs, layout,
     digest: <DigestSection onError={onError} />,
     dnd: <DoNotDisturbSection onError={onError} />,
     alertDisplay: <AlertDisplaySection />,
+    alertPlace: <AlertPlaceSection onError={onError} />,
     focusRules: <FocusRulesSection onError={onError} />,
     fullscreen: <FullscreenHoldSection onError={onError} />,
     reviewAlerts: <ReviewAlertsSection onError={onError} />,
@@ -92,47 +102,49 @@ export default function SettingsTab({ onError, hiddenTabs, onHiddenTabs, layout,
     // Clear an active search filter so the target section is never left hidden.
     setQuery("");
     setOpen((current) => withFocus(current, focus));
+    const group = GROUPS.find((g) => [...g.sections, ...g.sensitive].includes(focus));
+    if (group) markMounted([group.id]);
     requestAnimationFrame(() => document.querySelector(`[data-settings-section="${focus}"]`)?.scrollIntoView?.({ block: "start" }));
   }, [focus]);
 
+  useEffect(() => {
+    if (!searching) return;
+    const hits = GROUPS.flatMap((g) => [...g.sections, ...g.sensitive].filter((s) => sectionMatches(s, g.id, query)));
+    setRevealed((prev) => {
+      const add = hits.filter((s) => !prev.includes(s));
+      return add.length ? [...prev, ...add] : prev;
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [searching, query]);
+
   function toggle(id: GroupId) {
-    const next = open.includes(id) ? open.filter((g) => g !== id) : [...open, id];
+    const opening = !open.includes(id);
+    const next = opening ? [...open, id] : open.filter((g) => g !== id);
     setOpen(next);
     saveOpenGroups(next);
+    if (opening) markMounted([id]);
   }
 
   // Filtered sections are hidden, not unmounted: remounting would repeat their loads (the update check, Google).
   const visible = (id: SectionId, group: GroupId) => !searching || sectionMatches(id, group, query);
   const shown = GROUPS.filter((g) => [...g.sections, ...g.sensitive].some((s) => visible(s, g.id)));
+  const loaded = (section: SectionId, group: GroupId) => mounted.includes(group) || revealed.includes(section) || (searching && visible(section, group));
 
   return (
     <div className="flex h-full flex-col gap-3 overflow-y-auto pr-1 text-sm">
       <div data-settings-search className="sticky top-0 z-10 -mb-1 bg-panel/90 px-0.5 pb-1.5 pt-0.5 backdrop-blur-md">
-        <span aria-hidden className="pointer-events-none absolute left-3 top-[11px] text-faint">
-          <SearchIcon />
-        </span>
-        <input
-          type="search"
+        <SearchField
           value={query}
-          aria-label={t("settings.search.label")}
+          onChange={setQuery}
+          label={t("settings.search.label")}
           placeholder={t("settings.search.label")}
-          onChange={(e) => setQuery(e.target.value)}
-          onKeyDown={(e) => e.key === "Escape" && query && (e.stopPropagation(), setQuery(""))}
-          className="canto-field w-full py-1.5 pl-8 pr-8 text-sm"
+          compact
+          footer={
+            <p role="status" className={searching && shown.length === 0 ? "mt-1.5 text-xs text-faint" : "text-xs text-faint"}>
+              {searching && shown.length === 0 ? t("settings.search.empty", { query: query.trim() }) : ""}
+            </p>
+          }
         />
-        {query && (
-          <button
-            type="button"
-            onClick={() => setQuery("")}
-            aria-label={t("common.cancel")}
-            className="canto-hit absolute right-1.5 top-1 grid size-6 place-items-center rounded-md text-xs text-faint hover:bg-hover hover:text-fg"
-          >
-            ✕
-          </button>
-        )}
-        <p role="status" className={searching && shown.length === 0 ? "mt-1.5 text-xs text-faint" : "text-xs text-faint"}>
-          {searching && shown.length === 0 ? t("settings.search.empty", { query: query.trim() }) : ""}
-        </p>
       </div>
       {GROUPS.map((g) => (
         <div key={g.id} hidden={!shown.includes(g)}>
@@ -144,7 +156,7 @@ export default function SettingsTab({ onError, hiddenTabs, onHiddenTabs, layout,
           >
             {g.sections.map((s) => (
               <div key={s} data-settings-section={s} hidden={!visible(s, g.id)} className="scroll-mt-14">
-                {sections[s]}
+                {loaded(s, g.id) ? sections[s] : null}
               </div>
             ))}
             {g.sensitive.length > 0 && (
@@ -152,7 +164,7 @@ export default function SettingsTab({ onError, hiddenTabs, onHiddenTabs, layout,
                 <SensitiveZone>
                   {g.sensitive.map((s) => (
                     <div key={s} data-settings-section={s} hidden={!visible(s, g.id)} className="scroll-mt-14">
-                      {sections[s]}
+                      {loaded(s, g.id) ? sections[s] : null}
                     </div>
                   ))}
                 </SensitiveZone>

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { t } from "../../i18n";
 import { blankEndpoint, draftError, everyLabel, INTERVALS, LIMITS } from "./health";
+import HealthAlertFields from "./HealthAlertFields";
 import type { HealthEndpoint, HealthKind } from "./healthTypes";
 
 const KINDS: HealthKind[] = ["http", "dns", "tcp"];
@@ -107,22 +108,7 @@ export default function HealthForm({ onSave, onCancel }: { onSave: (e: HealthEnd
           </select>
         </label>
       </div>
-      <div className="flex flex-wrap gap-x-4 gap-y-1">
-        <label className="flex items-center gap-1.5">
-          <input type="checkbox" checked={e.alert_down} onChange={(ev) => set({ alert_down: ev.target.checked })} />
-          {t("health.alert.down")}
-        </label>
-        <label className="flex items-center gap-1.5">
-          <input type="checkbox" checked={e.alert_slow} onChange={(ev) => set({ alert_slow: ev.target.checked })} />
-          {t("health.alert.slow")}
-        </label>
-        {e.kind === "dns" && (
-          <label className="flex items-center gap-1.5">
-            <input type="checkbox" checked={e.alert_cert} onChange={(ev) => set({ alert_cert: ev.target.checked })} />
-            {t("health.alert.cert", { days: 14 })}
-          </label>
-        )}
-      </div>
+      <HealthAlertFields endpoint={e} onChange={set} />
       {error && (
         <p role="alert" className="text-danger">
           {t(`health.err.${error}`)}

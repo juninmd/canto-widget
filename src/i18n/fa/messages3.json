@@ -202,7 +202,7 @@
   "focus.saveFailed": "زمان تمرکز ذخیره نشد: {error}",
   "focus.summaryHeading": "زمان متمرکز",
   "focus.settingsTitle": "تمرکز کنید",
-  "focus.settingsHint": "تایمر روی کاری که شروع کرده اید اجرا می شود. زمان در خزانه هر دقیقه و در مکث ذخیره می شود.",
+  "focus.settingsHint": "تایمر روی کاری که شروع کرده اید اجرا می شود. زمان در خزانه هر ۵ دقیقه و در مکث ذخیره می شود.",
   "focus.settingsOverNudge": "وقتی از تخمین بیشتر شد هشدار دهید",
   "focus.reportLine": "زمان متمرکز",
   "plan.viewLabel": "نمای دستور کار",

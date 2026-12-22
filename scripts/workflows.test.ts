@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 
 function clippyCommands(workflow: string): string[] {
   const text = readFileSync(new URL(`../.github/workflows/${workflow}`, import.meta.url), "utf8");
@@ -50,4 +50,41 @@ test("perf.yml runs the ignored scale harness in release mode on a schedule", ()
   const text = readFileSync(new URL("../.github/workflows/perf.yml", import.meta.url), "utf8");
   expect(text).toContain("schedule:");
   expect(text).toMatch(/cargo test --release[^\n]*--test scale -- --ignored/);
+});
+
+// Guards catch drift before a workflow reaches main: every workflow keeps explicit permissions,
+// timeouts on runner jobs, concurrency on PR triggers and pinned third-party actions.
+test("every workflow follows the base-actions hygiene rules", () => {
+  const dir = new URL("../.github/workflows/", import.meta.url);
+  for (const name of readdirSync(dir).filter((file) => file.endsWith(".yml"))) {
+    const text = readFileSync(new URL(name, dir), "utf8");
+    expect(text, name).toMatch(/^permissions:/m);
+    expect(text.split("runs-on:").length - 1, name).toBeLessThanOrEqual(text.split("timeout-minutes:").length - 1);
+    if (/^\s+pull_request:/m.test(text)) expect(text, name).toMatch(/^\s*concurrency:/m);
+    for (const [, ref] of text.matchAll(/uses:\s*([^\s#]+)/g)) {
+      if (ref.startsWith("./")) continue;
+      if (ref.startsWith("juninmd/base-actions/")) {
+        expect(ref, name).toMatch(/@main$/);
+        continue;
+      }
+      expect(ref, name).toMatch(/@[0-9a-f]{40}$/);
+    }
+  }
+});
+
+test("the four baseline guardrails call juninmd/base-actions@main", () => {
+  const dir = new URL("../.github/workflows/", import.meta.url);
+  const all = readdirSync(dir)
+    .filter((file) => file.endsWith(".yml"))
+    .map((file) => readFileSync(new URL(file, dir), "utf8"))
+    .join("\n");
+  for (const reusable of ["validate", "security-scan", "sast", "comments-scan"]) {
+    expect(all).toContain(`juninmd/base-actions/.github/workflows/reusable-${reusable}.yml@main`);
+  }
+  const comments = readFileSync(new URL("comments-scan.yml", dir), "utf8");
+  for (const event of ["issue_comment", "issues", "pull_request_review", "pull_request_review_comment"]) {
+    expect(comments).toContain(`${event}:`);
+  }
+  expect(comments).toContain("pull-requests: read");
+  expect(comments).toContain("issues: read");
 });

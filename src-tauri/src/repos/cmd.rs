@@ -21,7 +21,7 @@ pub async fn repos_cached(app: tauri::AppHandle, forge: String) -> Result<Vec<Re
         let owner = match forge.as_str() {
             GH => github_owner(&state)?,
             GL => gitlab_owner(&state)?,
-            _ => return Err(AppError::Config("forge desconhecida".into())),
+            _ => return Err(AppError::Config(crate::lang::tr("forge desconhecida", "unknown forge").into())),
         };
         persist::hydrate(&state);
         Ok(state.forges.repos.pages.cached(&forge, &owner))
@@ -86,7 +86,9 @@ async fn github_repos_page_inner(
 #[tauri::command]
 pub async fn github_readme(app: tauri::AppHandle, full_name: String, force: Option<bool>) -> Result<Readme> {
     if !valid_full_name(&full_name) {
-        return Err(AppError::Config("nome de repositório inválido".into()));
+        return Err(AppError::Config(
+            crate::lang::tr("nome de repositório inválido", "invalid repository name").into(),
+        ));
     }
     run(move || {
         let state = app.state::<AppState>();
@@ -137,7 +139,8 @@ pub async fn gitlab_repos_page(app: tauri::AppHandle, page: u32, force: Option<b
 
 #[tauri::command]
 pub async fn gitlab_readme(app: tauri::AppHandle, id: String, branch: String, force: Option<bool>) -> Result<Readme> {
-    let id: u64 = id.parse().map_err(|_| AppError::Config("projeto inválido".into()))?;
+    let id: u64 =
+        id.parse().map_err(|_| AppError::Config(crate::lang::tr("projeto inválido", "invalid project").into()))?;
     run(move || {
         let state = app.state::<AppState>();
         state.touch();
@@ -153,7 +156,7 @@ fn check_page(page: u32) -> Result<()> {
     if (1..=MAX_PAGES).contains(&page) {
         Ok(())
     } else {
-        Err(AppError::Config("página fora do limite".into()))
+        Err(AppError::Config(crate::lang::tr("página fora do limite", "page out of range").into()))
     }
 }
 

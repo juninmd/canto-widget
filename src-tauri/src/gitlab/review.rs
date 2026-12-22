@@ -17,7 +17,7 @@ const PER_PAGE: usize = 100;
 /// Webview input: a safe project path and a real iid, so nothing can steer the authenticated request elsewhere.
 pub fn target(project: &str, iid: u64) -> Result<String> {
     if iid == 0 || !valid_repo_path(project, 20) {
-        return Err(AppError::Format("projeto inválido".into()));
+        return Err(AppError::Format(crate::lang::tr("projeto inválido", "invalid project").into()));
     }
     Ok(project.replace('/', "%2F"))
 }
@@ -26,7 +26,7 @@ fn discussion_id(id: &str) -> Result<&str> {
     if (8..=64).contains(&id.len()) && id.chars().all(|c| c.is_ascii_hexdigit()) {
         Ok(id)
     } else {
-        Err(AppError::Format("discussão inválida".into()))
+        Err(AppError::Format(crate::lang::tr("discussão inválida", "invalid discussion").into()))
     }
 }
 
@@ -306,10 +306,16 @@ pub struct Write {
 fn text_of(text: &str) -> Result<&str> {
     let text = text.trim();
     if text.is_empty() {
-        return Err(AppError::Format("escreva o comentário antes de enviar".into()));
+        return Err(AppError::Format(
+            crate::lang::tr("escreva o comentário antes de enviar", "write the comment before sending").into(),
+        ));
     }
     if text.chars().count() > MAX_COMMENT {
-        return Err(AppError::Format(format!("o texto passa de {MAX_COMMENT} caracteres")));
+        return Err(AppError::Format(format!(
+            "{} {MAX_COMMENT} {}",
+            crate::lang::tr("o texto passa de", "the text is over"),
+            crate::lang::tr("caracteres", "characters")
+        )));
     }
     Ok(text)
 }
@@ -321,7 +327,7 @@ pub fn plan(action: &str, project: &str, iid: u64, text: &str) -> Result<Write> 
     match action {
         "approve" => Ok(Write { put: false, path: format!("{base}/approve"), json: json!({}) }),
         "comment" => Ok(Write { put: false, path: format!("{base}/notes"), json: json!({ "body": text_of(text)? }) }),
-        _ => Err(AppError::Format("ação desconhecida".into())),
+        _ => Err(AppError::Format(crate::lang::tr("ação desconhecida", "unknown action").into())),
     }
 }
 

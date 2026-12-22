@@ -121,3 +121,14 @@ test("with no profile bound to a network, the network is never even looked up", 
   await act(async () => {});
   expect(calls.some((c) => c.cmd === "wifi_current")).toBe(false);
 });
+
+test("the active profile can be used again to undo changes made since", async () => {
+  profileStore.add(newProfile("Foco", { hidden: ["steam"], skin: "dracula", dnd: false }));
+  let hidden: string[] = [];
+  render(<ProfilesSection hidden={[]} onHidden={(h) => (hidden = h)} onError={() => {}} />);
+  const use = () => act(async () => void fireEvent.click(screen.getByRole("button", { name: "usar o perfil Foco" })));
+  await use();
+  hidden = [];
+  await use();
+  expect(hidden).toEqual(["steam"]);
+});

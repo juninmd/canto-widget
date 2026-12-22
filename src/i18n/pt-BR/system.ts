@@ -20,7 +20,7 @@ export const system = {
   "system.cpu.freq": "Frequência",
   "system.cpu.avg": "Média 1 min",
   "system.cpu.peak": "Pico 1 min",
-  "system.cpu.cores": "{n} núcleos",
+  "system.cpu.cores": "{n} {n|núcleo|núcleos}",
   "system.gpu.memory": "Memória de vídeo",
   "system.gpu.noUsage": "uso indisponível",
   "system.memory.used": "{used} de {total}",

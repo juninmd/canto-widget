@@ -202,7 +202,7 @@
   "focus.saveFailed": "집중 시간을 저장할 수 없습니다: {error}",
   "focus.summaryHeading": "집중된 시간",
   "focus.settingsTitle": "초점",
-  "focus.settingsHint": "타이머는 사용자가 시작한 작업에 대해 실행됩니다. 시간은 1분마다, 일시 정지 시에도 볼트에 저장됩니다.",
+  "focus.settingsHint": "타이머는 사용자가 시작한 작업에 대해 실행됩니다. 시간은 5분마다, 일시 정지 시에도 볼트에 저장됩니다.",
   "focus.settingsOverNudge": "추정치를 초과하면 경고",
   "focus.reportLine": "집중된 시간",
   "plan.viewLabel": "의제 보기",

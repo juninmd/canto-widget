@@ -1,9 +1,11 @@
-import { useEffect, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { listen } from "@tauri-apps/api/event";
 import { api, errText, UPDATE_PROGRESS_EVENT, type UpdateFailure, type UpdateInfo, type UpdateProgress } from "../../lib/api";
 import { LOCALE, t } from "../../i18n";
 import { plainNotes } from "../../lib/releaseNotes";
+import { UPDATE_NOTICE_OPTIONS, setUpdateNoticeHours, useUpdateNoticeHours, type UpdateNoticeHours } from "../../shell/updateNoticePref";
 import { SettingsSection } from "./SettingsSection";
+import { Row, RowGroup } from "./controls";
 
 function formatDate(iso: string): string {
   const m = iso.match(/^(\d{4})-(\d{2})-(\d{2})/);
@@ -27,6 +29,8 @@ function asFailure(e: unknown): UpdateFailure {
 }
 
 export default function UpdateSection() {
+  const noticeHours = useUpdateNoticeHours();
+  const noticeId = useId();
   const [info, setInfo] = useState<UpdateInfo | null>(null);
   const [failure, setFailure] = useState<{ phase: "check" | "install"; why: UpdateFailure } | null>(null);
   // One opt-in covers a single update flow: any plain "check now" goes back to validating the certificate.
@@ -136,6 +140,22 @@ export default function UpdateSection() {
       >
         {checking ? t("update.checking") : t("update.checkNow")}
       </button>
+      <RowGroup>
+        <Row label={t("update.notify.label")} hint={t("update.notify.hint")} htmlFor={noticeId}>
+          <select
+            id={noticeId}
+            value={noticeHours}
+            onChange={(e) => setUpdateNoticeHours(Number(e.target.value) as UpdateNoticeHours)}
+            className="canto-select"
+          >
+            {UPDATE_NOTICE_OPTIONS.map((h) => (
+              <option key={h} value={h}>
+                {h === 0 ? t("update.notify.off") : t("update.notify.every", { hours: h })}
+              </option>
+            ))}
+          </select>
+        </Row>
+      </RowGroup>
     </SettingsSection>
   );
 }

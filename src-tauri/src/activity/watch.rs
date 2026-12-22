@@ -168,7 +168,7 @@ pub fn valid_window(from_ms: i64, to_ms: i64) -> Result<()> {
     if from_ms < to_ms && to_ms.checked_sub(from_ms).is_some_and(|d| d <= MAX_WINDOW_MS) {
         Ok(())
     } else {
-        Err(AppError::Config("período inválido".into()))
+        Err(AppError::Config(crate::lang::tr("período inválido", "invalid period").into()))
     }
 }
 

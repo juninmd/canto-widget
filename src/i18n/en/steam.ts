@@ -74,7 +74,7 @@ export const steam: Record<keyof typeof source, string> = {
   "steam.play.view.cards": "cards",
   "steam.play.view.grid": "grid",
   "steam.play.search": "search your games",
-  "steam.play.summary": "{n} games · {time} played",
+  "steam.play.summary": "{n} {n|game|games} · {time} played",
   "steam.play.empty": "no game for this filter",
   "steam.play.noKey": "without the Web API key only the games installed on this PC show up",
   "steam.play.installed": "installed",

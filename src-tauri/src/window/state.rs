@@ -46,6 +46,12 @@ pub struct WindowConfig {
     /// Monitor label (see `strip::place::monitor_label`) the sidebar lives on; `None` or unplugged = the widget's own.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub sidebar_monitor: Option<String>,
+    /// Corner side the alert pop-up rings on; old files keep the right.
+    #[serde(default)]
+    pub alert_side: Side,
+    /// Monitor label the pop-up rings on; `None` or unplugged = the one under the pointer.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub alert_monitor: Option<String>,
 }
 
 fn yes() -> bool {
@@ -63,6 +69,8 @@ impl Default for WindowConfig {
             sidebar: false,
             sidebar_side: Side::Right,
             sidebar_monitor: None,
+            alert_side: Side::Right,
+            alert_monitor: None,
         }
     }
 }
@@ -146,12 +154,19 @@ impl WindowState {
         *self.dock_area.lock_safe() = area;
     }
 
+    pub fn is_dirty(&self) -> bool {
+        self.dirty.load(Ordering::Relaxed)
+    }
+
     pub fn change(&self, f: impl FnOnce(&mut WindowConfig)) {
         let mut cfg = self.cfg.lock_safe();
         let before = cfg.clone();
         f(&mut cfg);
         if *cfg != before {
-            self.dirty.store(true, Ordering::Relaxed);
+            let was_dirty = self.dirty.swap(true, Ordering::Relaxed);
+            if !was_dirty {
+                crate::resilient::wake_watchers();
+            }
         }
     }
 

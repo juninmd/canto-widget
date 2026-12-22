@@ -202,7 +202,7 @@
   "focus.saveFailed": "Nu s-a putut salva timpul de focalizare: {error}",
   "focus.summaryHeading": "Timp concentrat",
   "focus.settingsTitle": "Concentrează-te",
-  "focus.settingsHint": "Cronometrul rulează pe sarcina pe care o începeți. Timpul este salvat în seif în fiecare minut și în pauză.",
+  "focus.settingsHint": "Cronometrul rulează pe sarcina pe care o începeți. Timpul este salvat în seif la fiecare 5 minute și în pauză.",
   "focus.settingsOverNudge": "Avertizați când estimarea este depășită",
   "focus.reportLine": "Timp concentrat",
   "plan.viewLabel": "vizualizarea agendei",

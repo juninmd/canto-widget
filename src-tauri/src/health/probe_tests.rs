@@ -49,7 +49,7 @@ fn http_reads_the_status_line_of_a_local_server() {
 
 #[test]
 fn a_name_that_does_not_resolve_is_down_with_a_reason() {
-    let s = probe(&ep(Target::Dns { host: "nao-existe.invalid".into(), port: 443 }), 0);
+    let s = probe(&ep(Target::Dns { host: "nome invalido".into(), port: 443 }), 0);
     assert_eq!((s.ms, s.err.as_deref()), (None, Some("o nome não resolve")));
 }
 

@@ -202,7 +202,7 @@
   "focus.saveFailed": "לא ניתן לשמור את זמן המיקוד: {error}",
   "focus.summaryHeading": "זמן ממוקד",
   "focus.settingsTitle": "פוקוס",
-  "focus.settingsHint": "הטיימר פועל על המשימה שאתה מתחיל. הזמן נשמר לכספת בכל דקה ובהפסקה.",
+  "focus.settingsHint": "הטיימר פועל על המשימה שאתה מתחיל. הזמן נשמר לכספת כל 5 דקות ובהפסקה.",
   "focus.settingsOverNudge": "התריע כאשר חריגה מהאומדן",
   "focus.reportLine": "זמן ממוקד",
   "plan.viewLabel": "תצוגת סדר יום",

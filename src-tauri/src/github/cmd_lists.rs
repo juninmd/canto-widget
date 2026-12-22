@@ -68,7 +68,7 @@ pub async fn github_section(
 #[tauri::command]
 pub async fn github_pr_checks(app: tauri::AppHandle, repo: String, number: u64) -> Result<ChecksStatus> {
     let Some(pr) = checks::pick(vec![PrRef { repo, number }]).pop() else {
-        return Err(AppError::Format("repositório inválido".into()));
+        return Err(AppError::Format(crate::lang::tr("repositório inválido", "invalid repository").into()));
     };
     run(move || {
         let cred = token(&app)?;
@@ -97,7 +97,7 @@ pub async fn github_prs_checks(app: tauri::AppHandle, prs: Vec<PrRef>) -> Result
 #[tauri::command]
 pub async fn github_pr_comments(app: tauri::AppHandle, repo: String, number: u64) -> Result<Vec<github::PrComment>> {
     let Some(pr) = checks::pick(vec![PrRef { repo, number }]).pop() else {
-        return Err(AppError::Format("repositório inválido".into()));
+        return Err(AppError::Format(crate::lang::tr("repositório inválido", "invalid repository").into()));
     };
     run(move || {
         let cred = token(&app)?;

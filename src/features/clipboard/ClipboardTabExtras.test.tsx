@@ -78,7 +78,7 @@ test("clear asks first, with the count and the pinned items that stay", async ()
   expect(calls.some((c) => c.cmd === "clip_clear")).toBe(false);
   const ask = screen.getByText(/Limpar 2 itens/).closest("[role=alert]")!;
   expect(ask.textContent).toContain("Limpar 2 itens do histórico?");
-  expect(ask.textContent).toContain("Os 1 fixados são mantidos.");
+  expect(ask.textContent).toContain("1 item fixado é mantido.");
 
   await act(async () => {
     fireEvent.click(screen.getByRole("button", { name: "cancelar" }));

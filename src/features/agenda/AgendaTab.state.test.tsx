@@ -236,3 +236,14 @@ test("the palette's refresh request reloads the agenda and the tasks, but not wh
   expect(reloads).toBe(1);
   expect(count("tasks_for_day")).toBe(before + 1);
 });
+
+test("without a Google account a day that has timed tasks still offers Ajustes instead of a red error", async () => {
+  tasks = [task("Regar plantas", { hora: "10:00" })];
+  let opened = 0;
+  render(<AgendaTab agenda={agenda({ error: "sign in to Google to see the agenda" })} today={TODAY} onError={() => {}} onOpenSettings={() => (opened += 1)} />);
+  await settle();
+  expect(screen.getByText("Regar plantas")).toBeTruthy();
+  expect(screen.queryByRole("alert") === null).toBe(true);
+  fireEvent.click(screen.getByRole("button", { name: "Abrir Ajustes" }));
+  expect(opened).toBe(1);
+});

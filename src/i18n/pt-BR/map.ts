@@ -67,7 +67,7 @@ export const map = {
   "map.leave.best": "Saindo {when} você leva {n} min, o melhor horário das próximas 2 horas.",
   "map.leave.better": "Saindo {when}: {n} min. Se puder, saia às {best} e leve {m} min.",
   "map.inc.title": "Perto de você",
-  "map.inc.count": "{n} ocorrências",
+  "map.inc.count": "{n} {n|ocorrência|ocorrências}",
   "map.inc.radius": "raio de 5 km",
   "map.inc.all": "Todas",
   "map.inc.empty": "Nenhuma ocorrência por perto.",

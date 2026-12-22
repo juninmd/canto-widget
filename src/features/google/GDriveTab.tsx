@@ -10,7 +10,7 @@ import ErrorBanner from "../../components/ErrorBanner";
 import GDriveRow, { KIND_COLOR } from "./GDriveRow";
 import GDriveMore from "./GDriveMore";
 import GoogleGate from "./GoogleGate";
-import { SearchIcon } from "../../components/Icons";
+import SearchField from "../../components/SearchField";
 import Skeleton from "../../components/Skeleton";
 import ViewSwitch from "../../components/ViewSwitch";
 import { useViewPref } from "../../lib/useViewPref";
@@ -122,19 +122,7 @@ export default function GDriveTab({ onNotice }: Props) {
         </div>
       </section>
       <div className="flex gap-2">
-      <label className="canto-field flex min-w-0 flex-1 items-center gap-2 rounded-lg border border-edge bg-ink px-2.5 text-xs">
-        <span aria-hidden="true" className="text-faint [&>svg]:size-3.5"><SearchIcon /></span>
-        <input
-          type="search"
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          placeholder={t("gdrive.search")}
-          aria-label={t("gdrive.search")}
-          data-shortcut="search"
-          maxLength={100}
-          className="min-w-0 flex-1 bg-transparent py-1.5 text-fg outline-none placeholder:text-faint"
-        />
-      </label>
+      <SearchField className="flex-1" value={search} onChange={setSearch} label={t("gdrive.search")} placeholder={t("gdrive.search")} compact maxLength={100} />
       <ViewSwitch value={layout} options={VIEWS} onChange={setLayout} />
       </div>
       <FoldBlock tab="gdrive" id="filters" title={filter === "all" && !kind && !folder ? t("fold.filters") : `${t("fold.filters")} •`}>

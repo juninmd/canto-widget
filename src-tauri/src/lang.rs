@@ -67,7 +67,10 @@ pub fn refresh_toggle_label(app: &AppHandle) {
 }
 
 pub fn parse(lang: &str) -> Result<usize> {
-    catalogs::CODES.iter().position(|code| *code == lang).ok_or_else(|| AppError::Config("idioma não suportado".into()))
+    catalogs::CODES
+        .iter()
+        .position(|code| *code == lang)
+        .ok_or_else(|| AppError::Config(crate::lang::tr("idioma não suportado", "unsupported language").into()))
 }
 
 #[tauri::command]

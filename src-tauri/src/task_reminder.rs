@@ -28,7 +28,9 @@ pub struct ReminderLead(AtomicI64);
 #[tauri::command]
 pub fn reminder_lead_set(lead: State<'_, ReminderLead>, minutes: i64) -> Result<()> {
     if !LEAD_OPTIONS.contains(&minutes) {
-        return Err(AppError::Config("antecedência de lembrete inválida".into()));
+        return Err(AppError::Config(
+            crate::lang::tr("antecedência de lembrete inválida", "invalid reminder lead").into(),
+        ));
     }
     lead.0.store(minutes, Ordering::Relaxed);
     Ok(())

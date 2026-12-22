@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import FoldBlock from "../../components/FoldBlock";
 import { api, errText, type MarketGroup, type MarketQuote, type MarketView } from "../../lib/api";
-import { formatPrice, marketState, quoteLabel, visibleQuotes, type MarketSort } from "./market";
+import { direction, formatPrice, marketState, quoteLabel, visibleQuotes, type MarketSort } from "./market";
 import { useRefreshEvent } from "../../lib/useRefreshEvent";
 import { fetchedClock } from "../weather/weather";
 import { t } from "../../i18n";
@@ -72,8 +72,8 @@ export default function MarketTab() {
   const inGroup = visibleQuotes(view.quotes, group, sort);
   const shown = needle ? inGroup.filter((quote) => foldIncludes(quote.symbol, needle) || foldIncludes(quoteLabel(quote.symbol), needle)) : inGroup;
   const hero = shown.find((quote) => quote.symbol === picked) ?? shown[0] ?? view.quotes[0];
-  const ups = view.quotes.filter((quote) => quote.change >= 0).length;
-  const downs = view.quotes.length - ups;
+  const ups = view.quotes.filter((quote) => direction(quote.change) > 0).length;
+  const downs = view.quotes.filter((quote) => direction(quote.change) < 0).length;
   const state = marketState(hero, Date.now() / 1000);
   return (
     <div className="flex h-full flex-col gap-2 overflow-y-auto pr-0.5">
@@ -88,7 +88,7 @@ export default function MarketTab() {
         <div className="flex min-w-0 flex-1 flex-col gap-0.5" data-market-breadth>
           <div aria-hidden="true" className="flex h-1 overflow-hidden rounded-full bg-edge">
             <span className="canto-grow-x bg-ok" style={{ width: `${(ups / view.quotes.length) * 100}%` }} />
-            <span className="bg-danger" style={{ width: `${(downs / view.quotes.length) * 100}%` }} />
+            <span className="ml-auto bg-danger" style={{ width: `${(downs / view.quotes.length) * 100}%` }} />
           </div>
           <span className="flex justify-between text-[10px] tabular-nums">
             <span className="text-ok">▲ {t("protos.market.up", { n: ups })}</span>
@@ -143,7 +143,7 @@ export default function MarketTab() {
         <p className="shrink-0 text-xs text-faint">{t("browse.noResults")}</p>
       ) : layout === "table" ? (
         <div className="shrink-0">
-          <DataTable label={t("protos.market.watching")} columns={COLUMNS} rows={shown} rowKey={(quote) => quote.symbol} onRow={(quote) => setPicked(quote.symbol)} />
+          <DataTable label={t("protos.market.watching")} columns={COLUMNS} rows={shown} rowKey={(quote) => quote.symbol} onRow={(quote) => setPicked(quote.symbol)} selectedKey={hero.symbol} />
         </div>
       ) : (
         <ul className="shrink-0 overflow-hidden rounded-[14px] border border-edge bg-ink">

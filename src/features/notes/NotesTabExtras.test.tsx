@@ -154,7 +154,7 @@ test("importing from Google Keep reports the counts and filters the imported not
     await new Promise((ready) => setTimeout(ready, 250));
   });
   expect(calls.some((c) => c.cmd === "notes_import_keep")).toBe(true);
-  expect(screen.getByText("Keep: 3 importadas, 1 já estavam aqui, 2 ignoradas (lixeira ou vazias)")).toBeTruthy();
+  expect(screen.getByText("Keep: 3 importadas, 1 já estava aqui, 2 ignoradas (lixeira ou vazias)")).toBeTruthy();
   expect((screen.getByLabelText("buscar notas") as HTMLInputElement).value).toBe("#keep");
   expect(calls.some((c) => c.cmd === "notes_search" && c.args?.query === "#keep")).toBe(true);
 });

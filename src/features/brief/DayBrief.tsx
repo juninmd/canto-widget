@@ -26,7 +26,7 @@ export default function DayBrief({
   onError: (message: string) => void;
   onChanged: () => void;
 }) {
-  const { data, ready } = useBrief(day);
+  const { data, ready, reload } = useBrief(day);
   const [toggled, setToggled] = useState<Record<string, boolean>>({});
   const tasks = data.tasks.map((task) => (task.id in toggled ? { ...task, done: toggled[task.id] } : task));
   const open = tasks.filter((task) => !task.done);
@@ -52,6 +52,7 @@ export default function DayBrief({
 
   const lead = [
     meetings > 0 && `${PLURAL(meetings, "brief.lead.meetings.one", "brief.lead.meetings")}${minutes > 0 ? ` (${duration(minutes)})` : ""}`,
+    open.length > 0 && t("brief.lead.tasks", { n: open.length }),
     rain[0] && t("brief.lead.rain", { time: clock(rain[0].start) }),
     data.reviews.length > 0 && PLURAL(data.reviews.length, "brief.lead.reviews.one", "brief.lead.reviews"),
     data.ciFailing.length > 0 && t("brief.lead.ci"),
@@ -69,9 +70,20 @@ export default function DayBrief({
   return (
     <section aria-label={t("brief.title")}>
       <div>
-        <p className="text-[11px] font-semibold uppercase tracking-[0.1em] text-faint">
-          {new Date(now).toLocaleDateString(LOCALE, { weekday: "long", day: "numeric", month: "long" })}
-        </p>
+        <div className="flex items-start justify-between gap-2">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.1em] text-faint">
+            {new Date(now).toLocaleDateString(LOCALE, { weekday: "long", day: "numeric", month: "long" })}
+          </p>
+          <button
+            type="button"
+            onClick={reload}
+            aria-label={t("common.refresh")}
+            title={t("common.refresh")}
+            className="canto-hit grid size-6 shrink-0 place-items-center rounded-md text-faint hover:bg-hover hover:text-fg"
+          >
+            <span aria-hidden="true">↻</span>
+          </button>
+        </div>
         <h2 className="mb-1 mt-1 text-[26px] font-bold leading-tight tracking-tight">{t(`brief.greeting.${greetingFor(now)}`)}</h2>
         <p className="mb-4 max-w-[44ch] text-[13.5px] text-muted">{lead.length > 0 ? lead.join(" · ") : ready ? t("brief.lead.empty") : t("brief.loading")}</p>
         <div className="mb-5 grid grid-cols-4" role="group" aria-label={t("brief.shortcuts")}>

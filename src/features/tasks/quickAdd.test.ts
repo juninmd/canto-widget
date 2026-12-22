@@ -74,6 +74,28 @@ describe("parseQuickTask day tokens", () => {
     expect(parseQuickTask("Comprar pão depois", now)).toEqual({ title: "Comprar pão depois", time: null });
     expect(parseQuickTask("Ligar amanhã !alta", now)).toEqual({ title: "Ligar", time: null, priority: "high", day: "2026-11-17" });
   });
+  test("the words that lead to a day leave the title with it", () => {
+    expect(parseQuickTask("Entregar relatório na sexta-feira", now)).toEqual({ title: "Entregar relatório", time: null, day: "2026-11-20" });
+    expect(parseQuickTask("Pagar IPVA até dia 25/12", now)).toEqual({ title: "Pagar IPVA", time: null, day: "2026-12-25" });
+    expect(parseQuickTask("Amanhã, ligar para o banco", now)).toEqual({ title: "ligar para o banco", time: null, day: "2026-11-17" });
+    expect(parseQuickTask("Ligar para o banco, amanhã", now)).toEqual({ title: "Ligar para o banco", time: null, day: "2026-11-17" });
+    expect(parseQuickTask("Dentista terça às 15h", now)).toEqual({ title: "Dentista", time: "15:00", day: "2026-11-17" });
+  });
+  test("a weekday name used as an ordinary word stays in the title", () => {
+    for (const title of ["Segunda via do boleto", "Ter paciência com o build", "Revisar quinta versão", "Ler Dom Casmurro", "Segunda a sexta sem reunião"]) {
+      expect(parseQuickTask(title, now)).toEqual({ title, time: null });
+    }
+  });
+  test("fractions and instalments are not dates", () => {
+    for (const title of ["Comprar 1/2 kg de café", "Pagar parcela 3/12", "1/2 xícara de açúcar"]) {
+      expect(parseQuickTask(title, now)).toEqual({ title, time: null });
+    }
+  });
+  test("a range reminds at its start and keeps the end in the title", () => {
+    expect(parseQuickTask("Reunião 9h às 10h", now)).toEqual({ title: "Reunião 9h às 10h", time: "09:00" });
+    expect(parseQuickTask("Aula das 19h30 às 21h quarta", now)).toEqual({ title: "Aula das 19h30 às 21h", time: "19:30", day: "2026-11-18" });
+    expect(parseQuickTask("Estudar 2h às 14h", now)).toEqual({ title: "Estudar 2h", time: "14:00" });
+  });
   test("a day word alone is kept as the title", () => {
     expect(parseQuickTask("amanhã", now)).toEqual({ title: "amanhã", time: null });
   });

@@ -68,6 +68,9 @@ export function inline(tokens: Token[] | undefined, render: Render, key: string)
       }
       case "image":
         return render.image ? render.image((tok as Tokens.Image).href, (tok as Tokens.Image).text, k) : null;
+      // The list item already draws its own box; in a loose list the lexer repeats "[ ]" inside the paragraph.
+      case "checkbox":
+        return null;
       case "br":
         return <br key={k} />;
       case "text":

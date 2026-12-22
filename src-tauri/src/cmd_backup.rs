@@ -1,6 +1,4 @@
-#[cfg(mobile)]
-use tauri::Manager;
-use tauri::State;
+use tauri::{Manager, State};
 use tauri_plugin_dialog::{DialogExt, FilePath};
 
 use crate::backup::{self, ImportSummary, EXTENSION};
@@ -18,7 +16,7 @@ pub fn backup_export(app: tauri::AppHandle, state: State<'_, AppState>) -> Resul
         .dialog()
         .file()
         .add_filter("Backup do Canto", &[EXTENSION])
-        .set_file_name(format!("canto-{}.{EXTENSION}", backup::today_utc()))
+        .set_file_name(format!("canto-{}.{EXTENSION}", backup::today()))
         .blocking_save_file()
     else {
         return Ok(None);
@@ -27,9 +25,14 @@ pub fn backup_export(app: tauri::AppHandle, state: State<'_, AppState>) -> Resul
 }
 
 /// The saved copies in the app folder, newest first; needs no password (names only).
-#[tauri::command]
-pub fn backup_list(state: State<'_, AppState>) -> Vec<backup::BackupCopy> {
-    backup::list(&state.dir)
+#[tauri::command(async)]
+pub async fn backup_list(app: tauri::AppHandle) -> Vec<backup::BackupCopy> {
+    crate::blocking::run(move || {
+        let state = app.state::<AppState>();
+        Ok(backup::list(&state.dir))
+    })
+    .await
+    .unwrap_or_default()
 }
 
 /// One click: the vault goes back to that copy, and the state it replaces is kept as a new copy in the list.

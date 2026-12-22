@@ -202,7 +202,7 @@
   "focus.saveFailed": "Nie można zapisać czasu skupienia: {error}",
   "focus.summaryHeading": "Skoncentrowany czas",
   "focus.settingsTitle": "Skup się",
-  "focus.settingsHint": "Licznik czasu działa w oparciu o rozpoczęte zadanie. Czas jest zapisywany w skarbcu co minutę i podczas pauzy.",
+  "focus.settingsHint": "Licznik czasu działa w oparciu o rozpoczęte zadanie. Czas jest zapisywany w skarbcu co 5 minut i podczas pauzy.",
   "focus.settingsOverNudge": "Ostrzegaj, gdy szacunkowa wartość zostanie przekroczona",
   "focus.reportLine": "Skoncentrowany czas",
   "plan.viewLabel": "widok porządku obrad",

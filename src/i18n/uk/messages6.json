@@ -100,7 +100,7 @@
   "google.signingOut": "вихід...",
   "google.signOut": "вийти",
   "google.heading": "Google Календар",
-  "google.intro": "Додатково. Обліковий запис використовується лише для читання подій дня (тільки для читання); жодні дані зі сховища не надходять до Google.",
+  "google.intro": "Optional. With the account, Canto shows your calendar, Gmail, Drive, contacts and Google Tasks, and changes something only when you ask: answer an invite, archive an email, add or complete a Google task. No vault data goes to Google on its own.",
   "google.ownCredentials": "використовуйте власні облікові дані OAuth (розширені)",
   "google.oauthCredentials": "OAuth облікові дані {saved}",
   "google.oauthSaved": "(збережено)",

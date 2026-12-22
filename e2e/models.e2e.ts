@@ -61,3 +61,45 @@ test("the AI models tab is on the bar by default, even for a saved choice from b
   await expect(page.locator("[data-model]").first()).toContainText("Aurora 4");
   await expect(page.getByLabel(/chave/i)).toHaveCount(0);
 });
+
+test("grouping, filters and the filtered empty state work together with unifying chip styling", async ({ page }) => {
+  const variants = [
+    { id: "aurora-high", name: "Aurora 4 (High)", creator: "Lumen Labs", score: 73.2, price: 3.44, speed: 142, rank: 1, badge: "new", open_weights: true, reasoning: true, family_id: "aurora", family: "Aurora 4", effort: "High", released: "2026-09-30", context: 131072 },
+    { id: "orca", name: "Orca Think", creator: "Pelagic AI", score: 70.4, price: 1.1, speed: 205, rank: 2, badge: null, open_weights: false, reasoning: true, family_id: "orca", family: "Orca Think", effort: null, released: "2026-08-12", context: 256000 },
+    { id: "aurora-low", name: "Aurora 4 (Low)", creator: "Lumen Labs", score: 66.1, price: 3.44, speed: 188, rank: 3, badge: null, open_weights: true, reasoning: false, family_id: "aurora", family: "Aurora 4", effort: "Low", released: "2026-09-30", context: 200000 },
+  ];
+  await mockTauri(page, { hiddenTabs: ["gitlab", "status"], knownTabs: ALL_TABS, models: { ...MODELS_VIEW, total: 3, models: variants } });
+  await page.goto("/");
+  await goTab(page, "Modelos IA");
+  await page.getByRole("button", { name: "agrupar níveis" }).click();
+  await expect(page.getByRole("button", { name: "agrupar níveis" })).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByRole("list", { name: "Aurora 4" })).toBeVisible();
+  await expect(page.locator("[data-model]")).toHaveCount(3);
+  await page.getByRole("button", { name: "pesos abertos" }).click();
+  await expect(page.getByRole("button", { name: "pesos abertos" })).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator("[data-model]")).toHaveCount(2);
+  await page.getByRole("searchbox", { name: "buscar modelos" }).fill("sem modelo");
+  await expect(page.getByText("nada encontrado para “sem modelo”")).toBeVisible();
+  await page.getByRole("button", { name: "limpar filtros" }).click();
+  await expect(page.locator("[data-model]")).toHaveCount(3);
+});
+
+test("the compare picker works from the keyboard and closes with Escape", async ({ page }) => {
+  await mockTauri(page, { hiddenTabs: ["gitlab", "status"], knownTabs: ALL_TABS, models: MODELS_VIEW });
+  await page.goto("/");
+  await goTab(page, "Modelos IA");
+  await page.getByRole("button", { name: "comparar Aurora 4" }).click();
+  await page.getByRole("tab", { name: "Comparar · 1" }).click();
+  await page.getByRole("button", { name: "+ modelo" }).click();
+  const input = page.getByRole("combobox", { name: "buscar nome ou empresa" });
+  await expect(input).toBeFocused();
+  await input.press("ArrowDown");
+  await expect(page.getByRole("option", { name: /Orca Think/ })).toHaveAttribute("aria-selected", "true");
+  await input.press("Enter");
+  await expect(page.getByRole("button", { name: "remover Orca Think" })).toBeVisible();
+  await expect(page.locator("[data-radar]")).toHaveCount(2);
+  await page.getByRole("button", { name: "+ modelo" }).click();
+  await page.getByRole("combobox", { name: "buscar nome ou empresa" }).press("Escape");
+  await expect(page.getByRole("listbox")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "+ modelo" })).toBeFocused();
+});

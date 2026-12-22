@@ -33,7 +33,7 @@ pub fn valid_id(id: &str) -> bool {
 
 pub fn image_path(dir: &Path, id: &str) -> Result<PathBuf> {
     if !valid_id(id) {
-        return Err(AppError::Config("imagem inválida".into()));
+        return Err(AppError::Config(crate::lang::tr("imagem inválida", "invalid image").into()));
     }
     Ok(images_dir(dir).join(format!("{id}.json")))
 }
@@ -55,16 +55,28 @@ pub fn sniff(bytes: &[u8]) -> Option<&'static str> {
 
 /// Checks the encoded length before decoding, so an oversized payload is never expanded in RAM.
 pub fn decode_upload(data: &str) -> Result<Vec<u8>> {
-    let too_big = || AppError::Config("imagem grande demais: máximo de 2 MB".into());
+    let too_big = || {
+        AppError::Config(
+            crate::lang::tr("imagem grande demais: máximo de 2 MB", "image too large: maximum of 2 MB").into(),
+        )
+    };
     if data.len() > MAX_BYTES.div_ceil(3) * 4 {
         return Err(too_big());
     }
-    let bytes = B64.decode(data.trim()).map_err(|_| AppError::Config("imagem inválida".into()))?;
+    let bytes = B64
+        .decode(data.trim())
+        .map_err(|_| AppError::Config(crate::lang::tr("imagem inválida", "invalid image").into()))?;
     if bytes.len() > MAX_BYTES {
         return Err(too_big());
     }
     if sniff(&bytes).is_none() {
-        return Err(AppError::Config("formato de imagem não suportado: use PNG, JPEG, GIF ou WebP".into()));
+        return Err(AppError::Config(
+            crate::lang::tr(
+                "formato de imagem não suportado: use PNG, JPEG, GIF ou WebP",
+                "unsupported image format: use PNG, JPEG, GIF or WebP",
+            )
+            .into(),
+        ));
     }
     Ok(bytes)
 }
@@ -148,7 +160,7 @@ impl AppState {
 }
 
 fn unavailable() -> AppError {
-    AppError::Config("imagem indisponível".into())
+    AppError::Config(crate::lang::tr("imagem indisponível", "image unavailable").into())
 }
 
 #[tauri::command(async)]

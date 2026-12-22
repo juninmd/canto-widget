@@ -9,10 +9,18 @@ export type Column<T> = {
   sort?: (row: T) => string | number;
 };
 
-type Props<T> = { label: string; columns: readonly Column<T>[]; rows: readonly T[]; rowKey: (row: T) => string; onRow?: (row: T) => void };
+type Props<T> = {
+  label: string;
+  columns: readonly Column<T>[];
+  rows: readonly T[];
+  rowKey: (row: T) => string;
+  onRow?: (row: T) => void;
+  /** Marks a clickable row as selected for screen readers and highlights it. */
+  selectedKey?: string;
+};
 
 /** A compact table for the tab's rows: sticky header, click a header to sort, click it again to reverse. */
-export default function DataTable<T>({ label, columns, rows, rowKey, onRow }: Props<T>) {
+export default function DataTable<T>({ label, columns, rows, rowKey, onRow, selectedKey }: Props<T>) {
   const [sort, setSort] = useState<{ key: string; dir: 1 | -1 } | null>(null);
   const sorted = useMemo(() => {
     const col = sort && columns.find((c) => c.key === sort.key);
@@ -58,15 +66,35 @@ export default function DataTable<T>({ label, columns, rows, rowKey, onRow }: Pr
           </tr>
         </thead>
         <tbody>
-          {sorted.map((row) => (
-            <tr key={rowKey(row)} onClick={onRow ? () => onRow(row) : undefined} className={`border-b border-edge last:border-0 hover:bg-hover ${onRow ? "cursor-pointer" : ""}`}>
-              {columns.map((c) => (
-                <td key={c.key} className={`max-w-[11rem] truncate px-2 py-1.5 ${c.align === "right" ? "text-right tabular-nums" : ""}`}>
-                  {c.render(row)}
-                </td>
-              ))}
-            </tr>
-          ))}
+          {sorted.map((row) => {
+            const selected = selectedKey !== undefined && rowKey(row) === selectedKey;
+            return (
+              <tr
+                key={rowKey(row)}
+                tabIndex={onRow ? 0 : undefined}
+                aria-selected={onRow && selectedKey !== undefined ? selected : undefined}
+                onClick={onRow ? () => onRow(row) : undefined}
+                onKeyDown={
+                  onRow
+                    ? (e) => {
+                        if (e.key !== "Enter" && e.key !== " ") return;
+                        e.preventDefault();
+                        onRow(row);
+                      }
+                    : undefined
+                }
+                className={`border-b border-edge last:border-0 focus-visible:bg-hover focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent ${
+                  onRow ? "cursor-pointer hover:bg-hover" : ""
+                } ${selected ? "bg-accent/10" : ""}`}
+              >
+                {columns.map((c) => (
+                  <td key={c.key} className={`max-w-[11rem] truncate px-2 py-1.5 ${c.align === "right" ? "text-right tabular-nums" : ""}`}>
+                    {c.render(row)}
+                  </td>
+                ))}
+              </tr>
+            );
+          })}
         </tbody>
       </table>
     </div>

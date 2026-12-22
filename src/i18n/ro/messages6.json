@@ -100,7 +100,7 @@
   "google.signingOut": "deconectare...",
   "google.signOut": "deconectați-vă",
   "google.heading": "Google Calendar",
-  "google.intro": "Opțional. Contul este folosit doar pentru a citi evenimentele zilei (numai citire); nicio dată nu se duce la Google.",
+  "google.intro": "Optional. With the account, Canto shows your calendar, Gmail, Drive, contacts and Google Tasks, and changes something only when you ask: answer an invite, archive an email, add or complete a Google task. No vault data goes to Google on its own.",
   "google.ownCredentials": "utilizați propriile acreditări OAuth (avansat)",
   "google.oauthCredentials": "OAuth acreditări {saved}",
   "google.oauthSaved": "(salvat)",

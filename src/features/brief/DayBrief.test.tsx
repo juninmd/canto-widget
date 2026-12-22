@@ -14,6 +14,7 @@ mock.module("@tauri-apps/api/core", () => ({
 }));
 
 const { default: DayBrief } = await import("./DayBrief");
+const { clearBriefCache } = await import("./useBrief");
 
 const at = (h: number, m = 0) => new Date(2026, 11, 14, h, m).toISOString();
 const meeting = (id: string, h: number, extra = {}) => ({ id, title: `reunião ${id}`, start: at(h), end: at(h + 1), all_day: false, location: "", meet: "", link: "", ...extra });
@@ -22,6 +23,7 @@ const NOW = new Date(2026, 11, 14, 8, 32);
 beforeEach(() => {
   calls = [];
   localStorage.clear();
+  clearBriefCache();
   replies = { tasks_for_day: () => Promise.resolve([]) };
 });
 afterEach(cleanup);
@@ -85,4 +87,11 @@ test("yesterday's recap and the unread mail appear only when they have something
   await mount();
   expect(screen.getByText("Ontem")).toBeTruthy();
   expect(screen.getByText("Caixa de entrada")).toBeTruthy();
+});
+
+test("open tasks alone are enough for the day not to be called free", async () => {
+  replies.tasks_for_day = () => Promise.resolve([task("a"), task("b")]);
+  await mount([]);
+  expect(screen.getByText("2 tarefas abertas")).toBeTruthy();
+  expect(screen.queryByText(/Dia livre/) === null).toBe(true);
 });

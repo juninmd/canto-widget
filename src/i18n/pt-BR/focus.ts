@@ -16,7 +16,7 @@ export const focus = {
   "focus.saveFailed": "Não foi possível salvar o tempo de foco: {error}",
   "focus.summaryHeading": "Tempo focado",
   "focus.settingsTitle": "Foco",
-  "focus.settingsHint": "O timer roda na tarefa que você inicia. O tempo é salvo no cofre a cada minuto e ao pausar.",
+  "focus.settingsHint": "O timer roda na tarefa que você inicia. O tempo é salvo no cofre a cada 5 minutos e ao pausar.",
   "focus.settingsOverNudge": "Avisar quando passar da estimativa",
   "focus.reportLine": "Tempo focado",
   "plan.viewLabel": "visão da agenda",

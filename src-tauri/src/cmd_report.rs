@@ -23,7 +23,7 @@ pub fn check_period(from_ms: i64, to_ms: i64, now: i64) -> Result<()> {
     if ok {
         Ok(())
     } else {
-        Err(AppError::Config("período fora do intervalo".into()))
+        Err(AppError::Config(crate::lang::tr("período fora do intervalo", "period out of range").into()))
     }
 }
 

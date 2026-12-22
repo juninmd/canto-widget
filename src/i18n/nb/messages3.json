@@ -202,7 +202,7 @@
   "focus.saveFailed": "Kunne ikke lagre fokustiden: {error}",
   "focus.summaryHeading": "Fokusert tid",
   "focus.settingsTitle": "Fokus",
-  "focus.settingsHint": "Tidtakeren kjører på oppgaven du starter. Tiden lagres til hvelvet hvert minutt og på pause.",
+  "focus.settingsHint": "Tidtakeren kjører på oppgaven du starter. Tiden lagres til hvelvet hvert 5. minutt og på pause.",
   "focus.settingsOverNudge": "Varsle når anslaget overskrides",
   "focus.reportLine": "Fokusert tid",
   "plan.viewLabel": "agendavisning",

@@ -1,5 +1,6 @@
 import { LOCALE, t } from "../../i18n";
 import { certDays, everyLabel, INTERVALS, LIMITS, stats, targetLabel, lastOf } from "./health";
+import HealthAlertFields from "./HealthAlertFields";
 import type { HealthEndpoint, HealthView } from "./healthTypes";
 import LatencyChart from "./LatencyChart";
 
@@ -91,22 +92,7 @@ export default function HealthDetail({ view, busy, onClose, onChange, onCheck, o
           </select>
         </label>
       </div>
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs">
-        <label className="flex items-center gap-1.5">
-          <input type="checkbox" checked={e.alert_down} onChange={(ev) => set({ alert_down: ev.target.checked })} />
-          {t("health.alert.down")}
-        </label>
-        <label className="flex items-center gap-1.5">
-          <input type="checkbox" checked={e.alert_slow} onChange={(ev) => set({ alert_slow: ev.target.checked })} />
-          {t("health.alert.slow")}
-        </label>
-        {e.kind === "dns" && (
-          <label className="flex items-center gap-1.5">
-            <input type="checkbox" checked={e.alert_cert} onChange={(ev) => set({ alert_cert: ev.target.checked })} />
-            {t("health.alert.cert", { days: 14 })}
-          </label>
-        )}
-      </div>
+      <HealthAlertFields endpoint={e} onChange={set} />
       <div className="flex gap-2">
         <button type="button" onClick={onCheck} disabled={busy} className={GHOST}>
           {busy ? "..." : t("health.checkNow")}

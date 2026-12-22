@@ -1,10 +1,11 @@
 import { IS_MOBILE } from "../../lib/platform";
+import { catalogMessages } from "../../i18n";
 
 export type GroupId = "appearance" | "notifications" | "privacy" | "data" | "app";
 
 export type SectionId =
   | "skin" | "density" | "language" | "tabs" | "profiles"
-  | "reminders" | "digest" | "dnd" | "focusRules" | "fullscreen" | "reviewAlerts" | "myPrAlerts" | "alertDisplay"
+  | "reminders" | "digest" | "dnd" | "focusRules" | "fullscreen" | "reviewAlerts" | "myPrAlerts" | "alertDisplay" | "alertPlace"
   | "activity" | "focus" | "security"
   | "google" | "clipboard" | "backup" | "sync"
   | "mcp" | "window" | "sidebar" | "strip" | "barAgenda" | "autostart" | "shortcuts" | "update";
@@ -12,7 +13,7 @@ export type SectionId =
 type Group = { id: GroupId; sections: SectionId[]; sensitive: SectionId[] };
 
 /** Window, tray, global shortcut, focused-app and updater settings; the phone has no such thing (the store updates the app). */
-export const DESKTOP_ONLY_SECTIONS: readonly SectionId[] = ["fullscreen", "activity", "mcp", "window", "sidebar", "strip", "barAgenda", "autostart", "shortcuts", "update", "sync"];
+export const DESKTOP_ONLY_SECTIONS: readonly SectionId[] = ["fullscreen", "alertPlace", "activity", "mcp", "window", "sidebar", "strip", "barAgenda", "autostart", "shortcuts", "update", "sync"];
 
 /** What a phone keeps of each group; a group left with nothing goes away. */
 export function forPlatform(groups: Group[], mobile: boolean): Group[] {
@@ -24,7 +25,7 @@ export function forPlatform(groups: Group[], mobile: boolean): Group[] {
 /** Password, backup and sync sit apart in each group, under "Zona sensível". */
 const DESKTOP_GROUPS: Group[] = [
   { id: "appearance", sections: ["profiles", "skin", "density", "language", "tabs"], sensitive: [] },
-  { id: "notifications", sections: ["reminders", "digest", "dnd", "focusRules", "fullscreen", "reviewAlerts", "myPrAlerts", "alertDisplay"], sensitive: [] },
+  { id: "notifications", sections: ["reminders", "digest", "dnd", "focusRules", "fullscreen", "reviewAlerts", "myPrAlerts", "alertDisplay", "alertPlace"], sensitive: [] },
   { id: "privacy", sections: ["activity", "focus"], sensitive: ["security"] },
   { id: "data", sections: ["google", "clipboard"], sensitive: ["backup", "sync"] },
   { id: "app", sections: ["mcp", "window", "sidebar", "strip", "barAgenda", "autostart", "shortcuts", "update"], sensitive: [] },
@@ -47,6 +48,7 @@ const KEYWORDS: Record<SectionId, string> = {
   reviewAlerts: "revisão review pull request pr github avisos alertas alerts",
   myPrAlerts: "meus prs pr mr ci falha parado menção github gitlab avisos alertas alerts mentions stalled aprovado aprovação merge conflito comentário atribuído resposta time times approved conflict assigned replies team",
   alertDisplay: "aparência avisos pop-up cartão por pr pilha limite bandeja horizontal vertical fechar sozinho automático tempo auto close alert appearance card stack tray layout timer",
+  alertPlace: "lado posição monitor tela esquerda direita onde aparece aviso pop-up canto side position monitor screen left right where alert corner",
   activity: "atividade apps aplicativos histórico limpar activity history clear",
   focus: "foco estimativa tempo cronômetro pomodoro pausa pausas ciclo ciclos bloco focus estimate timer break cycle",
   security: "segurança senha mestra bloqueio automático biometria hello touch id security password lock biometric",
@@ -72,12 +74,74 @@ const GROUP_KEYWORDS: Record<GroupId, string> = {
   app: "aplicativo app",
 };
 
-const fold = (s: string) => s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+/** Catalog families whose translated labels describe each section, so search follows the active language. */
+const SECTION_PREFIXES: Record<SectionId, readonly string[]> = {
+  skin: ["theme."],
+  density: ["settings.density."],
+  language: ["settings.language."],
+  tabs: ["settings.tabs."],
+  profiles: ["profiles."],
+  reminders: ["settings.reminders."],
+  digest: ["settings.digest."],
+  dnd: ["settings.dnd."],
+  focusRules: ["settings.focusRules."],
+  fullscreen: ["settings.fullscreenHold."],
+  reviewAlerts: ["settings.reviewAlerts."],
+  myPrAlerts: ["settings.myPrAlerts."],
+  alertDisplay: ["settings.alertDisplay."],
+  alertPlace: ["settings.alertPlace."],
+  activity: ["activity.settings"],
+  focus: ["focus.settings"],
+  security: ["settings.security.", "settings.password."],
+  google: ["google."],
+  clipboard: ["clipui."],
+  backup: ["settings.backup."],
+  sync: ["settings.sync."],
+  mcp: ["settings.mcp."],
+  window: ["settings.window."],
+  sidebar: ["settings.sidebar."],
+  strip: ["settings.strip."],
+  barAgenda: ["settings.barAgenda."],
+  autostart: ["settings.autostart."],
+  shortcuts: ["settings.shortcuts."],
+  update: ["update."],
+};
+
+const SECTIONS = Object.keys(KEYWORDS) as SectionId[];
+
+const fold = (s: string) =>
+  s
+    .normalize("NFKC")
+    .normalize("NFD")
+    .replace(/\p{M}/gu, "")
+    .toLowerCase();
+
+type Messages = Partial<Record<string, string>>;
+const indexCache = new WeakMap<object, Map<SectionId, string>>();
+
+/** Folds the fallback keywords with every translated label of that section from the active catalog. */
+function sectionIndex(messages: Messages): Map<SectionId, string> {
+  const cached = indexCache.get(messages);
+  if (cached) return cached;
+  const entries = Object.entries(messages).filter((entry): entry is [string, string] => typeof entry[1] === "string");
+  const index = new Map<SectionId, string>();
+  for (const section of SECTIONS) {
+    const prefixes = SECTION_PREFIXES[section];
+    const localized = entries.filter(([key]) => prefixes.some((prefix) => key.startsWith(prefix))).map(([, text]) => text);
+    index.set(section, fold([KEYWORDS[section], ...localized].join(" ")));
+  }
+  indexCache.set(messages, index);
+  return index;
+}
+
+function groupIndex(group: GroupId, messages: Messages): string {
+  return fold(`${GROUP_KEYWORDS[group]} ${messages[`settings.group.${group}`] ?? ""}`);
+}
 
 /** Every word typed must show up in the section's terms (or its group's), accents and case aside. */
-export function sectionMatches(section: SectionId, group: GroupId, query: string): boolean {
+export function sectionMatches(section: SectionId, group: GroupId, query: string, messages: Messages = catalogMessages()): boolean {
   const words = fold(query).split(/\s+/).filter(Boolean);
-  const haystack = fold(`${KEYWORDS[section]} ${GROUP_KEYWORDS[group]}`);
+  const haystack = `${sectionIndex(messages).get(section) ?? fold(KEYWORDS[section])} ${groupIndex(group, messages)}`;
   return words.every((w) => haystack.includes(w));
 }
 

@@ -100,7 +100,7 @@
   "google.signingOut": "تسجيل الخروج...",
   "google.signOut": "تسجيل الخروج",
   "google.heading": "Google التقويم",
-  "google.intro": "اختياري. يستخدم الحساب فقط لقراءة أحداث اليوم (للقراءة فقط)؛ لا تنتقل أي بيانات مخزن إلى Google.",
+  "google.intro": "Optional. With the account, Canto shows your calendar, Gmail, Drive, contacts and Google Tasks, and changes something only when you ask: answer an invite, archive an email, add or complete a Google task. No vault data goes to Google on its own.",
   "google.ownCredentials": "استخدم بيانات اعتماد OAuth الخاصة بك (متقدم)",
   "google.oauthCredentials": "OAuth أوراق الاعتماد {saved}",
   "google.oauthSaved": "(تم الحفظ)",

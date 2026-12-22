@@ -248,3 +248,33 @@ fn a_successful_unlock_resets_the_count_and_failures_are_logged() {
     assert_eq!(st.throttle.lock_safe().remaining_secs(20), 0, "the count restarted after the success");
     let _ = std::fs::remove_dir_all(&st.dir);
 }
+
+#[test]
+fn a_timer_flush_persists_exact_seconds_and_rolls_back_on_a_failed_write() {
+    let st = state("foco-exato");
+    st.create("senha-mestra").unwrap();
+    let task = crate::model::Task {
+        id: "t1".into(),
+        title: "foco".into(),
+        day: "2026-09-01".into(),
+        created_at: 1,
+        updated_at: 1,
+        ..Default::default()
+    };
+    st.mutate(|d| d.tasks.push(task)).unwrap();
+    assert!(st.add_task_time("t1", 90).unwrap());
+    assert_eq!(st.read(|d| d.tasks[0].tracked_secs).unwrap(), 90);
+    let snapshot = st.read(|d| d.tasks[0].tracked_secs).unwrap();
+
+    std::fs::create_dir_all(st.dir.join("vault.json.tmp")).unwrap();
+    assert!(st.add_task_time("t1", 30).is_err());
+    assert_eq!(st.read(|d| d.tasks[0].tracked_secs).unwrap(), snapshot, "failed write kept unsaved seconds");
+    std::fs::remove_dir_all(st.dir.join("vault.json.tmp")).unwrap();
+
+    assert!(st.add_task_time("t1", 30).unwrap());
+    st.lock();
+    st.unlock("senha-mestra").unwrap();
+    assert_eq!(st.read(|d| d.tasks[0].tracked_secs).unwrap(), 120, "the exact elapsed time was persisted");
+    assert!(!st.add_task_time("gone", 10).unwrap(), "a deleted task is a no-op");
+    let _ = std::fs::remove_dir_all(&st.dir);
+}

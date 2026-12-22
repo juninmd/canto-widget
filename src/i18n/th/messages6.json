@@ -100,7 +100,7 @@
   "google.signingOut": "ออกจากระบบ...",
   "google.signOut": "ออกจากระบบ",
   "google.heading": "Google ปฏิทิน",
-  "google.intro": "ไม่จำเป็น บัญชีนี้ใช้เพื่ออ่านกิจกรรมของวันเท่านั้น (อ่านอย่างเดียว) ไม่มีข้อมูลห้องนิรภัยไปที่ Google",
+  "google.intro": "Optional. With the account, Canto shows your calendar, Gmail, Drive, contacts and Google Tasks, and changes something only when you ask: answer an invite, archive an email, add or complete a Google task. No vault data goes to Google on its own.",
   "google.ownCredentials": "ใช้ข้อมูลรับรอง OAuth ของคุณเอง (ขั้นสูง)",
   "google.oauthCredentials": "OAuth ข้อมูลประจำตัว {saved}",
   "google.oauthSaved": "(บันทึกแล้ว)",

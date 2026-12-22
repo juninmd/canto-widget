@@ -1,6 +1,7 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { t } from "../../i18n";
 import type { ForgeItem } from "../../lib/api";
+import useModalFocus from "../../components/useModalFocus";
 
 type Props = { items: ForgeItem[]; onPick: (item: ForgeItem) => void; onClose: () => void };
 
@@ -9,21 +10,20 @@ export default function ForgeSearch({ items, onPick, onClose }: Props) {
   const [q, setQ] = useState("");
   const [sel, setSel] = useState(0);
   const input = useRef<HTMLInputElement>(null);
-  useEffect(() => input.current?.focus(), []);
+  const dialog = useModalFocus<HTMLDivElement>({ onClose, initialFocus: input });
   const found = useMemo(() => {
     const s = q.trim().toLowerCase();
     return items.filter((it) => !s || `${it.title} ${it.reference}`.toLowerCase().includes(s)).slice(0, 30);
   }, [items, q]);
   const at = Math.min(sel, Math.max(0, found.length - 1));
   function onKey(e: React.KeyboardEvent) {
-    if (e.key === "Escape") onClose();
-    else if (e.key === "ArrowDown") (e.preventDefault(), setSel(Math.min(found.length - 1, at + 1)));
+    if (e.key === "ArrowDown") (e.preventDefault(), setSel(Math.min(found.length - 1, at + 1)));
     else if (e.key === "ArrowUp") (e.preventDefault(), setSel(Math.max(0, at - 1)));
     else if (e.key === "Enter" && found[at]) onPick(found[at]);
   }
   return (
-    <div className="absolute inset-0 z-20 flex items-start justify-center bg-black/35 p-3 pt-10" onMouseDown={onClose}>
-      <div role="dialog" aria-label={t("forge.search.label")} onKeyDown={onKey} onMouseDown={(e) => e.stopPropagation()} className="w-full max-w-md overflow-hidden rounded-2xl border border-edge bg-panel shadow-raised">
+    <div className="absolute inset-0 z-20 flex items-start justify-center bg-scrim/50 p-3 pt-10" onMouseDown={onClose}>
+      <div ref={dialog} role="dialog" aria-modal="true" aria-label={t("forge.search.label")} onKeyDown={onKey} onMouseDown={(e) => e.stopPropagation()} className="w-full max-w-md overflow-hidden rounded-2xl border border-edge bg-panel shadow-raised">
         <input
           ref={input}
           value={q}

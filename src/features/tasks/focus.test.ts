@@ -1,7 +1,7 @@
 import { expect, mock, test } from "bun:test";
 
 mock.module("@tauri-apps/api/core", () => ({ invoke: () => Promise.resolve(null) }));
-const { clock, createFocusStore, isOver, minutesOf } = await import("./focus");
+const { clock, createFocusStore, isOver, minutesOf, FLUSH_MS } = await import("./focus");
 
 test("clock shows minutes and seconds, and hours only past the hour", () => {
   expect(clock(0)).toBe("00:00");
@@ -140,4 +140,28 @@ test("stop or discard during an in-flight switch cancels the queued start", asyn
   await Promise.all([switching, stopping]);
   expect(added).toEqual([["a", 10]]);
   expect(store.get()).toBeNull();
+});
+
+test("the timer flushes every five minutes, preserving exact elapsed seconds on pause or stop", async () => {
+  expect(FLUSH_MS).toBe(5 * 60_000);
+  const { store, added, advance } = setup(FLUSH_MS);
+  await store.start({ id: "a", title: "A", trackedSecs: 10 });
+  advance(299_999);
+  expect(store.unflushed()).toBe(299);
+  await store.stop();
+  expect(added).toEqual([["a", 299]]);
+  expect(store.get()).toBeNull();
+});
+
+test("hiding the page flushes immediately without ending the run", async () => {
+  const { store, added, advance } = setup(FLUSH_MS);
+  await store.start({ id: "a", title: "A", trackedSecs: 5 });
+  advance(125_000);
+  await store.flush();
+  expect(added).toEqual([["a", 125]]);
+  expect(store.get()?.id).toBe("a");
+  expect(store.totalSecs()).toBe(130);
+  expect(store.unflushed()).toBe(0);
+  await store.stop();
+  expect(added).toEqual([["a", 125]]);
 });

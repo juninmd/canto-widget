@@ -202,7 +202,7 @@
   "focus.saveFailed": "Kan de focustijd niet opslaan: {error}",
   "focus.summaryHeading": "Geconcentreerde tijd",
   "focus.settingsTitle": "Focus",
-  "focus.settingsHint": "De timer loopt op de taak die u start. Er wordt elke minuut en tijdens pauze tijd in de kluis opgeslagen.",
+  "focus.settingsHint": "De timer loopt op de taak die u start. Er wordt elke 5 minuten en tijdens pauze tijd in de kluis opgeslagen.",
   "focus.settingsOverNudge": "Waarschuw wanneer de schatting wordt overschreden",
   "focus.reportLine": "Geconcentreerde tijd",
   "plan.viewLabel": "agendaweergave",

@@ -166,7 +166,7 @@ it. A **start here** card points at your own PR that cannot move on or the oldes
 lists the PRs someone else opened in your repositories — even the ones nobody asked you to review — and a new one
 rings a pop-up and an OS notification (on by default, with its switch in Settings). When someone **requests your
 review**, an OS notification tells you too. Filter by text, `repo:` or `label:`, PRs only or issues only, sort by update, creation or comments, and
-scroll with **show more**. Switch to the **Comments** view to see a **Commenters catalog** grid of everyone who commented on your PRs (avatars, human vs bot badges, comment counts, search, bot filter, progressive pagination) and their comments. Also supports **GitLab.com and self-hosted GitLab**, with a 5-minute cache that
+scroll with **show more**. Switch to the **Comments** view to see a **Commenters catalog** grid of everyone who commented on your PRs (avatars, human vs bot badges, comment counts, search, bot filter, progressive pagination) and their comments. **Quick actions**: hover a PR or MR row and the **⋯** button opens it in the browser, merges it (asks first, follows the merge queue when the repository uses one), turns it into a draft or ready, or closes it (asks first), without opening the PR. Also supports **GitLab.com and self-hosted GitLab**, with a 5-minute cache that
 respects the rate limit. Sign in with a read-only personal token or from the browser (device flow).
 
 </td>
@@ -337,6 +337,7 @@ shortcut to Settings → MCP.
 Master password change, Windows Hello, `.canto` backup, a synced folder with automatic merge (Dropbox,
 OneDrive, Syncthing...), start with the system and the **Updates** section, with the **installed version** and
 the **latest published** one side by side and a button to update and restart.
+The notice for a new version is opt-out: choose to be told every 1, 6 (default), 12 or 24 hours, or turn it off.
 
 **Backup reminder:** the daily copy sits in the app folder, so Settings → Data and accounts shows how long ago you
 last exported a `.canto` file and warns (never exported, or 30+ days) to save one outside that folder.
@@ -671,6 +672,10 @@ Five opt-in additions, each one small and sealed or kept on this computer:
 | Agenda of any day: previous and next arrows, a date picker and a back-to-today button |
 |---|
 | ![Agenda tab on tomorrow with the day stepper, the first meeting and the day in one line](docs/prints/app/75-agenda-dia.png) |
+
+| Tasks: a task typed for another day says where it went | Agenda without a Google account: the day's tasks and an offer to connect |
+|---|---|
+| ![Tasks tab with a toast saying the task was created for another day](docs/prints/app/168-tarefa-outro-dia.png) | ![Agenda tab with a timed task on the day line and a link to Settings to connect Google](docs/prints/app/169-agenda-sem-google.png) |
 
 | Tasks: the current task with timer and grouped list | GitHub: summary strip above the lists | GitLab: same strip, without the CI tile |
 |---|---|---|

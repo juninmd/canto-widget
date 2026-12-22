@@ -36,7 +36,9 @@ pub struct Totals {
 pub async fn forges_opened_since(app: tauri::AppHandle, since_ms: i64) -> Result<Opened> {
     let now = now_ms();
     if !(now - 2 * DAY_MS..=now + 60_000).contains(&since_ms) {
-        return Err(AppError::Config("inicio do dia fora do intervalo".into()));
+        return Err(AppError::Config(
+            crate::lang::tr("inicio do dia fora do intervalo", "day start out of range").into(),
+        ));
     }
     let w = Window::since(&rfc3339(since_ms)?);
     run(move || activity(&app, &w)).await

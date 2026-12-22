@@ -128,7 +128,7 @@ fn jobs(runs: Vec<Run>) -> Vec<PrJob> {
 /// Webview input: a safe `owner/repo` and a real number, so nothing can steer the authenticated request elsewhere.
 pub fn check_target(repo: &str, number: u64) -> Result<()> {
     if number == 0 || !valid_repo_path(repo, 2) {
-        return Err(AppError::Format("repositório inválido".into()));
+        return Err(AppError::Format(crate::lang::tr("repositório inválido", "invalid repository").into()));
     }
     Ok(())
 }
@@ -168,7 +168,11 @@ pub fn plan(action: &str, repo: &str, number: u64, text: &str) -> Result<Write> 
     check_target(repo, number)?;
     let text = text.trim();
     if text.chars().count() > MAX_COMMENT {
-        return Err(AppError::Format(format!("o texto passa de {MAX_COMMENT} caracteres")));
+        return Err(AppError::Format(format!(
+            "{} {MAX_COMMENT} {}",
+            crate::lang::tr("o texto passa de", "the text is over"),
+            crate::lang::tr("caracteres", "characters")
+        )));
     }
     match action {
         "approve" => {
@@ -182,12 +186,17 @@ pub fn plan(action: &str, repo: &str, number: u64, text: &str) -> Result<Write> 
             path: format!("repos/{repo}/pulls/{number}/reviews"),
             json: json!({ "event": "REQUEST_CHANGES", "body": text }),
         }),
-        "request_changes" => Err(AppError::Format("diga o que precisa mudar antes de enviar".into())),
+        "request_changes" => Err(AppError::Format(
+            crate::lang::tr("diga o que precisa mudar antes de enviar", "say what needs to change before sending")
+                .into(),
+        )),
         "comment" if !text.is_empty() => {
             Ok(Write { path: format!("repos/{repo}/issues/{number}/comments"), json: json!({ "body": text }) })
         }
-        "comment" => Err(AppError::Format("escreva o comentário antes de enviar".into())),
-        _ => Err(AppError::Format("ação desconhecida".into())),
+        "comment" => Err(AppError::Format(
+            crate::lang::tr("escreva o comentário antes de enviar", "write the comment before sending").into(),
+        )),
+        _ => Err(AppError::Format(crate::lang::tr("ação desconhecida", "unknown action").into())),
     }
 }
 
@@ -196,7 +205,7 @@ pub fn plan_reply(repo: &str, number: u64, comment: u64, text: &str) -> Result<W
     check_target(repo, number)?;
     let text = text.trim();
     if comment == 0 || text.is_empty() || text.chars().count() > MAX_COMMENT {
-        return Err(AppError::Format("resposta inválida".into()));
+        return Err(AppError::Format(crate::lang::tr("resposta inválida", "invalid reply").into()));
     }
     Ok(Write { path: format!("repos/{repo}/pulls/{number}/comments/{comment}/replies"), json: json!({ "body": text }) })
 }

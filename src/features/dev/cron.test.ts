@@ -38,3 +38,8 @@ test("inherited object properties are not cron macros", () => {
   expect(describeCron("constructor") === null).toBe(true);
   expect(describeCron("toString") === null).toBe(true);
 });
+
+test("a step on the day of month is not a restriction, so the weekday still filters", () => {
+  const days = nextRuns("0 9 */2 * 1", at("2026-11-01T00:00:00"), 3).map((d) => d.getDay());
+  expect(days).toEqual([1, 1, 1]);
+});

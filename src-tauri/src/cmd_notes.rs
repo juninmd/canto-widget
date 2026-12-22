@@ -44,10 +44,20 @@ fn order(n: &Note) -> std::cmp::Reverse<(bool, i64)> {
 /// `before` is the stored note's (title, body) size: a note that arrived bigger via merge can still be edited, just not grown.
 pub fn check_size(title: &str, body: &str, before: (usize, usize)) -> Result<()> {
     if title.chars().count() > MAX_TITLE_CHARS.max(before.0) {
-        return Err(AppError::Config(format!("título grande demais: máximo de {MAX_TITLE_CHARS} caracteres")));
+        return Err(AppError::Config(format!(
+            "{} {MAX_TITLE_CHARS} {}",
+            crate::lang::tr("título grande demais: máximo de", "title too long: maximum of"),
+            crate::lang::tr("caracteres", "characters")
+        )));
     }
     if body.chars().count() > MAX_BODY_CHARS.max(before.1) {
-        return Err(AppError::Config("card grande demais: máximo de 100 mil caracteres".into()));
+        return Err(AppError::Config(
+            crate::lang::tr(
+                "card grande demais: máximo de 100 mil caracteres",
+                "card too large: maximum of 100 thousand characters",
+            )
+            .into(),
+        ));
     }
     Ok(())
 }
@@ -64,9 +74,20 @@ pub fn note_matches(n: &Note, needle: &str) -> bool {
 pub fn validate_link(link: &NoteLink) -> Result<()> {
     let (NoteLink::Task { id, label } | NoteLink::Event { id, label }) = link;
     if id.trim().is_empty() || label.trim().is_empty() {
-        return Err(AppError::Config("vínculo inválido".into()));
+        return Err(AppError::Config(crate::lang::tr("vínculo inválido", "invalid link").into()));
     }
     Ok(())
+}
+
+/// Tags as they are stored: trimmed, lowercase, without blanks and each one once, in the order they were typed.
+pub fn clean_tags(raw: impl IntoIterator<Item = String>) -> Vec<String> {
+    let mut tags: Vec<String> = Vec::new();
+    for tag in raw.into_iter().map(|t| t.trim().to_lowercase()) {
+        if !tag.is_empty() && !tags.contains(&tag) {
+            tags.push(tag);
+        }
+    }
+    tags
 }
 
 #[tauri::command(async)]
@@ -89,7 +110,7 @@ pub fn note_save(
         validate_link(l)?;
     }
     let now = now_ms();
-    let tags: Vec<String> = tags.into_iter().map(|t| t.trim().to_lowercase()).filter(|t| !t.is_empty()).collect();
+    let tags = clean_tags(tags);
     state.mutate(move |d| match id.and_then(|id| d.notes.iter_mut().find(|n| n.id == id)) {
         Some(n) => {
             n.title = title;
@@ -167,4 +188,15 @@ fn write_chosen(_app: &tauri::AppHandle, chosen: tauri_plugin_dialog::FilePath, 
 fn write_chosen(app: &tauri::AppHandle, chosen: tauri_plugin_dialog::FilePath, bytes: &[u8]) -> Result<String> {
     crate::picked::write(app, chosen.clone(), bytes)?;
     Ok(crate::picked::label(&chosen))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_tag_typed_twice_is_stored_once_and_keeps_its_place() {
+        let raw = ["Cozinha", " cozinha ", "", "Pão doce", "COZINHA"].map(String::from);
+        assert_eq!(clean_tags(raw), ["cozinha", "pão doce"]);
+    }
 }

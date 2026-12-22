@@ -2,11 +2,10 @@ import { useEffect, useState } from "react";
 import FoldBlock from "../../components/FoldBlock";
 import { api, errText, type MarketQuote, type WalletPosition } from "../../lib/api";
 import { t } from "../../i18n";
-import { formatPrice, quoteLabel } from "./market";
+import { formatPrice, moveTone, quoteLabel } from "./market";
 import { money, parseDecimal, signedMoney, walletLines, walletTotals } from "./wallet";
 
 const FIELD = "min-h-7 w-full rounded-lg border border-edge bg-ink px-2 text-xs text-fg";
-const tone = (n: number) => (n > 0 ? "text-ok" : n < 0 ? "text-danger" : "text-muted");
 
 /** "Minha carteira": what the user holds of the followed assets, with the day's result and the total per currency. */
 export default function MarketWallet({ quotes }: { quotes: MarketQuote[] }) {
@@ -62,8 +61,8 @@ export default function MarketWallet({ quotes }: { quotes: MarketQuote[] }) {
         {totals.map((x) => (
           <div key={x.currency} data-wallet-total={x.currency} className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5">
             <span className="text-base font-extrabold tabular-nums text-fg">{money(x.value, x.currency)}</span>
-            <span className={`tabular-nums ${tone(x.day)}`}>{t("market.wallet.today", { value: signedMoney(x.day, x.currency) })}</span>
-            {x.total !== null && <span className={`tabular-nums ${tone(x.total)}`}>{t("market.wallet.overall", { value: signedMoney(x.total, x.currency), pct: x.cost > 0 ? ((x.total / x.cost) * 100).toLocaleString(undefined, { maximumFractionDigits: 1 }) : "0" })}</span>}
+            <span className={`tabular-nums ${moveTone(x.day)}`}>{t("market.wallet.today", { value: signedMoney(x.day, x.currency) })}</span>
+            {x.total !== null && <span className={`tabular-nums ${moveTone(x.total)}`}>{t("market.wallet.overall", { value: signedMoney(x.total, x.currency), pct: x.cost > 0 ? ((x.total / x.cost) * 100).toLocaleString(undefined, { maximumFractionDigits: 1 }) : "0" })}</span>}
           </div>
         ))}
         {positions !== null && positions.length === 0 && <p className="text-faint">{t("market.wallet.empty")}</p>}
@@ -73,7 +72,7 @@ export default function MarketWallet({ quotes }: { quotes: MarketQuote[] }) {
               <li key={l.symbol} className="flex items-center gap-2 py-1">
                 <span className="min-w-0 flex-1 truncate text-fg">{quoteLabel(l.symbol)}</span>
                 <span className="tabular-nums text-muted">{t("market.wallet.qty", { qty: formatPrice({ symbol: l.symbol, group: "crypto" }, l.qty, l.qty < 1 ? 4 : 2) })}</span>
-                <span className={`tabular-nums ${tone(l.day)}`}>{signedMoney(l.day, l.currency)}</span>
+                <span className={`tabular-nums ${moveTone(l.day)}`}>{signedMoney(l.day, l.currency)}</span>
                 <button
                   type="button"
                   aria-label={t("market.wallet.remove", { name: quoteLabel(l.symbol) })}

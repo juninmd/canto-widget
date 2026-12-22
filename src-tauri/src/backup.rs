@@ -45,8 +45,9 @@ const TOO_BIG: &str = "arquivo grande demais para ser um backup do Canto";
 /// The bytes already read, so what a caller hashed is exactly what gets merged. `automatic` is the sync poll:
 /// it skips the safety copy when nothing would change and coalesces bursts into one copy.
 pub fn import_bytes(state: &AppState, bytes: &[u8], automatic: bool) -> Result<ImportSummary> {
-    let blob: SealedBlob =
-        serde_json::from_slice(bytes).map_err(|_| AppError::Format("o arquivo não é um backup do Canto".into()))?;
+    let blob: SealedBlob = serde_json::from_slice(bytes).map_err(|_| {
+        AppError::Format(crate::lang::tr("o arquivo não é um backup do Canto", "the file is not a Canto backup").into())
+    })?;
     let incoming = state.open_envelope(&blob)?;
     let now = now_ms();
     let summary =
@@ -76,7 +77,7 @@ pub fn import_bytes(state: &AppState, bytes: &[u8], automatic: bool) -> Result<I
 }
 
 fn import_name(now: i64) -> String {
-    format!("{}T{now}-import", today_utc())
+    format!("{}T{now}-import", today())
 }
 
 /// True when the newest `-import` copy is younger than the burst window.
@@ -95,7 +96,7 @@ fn import_stamp(name: &str) -> Option<i64> {
     stem.split_once('T')?.1.parse().ok()
 }
 
-/// One copy per day (UTC), without needing the key. Returns `true` if it wrote.
+/// One copy per day (local), without needing the key. Returns `true` if it wrote.
 pub fn daily(dir: &Path, day: &str) -> Result<bool> {
     if backups_dir(dir).join(format!("{day}.{EXTENSION}")).exists() {
         return Ok(false);
@@ -103,9 +104,13 @@ pub fn daily(dir: &Path, day: &str) -> Result<bool> {
     save(dir, day)
 }
 
-pub fn today_utc() -> String {
-    let d = time::OffsetDateTime::now_utc().date();
-    format!("{:04}-{:02}-{:02}", d.year(), u8::from(d.month()), d.day())
+/// The user's day, which names the copies: in UTC an evening backup in Brazil would carry tomorrow's date.
+pub fn today() -> String {
+    day_at(chrono::Local::now())
+}
+
+fn day_at<Tz: chrono::TimeZone>(at: chrono::DateTime<Tz>) -> String {
+    at.naive_local().format("%Y-%m-%d").to_string()
 }
 
 fn read_local_envelope(dir: &Path) -> Result<Option<Vec<u8>>> {
@@ -167,8 +172,9 @@ pub fn restore(state: &AppState, name: &str) -> Result<ImportSummary> {
     }
     let path = backups_dir(&state.dir).join(name);
     let bytes = store::read_capped(&path, MAX_BYTES, TOO_BIG)?;
-    let blob: SealedBlob =
-        serde_json::from_slice(&bytes).map_err(|_| AppError::Format("o arquivo não é um backup do Canto".into()))?;
+    let blob: SealedBlob = serde_json::from_slice(&bytes).map_err(|_| {
+        AppError::Format(crate::lang::tr("o arquivo não é um backup do Canto", "the file is not a Canto backup").into())
+    })?;
     let restored = state.open_envelope(&blob)?;
     save(&state.dir, &import_name(now_ms()))?;
     state.mutate(|local| {

@@ -3,6 +3,7 @@ import { t } from "../i18n";
 import { panelId, tabId, type Tab, type TABS } from "./TabBar";
 import TabIcon from "./TabIcon";
 import { TabBadge } from "./TabMore";
+import useModalFocus from "../components/useModalFocus";
 
 type Props = {
   current: Tab;
@@ -24,22 +25,18 @@ export default function TabDock({ current, onChange, tabs, attention = {} }: Pro
   const onBar = tabs.slice(0, SLOTS);
   const extra = onBar.some((tab) => tab.id === current) ? undefined : tabs.find((tab) => tab.id === current);
   const shown = extra ? [...onBar, extra] : onBar;
+  const grid = useModalFocus<HTMLDivElement>({
+    enabled: open,
+    onClose: () => setOpen(false),
+    initialFocusSelector: '[aria-current="page"]',
+    restoreFocus: trigger,
+  });
 
   useEffect(() => {
     if (!open) return;
-    root.current?.querySelector<HTMLElement>('[aria-current="page"]')?.focus();
     const away = (e: PointerEvent) => !root.current?.contains(e.target as Node) && setOpen(false);
-    const key = (e: KeyboardEvent) => {
-      if (e.key !== "Escape") return;
-      setOpen(false);
-      trigger.current?.focus();
-    };
     document.addEventListener("pointerdown", away);
-    window.addEventListener("keydown", key);
-    return () => {
-      document.removeEventListener("pointerdown", away);
-      window.removeEventListener("keydown", key);
-    };
+    return () => document.removeEventListener("pointerdown", away);
   }, [open]);
 
   const pick = (id: Tab) => {
@@ -51,7 +48,9 @@ export default function TabDock({ current, onChange, tabs, attention = {} }: Pro
     <div ref={root} className="relative flex shrink-0 justify-center px-3 pb-2 pt-1">
       {open && (
         <div
+          ref={grid}
           role="dialog"
+          aria-modal="true"
           aria-label={t("tabs.all")}
           className="absolute bottom-full left-3 right-3 z-30 mb-1 grid max-h-[60vh] grid-cols-4 gap-1.5 overflow-y-auto rounded-2xl border border-edge bg-panel p-2 shadow-2xl motion-safe:animate-aba motion-reduce:animate-fade"
         >

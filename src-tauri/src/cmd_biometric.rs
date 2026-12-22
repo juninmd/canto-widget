@@ -28,14 +28,18 @@ mod platform {
     pub const VAULT: Platform = Platform;
     impl crate::biometric::Signer for Platform {
         fn sign(&self, _: &[u8]) -> Result<Vec<u8>> {
-            Err(AppError::Config("biometria indisponível neste sistema".into()))
+            Err(AppError::Config(
+                crate::lang::tr("biometria indisponível neste sistema", "biometrics unavailable on this system").into(),
+            ))
         }
     }
     pub fn available() -> bool {
         false
     }
     pub fn create() -> Result<Platform> {
-        Err(AppError::Config("biometria indisponível neste sistema".into()))
+        Err(AppError::Config(
+            crate::lang::tr("biometria indisponível neste sistema", "biometrics unavailable on this system").into(),
+        ))
     }
     pub fn delete() {}
 }
@@ -104,7 +108,11 @@ pub fn biometric_unlock(app: tauri::AppHandle, state: State<'_, AppState>) -> Re
         // Vault recreated with another password: the stored copy is now useless.
         Err(AppError::WrongPassword) => {
             let _ = biometric::disable(&state.dir);
-            Err(AppError::Config(format!("a senha mestra mudou; ative o {NAME} de novo em Ajustes")))
+            Err(AppError::Config(format!(
+                "{} {NAME} {}",
+                crate::lang::tr("a senha mestra mudou; ative o", "the master password changed; enable"),
+                crate::lang::tr("de novo em Ajustes", "again in Settings")
+            )))
         }
         Err(e) => Err(e),
     }
@@ -132,7 +140,11 @@ pub fn biometric_unlock(app: tauri::AppHandle, state: State<'_, AppState>) -> Re
         Err(AppError::WrongPassword) => {
             delete();
             let _ = biometric::disable(&state.dir);
-            Err(AppError::Config(format!("a senha mestra mudou; ative o {NAME} de novo em Ajustes")))
+            Err(AppError::Config(format!(
+                "{} {NAME} {}",
+                crate::lang::tr("a senha mestra mudou; ative o", "the master password changed; enable"),
+                crate::lang::tr("de novo em Ajustes", "again in Settings")
+            )))
         }
         Err(e) => Err(e),
     }

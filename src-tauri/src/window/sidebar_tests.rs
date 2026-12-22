@@ -125,3 +125,16 @@ fn the_cursor_scale_comes_from_the_screen_under_it_on_macos() {
     let body = &src[src.find("fn cursor_point(").unwrap()..src.find("fn tick(").unwrap()];
     assert!(body.contains("monitor_from_point"), "a Retina + external setup would read the cursor at the wrong scale");
 }
+
+#[test]
+fn the_sidebar_watcher_is_idle_when_disabled_hidden_or_in_another_mode() {
+    let mut cfg = WindowConfig::default();
+    assert!(!watching(&cfg, true, false, false), "off by default");
+    cfg.sidebar = true;
+    assert!(watching(&cfg, true, false, false));
+    assert!(!watching(&cfg, false, false, false), "hidden window must not poll the cursor");
+    assert!(!watching(&cfg, true, true, false), "minimized window must not poll");
+    assert!(!watching(&cfg, true, false, true), "fullscreen keeps the screen");
+    cfg.mini = true;
+    assert!(!watching(&cfg, true, false, false), "mini mode takes over");
+}

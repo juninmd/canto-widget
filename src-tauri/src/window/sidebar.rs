@@ -8,7 +8,7 @@ use tauri::{Emitter, Manager, WebviewWindow};
 use crate::error::{AppError, Result};
 use crate::window::state::{Area, Side, WindowConfig, WindowState};
 
-/// How often the cursor is sampled; there is no portable "mouse left the window" event for a borderless window.
+/// How often the cursor is sampled while the sidebar is docked and visible; idle/hidden sleeps on the wake gate.
 const TICK: Duration = Duration::from_millis(80);
 /// The mouse has to stay away this long, so a quick overshoot while resizing or reaching a popup doesn't hide it.
 pub const LEAVE_DELAY: Duration = Duration::from_millis(500);
@@ -42,6 +42,12 @@ pub enum Step {
     Reveal,
     Tuck,
     Stay,
+}
+
+/// Whether the sidebar watcher needs to sample the cursor at all: disabled, mini/fullscreen or a hidden
+/// window sleeps until a setting or window transition wakes it.
+pub fn watching(cfg: &WindowConfig, visible: bool, minimized: bool, max: bool) -> bool {
+    cfg.sidebar && !cfg.mini && !max && visible && !minimized
 }
 
 /// Docked rectangle: flush with the chosen edge, full height of the work area (physical on Windows/X11, logical
@@ -270,9 +276,24 @@ fn tick(app: &tauri::AppHandle, outside_since: &mut Option<Instant>) {
 pub fn watch(app: tauri::AppHandle) {
     crate::resilient::supervise("sidebar", move || {
         let mut outside_since = None;
+        let mut seen = crate::resilient::wake_revision();
         loop {
-            std::thread::sleep(TICK);
-            tick(&app, &mut outside_since);
+            let active = app.try_state::<WindowState>().is_some_and(|state| {
+                let cfg = state.cfg();
+                let (visible, minimized) = app
+                    .get_webview_window("main")
+                    .map(|w| (w.is_visible().unwrap_or(false), w.is_minimized().unwrap_or(false)))
+                    .unwrap_or((false, false));
+                let max = app.get_webview_window("main").is_some_and(|w| crate::window::mode::is_max(&w));
+                watching(&cfg, visible, minimized, max)
+            });
+            if active {
+                tick(&app, &mut outside_since);
+                seen = crate::resilient::wait_watchers(seen, Some(TICK));
+            } else {
+                outside_since = None;
+                seen = crate::resilient::wait_watchers(seen, None);
+            }
         }
     });
 }
@@ -288,6 +309,7 @@ pub fn set_sidebar(app: &tauri::AppHandle, enabled: bool) -> tauri::Result<()> {
     state.change(|c| c.sidebar = enabled);
     state.set_peeking(false);
     state.set_dock_area(None);
+    crate::resilient::wake_watchers();
     if enabled && crate::window::mode::is_max(&win) {
         crate::window::mode::set_max(&win, false)?;
     }
@@ -310,6 +332,7 @@ pub fn set_sidebar_target(app: &tauri::AppHandle, side: Side, monitor: Option<St
     });
     state.set_peeking(false);
     state.set_dock_area(None);
+    crate::resilient::wake_watchers();
     if state.cfg().sidebar && !state.cfg().mini {
         crate::window::state::place(&win)?;
         let _ = win.emit_to(win.label(), crate::window::SHOWN_EVENT, true);

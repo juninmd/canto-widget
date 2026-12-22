@@ -1,7 +1,7 @@
 import type { models as source } from "../pt-BR/models";
 
 export const models: Record<keyof typeof source, string> = {
-  "models.header": "Índice de inteligencia · {n} modelos",
+  "models.header": "Índice de inteligencia · {n} {n|modelo|modelos}",
   "models.headerEmpty": "Índice de inteligencia",
   "models.updatedAgo": "actualizado {ago}",
   "models.refresh": "actualizar",
@@ -104,5 +104,5 @@ export const models: Record<keyof typeof source, string> = {
   "models.cache": "caché ${price}",
   "models.groupLevels": "agrupar niveles",
   "models.groupLevelsTitle": "un bloque por modelo, con todos los niveles de razonamiento",
-  "models.levels": "{n} niveles",
+  "models.levels": "{n} {n|nivel|niveles}",
 };

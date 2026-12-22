@@ -36,6 +36,7 @@
   --color-cat-chat: #a78bfa;
   --color-cat-web: #2dd4bf;
   --color-cat-other: #7b8ba1;
+  --color-scrim: #03060c;
 }
 
 /* Hueco Mundo: areia branca sob a lua, céu morto e o vermelho dos Espadas. */
@@ -61,6 +62,7 @@
   --color-cat-chat: #c4b5fd;
   --color-cat-web: #5eead4;
   --color-cat-other: #857e78;
+  --color-scrim: #020203;
 }
 
 /* Claro: papel frio com bordas visíveis; cores de estado escurecidas para passar 4,5:1 no branco. */
@@ -87,6 +89,7 @@
   --color-cat-chat: #6d28d9;
   --color-cat-web: #0f766e;
   --color-cat-other: #64748b;
+  --color-scrim: #0b1220;
 }
 
 /* Grafite: preto neutro e denso (estilo Linear/Raycast). Verde só em estado, cantos curtos. */
@@ -112,6 +115,7 @@
   --color-cat-chat: #b09cff;
   --color-cat-web: #2dd4bf;
   --color-cat-other: #82828e;
+  --color-scrim: #000000;
 }
 
 /* Drácula: paleta oficial dracula-theme.com, com texto secundário clareado para 4,5:1. */
@@ -137,6 +141,7 @@
   --color-cat-chat: #ff79c6;
   --color-cat-web: #50fa7b;
   --color-cat-other: #7b88b8;
+  --color-scrim: #0b0b12;
 }
 
 /* Glass: vidro fosco azul-noite à la macOS; a translucidez fica só na moldura da janela. */
@@ -162,6 +167,7 @@
   --color-cat-chat: #d08bff;
   --color-cat-web: #30d158;
   --color-cat-other: #98a2b3;
+  --color-scrim: #02060d;
 }
 
 /* Aurora: violeta profundo com rosa e ciano boreais. */
@@ -187,6 +193,7 @@
   --color-cat-chat: #ff7ad9;
   --color-cat-web: #9687ff;
   --color-cat-other: #9e96c9;
+  --color-scrim: #070416;
 }
 
 /* Tailwind's spacing and text sizes are all rem: scaling the root font-size zooms everything at once. */
@@ -221,6 +228,7 @@
   --color-cat-chat: var(--color-cat-chat);
   --color-cat-web: var(--color-cat-web);
   --color-cat-other: var(--color-cat-other);
+  --color-scrim: var(--color-scrim);
   /* Superficies derivadas da skin: nenhuma skin precisa redefinir estes. */
   --color-raised: color-mix(in oklab, var(--color-panel) 93%, var(--color-fg));
   --color-hover: color-mix(in oklab, var(--color-fg) 7%, transparent);

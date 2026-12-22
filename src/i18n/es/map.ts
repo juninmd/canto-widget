@@ -68,7 +68,7 @@ export const map: Record<keyof typeof source, string> = {
   "map.leave.best": "Saliendo {when} tardas {n} min, el mejor horario de las próximas 2 horas.",
   "map.leave.better": "Saliendo {when}: {n} min. Si puedes, sal a las {best} y tarda {m} min.",
   "map.inc.title": "Cerca de ti",
-  "map.inc.count": "{n} incidentes",
+  "map.inc.count": "{n} {n|incidente|incidentes}",
   "map.inc.radius": "radio de 5 km",
   "map.inc.all": "Todos",
   "map.inc.empty": "Ningún incidente cerca.",

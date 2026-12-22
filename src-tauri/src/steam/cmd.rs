@@ -20,7 +20,9 @@ pub struct SteamLock(pub Mutex<()>);
 pub(crate) fn connected(state: &AppState) -> Result<SteamConfig> {
     let cfg = state.steam_config()?.unwrap_or_default();
     if cfg.steamid.is_empty() {
-        return Err(AppError::Config("conecte uma conta Steam primeiro".into()));
+        return Err(AppError::Config(
+            crate::lang::tr("conecte uma conta Steam primeiro", "connect a Steam account first").into(),
+        ));
     }
     Ok(cfg)
 }
@@ -56,12 +58,24 @@ pub async fn steam_connect(app: AppHandle, steam_id: String, api_key: String) ->
         let _guard = lock.0.lock_safe();
         let key = api_key.trim().to_string();
         let typed = id::classify(&steam_id).ok_or_else(|| {
-            AppError::Config("informe o SteamID64 (17 dígitos), o link do perfil ou o nome de perfil".into())
+            AppError::Config(
+                crate::lang::tr(
+                    "informe o SteamID64 (17 dígitos), o link do perfil ou o nome de perfil",
+                    "enter the SteamID64 (17 digits), profile link or profile name",
+                )
+                .into(),
+            )
         })?;
         let steamid = match typed {
             SteamId::Id(id) => id,
             SteamId::Vanity(_) if key.is_empty() => {
-                return Err(AppError::Config("um nome de perfil precisa da chave da Steam Web API".into()))
+                return Err(AppError::Config(
+                    crate::lang::tr(
+                        "um nome de perfil precisa da chave da Steam Web API",
+                        "a profile name needs the Steam Web API key",
+                    )
+                    .into(),
+                ))
             }
             SteamId::Vanity(name) => feed::resolve(&key, &name).map_err(lists::failed)?,
         };
@@ -101,7 +115,9 @@ pub fn steam_region_set(app: AppHandle, region: String) -> Result<SteamStatus> {
     if !state.is_unlocked() {
         return Err(AppError::Locked);
     }
-    let chosen = steam::region::parse(&region).ok_or_else(|| AppError::Config("região da loja desconhecida".into()))?;
+    let chosen = steam::region::parse(&region).ok_or_else(|| {
+        AppError::Config(crate::lang::tr("região da loja desconhecida", "unknown store region").into())
+    })?;
     let lock = app.state::<SteamLock>();
     let _guard = lock.0.lock_safe();
     let mut cfg = connected(&state)?;
@@ -123,7 +139,7 @@ pub(crate) async fn steam_deals_quiet(app: AppHandle, page: usize, force: bool) 
 
 async fn steam_deals_inner(app: AppHandle, page: usize, force: bool, touch: bool) -> Result<SteamList> {
     if page > 500 {
-        return Err(AppError::Config("busca inválida".into()));
+        return Err(AppError::Config(crate::lang::tr("busca inválida", "invalid search").into()));
     }
     crate::blocking::run(move || {
         let state = app.state::<AppState>();
@@ -177,10 +193,10 @@ pub async fn steam_catalog(
     force: bool,
 ) -> Result<SteamList> {
     if term.chars().count() > 100 || page > 500 {
-        return Err(AppError::Config("busca inválida".into()));
+        return Err(AppError::Config(crate::lang::tr("busca inválida", "invalid search").into()));
     }
-    let order =
-        crate::steam::url::catalog_sort(&sort).ok_or_else(|| AppError::Config("ordenação desconhecida".into()))?;
+    let order = crate::steam::url::catalog_sort(&sort)
+        .ok_or_else(|| AppError::Config(crate::lang::tr("ordenação desconhecida", "unknown sorting").into()))?;
     crate::blocking::run(move || {
         let state = app.state::<AppState>();
         let region = steam::region_of(&connected(&state)?);
@@ -204,7 +220,9 @@ pub async fn steam_image(app: AppHandle, url: String) -> Result<String> {
             return Err(AppError::Locked);
         }
         if !crate::steam::url::is_steam_image(&url) {
-            return Err(AppError::Config("endereço de imagem inválido".into()));
+            return Err(AppError::Config(
+                crate::lang::tr("endereço de imagem inválido", "invalid image address").into(),
+            ));
         }
         state.steam.get_or(&format!("art:{url}"), false, now_ms(), || Ok(feed::download_art(&url)))
     })

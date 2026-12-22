@@ -202,7 +202,7 @@
   "focus.saveFailed": "Kunne ikke gemme fokustiden: {error}",
   "focus.summaryHeading": "Fokuseret tid",
   "focus.settingsTitle": "Fokus",
-  "focus.settingsHint": "Timeren kører på den opgave, du starter. Tiden gemmes til boksen hvert minut og på pause.",
+  "focus.settingsHint": "Timeren kører på den opgave, du starter. Tiden gemmes til boksen hvert 5. minut og på pause.",
   "focus.settingsOverNudge": "Advar, når estimatet overskrides",
   "focus.reportLine": "Fokuseret tid",
   "plan.viewLabel": "dagsorden visning",

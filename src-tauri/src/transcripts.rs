@@ -39,12 +39,14 @@ fn documents_dir() -> PathBuf {
 /// Rejects any path that escapes `dir`: the name comes from the frontend and must never become an arbitrary path.
 fn resolve_within(dir: &Path, name: &str) -> Result<PathBuf> {
     if name.contains('/') || name.contains(char::from(92)) || name.contains("..") {
-        return Err(AppError::Config("nome de arquivo inválido".into()));
+        return Err(AppError::Config(crate::lang::tr("nome de arquivo inválido", "invalid file name").into()));
     }
     let base = dir.canonicalize().map_err(|_| AppError::NotFound)?;
     let target = base.join(name).canonicalize().map_err(|_| AppError::NotFound)?;
     if !target.starts_with(&base) {
-        return Err(AppError::Config("caminho fora da pasta de transcrições".into()));
+        return Err(AppError::Config(
+            crate::lang::tr("caminho fora da pasta de transcrições", "path outside the transcripts folder").into(),
+        ));
     }
     Ok(target)
 }
@@ -147,11 +149,15 @@ pub fn read(dir: &Path, name: &str) -> Result<String> {
     let path = resolve_within(dir, name)?;
     // The folder is user-chosen, so the extension gate is what keeps `read` from exposing arbitrary files there.
     if !is_transcript(Path::new(name)) || !is_transcript(&path) {
-        return Err(AppError::Config("arquivo não é uma transcrição".into()));
+        return Err(AppError::Config(
+            crate::lang::tr("arquivo não é uma transcrição", "file is not a transcript").into(),
+        ));
     }
     // A FIFO named `x.txt` would otherwise hang the read forever, and the size check can't race a growing file.
     let bytes = crate::store::read_capped(&path, MAX_BYTES, "transcrição maior que 5 MB")?;
-    let text = String::from_utf8(bytes).map_err(|_| AppError::Format("transcrição não está em UTF-8".into()))?;
+    let text = String::from_utf8(bytes).map_err(|_| {
+        AppError::Format(crate::lang::tr("transcrição não está em UTF-8", "transcript is not UTF-8").into())
+    })?;
     Ok(clean_subtitles(&text))
 }
 

@@ -14,7 +14,8 @@ import NoteViewToggle from "./NoteViewToggle";
 import { activeTag, censusOf, type TagCensus } from "./noteTags";
 import { useNotesView } from "./useNotesView";
 import { useAnnouncement } from "./useAnnouncement";
-import { DownloadIcon, PlusIcon, SearchIcon } from "../../components/Icons";
+import { DownloadIcon, PlusIcon } from "../../components/Icons";
+import SearchField from "../../components/SearchField";
 import { useNoteDraft, type NoteDraft } from "./useNoteDraft";
 import type { Draft } from "./NoteEditor";
 
@@ -165,20 +166,7 @@ ${lim}`);
   return (
     <div className="flex h-full flex-col gap-2">
       <div className="flex gap-2">
-        <div className="relative flex-1">
-          <span aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-faint">
-            <SearchIcon />
-          </span>
-          <input
-            type="search"
-            value={query}
-            data-shortcut="search"
-            aria-label={t("notes.searchLabel")}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder={t("notes.searchPlaceholder")}
-            className="canto-field w-full py-2 pl-9 pr-3 text-sm"
-          />
-        </div>
+        <SearchField className="flex-1" value={query} onChange={setQuery} label={t("notes.searchLabel")} placeholder={t("notes.searchPlaceholder")} />
         <NoteViewToggle view={view} onChange={setView} />
         <button
           type="button"

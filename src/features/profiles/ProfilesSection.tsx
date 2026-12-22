@@ -110,7 +110,6 @@ export default function ProfilesSection({ hidden, onHidden, onError }: { hidden:
                     type="button"
                     className={BTN}
                     aria-label={t("profiles.apply", { name: p.name })}
-                    disabled={isActive}
                     onClick={() => void applyProfile(p, onHidden)}
                   >
                     {t("profiles.use")}

@@ -38,6 +38,10 @@ pub struct View {
 }
 
 impl HealthState {
+    pub fn has_endpoints(&self) -> bool {
+        !self.0.lock_safe().endpoints.is_empty()
+    }
+
     pub fn ensure_loaded(&self, state: &AppState) -> Result<()> {
         let mut inner = self.0.lock_safe();
         if !inner.loaded {
@@ -83,15 +87,19 @@ impl HealthState {
             None => {
                 if inner.endpoints.len() >= health::MAX_ENDPOINTS {
                     return Err(crate::error::AppError::Config(format!(
-                        "no máximo {} endpoints",
-                        health::MAX_ENDPOINTS
+                        "{} {} {}",
+                        crate::lang::tr("no máximo", "at most"),
+                        health::MAX_ENDPOINTS,
+                        crate::lang::tr("endpoints", "endpoints")
                     )));
                 }
                 ep.id = crate::commands::new_id();
                 inner.endpoints.push(ep);
             }
         }
-        state.save_sealed(&store::health_path(&state.dir), health::AAD, &inner.endpoints)
+        state.save_sealed(&store::health_path(&state.dir), health::AAD, &inner.endpoints)?;
+        crate::resilient::wake_watchers();
+        Ok(())
     }
 
     pub fn remove(&self, state: &AppState, id: &str) -> Result<()> {
@@ -99,7 +107,9 @@ impl HealthState {
         inner.endpoints.retain(|e| e.id != id);
         inner.history.remove(id);
         inner.trackers.remove(id);
-        state.save_sealed(&store::health_path(&state.dir), health::AAD, &inner.endpoints)
+        state.save_sealed(&store::health_path(&state.dir), health::AAD, &inner.endpoints)?;
+        crate::resilient::wake_watchers();
+        Ok(())
     }
 
     /// Endpoints whose last reading is older than their interval and that no probe is already taking.
@@ -187,28 +197,48 @@ impl Drop for Slot<'_> {
     }
 }
 
+/// Locked and empty lists sleep on the wake gate instead of waking every five seconds.
+pub fn watch_active(unlocked: bool, endpoints: usize) -> bool {
+    unlocked && endpoints > 0
+}
+
 pub fn watch(app: AppHandle) {
-    crate::resilient::supervise("health-watch", move || loop {
-        std::thread::sleep(TICK);
-        let (Some(state), Some(health)) = (app.try_state::<AppState>(), app.try_state::<HealthState>()) else {
-            continue;
-        };
-        if !state.is_unlocked() {
-            health.reset();
-            continue;
-        }
-        if health.ensure_loaded(&state).is_err() {
-            continue;
-        }
-        for ep in health.due(crate::model::now_ms()) {
-            let app = app.clone();
-            std::thread::spawn(move || {
-                let Some(health) = app.try_state::<HealthState>() else { return };
-                let alerts = health.probe_once(&ep, || crate::health::probe::probe(&ep, crate::model::now_ms()));
-                for alert in alerts {
-                    let _ = crate::window::open_alert(&app, alert_event(&ep, &alert));
+    crate::resilient::supervise("health-watch", move || {
+        let mut seen = crate::resilient::wake_revision();
+        let mut locked = false;
+        loop {
+            let (Some(state), Some(health)) = (app.try_state::<AppState>(), app.try_state::<HealthState>()) else {
+                seen = crate::resilient::wait_watchers(seen, None);
+                continue;
+            };
+            if !watch_active(state.is_unlocked(), 1) {
+                if !locked {
+                    health.reset();
+                    locked = true;
                 }
-            });
+                seen = crate::resilient::wait_watchers(seen, None);
+                continue;
+            }
+            locked = false;
+            if health.ensure_loaded(&state).is_err() {
+                seen = crate::resilient::wait_watchers(seen, Some(TICK));
+                continue;
+            }
+            if !watch_active(true, health.0.lock_safe().endpoints.len()) {
+                seen = crate::resilient::wait_watchers(seen, None);
+                continue;
+            }
+            for ep in health.due(crate::model::now_ms()) {
+                let app = app.clone();
+                std::thread::spawn(move || {
+                    let Some(health) = app.try_state::<HealthState>() else { return };
+                    let alerts = health.probe_once(&ep, || crate::health::probe::probe(&ep, crate::model::now_ms()));
+                    for alert in alerts {
+                        let _ = crate::window::open_alert(&app, alert_event(&ep, &alert));
+                    }
+                });
+            }
+            seen = crate::resilient::wait_watchers(seen, Some(TICK));
         }
     });
 }

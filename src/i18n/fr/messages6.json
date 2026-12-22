@@ -100,7 +100,7 @@
   "google.signingOut": "déconnexion...",
   "google.signOut": "déconnexion",
   "google.heading": "Google Calendrier",
-  "google.intro": "Facultatif. Le compte sert uniquement à lire les événements de la journée (lecture seule) ; aucune donnée du coffre-fort n'est envoyée à Google.",
+  "google.intro": "Optional. With the account, Canto shows your calendar, Gmail, Drive, contacts and Google Tasks, and changes something only when you ask: answer an invite, archive an email, add or complete a Google task. No vault data goes to Google on its own.",
   "google.ownCredentials": "utilisez vos propres identifiants OAuth (avancé)",
   "google.oauthCredentials": "OAuth informations d'identification {saved}",
   "google.oauthSaved": "(enregistré)",

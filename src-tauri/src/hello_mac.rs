@@ -33,7 +33,11 @@ const ERR_MISSING_ENTITLEMENT: i32 = -34018;
 fn failure(e: security_framework::base::Error) -> AppError {
     if e.code() == ERR_MISSING_ENTITLEMENT {
         return AppError::Config(format!(
-            "{NAME} indisponível nesta versão do app (falta a permissão do Keychain, exige assinatura Apple); use a senha mestra"
+            "{NAME} {}",
+            crate::lang::tr(
+                "indisponível nesta versão do app (falta a permissão do Keychain, exige assinatura Apple); use a senha mestra",
+                "unavailable in this app version (missing Keychain permission, requires Apple signature); use the master password",
+            )
         ));
     }
     AppError::Crypto(format!("{NAME}: {e}"))
@@ -76,7 +80,9 @@ pub fn enable_verified(password: &str) -> Result<()> {
 /// Reading a biometry-gated item triggers the system Touch ID prompt on its own; nothing else to call.
 pub fn open() -> Result<Zeroizing<String>> {
     let bytes = passwords::generic_password(options()).map_err(failure)?;
-    String::from_utf8(bytes).map(Zeroizing::new).map_err(|_| AppError::Format(format!("{NAME}: senha corrompida")))
+    String::from_utf8(bytes)
+        .map(Zeroizing::new)
+        .map_err(|_| AppError::Format(format!("{NAME}: {}", crate::lang::tr("senha corrompida", "corrupted password"))))
 }
 
 pub fn delete() {

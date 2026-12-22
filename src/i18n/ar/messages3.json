@@ -202,7 +202,7 @@
   "focus.saveFailed": "تعذر حفظ وقت التركيز: {error}",
   "focus.summaryHeading": "الوقت المركز",
   "focus.settingsTitle": "التركيز",
-  "focus.settingsHint": "يعمل المؤقت على المهمة التي تبدأها. يتم حفظ الوقت في القبو كل دقيقة وفي وضع الإيقاف المؤقت.",
+  "focus.settingsHint": "يعمل المؤقت على المهمة التي تبدأها. يتم حفظ الوقت في القبو كل 5 دقائق وفي وضع الإيقاف المؤقت.",
   "focus.settingsOverNudge": "تحذير عند تجاوز التقدير",
   "focus.reportLine": "الوقت المركز",
   "plan.viewLabel": "عرض جدول الأعمال",

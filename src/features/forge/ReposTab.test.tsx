@@ -89,15 +89,15 @@ test("the tree opens on the user's own repositories; organizations expand on dem
   await openRepos();
   expect(calls.find((c) => c.cmd === "repos_cached")?.args).toEqual({ forge: "github" });
   expect(calls.find((c) => c.cmd === "github_repos_page")?.args).toEqual({ page: 1, force: false });
-  expect(rowNames()).toEqual(["pessoais, 1 repositórios", "octocat/dotfiles", "acme, 1 repositórios"]);
-  expect(screen.getByRole("treeitem", { name: "acme, 1 repositórios" }).getAttribute("aria-expanded")).toBe("false");
-  fireEvent.click(screen.getByRole("treeitem", { name: "acme, 1 repositórios" }));
-  expect(rowNames()).toEqual(["pessoais, 1 repositórios", "octocat/dotfiles", "acme, 1 repositórios", "acme/atlas"]);
+  expect(rowNames()).toEqual(["pessoais, 1 repositório", "octocat/dotfiles", "acme, 1 repositório"]);
+  expect(screen.getByRole("treeitem", { name: "acme, 1 repositório" }).getAttribute("aria-expanded")).toBe("false");
+  fireEvent.click(screen.getByRole("treeitem", { name: "acme, 1 repositório" }));
+  expect(rowNames()).toEqual(["pessoais, 1 repositório", "octocat/dotfiles", "acme, 1 repositório", "acme/atlas"]);
   const atlas = screen.getByRole("treeitem", { name: "acme/atlas" });
   expect(within(atlas).getByText("Mapas")).toBeTruthy();
   expect(within(atlas).getByText("gis")).toBeTruthy();
   expect(within(atlas).getByText("privado")).toBeTruthy();
-  expect(screen.getByText("2 repositórios · 1 grupos")).toBeTruthy();
+  expect(screen.getByText("2 repositórios · 1 grupo")).toBeTruthy();
   expect(calls.some((c) => c.cmd === "github_contributions")).toBe(false);
 });
 
@@ -135,10 +135,10 @@ test("the search covers name, about and topics, opens the groups with hits and a
   await openRepos();
   fireEvent.change(screen.getByLabelText("Filtrar repositórios"), { target: { value: "gis" } });
   await settle();
-  expect(rowNames()).toEqual(["acme, 1 repositórios", "acme/atlas", "zed, 1 repositórios", "zed/gamma"]);
+  expect(rowNames()).toEqual(["acme, 1 repositório", "acme/atlas", "zed, 1 repositório", "zed/gamma"]);
   expect(screen.getByText("2 de 3 repositórios")).toBeTruthy();
-  fireEvent.click(screen.getByRole("treeitem", { name: "acme, 1 repositórios" }));
-  expect(rowNames()).toEqual(["acme, 1 repositórios", "zed, 1 repositórios", "zed/gamma"]);
+  fireEvent.click(screen.getByRole("treeitem", { name: "acme, 1 repositório" }));
+  expect(rowNames()).toEqual(["acme, 1 repositório", "zed, 1 repositório", "zed/gamma"]);
   fireEvent.change(screen.getByLabelText("Filtrar repositórios"), { target: { value: "zzz" } });
   await settle();
   expect(screen.getByText("nenhum repositório com esse filtro")).toBeTruthy();
@@ -222,7 +222,7 @@ test("the contribution calendar is only fetched after turning the statistics on,
   await settle(3);
   expect(calls.find((c) => c.cmd === "github_contributions")?.args).toEqual({ force: false });
   expect(screen.getByRole("figure")).toBeTruthy();
-  expect(screen.getByText("1 repositórios · 0 grupos · 4 estrelas")).toBeTruthy();
+  expect(screen.getByText("1 repositório · 0 grupos · 4 estrelas")).toBeTruthy();
   expect(localStorage.getItem("canto.forge.repos.stats")).toBe("1");
 });
 
@@ -249,9 +249,9 @@ test("GitLab lists its projects through gitlab_repos_page, subgroups nested and 
   responses.gitlab_readme = () => Promise.resolve({ text: "", truncated: false, fetched_at: 1, limited_until: null });
   await openRepos(<GitlabTab onError={() => {}} />);
   expect(calls.some((c) => c.cmd === "github_repos_page")).toBe(false);
-  expect(rowNames()).toEqual(["acme, 1 repositórios"]);
-  fireEvent.click(screen.getByRole("treeitem", { name: "acme, 1 repositórios" }));
-  fireEvent.click(screen.getByRole("treeitem", { name: "infra, 1 repositórios" }));
+  expect(rowNames()).toEqual(["acme, 1 repositório"]);
+  fireEvent.click(screen.getByRole("treeitem", { name: "acme, 1 repositório" }));
+  fireEvent.click(screen.getByRole("treeitem", { name: "infra, 1 repositório" }));
   fireEvent.click(screen.getByRole("treeitem", { name: "acme/infra/deploy" }));
   await act(async () => {
     fireEvent.click(screen.getByRole("button", { name: "ver README" }));
@@ -296,7 +296,7 @@ test("a card shows the two-line about, the language and counts; the topic strip 
   const strip = screen.getByRole("group", { name: "filtrar por tópico" });
   expect(within(strip).getAllByRole("button").map((b) => b.textContent)).toEqual(["api", "node", "web"]);
   fireEvent.click(within(strip).getByRole("button", { name: "node" }));
-  expect(rowNames()).toEqual(["pessoais, 1 repositórios", "octocat/api"]);
+  expect(rowNames()).toEqual(["pessoais, 1 repositório", "octocat/api"]);
   expect(within(strip).getByRole("button", { name: "node" }).getAttribute("aria-pressed")).toBe("true");
   expect(screen.getByText("1 de 3 repositórios")).toBeTruthy();
   fireEvent.click(within(strip).getByRole("button", { name: "node" }));

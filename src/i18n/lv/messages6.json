@@ -100,7 +100,7 @@
   "google.signingOut": "izrakstoties...",
   "google.signOut": "izrakstīties",
   "google.heading": "Google Kalendārs",
-  "google.intro": "Pēc izvēles. Konts tiek izmantots tikai dienas notikumu lasīšanai (tikai lasāms); uz Google glabātuves dati nenonāk.",
+  "google.intro": "Optional. With the account, Canto shows your calendar, Gmail, Drive, contacts and Google Tasks, and changes something only when you ask: answer an invite, archive an email, add or complete a Google task. No vault data goes to Google on its own.",
   "google.ownCredentials": "izmantot savus OAuth akreditācijas datus (papildu)",
   "google.oauthCredentials": "OAuth akreditācijas dati {saved}",
   "google.oauthSaved": "(saglabāts)",

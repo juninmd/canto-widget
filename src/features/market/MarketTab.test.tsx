@@ -191,3 +191,11 @@ test("a wallet with nothing in it explains itself and offers no total", async ()
   const save = screen.getByRole("button", { name: "Salvar" }) as HTMLButtonElement;
   expect(save.disabled).toBe(true);
 });
+
+test("a quote that stood still is flat, and the breadth counts it on neither side", async () => {
+  view = { ...LIVE, quotes: [quote({ change: 0 }), quote({ symbol: "EUR/BRL", change: 0.5 }), quote({ symbol: "IBOV", group: "index", change: -0.5 })] };
+  render(<MarketTab />);
+  await waitFor(() => expect(document.querySelector('[data-market-delta="flat"]')?.textContent).toContain("0,0"));
+  expect(document.querySelectorAll('[data-market-delta="up"]').length).toBe(1);
+  expect(document.querySelectorAll('[data-market-delta="down"]').length).toBe(1);
+});

@@ -100,7 +100,7 @@
   "google.signingOut": "வெளியேறுகிறது...",
   "google.signOut": "வெளியேறு",
   "google.heading": "Google நாட்காட்டி",
-  "google.intro": "விருப்பமானது. கணக்கு அன்றைய நிகழ்வுகளைப் படிக்க மட்டுமே பயன்படுத்தப்படுகிறது (படிக்க மட்டும்); Google க்கு வால்ட் தரவு எதுவும் செல்லவில்லை.",
+  "google.intro": "Optional. With the account, Canto shows your calendar, Gmail, Drive, contacts and Google Tasks, and changes something only when you ask: answer an invite, archive an email, add or complete a Google task. No vault data goes to Google on its own.",
   "google.ownCredentials": "உங்கள் சொந்த OAuth சான்றுகளைப் பயன்படுத்தவும் (மேம்பட்டது)",
   "google.oauthCredentials": "OAuth சான்றுகள் {saved}",
   "google.oauthSaved": "(சேமிக்கப்பட்ட)",

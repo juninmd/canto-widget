@@ -438,6 +438,10 @@ OneDrive, Syncthing...), সিস্টেম এবং **আপডেট** ব
 |---|
 | ![Agenda tab on tomorrow with the day stepper, the first meeting and the day in one line](../prints/app/75-agenda-dia.png) |
 
+| Tasks: a task typed for another day says where it went | Agenda without a Google account: the day's tasks and an offer to connect |
+|---|---|
+| ![Tasks tab with a toast saying the task was created for another day](../prints/app/168-tarefa-outro-dia.png) | ![Agenda tab with a timed task on the day line and a link to Settings to connect Google](../prints/app/169-agenda-sem-google.png) |
+
 | কার্য: টাইমার এবং গোষ্ঠীবদ্ধ তালিকা সহ বর্তমান কাজ | GitHub: তালিকার উপরে সারাংশ স্ট্রিপ | GitLab: একই স্ট্রিপ, CI টাইল ছাড়া |
 |---|---|---|
 | ![Tasks tab with a card for the next task, its timer and estimate, and the list split into pending and done](../prints/app/72-tarefas-agora.png) | ![GitHub tab with reviews, my PRs, failed CI and my issues counted above the lists](../prints/app/73-github-resumo.png) | ![GitLab tab with the same summary strip, without CI](../prints/app/74-gitlab-resumo.png) |
