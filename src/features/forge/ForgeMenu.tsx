@@ -1,4 +1,5 @@
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { useLayoutEffect, useState, type ReactNode } from "react";
+import { useMenu } from "../../lib/useMenu";
 
 const ICON_BUTTON = "canto-hit inline-flex h-[28px] min-w-[28px] items-center justify-center gap-1 rounded-lg px-1.5 text-muted hover:bg-hover hover:text-fg active:bg-active";
 const ITEM = "canto-hit flex min-h-[32px] w-full items-center gap-2 rounded-lg px-2.5 text-left text-[12.5px] hover:bg-hover active:bg-active";
@@ -16,14 +17,11 @@ export type ForgeMenuItem = {
 
 type Props = { label: string; title?: string; icon: ReactNode; items: ForgeMenuItem[]; menuLabel?: string; className?: string };
 
-/** Icon button that opens a small menu: arrows rove, Escape or a pick hand focus back to the button. */
+/** Icon button that opens a small menu, on whichever side has room. */
 export default function ForgeMenu({ label, title, icon, items, menuLabel, className = "" }: Props) {
-  const [open, setOpen] = useState(false);
+  const { open, setOpen, root, button, pick, onKeyDown } = useMenu();
   const [up, setUp] = useState(false);
   const [start, setStart] = useState(false);
-  const root = useRef<HTMLDivElement>(null);
-  const button = useRef<HTMLButtonElement>(null);
-  const entries = () => [...(root.current?.querySelectorAll<HTMLElement>('[role^="menuitem"]') ?? [])];
 
   // Opens upward when the list would be cut by the scroll area (or the window) below and there is room above.
   useLayoutEffect(() => {
@@ -48,40 +46,6 @@ export default function ForgeMenu({ label, title, icon, items, menuLabel, classN
     setStart(b.right - menu.offsetWidth < 0);
   }, [open]);
 
-  useEffect(() => {
-    if (!open) return;
-    (entries().find((e) => e.getAttribute("aria-checked") === "true") ?? entries()[0])?.focus();
-    const away = (e: PointerEvent) => {
-      if (!root.current?.contains(e.target as Node)) setOpen(false);
-    };
-    document.addEventListener("pointerdown", away);
-    return () => document.removeEventListener("pointerdown", away);
-  }, [open]);
-
-  const close = () => {
-    setOpen(false);
-    button.current?.focus();
-  };
-
-  function onKeyDown(e: React.KeyboardEvent) {
-    if (!open) return;
-    if (e.key === "Escape") {
-      e.stopPropagation();
-      close();
-      return;
-    }
-    if (e.key === "Tab") {
-      setOpen(false);
-      return;
-    }
-    const list = entries();
-    const at = list.indexOf(document.activeElement as HTMLElement);
-    const to = { ArrowDown: (at + 1) % list.length, ArrowUp: (at - 1 + list.length) % list.length, Home: 0, End: list.length - 1 }[e.key];
-    if (to === undefined) return;
-    e.preventDefault();
-    list[to]?.focus();
-  }
-
   return (
     <div ref={root} className="relative" onKeyDown={onKeyDown}>
       <button
@@ -105,10 +69,7 @@ export default function ForgeMenu({ label, title, icon, items, menuLabel, classN
                 type="button"
                 role={it.checked === undefined ? "menuitem" : "menuitemradio"}
                 aria-checked={it.checked}
-                onClick={() => {
-                  close();
-                  it.onSelect();
-                }}
+                onClick={pick(it.onSelect)}
                 className={`${ITEM} ${it.danger ? "text-danger" : it.checked ? "font-semibold text-accent-text" : "text-fg"}`}
               >
                 {it.checked !== undefined && (
