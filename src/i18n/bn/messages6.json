@@ -100,7 +100,7 @@
   "google.signingOut": "সাইন আউট হচ্ছে...",
   "google.signOut": "সাইন আউট",
   "google.heading": "Google ক্যালেন্ডার",
-  "google.intro": "ঐচ্ছিক। অ্যাকাউন্টটি শুধুমাত্র দিনের ঘটনাগুলি পড়ার জন্য ব্যবহার করা হয় (শুধুমাত্র পাঠযোগ্য); কোনো ভল্ট ডেটা Google এ যায় না।",
+  "google.intro": "Optional. With the account, Canto shows your calendar, Gmail, Drive, contacts and Google Tasks, and changes something only when you ask: answer an invite, archive an email, add or complete a Google task. No vault data goes to Google on its own.",
   "google.ownCredentials": "আপনার নিজস্ব OAuth শংসাপত্র ব্যবহার করুন (উন্নত)",
   "google.oauthCredentials": "OAuth শংসাপত্র {saved}",
   "google.oauthSaved": "(সংরক্ষিত)",

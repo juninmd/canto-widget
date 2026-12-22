@@ -100,7 +100,7 @@
   "google.signingOut": "kuondoka...",
   "google.signOut": "ondoka",
   "google.heading": "Google Kalenda",
-  "google.intro": "Hiari. Akaunti inatumika tu kusoma matukio ya siku (kusoma tu); hakuna data ya vault inayoenda kwa Google.",
+  "google.intro": "Optional. With the account, Canto shows your calendar, Gmail, Drive, contacts and Google Tasks, and changes something only when you ask: answer an invite, archive an email, add or complete a Google task. No vault data goes to Google on its own.",
   "google.ownCredentials": "tumia OAuth hati tambulishi zako (za juu)",
   "google.oauthCredentials": "OAuth vitambulisho {saved}",
   "google.oauthSaved": "(imehifadhiwa)",

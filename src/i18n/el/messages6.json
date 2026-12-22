@@ -100,7 +100,7 @@
   "google.signingOut": "αποσύνδεση...",
   "google.signOut": "αποσυνδεθείτε",
   "google.heading": "Google Ημερολόγιο",
-  "google.intro": "Προαιρετικό. Ο λογαριασμός χρησιμοποιείται μόνο για την ανάγνωση των γεγονότων της ημέρας (μόνο για ανάγνωση). κανένα δεδομένο θησαυροφυλάκιο δεν πηγαίνει στο Google.",
+  "google.intro": "Optional. With the account, Canto shows your calendar, Gmail, Drive, contacts and Google Tasks, and changes something only when you ask: answer an invite, archive an email, add or complete a Google task. No vault data goes to Google on its own.",
   "google.ownCredentials": "χρησιμοποιήστε τα δικά σας διαπιστευτήρια OAuth (για προχωρημένους)",
   "google.oauthCredentials": "OAuth διαπιστευτήρια {saved}",
   "google.oauthSaved": "(αποθηκευμένο)",

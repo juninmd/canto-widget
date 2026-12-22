@@ -202,7 +202,7 @@
   "focus.saveFailed": "Odaklanma süresi kaydedilemedi: {error}",
   "focus.summaryHeading": "Odaklanmış zaman",
   "focus.settingsTitle": "Odaklanma",
-  "focus.settingsHint": "Zamanlayıcı, başlattığınız görev üzerinde çalışır. Her dakika ve duraklama halinde kasaya zaman kaydedilir.",
+  "focus.settingsHint": "Zamanlayıcı, başlattığınız görev üzerinde çalışır. Her 5 dakikada bir ve duraklama halinde kasaya zaman kaydedilir.",
   "focus.settingsOverNudge": "Tahmin aşıldığında uyar",
   "focus.reportLine": "Odaklanmış zaman",
   "plan.viewLabel": "gündem görünümü",

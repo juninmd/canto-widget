@@ -37,7 +37,7 @@ export const health = {
   "health.stat.peak": "pico ms",
   "health.stat.uptime": "disponível",
   "health.cert.short": "certificado: {n} d",
-  "health.cert.long": "o certificado vence em {n} dias",
+  "health.cert.long": "o certificado vence em {n} {n|dia|dias}",
   "health.cert.expired": "certificado expirado",
   "health.checkNow": "verificar agora",
   "health.remove": "remover",

@@ -83,7 +83,7 @@ test("a saved copy restores in one click and says the previous state was kept", 
     fireEvent.click(screen.getByLabelText("restaurar — diária de 2026-11-03"));
   });
   expect(calls).toEqual(["restore"]);
-  expect(screen.getByText(/4 tarefas e 1 notas/)).toBeTruthy();
+  expect(screen.getByText(/4 tarefas e 1 nota/)).toBeTruthy();
 });
 
 test("with no saved copies the list does not appear", async () => {

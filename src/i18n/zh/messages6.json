@@ -100,7 +100,7 @@
   "google.signingOut": "退出...",
   "google.signOut": "退出",
   "google.heading": "Google 日历",
-  "google.intro": "可选。该账号仅用于读取当日活动（只读）；没有库数据发送至 Google。",
+  "google.intro": "Optional. With the account, Canto shows your calendar, Gmail, Drive, contacts and Google Tasks, and changes something only when you ask: answer an invite, archive an email, add or complete a Google task. No vault data goes to Google on its own.",
   "google.ownCredentials": "使用您自己的 OAuth 凭据（高级）",
   "google.oauthCredentials": "OAuth 凭证 {saved}",
   "google.oauthSaved": "（已保存）",

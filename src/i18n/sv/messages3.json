@@ -202,7 +202,7 @@
   "focus.saveFailed": "Kunde inte spara fokustiden: {error}",
   "focus.summaryHeading": "Fokuserad tid",
   "focus.settingsTitle": "Fokusera",
-  "focus.settingsHint": "Timern körs på uppgiften du påbörjar. Tid sparas till valvet varje minut och på paus.",
+  "focus.settingsHint": "Timern körs på uppgiften du påbörjar. Tid sparas till valvet var 5:e minut och på paus.",
   "focus.settingsOverNudge": "Varna när uppskattningen överskrids",
   "focus.reportLine": "Fokuserad tid",
   "plan.viewLabel": "agendavy",

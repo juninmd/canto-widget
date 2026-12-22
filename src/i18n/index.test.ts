@@ -59,3 +59,19 @@ test("only the chosen catalog loads at startup: index.ts imports none of them ea
   expect(await catalogLoaders.en()).toBe(en);
   expect(await catalogLoaders.es()).toBe(es);
 });
+
+test("a count of one takes the singular word, any other the plural", async () => {
+  const { t } = await import(".");
+  expect(t("lock.failedAttempts", { n: 1 })).toBe("1 tentativa falha desde o último acesso");
+  expect(t("lock.failedAttempts", { n: 2 })).toBe("2 tentativas falhas desde o último acesso");
+  expect(t("dev.git.wt.done", { n: 1, b: 0 })).toBe("1 worktree removida, 0 branches apagadas.");
+});
+
+test("every plural names a parameter the message really receives", () => {
+  for (const [language, catalog] of Object.entries(CATALOGS)) {
+    for (const [key, text] of Object.entries(catalog as Record<string, string>)) {
+      const groups = [...text.matchAll(/\{[^{}]*\|[^{}]*\}/g)].map((m) => m[0]);
+      for (const group of groups) expect(group, `${language}:${key}`).toMatch(/^\{\w+\|[^|{}]+\|[^|{}]+\}$/);
+    }
+  }
+});

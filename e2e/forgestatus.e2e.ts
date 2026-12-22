@@ -166,7 +166,7 @@ test("Status API: my endpoints list worst first, '+ endereço' opens the form an
   await goTab(page, "Status API");
   await page.getByRole("tab", { name: "meus endpoints" }).click();
   await expect(page.getByRole("group", { name: "resumo dos endpoints" })).toContainText("1 fora");
-  await expect(page.getByRole("group", { name: "resumo dos endpoints" })).toContainText("1 lentos");
+  await expect(page.getByRole("group", { name: "resumo dos endpoints" })).toContainText("1 lento");
   await expect(page.locator("button[aria-expanded] b")).toHaveText(["Fila de e-mails", "Painel interno", "API pública"]);
 
   await page.getByRole("button", { name: "+ endereço" }).click();

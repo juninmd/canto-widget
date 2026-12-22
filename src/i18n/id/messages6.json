@@ -100,7 +100,7 @@
   "google.signingOut": "keluar...",
   "google.signOut": "keluar",
   "google.heading": "Google Kalender",
-  "google.intro": "Opsional. Akun hanya digunakan untuk membaca kejadian hari itu (read-only); tidak ada data brankas yang masuk ke Google.",
+  "google.intro": "Optional. With the account, Canto shows your calendar, Gmail, Drive, contacts and Google Tasks, and changes something only when you ask: answer an invite, archive an email, add or complete a Google task. No vault data goes to Google on its own.",
   "google.ownCredentials": "gunakan kredensial OAuth Anda sendiri (lanjutan)",
   "google.oauthCredentials": "OAuth kredensial {saved}",
   "google.oauthSaved": "(disimpan)",

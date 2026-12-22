@@ -18,7 +18,7 @@ export const focus: Record<keyof typeof source, string> = {
   "focus.saveFailed": "No se pudo guardar el tiempo de foco: {error}",
   "focus.summaryHeading": "Tiempo en foco",
   "focus.settingsTitle": "Foco",
-  "focus.settingsHint": "El temporizador corre en la tarea que inicias. El tiempo se guarda en la bóveda cada minuto y al pausar.",
+  "focus.settingsHint": "El temporizador corre en la tarea que inicias. El tiempo se guarda en la bóveda cada 5 minutos y al pausar.",
   "focus.settingsOverNudge": "Avisar cuando se supere la estimación",
   "focus.reportLine": "Tiempo en foco",
   "plan.viewLabel": "vista de la agenda",

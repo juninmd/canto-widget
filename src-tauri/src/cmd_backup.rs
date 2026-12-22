@@ -16,7 +16,7 @@ pub fn backup_export(app: tauri::AppHandle, state: State<'_, AppState>) -> Resul
         .dialog()
         .file()
         .add_filter("Backup do Canto", &[EXTENSION])
-        .set_file_name(format!("canto-{}.{EXTENSION}", backup::today_utc()))
+        .set_file_name(format!("canto-{}.{EXTENSION}", backup::today()))
         .blocking_save_file()
     else {
         return Ok(None);

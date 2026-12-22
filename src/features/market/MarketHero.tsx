@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { api, type MarketHistory, type MarketQuote, type MarketRange } from "../../lib/api";
-import { RANGES, formatPrice, pointTime, priceDigits, priceUnit, quoteGlyph, quoteLabel, signedMove, signedPercent } from "./market";
+import { RANGES, direction, formatPrice, moveTone, pointTime, priceDigits, priceUnit, quoteGlyph, quoteLabel, signedMove, signedPercent } from "./market";
 import { t } from "../../i18n";
 import MarketSpotChart from "./MarketSpotChart";
 import MarketStats from "./MarketStats";
@@ -76,7 +76,7 @@ export default function MarketHero({ quote }: { quote: MarketQuote }) {
           <PriceTick key={quote.symbol} value={quote.price} text={formatPrice(quote, quote.price)} className="rounded px-0.5 -mx-0.5" />
           {unit.after && <span className="ml-1 text-[13px] font-medium text-muted">{unit.after}</span>}
         </p>
-        <span data-market-move className={`text-xs font-semibold tabular-nums ${up ? "text-ok" : "text-danger"}`}>
+        <span data-market-move className={`text-xs font-semibold tabular-nums ${moveTone(direction(percent))}`}>
           {signedMove(quote, delta, quote.price)} ({signedPercent(percent)}%) <span className="font-normal text-faint">{t(`protos.market.since.${shown}`)}</span>
         </span>
       </div>

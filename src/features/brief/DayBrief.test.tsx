@@ -88,3 +88,10 @@ test("yesterday's recap and the unread mail appear only when they have something
   expect(screen.getByText("Ontem")).toBeTruthy();
   expect(screen.getByText("Caixa de entrada")).toBeTruthy();
 });
+
+test("open tasks alone are enough for the day not to be called free", async () => {
+  replies.tasks_for_day = () => Promise.resolve([task("a"), task("b")]);
+  await mount([]);
+  expect(screen.getByText("2 tarefas abertas")).toBeTruthy();
+  expect(screen.queryByText(/Dia livre/) === null).toBe(true);
+});

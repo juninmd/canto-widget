@@ -72,17 +72,27 @@ export function priceUnit(quote: Pick<MarketQuote, "group" | "currency">): { bef
   return { before: currencySign(quote.currency ?? ""), after: "" };
 }
 
-/** Signed percentage without the symbol, in the user's locale ("+0,31"); the catalog carries the "%". */
+/** Where a value moved, judged by the two decimals on screen: a quote that did not move is neither up nor down. */
+export function direction(value: number): -1 | 0 | 1 {
+  const shown = Math.round(value * 100);
+  return shown > 0 ? 1 : shown < 0 ? -1 : 0;
+}
+
+/** Green up, red down, muted when it stood still. */
+export const moveTone = (dir: number) => (dir > 0 ? "text-ok" : dir < 0 ? "text-danger" : "text-muted");
+const sign = (dir: number) => (dir > 0 ? "+" : dir < 0 ? "-" : "");
+
+/** Signed percentage without the symbol, in the user's locale ("+0,31", "0,0"); the catalog carries the "%". */
 export function signedPercent(value: number): string {
   const abs = Math.abs(value).toLocaleString(LOCALE, { minimumFractionDigits: 1, maximumFractionDigits: 2 });
-  return `${value < 0 ? "-" : "+"}${abs}`;
+  return `${sign(direction(value))}${abs}`;
 }
 
 /** The move in price units, signed, with one more digit than the price for currencies ("+0,0167"). */
 export function signedMove(quote: Named, delta: number, price: number): string {
   const base = priceDigits(quote, price);
   const digits = quote.group === "fx" ? Math.max(base, 4) : base;
-  return `${delta < 0 ? "-" : "+"}${formatPrice(quote, Math.abs(delta), digits)}`;
+  return `${sign(delta)}${formatPrice(quote, Math.abs(delta), digits)}`;
 }
 
 export const RANGES: MarketRange[] = ["1d", "5d", "1mo", "6mo", "1y"];

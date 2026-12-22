@@ -18,11 +18,15 @@ export const LOCALE = localeFor(LANGUAGE);
 // Only the chosen catalog is fetched and parsed at startup (each is ~80 kB); it lands before any label is computed.
 const messages = await catalogLoaders[LANGUAGE]();
 
+/** `{n|arquivo|arquivos}` picks the word by the count in `n`, so "1 arquivos" never reaches the screen. */
+const PLURAL = /\{(\w+)\|([^|{}]*)\|([^|{}]*)\}/g;
+
 /** Looks up a user-facing string; `{name}` placeholders are filled from `params`. */
 export function t(key: MessageKey, params?: Params): string {
   const text = messages[key];
   if (!params) return text;
-  return text.replace(/\{(\w+)\}/g, (whole: string, name: string) => (name in params ? String(params[name]) : whole));
+  const worded = text.replace(PLURAL, (_whole, name: string, one: string, many: string) => (Number(params[name]) === 1 ? one : many));
+  return worded.replace(/\{(\w+)\}/g, (whole: string, name: string) => (name in params ? String(params[name]) : whole));
 }
 
 /** The active catalog, for consumers that search translated labels (e.g. Settings). */

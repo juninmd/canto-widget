@@ -202,7 +202,7 @@
   "focus.saveFailed": "Nem sikerült menteni a fókuszidőt: {error}",
   "focus.summaryHeading": "Fókuszált idő",
   "focus.settingsTitle": "Fókusz",
-  "focus.settingsHint": "Az időzítő az elindított feladaton fut. A rendszer percenként és szüneteltetéskor elmenti az időt a trezorba.",
+  "focus.settingsHint": "Az időzítő az elindított feladaton fut. A rendszer 5 percenként és szüneteltetéskor elmenti az időt a trezorba.",
   "focus.settingsOverNudge": "Figyelmeztetés a becsült érték túllépése esetén",
   "focus.reportLine": "Fókuszált idő",
   "plan.viewLabel": "napirend nézet",

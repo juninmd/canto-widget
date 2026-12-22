@@ -2,7 +2,7 @@
 //! account, so Takeout's one-JSON-per-note files are the way in for personal Google accounts.
 use serde::Deserialize;
 
-use crate::cmd_notes::{MAX_BODY_CHARS, MAX_TITLE_CHARS};
+use crate::cmd_notes::{clean_tags, MAX_BODY_CHARS, MAX_TITLE_CHARS};
 use crate::model::Note;
 
 /// Every imported note carries this tag, so `#keep` finds them all.
@@ -75,16 +75,9 @@ pub fn parse(json: &str, untitled: &str, archived_tag: &str) -> Parsed {
     if body.chars().count() > MAX_BODY_CHARS {
         return Parsed::Skipped;
     }
-    let mut tags = vec![TAG.to_string()];
-    for l in &k.labels {
-        let tag = l.name.trim().to_lowercase();
-        if !tag.is_empty() && !tags.contains(&tag) {
-            tags.push(tag);
-        }
-    }
-    if k.is_archived {
-        tags.push(archived_tag.to_string());
-    }
+    let labels = k.labels.iter().map(|l| l.name.clone());
+    let archived = k.is_archived.then(|| archived_tag.to_string());
+    let tags = clean_tags(std::iter::once(TAG.to_string()).chain(labels).chain(archived));
     let created = k.created_timestamp_usec / 1000;
     let updated = (k.user_edited_timestamp_usec / 1000).max(created);
     Parsed::Note(Note {

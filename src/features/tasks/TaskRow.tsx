@@ -159,7 +159,7 @@ export default function TaskRow({
           <span className={`flex min-w-0 flex-1 pr-20 ${compact ? "flex-row flex-wrap items-center gap-x-2" : "flex-col"}`}>
             <span
               data-fresh={checking && task.done ? "" : undefined}
-              className={`whitespace-pre-wrap break-words text-sm leading-snug ${task.done ? "canto-strike text-faint line-through" : "text-fg"}`}
+              className={`min-w-0 max-w-full whitespace-pre-wrap break-words text-sm leading-snug ${task.done ? "canto-strike text-faint line-through" : "text-fg"}`}
               title={t("tasks.renameHint", { title: task.title })}
               onDoubleClick={onStartEdit}
             >

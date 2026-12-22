@@ -108,7 +108,7 @@ fn watch_backup(dir: PathBuf) {
     crate::resilient::supervise("daily-backup", move || {
         std::thread::sleep(BACKUP_FIRST_RUN);
         loop {
-            if let Err(e) = backup::daily(&dir, &backup::today_utc()) {
+            if let Err(e) = backup::daily(&dir, &backup::today()) {
                 eprintln!("backup diario falhou: {e}");
             }
             std::thread::sleep(BACKUP_POLL);

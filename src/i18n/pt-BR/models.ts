@@ -1,5 +1,5 @@
 export const models = {
-  "models.header": "Intelligence Index · {n} modelos",
+  "models.header": "Intelligence Index · {n} {n|modelo|modelos}",
   "models.headerEmpty": "Intelligence Index",
   "models.updatedAgo": "atualizado {ago}",
   "models.refresh": "atualizar",
@@ -102,5 +102,5 @@ export const models = {
   "models.cache": "cache ${price}",
   "models.groupLevels": "agrupar níveis",
   "models.groupLevelsTitle": "um modelo por bloco, com todos os níveis de raciocínio",
-  "models.levels": "{n} níveis",
+  "models.levels": "{n} {n|nível|níveis}",
 } as const;

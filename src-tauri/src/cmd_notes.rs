@@ -79,6 +79,17 @@ pub fn validate_link(link: &NoteLink) -> Result<()> {
     Ok(())
 }
 
+/// Tags as they are stored: trimmed, lowercase, without blanks and each one once, in the order they were typed.
+pub fn clean_tags(raw: impl IntoIterator<Item = String>) -> Vec<String> {
+    let mut tags: Vec<String> = Vec::new();
+    for tag in raw.into_iter().map(|t| t.trim().to_lowercase()) {
+        if !tag.is_empty() && !tags.contains(&tag) {
+            tags.push(tag);
+        }
+    }
+    tags
+}
+
 #[tauri::command(async)]
 pub fn note_save(
     state: State<'_, AppState>,
@@ -99,7 +110,7 @@ pub fn note_save(
         validate_link(l)?;
     }
     let now = now_ms();
-    let tags: Vec<String> = tags.into_iter().map(|t| t.trim().to_lowercase()).filter(|t| !t.is_empty()).collect();
+    let tags = clean_tags(tags);
     state.mutate(move |d| match id.and_then(|id| d.notes.iter_mut().find(|n| n.id == id)) {
         Some(n) => {
             n.title = title;
@@ -177,4 +188,15 @@ fn write_chosen(_app: &tauri::AppHandle, chosen: tauri_plugin_dialog::FilePath, 
 fn write_chosen(app: &tauri::AppHandle, chosen: tauri_plugin_dialog::FilePath, bytes: &[u8]) -> Result<String> {
     crate::picked::write(app, chosen.clone(), bytes)?;
     Ok(crate::picked::label(&chosen))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_tag_typed_twice_is_stored_once_and_keeps_its_place() {
+        let raw = ["Cozinha", " cozinha ", "", "Pão doce", "COZINHA"].map(String::from);
+        assert_eq!(clean_tags(raw), ["cozinha", "pão doce"]);
+    }
 }

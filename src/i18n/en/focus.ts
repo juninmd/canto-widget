@@ -18,7 +18,7 @@ export const focus: Record<keyof typeof source, string> = {
   "focus.saveFailed": "Could not save the focus time: {error}",
   "focus.summaryHeading": "Focused time",
   "focus.settingsTitle": "Focus",
-  "focus.settingsHint": "The timer runs on the task you start. Time is saved to the vault every minute and on pause.",
+  "focus.settingsHint": "The timer runs on the task you start. Time is saved to the vault every 5 minutes and on pause.",
   "focus.settingsOverNudge": "Warn when the estimate is exceeded",
   "focus.reportLine": "Focused time",
   "plan.viewLabel": "agenda view",

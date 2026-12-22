@@ -202,7 +202,7 @@
   "focus.saveFailed": "फोकस समय नहीं बचाया जा सका: {error}",
   "focus.summaryHeading": "केंद्रित समय",
   "focus.settingsTitle": "फोकस",
-  "focus.settingsHint": "आपके द्वारा प्रारंभ किए गए कार्य पर टाइमर चलता है। हर मिनट और रुकने पर समय तिजोरी में सहेजा जाता है।",
+  "focus.settingsHint": "आपके द्वारा प्रारंभ किए गए कार्य पर टाइमर चलता है। हर 5 मिनट में और रुकने पर समय तिजोरी में सहेजा जाता है।",
   "focus.settingsOverNudge": "अनुमान से अधिक होने पर चेतावनी दें",
   "focus.reportLine": "केंद्रित समय",
   "plan.viewLabel": "एजेंडा दृश्य",

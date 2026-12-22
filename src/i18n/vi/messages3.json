@@ -202,7 +202,7 @@
   "focus.saveFailed": "Không thể lưu thời gian lấy nét: {error}",
   "focus.summaryHeading": "thời gian tập trung",
   "focus.settingsTitle": "Tập trung",
-  "focus.settingsHint": "Bộ đếm thời gian chạy trên nhiệm vụ bạn bắt đầu. Thời gian được lưu vào vault mỗi phút và tạm dừng.",
+  "focus.settingsHint": "Bộ đếm thời gian chạy trên nhiệm vụ bạn bắt đầu. Thời gian được lưu vào vault mỗi 5 phút và khi tạm dừng.",
   "focus.settingsOverNudge": "Cảnh báo khi vượt quá ước tính",
   "focus.reportLine": "thời gian tập trung",
   "plan.viewLabel": "xem chương trình nghị sự",

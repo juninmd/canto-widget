@@ -109,3 +109,20 @@ test("Base64 and JSON depth survive inputs too big to spread as call arguments",
   expect(encodeText(big)).toBe(Buffer.from(big).toString("base64"));
   expect(jsonDepth(Array.from({ length: 1_000_000 }, () => 0))).toBe(1);
 });
+
+test("formatting JSON keeps every digit of a number too big for a double", () => {
+  const r = formatJson('{"id":12345678901234567890,"price":1.10}', "minify") as { ok: true; value: { out: string } };
+  expect(r.value.out).toBe('{"id":12345678901234567890,"price":1.10}');
+});
+
+test("a token pasted with its Authorization header decodes and verifies", async () => {
+  const token = await signJwt({ alg: "HS256", typ: "JWT" }, { sub: "42" }, "segredo");
+  for (const pasted of [`Bearer ${token}`, `Authorization: Bearer ${token}`]) {
+    expect(decodeJwt(pasted)?.payload).toEqual({ sub: "42" });
+    expect(await verifyJwt(pasted, "segredo")).toBe(true);
+  }
+});
+
+test("with no secret typed a signature is unknown, not invalid", async () => {
+  expect(await verifyJwt(await signJwt({ alg: "HS256" }, { sub: "42" }, "segredo"), "")).toBeNull();
+});

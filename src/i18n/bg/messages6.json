@@ -100,7 +100,7 @@
   "google.signingOut": "излизам...",
   "google.signOut": "излезте",
   "google.heading": "Google Календар",
-  "google.intro": "Не е задължително. Акаунтът се използва само за четене на събитията от деня (само за четене); никакви данни от трезора не отиват към Google.",
+  "google.intro": "Optional. With the account, Canto shows your calendar, Gmail, Drive, contacts and Google Tasks, and changes something only when you ask: answer an invite, archive an email, add or complete a Google task. No vault data goes to Google on its own.",
   "google.ownCredentials": "използвайте вашите собствени OAuth идентификационни данни (разширени)",
   "google.oauthCredentials": "OAuth идентификационни данни {saved}",
   "google.oauthSaved": "(запазени)",

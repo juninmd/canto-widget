@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { t } from "../../i18n";
+import { LOCALE, t } from "../../i18n";
 import { api, errText } from "../../lib/api";
 import { parseQuickTask } from "./quickAdd";
 import { splitPastedTasks } from "./pasteTasks";
@@ -10,6 +10,9 @@ import TaskQuickChips from "./TaskQuickChips";
 
 type Props = { today: string; reload: () => Promise<void>; onError: (m: string) => void };
 
+/** "sex., 25/12": the day a task went to when it is not the one on screen. */
+const dayLabel = (day: string) => new Date(`${day}T12:00:00`).toLocaleDateString(LOCALE, { weekday: "short", day: "2-digit", month: "2-digit" });
+
 /** The quick-add line: "Daily às 9h30 !alta" creates the task, its time and its priority in one go. */
 export default function TaskAddForm({ today, reload, onError }: Props) {
   const [title, setTitle] = useState("");
@@ -17,6 +20,7 @@ export default function TaskAddForm({ today, reload, onError }: Props) {
   const input = useRef<HTMLInputElement>(null);
   const busy = useRef(false);
   const queued = useRef<string[]>([]);
+  const elsewhere = useRef<string[]>([]);
   const toast = useToast();
 
   // A chip steals focus; hand it back with the inserted token selected so typing replaces the placeholder time.
@@ -38,7 +42,9 @@ export default function TaskAddForm({ today, reload, onError }: Props) {
     const quick = parseQuickTask(raw);
     // A line with only "!alta" has no title: throw so the batch puts it back in the field for the user to fix.
     if (!quick.title.trim()) throw new Error(t("tasks.renameEmpty"));
-    const created = await api.taskAdd(quick.title, quick.day ?? today);
+    const day = quick.day ?? today;
+    const created = await api.taskAdd(quick.title, day);
+    if (day !== today) elsewhere.current.push(day);
     try {
       if (quick.time) await api.taskSetSchedule(created.id, quick.time, null);
       if (quick.priority) await api.taskSetPriority(created.id, quick.priority);
@@ -54,6 +60,7 @@ export default function TaskAddForm({ today, reload, onError }: Props) {
   async function batch(lines: string[]) {
     busy.current = true;
     queued.current = [];
+    elsewhere.current = [];
     setTitle("");
     let failure: string | null = null;
     let created = 0;
@@ -73,6 +80,9 @@ export default function TaskAddForm({ today, reload, onError }: Props) {
     } finally {
       busy.current = false;
     }
+    // A task for another day leaves no trace in today's list: say where it went.
+    const days = elsewhere.current;
+    if (days.length) toast({ message: t("tasks.addedOn", { n: days.length, day: [...new Set(days)].map(dayLabel).join(" · ") }) });
     if (queued.current.length > 1) toast({ message: t("tasks.pasteLeft", { n: queued.current.length }) });
     if (failure) onError(failure);
   }

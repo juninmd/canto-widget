@@ -202,7 +202,7 @@
   "focus.saveFailed": "Tidak dapat menghemat waktu fokus: {error}",
   "focus.summaryHeading": "Waktu terfokus",
   "focus.settingsTitle": "Fokus",
-  "focus.settingsHint": "Pengatur waktu berjalan pada tugas yang Anda mulai. Waktu disimpan ke brankas setiap menit dan saat jeda.",
+  "focus.settingsHint": "Pengatur waktu berjalan pada tugas yang Anda mulai. Waktu disimpan ke brankas setiap 5 menit dan saat jeda.",
   "focus.settingsOverNudge": "Peringatkan ketika perkiraan terlampaui",
   "focus.reportLine": "Waktu terfokus",
   "plan.viewLabel": "tampilan agenda",

@@ -52,6 +52,7 @@ export default function DayBrief({
 
   const lead = [
     meetings > 0 && `${PLURAL(meetings, "brief.lead.meetings.one", "brief.lead.meetings")}${minutes > 0 ? ` (${duration(minutes)})` : ""}`,
+    open.length > 0 && t("brief.lead.tasks", { n: open.length }),
     rain[0] && t("brief.lead.rain", { time: clock(rain[0].start) }),
     data.reviews.length > 0 && PLURAL(data.reviews.length, "brief.lead.reviews.one", "brief.lead.reviews"),
     data.ciFailing.length > 0 && t("brief.lead.ci"),

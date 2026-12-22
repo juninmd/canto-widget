@@ -202,7 +202,7 @@
   "focus.saveFailed": "フォーカス時間を保存できませんでした: {error}",
   "focus.summaryHeading": "集中した時間",
   "focus.settingsTitle": "フォーカス",
-  "focus.settingsHint": "タイマーは、開始したタスクで実行されます。時間は毎分および一時停止時にボールトに保存されます。",
+  "focus.settingsHint": "タイマーは、開始したタスクで実行されます。時間は5 分ごとおよび一時停止時にボールトに保存されます。",
   "focus.settingsOverNudge": "見積もりを超えた場合に警告する",
   "focus.reportLine": "集中した時間",
   "plan.viewLabel": "アジェンダビュー",

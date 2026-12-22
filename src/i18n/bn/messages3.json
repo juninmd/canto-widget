@@ -202,7 +202,7 @@
   "focus.saveFailed": "ফোকাস সময় সংরক্ষণ করা যায়নি: {error}",
   "focus.summaryHeading": "নিবদ্ধ সময়",
   "focus.settingsTitle": "ফোকাস",
-  "focus.settingsHint": "আপনি যে টাস্ক শুরু করেন তার উপর টাইমার চলে। সময় প্রতি মিনিটে এবং বিরতিতে ভল্টে সংরক্ষণ করা হয়।",
+  "focus.settingsHint": "আপনি যে টাস্ক শুরু করেন তার উপর টাইমার চলে। সময় প্রতি ৫ মিনিটে এবং বিরতিতে ভল্টে সংরক্ষণ করা হয়।",
   "focus.settingsOverNudge": "অনুমান অতিক্রম করা হলে সতর্ক করুন",
   "focus.reportLine": "নিবদ্ধ সময়",
   "plan.viewLabel": "এজেন্ডা ভিউ",

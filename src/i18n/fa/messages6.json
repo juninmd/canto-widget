@@ -100,7 +100,7 @@
   "google.signingOut": "خروج از سیستم...",
   "google.signOut": "از سیستم خارج شوید",
   "google.heading": "Google تقویم",
-  "google.intro": "اختیاری. این حساب فقط برای خواندن رویدادهای روز (فقط خواندنی) استفاده می شود. هیچ داده خزانه به Google نمی رود.",
+  "google.intro": "Optional. With the account, Canto shows your calendar, Gmail, Drive, contacts and Google Tasks, and changes something only when you ask: answer an invite, archive an email, add or complete a Google task. No vault data goes to Google on its own.",
   "google.ownCredentials": "از اعتبار OAuth خود استفاده کنید (پیشرفته)",
   "google.oauthCredentials": "OAuth اعتبار {saved}",
   "google.oauthSaved": "(ذخیره شده)",

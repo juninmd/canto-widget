@@ -3,7 +3,7 @@ import { t } from "../../i18n";
 import type { GmailSummary, MarketQuote, Task, WeatherView } from "../../lib/api";
 import type { ForgeItem } from "../forge/forgeTypes";
 import { conditionKey, degrees, uvKey } from "../weather/weather";
-import { formatPrice, quoteLabel, signedPercent } from "../market/market";
+import { direction, formatPrice, moveTone, quoteLabel, signedPercent } from "../market/market";
 import { duration } from "../tasks/summary";
 import { minutesOf } from "../tasks/focus";
 import { clock, type RainRun } from "./briefModel";
@@ -26,7 +26,7 @@ export function TaskList({ tasks, onToggle }: { tasks: Task[]; onToggle: (task: 
       {tasks.map((task) => (
         <li key={task.id} className={rowCls}>
           <label className="flex min-w-0 flex-1 cursor-pointer items-start gap-2">
-            <input type="checkbox" checked={task.done} onChange={() => onToggle(task)} className="mt-0.5 accent-accent" />
+            <input type="checkbox" checked={task.done} onChange={() => onToggle(task)} className="canto-box mt-0.5" />
             <span className={`min-w-0 flex-1 text-[13px] ${task.done ? "text-faint line-through" : "text-fg"}`}>
               {task.title}
               {task.hora && <span className="block text-[11px] text-faint">{task.hora}</span>}
@@ -117,7 +117,7 @@ export function MarketBlock({ quotes }: { quotes: MarketQuote[] }) {
         <div key={q.symbol}>
           <span className="block text-[11px] text-faint">{quoteLabel(q.symbol)}</span>
           <b className="block text-[15px] tabular-nums">{formatPrice(q, q.price)}</b>
-          <span className={`text-[11px] tabular-nums ${q.change >= 0 ? "text-ok" : "text-danger"}`}>{signedPercent(q.change)}%</span>
+          <span className={`text-[11px] tabular-nums ${moveTone(direction(q.change))}`}>{signedPercent(q.change)}%</span>
         </div>
       ))}
     </div>

@@ -24,7 +24,7 @@ import { useAgendaKeys } from "./useAgendaKeys";
 import { useRefreshEvent } from "../../lib/useRefreshEvent";
 import { useQuerySeed } from "../../lib/useQuerySeed";
 import { readPicked, savePicked } from "./agendaPicked";
-import { notConnected } from "./agendaState";
+import { googleGate } from "../google/google";
 import { testEvent } from "./agendaTestEvent";
 import { clockLabel } from "../../lib/clockLabel";
 import FoldBlock from "../../components/FoldBlock";
@@ -124,7 +124,7 @@ export default function AgendaTab({
     setReloadTasks((n) => n + 1);
   };
   useRefreshEvent("agenda", refresh);
-  const disconnected = notConnected(error);
+  const disconnected = googleGate(error) === "connect";
   const stale = fetchedAt && items.length > 0 ? t("common.staleFailed", { time: clockLabel(fetchedAt), error }) : t("common.loadFailed", { error });
 
   return (
@@ -144,7 +144,7 @@ export default function AgendaTab({
         )}
       </div>
 
-      {view !== "meetings" && error && !(disconnected && !hasDay) && <ErrorBanner message={stale} onRetry={() => void reload()} busy={loading} />}
+      {view !== "meetings" && error && !disconnected && <ErrorBanner message={stale} onRetry={() => void reload()} busy={loading} />}
       {view !== "meetings" && tasksError && <ErrorBanner message={t("agenda.tasksFailed", { error: tasksError })} onRetry={() => setReloadTasks((n) => n + 1)} />}
 
       {view === "today" && isToday && items.length > 0 && (
@@ -159,6 +159,16 @@ export default function AgendaTab({
         </div>
       ) : (
         <div key={`today-${day}`} className="flex-1 space-y-3 overflow-y-auto pr-1 motion-safe:animate-aba">
+          {hasDay && disconnected && (
+            <p className="flex flex-wrap items-center gap-x-2 text-[11px] text-muted">
+              {t("agenda.notConnected")}
+              {onOpenSettings && (
+                <button type="button" onClick={onOpenSettings} className="canto-hit font-semibold text-accent-text hover:underline">
+                  {t("agenda.openSettings")}
+                </button>
+              )}
+            </p>
+          )}
           {hasDay && (
             <>
               <FoldBlock tab="agenda" id="hero" title={t("fold.agenda.hero")}>

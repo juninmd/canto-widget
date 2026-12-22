@@ -100,7 +100,7 @@
   "google.signingOut": "logger ut...",
   "google.signOut": "logge ut",
   "google.heading": "Google Kalender",
-  "google.intro": "Valgfritt. Kontoen brukes kun til å lese dagens hendelser (skrivebeskyttet); ingen hvelvdata går til Google.",
+  "google.intro": "Optional. With the account, Canto shows your calendar, Gmail, Drive, contacts and Google Tasks, and changes something only when you ask: answer an invite, archive an email, add or complete a Google task. No vault data goes to Google on its own.",
   "google.ownCredentials": "bruk din egen OAuth-legitimasjon (avansert)",
   "google.oauthCredentials": "OAuth legitimasjon {saved}",
   "google.oauthSaved": "(lagret)",

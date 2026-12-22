@@ -69,7 +69,7 @@ export default function PrLabels({ back, labels, onChanged }: { back: PrBackend;
             {shown.map((l) => (
               <li key={l.name}>
                 <label className="flex cursor-pointer items-center gap-2 rounded-md px-2 py-1 text-xs hover:bg-hover">
-                  <input type="checkbox" disabled={busy} checked={names.has(l.name)} onChange={() => void toggle(l.name, names.has(l.name))} />
+                  <input type="checkbox" className="canto-box" disabled={busy} checked={names.has(l.name)} onChange={() => void toggle(l.name, names.has(l.name))} />
                   <LabelChip label={l} />
                 </label>
               </li>
