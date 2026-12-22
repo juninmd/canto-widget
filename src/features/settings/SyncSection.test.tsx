@@ -51,7 +51,7 @@ test("'sincronizar agora' reports the merge result, or that there was nothing ne
   await act(async () => {
     fireEvent.click(screen.getByText("sincronizar agora"));
   });
-  expect(screen.getByText(/4 tarefas e 1 notas/)).toBeTruthy();
+  expect(screen.getByText(/4 tarefas e 1 nota/)).toBeTruthy();
 });
 
 test("'parar' clears the folder and hides the sync actions again", async () => {

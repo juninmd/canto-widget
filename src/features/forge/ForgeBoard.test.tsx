@@ -509,3 +509,16 @@ test("a PR row's ⋯ menu merges after asking, marks as draft at once and opens 
   await act(async () => {});
   expect(calls.find((c) => c.cmd === "github_pr_act")?.args).toEqual({ repo: "acme/atlas", number: 3, action: { kind: "merge", method: "squash" } });
 });
+
+test("the ⋯ menu asks before joining a merge queue: once in, the PR merges by itself", async () => {
+  responses.github_pr_meta = () => Promise.resolve({ title: "x", state: "open", draft: false, conflict: false, queueable: true, queue: null, merge_methods: ["squash"], labels: [], assignees: [], reactions: [] });
+  await mountGithub();
+  fireEvent.click(screen.getByRole("button", { name: "ações rápidas de Meu PR verde" }));
+  fireEvent.click(screen.getByRole("menuitem", { name: "mesclar" }));
+  await act(async () => {});
+  expect(calls.some((c) => c.cmd === "github_pr_act")).toBe(false);
+  expect(screen.getByRole("group", { name: /fila de merge/ })).toBeTruthy();
+  fireEvent.click(screen.getByRole("button", { name: "confirmar entrada" }));
+  await act(async () => {});
+  expect(calls.find((c) => c.cmd === "github_pr_act")?.args).toEqual({ repo: "acme/atlas", number: 3, action: { kind: "enqueue" } });
+});

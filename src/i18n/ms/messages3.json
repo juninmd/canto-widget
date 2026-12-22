@@ -202,7 +202,7 @@
   "focus.saveFailed": "Tidak dapat menjimatkan masa fokus: {error}",
   "focus.summaryHeading": "Masa yang difokuskan",
   "focus.settingsTitle": "Fokus",
-  "focus.settingsHint": "Pemasa berjalan pada tugas yang anda mulakan. Masa disimpan ke bilik kebal setiap minit dan pada jeda.",
+  "focus.settingsHint": "Pemasa berjalan pada tugas yang anda mulakan. Masa disimpan ke bilik kebal setiap 5 minit dan pada jeda.",
   "focus.settingsOverNudge": "Beri amaran apabila melebihi anggaran",
   "focus.reportLine": "Masa yang difokuskan",
   "plan.viewLabel": "pandangan agenda",

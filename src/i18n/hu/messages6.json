@@ -100,7 +100,7 @@
   "google.signingOut": "kijelentkezés...",
   "google.signOut": "jelentkezzen ki",
   "google.heading": "Google Naptár",
-  "google.intro": "Választható. A fiók csak a napi események olvasására szolgál (csak olvasható); nem kerül adattárba a Google.",
+  "google.intro": "Optional. With the account, Canto shows your calendar, Gmail, Drive, contacts and Google Tasks, and changes something only when you ask: answer an invite, archive an email, add or complete a Google task. No vault data goes to Google on its own.",
   "google.ownCredentials": "használja a saját OAuth hitelesítő adatait (speciális)",
   "google.oauthCredentials": "OAuth hitelesítő adatok {saved}",
   "google.oauthSaved": "(mentve)",

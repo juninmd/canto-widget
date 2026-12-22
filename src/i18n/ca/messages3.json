@@ -202,7 +202,7 @@
   "focus.saveFailed": "No s'ha pogut desar el temps d'enfocament: {error}",
   "focus.summaryHeading": "Temps concentrat",
   "focus.settingsTitle": "Focus",
-  "focus.settingsHint": "El temporitzador s'executa a la tasca que inicieu. El temps es guarda a la volta cada minut i en pausa.",
+  "focus.settingsHint": "El temporitzador s'executa a la tasca que inicieu. El temps es guarda a la volta cada 5 minuts i en pausa.",
   "focus.settingsOverNudge": "Avisar quan s'excedeix l'estimació",
   "focus.reportLine": "Temps concentrat",
   "plan.viewLabel": "vista de l'agenda",

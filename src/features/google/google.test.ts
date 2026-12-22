@@ -33,3 +33,12 @@ test("initials come from the first two words of a name or address", () => {
 test("an initial is a whole character, so an emoji opening a name stays valid", () => {
   expect(initials("🚀 Product Hunt")).toBe("🚀P");
 });
+
+test("the gate knows both wordings Rust sends, in Portuguese and in English", async () => {
+  const wordings = async (file: string, start: string) => {
+    const source = await Bun.file(new URL(`../../../src-tauri/src/google/${file}`, import.meta.url)).text();
+    return new RegExp(`"(${start}[^"]*)",\\s*"([^"]*)"`).exec(source)!.slice(1);
+  };
+  for (const text of await wordings("token.rs", "entre com o Google")) expect(googleGate(text), text).toBe("connect");
+  for (const text of await wordings("api.rs", "reconecte o Google")) expect(googleGate(text), text).toBe("reconnect");
+});

@@ -21,6 +21,13 @@ test("once loaded the same text renders as markdown", () => {
   expect(container.querySelector("li")?.textContent).toBe("item");
 });
 
+test("a checklist with blank lines between items shows each box once", () => {
+  const { container } = render(<Text text={"- [ ] checar\n\n- [x] feito"} />);
+  expect(container.textContent).not.toContain("[ ]");
+  expect(container.textContent).not.toContain("[x]");
+  expect(container.textContent).toContain("checar");
+});
+
 test("the parser stays out of the startup chunk", async () => {
   const source = await Bun.file(new URL("./markdown.tsx", import.meta.url)).text();
   expect(source).not.toMatch(/^import \{[^}]*\} from "marked";$/m);

@@ -644,6 +644,10 @@ Five opt-in additions, each one small and sealed or kept on this computer:
 |---|
 | ![Agenda tab on tomorrow with the day stepper, the first meeting and the day in one line](docs/prints/app/75-agenda-dia.png) |
 
+| Tasks: a task typed for another day says where it went | Agenda without a Google account: the day's tasks and an offer to connect |
+|---|---|
+| ![Tasks tab with a toast saying the task was created for another day](docs/prints/app/168-tarefa-outro-dia.png) | ![Agenda tab with a timed task on the day line and a link to Settings to connect Google](docs/prints/app/169-agenda-sem-google.png) |
+
 | Tasks: the current task with timer and grouped list | GitHub: summary strip above the lists | GitLab: same strip, without the CI tile |
 |---|---|---|
 | ![Tasks tab with a card for the next task, its timer and estimate, and the list split into pending and done](docs/prints/app/72-tarefas-agora.png) | ![GitHub tab with reviews, my PRs, failed CI and my issues counted above the lists](docs/prints/app/73-github-resumo.png) | ![GitLab tab with the same summary strip, without CI](docs/prints/app/74-gitlab-resumo.png) |

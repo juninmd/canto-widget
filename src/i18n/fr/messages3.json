@@ -202,7 +202,7 @@
   "focus.saveFailed": "Impossible d'enregistrer le temps de mise au point : {error}",
   "focus.summaryHeading": "Temps concentré",
   "focus.settingsTitle": "Concentrez-vous",
-  "focus.settingsHint": "Le minuteur s'exécute sur la tâche que vous démarrez. Time is saved to the vault every minute and on pause.",
+  "focus.settingsHint": "Le minuteur s'exécute sur la tâche que vous démarrez. Le temps est enregistré dans le coffre toutes les 5 minutes et à la pause.",
   "focus.settingsOverNudge": "Avertir lorsque l'estimation est dépassée",
   "focus.reportLine": "Temps concentré",
   "plan.viewLabel": "vue de l'agenda",

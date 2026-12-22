@@ -100,7 +100,7 @@
   "google.signingOut": "tancant la sessió...",
   "google.signOut": "tancar la sessió",
   "google.heading": "Google Calendari",
-  "google.intro": "Opcional. El compte només s'utilitza per llegir els esdeveniments del dia (només de lectura); cap dada de la volta va a Google.",
+  "google.intro": "Optional. With the account, Canto shows your calendar, Gmail, Drive, contacts and Google Tasks, and changes something only when you ask: answer an invite, archive an email, add or complete a Google task. No vault data goes to Google on its own.",
   "google.ownCredentials": "utilitza les teves pròpies credencials OAuth (avançat)",
   "google.oauthCredentials": "OAuth credencials {saved}",
   "google.oauthSaved": "(desat)",

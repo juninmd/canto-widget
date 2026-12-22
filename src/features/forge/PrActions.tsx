@@ -91,7 +91,7 @@ export default function PrActions({ back, meta, checks, onDone }: { back: PrBack
       </div>
       {meta.state === "open" && !meta.draft && back.autoMerge && checks === "running" && (
         <label className="flex items-center gap-1.5 text-[11px] text-muted">
-          <input type="checkbox" checked={auto} onChange={(e) => setAuto(e.target.checked)} />
+          <input type="checkbox" className="canto-box" checked={auto} onChange={(e) => setAuto(e.target.checked)} />
           {t("forge.pr.autoMerge")}
         </label>
       )}

@@ -202,7 +202,7 @@
   "focus.saveFailed": "Nelze uložit čas zaměření: {error}",
   "focus.summaryHeading": "Soustředěný čas",
   "focus.settingsTitle": "Zaměřte se",
-  "focus.settingsHint": "Časovač běží na úloze, kterou spustíte. Čas se ukládá do trezoru každou minutu a v pauze.",
+  "focus.settingsHint": "Časovač běží na úloze, kterou spustíte. Čas se ukládá do trezoru každých 5 minut a v pauze.",
   "focus.settingsOverNudge": "Upozornit na překročení odhadu",
   "focus.reportLine": "Soustředěný čas",
   "plan.viewLabel": "zobrazení agendy",

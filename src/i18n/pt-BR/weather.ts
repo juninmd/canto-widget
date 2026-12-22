@@ -94,5 +94,5 @@ export const weather = {
   "weather.moon.lastQuarter": "quarto minguante",
   "weather.moon.waningCrescent": "minguante",
   "weather.moon.lit": "{n}% iluminada",
-  "weather.moon.toFull": "cheia em {n} dias",
+  "weather.moon.toFull": "cheia em {n} {n|dia|dias}",
 } as const;

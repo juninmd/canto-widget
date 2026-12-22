@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 import type { MarketQuote } from "../../lib/api";
-import { formatPrice, marketState, priceUnit, quoteGlyph, quoteLabel, rangePosition, signedMove, signedPercent, visibleQuotes } from "./market";
+import { direction, formatPrice, marketState, priceUnit, quoteGlyph, quoteLabel, rangePosition, signedMove, signedPercent, visibleQuotes } from "./market";
 
 const fx = { symbol: "USD/BRL", group: "fx" } as const;
 
@@ -29,7 +29,6 @@ test("currencies are named in the UI language, brands and tickers stay as they a
 test("the variation carries its sign, the move in price units one more digit for currencies", () => {
   expect(signedPercent(0.31)).toBe("+0,31");
   expect(signedPercent(-0.4444)).toBe("-0,44");
-  expect(signedPercent(0)).toBe("+0,0");
   expect(signedMove(fx, 0.0167, 5.42)).toBe("+0,0167");
   expect(signedMove({ symbol: "IBOV", group: "index" }, -586.2, 132540)).toBe("-586");
 });
@@ -67,4 +66,11 @@ test("the ruler marker stays on the bar", () => {
   expect(rangePosition(5, 0, 10)).toBe(50);
   expect(rangePosition(12, 0, 10)).toBe(100);
   expect(rangePosition(1, 1, 1)).toBe(50);
+});
+
+test("a quote that did not move is neither up nor down, not even by a rounding crumb", () => {
+  expect(signedPercent(0)).toBe("0,0");
+  expect(signedPercent(-0.0004)).toBe("0,0");
+  expect(signedMove(fx, 0, 5.42)).toBe("0,0000");
+  expect([direction(0), direction(0.004), direction(0.01), direction(-0.01)]).toEqual([0, 0, 1, -1]);
 });

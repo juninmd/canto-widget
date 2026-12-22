@@ -100,7 +100,7 @@
   "google.signingOut": "로그아웃...",
   "google.signOut": "로그아웃",
   "google.heading": "Google 달력",
-  "google.intro": "선택사항. 계정은 그날의 이벤트를 읽는 데에만 사용됩니다(읽기 전용). 볼트 데이터는 Google로 이동하지 않습니다.",
+  "google.intro": "Optional. With the account, Canto shows your calendar, Gmail, Drive, contacts and Google Tasks, and changes something only when you ask: answer an invite, archive an email, add or complete a Google task. No vault data goes to Google on its own.",
   "google.ownCredentials": "자신의 OAuth 자격 증명 사용(고급)",
   "google.oauthCredentials": "OAuth 자격 증명 {saved}",
   "google.oauthSaved": "(저장됨)",

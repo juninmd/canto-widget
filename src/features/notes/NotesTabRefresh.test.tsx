@@ -64,7 +64,7 @@ test("a chip per tag shows its count, and Todas counts every card", async () => 
   await mount();
   expect(chipRow().getByRole("button", { name: "todas, 3 cards" }).getAttribute("aria-pressed")).toBe("true");
   expect(chipRow().getByRole("button", { name: "#produto, 2 cards" })).toBeTruthy();
-  expect(chipRow().getByRole("button", { name: "#dev, 1 cards" })).toBeTruthy();
+  expect(chipRow().getByRole("button", { name: "#dev, 1 card" })).toBeTruthy();
 });
 
 test("a tag chip runs the same search as typing #tag, and Todas clears it", async () => {
@@ -82,7 +82,7 @@ test("a tag chip runs the same search as typing #tag, and Todas clears it", asyn
   // The other chips stay: the counts come from the unfiltered list, not the narrowed one.
   const produto = chipRow().getByRole("button", { name: "#produto, 2 cards" });
   expect(produto.getAttribute("aria-pressed")).toBe("true");
-  expect(chipRow().getByRole("button", { name: "#time, 1 cards" }).getAttribute("aria-pressed")).toBe("false");
+  expect(chipRow().getByRole("button", { name: "#time, 1 card" }).getAttribute("aria-pressed")).toBe("false");
   expect(chipRow().getByRole("button", { name: "todas, 3 cards" }).getAttribute("aria-pressed")).toBe("false");
 
   await act(async () => {

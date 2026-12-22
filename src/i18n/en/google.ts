@@ -147,7 +147,7 @@ export const google: Record<keyof typeof source, string> = {
   "contacts.copyCard": "copy card",
   "contacts.upcoming.title": "Upcoming birthdays",
   "contacts.upcoming.tomorrow": "tomorrow",
-  "contacts.upcoming.in": "in {n} days",
+  "contacts.upcoming.in": "in {n} {n|day|days}",
   "contacts.letters": "jump to letter",
   "contacts.jump": "jump to {letter}",
   "notes.keep.import": "import notes from Google Keep",

@@ -60,3 +60,13 @@ test("without a day token the task is saved on the list's current day", async ()
   await submit(field, "Pagar boleto");
   expect(taskAdds()).toEqual([{ title: "Pagar boleto", day: todayStr }]);
 });
+
+test("a task that went to another day says where it went", async () => {
+  const field = mount();
+  await submit(field, "Pagar boleto amanha");
+  const [, month, day] = tomorrowStr.split("-");
+  expect(screen.getByText(new RegExp(`Tarefa criada para .*${day}/${month}`))).toBeTruthy();
+  cleanup();
+  await submit(mount(), "Pagar boleto");
+  expect(screen.queryByText(/Tarefa criada/) === null).toBe(true);
+});

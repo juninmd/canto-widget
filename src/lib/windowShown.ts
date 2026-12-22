@@ -1,7 +1,7 @@
-/** Frozen name: `window.rs` emits it when Rust hides or shows the main window (tray, shortcut, close button). */
+/** Frozen name: `window.rs` emits it to the window that Rust hides or shows (tray, shortcut, close button, mini-dashboard). */
 export const WINDOW_SHOWN_EVENT = "canto://window-shown";
 
-/** Whether the main window is on screen. WebView2 keeps `document.hidden` false after `hide()`, so this is tracked by hand. */
+/** Whether this window is on screen. WebView2 keeps `document.hidden` false after `hide()`, so this is tracked by hand. */
 let shown = true;
 /** Set once the shell says "hidden"/"shown" or the UI hides: the late `isVisible` answer must not undo it. */
 let authoritative = false;
@@ -28,8 +28,11 @@ function wire() {
   window.addEventListener("focus", seen);
   window.addEventListener("pointermove", seen, { passive: true });
   // Loaded lazily so a tab that only reads visibility pulls no Tauri module; outside Tauri the DOM still applies.
-  void import("@tauri-apps/api/event")
-    .then(({ listen }) => listen<boolean>(WINDOW_SHOWN_EVENT, (e) => setWindowShown(e.payload !== false)))
+  // Without a target `listen` hears every window: the mini-dashboard hiding would freeze the widget still on screen.
+  void Promise.all([import("@tauri-apps/api/event"), import("@tauri-apps/api/window")])
+    .then(([{ listen }, { getCurrentWindow }]) =>
+      listen<boolean>(WINDOW_SHOWN_EVENT, (e) => setWindowShown(e.payload !== false), { target: getCurrentWindow().label }),
+    )
     .catch(() => {});
   // The alert pop-up starts hidden and never sees a "shown" event, so ask the shell instead of assuming.
   void import("@tauri-apps/api/window")

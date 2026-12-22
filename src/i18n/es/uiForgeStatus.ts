@@ -38,7 +38,7 @@ export const uiForgeStatus: Record<keyof typeof source, string> = {
   "uiStatus.emptyAdd": "añadir endpoint",
   "uiStatus.pills.label": "resumen de los endpoints",
   "uiStatus.pill.down": "{n} caídos",
-  "uiStatus.pill.slow": "{n} lentos",
+  "uiStatus.pill.slow": "{n} {n|lento|lentos}",
   "uiStatus.pill.cert": "{n} por vencer",
   "uiStatus.count": "{n} endpoints",
 };

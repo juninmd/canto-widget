@@ -4,21 +4,37 @@ export type Parsed<T> = { ok: true; value: T } | { ok: false; error: string };
 
 const fail = (e: unknown): { ok: false; error: string } => ({ ok: false, error: e instanceof Error ? e.message : String(e) });
 
+type RawJson = { rawJSON?: (text: string) => unknown; isRawJSON?: (v: unknown) => boolean };
+const { rawJSON, isRawJSON } = JSON as RawJson;
+
+/**
+ * Parses keeping each number as it was typed: a 64-bit id such as 12345678901234567890 would otherwise come back as
+ * ...567000. Older webviews lack `JSON.rawJSON` and fall back to plain numbers.
+ */
+export function parseExact(text: string): unknown {
+  if (!rawJSON) return JSON.parse(text);
+  const keep = (_key: string, v: unknown, ctx?: { source?: string }) =>
+    typeof v === "number" && ctx?.source !== undefined && String(v) !== ctx.source ? rawJSON(ctx.source) : v;
+  return JSON.parse(text, keep as Parameters<typeof JSON.parse>[1]);
+}
+
+const isBranch = (v: unknown): v is object => typeof v === "object" && v !== null && !isRawJSON?.(v);
+
 export function sortKeys(v: unknown): unknown {
   if (Array.isArray(v)) return v.map(sortKeys);
-  if (v && typeof v === "object") return Object.fromEntries(Object.keys(v).sort().map((k) => [k, sortKeys((v as Record<string, unknown>)[k])]));
+  if (isBranch(v)) return Object.fromEntries(Object.keys(v).sort().map((k) => [k, sortKeys((v as Record<string, unknown>)[k])]));
   return v;
 }
 
 export function jsonDepth(v: unknown): number {
-  return v && typeof v === "object" ? 1 + Object.values(v).reduce<number>((deepest, x) => Math.max(deepest, jsonDepth(x)), 0) : 0;
+  return isBranch(v) ? 1 + Object.values(v).reduce<number>((deepest, x) => Math.max(deepest, jsonDepth(x)), 0) : 0;
 }
 
 /** `abas[0].id` into the value it points at, or undefined. */
 export function jsonPath(v: unknown, path: string): unknown {
   let cur: unknown = v;
   for (const key of path.replace(/\[(\d+)\]/g, ".$1").split(".").filter(Boolean)) {
-    if (cur === null || typeof cur !== "object") return undefined;
+    if (!isBranch(cur)) return undefined;
     cur = (cur as Record<string, unknown>)[key];
   }
   return cur;
@@ -28,7 +44,7 @@ export type JsonMode = "format" | "minify" | "sort";
 
 export function formatJson(text: string, mode: JsonMode): Parsed<{ out: string; value: unknown }> {
   try {
-    const value: unknown = JSON.parse(text);
+    const value = parseExact(text);
     const shown = mode === "sort" ? sortKeys(value) : value;
     return { ok: true, value: { out: mode === "minify" ? JSON.stringify(shown) : JSON.stringify(shown, null, 2), value } };
   } catch (e) {
@@ -70,8 +86,11 @@ export function decodeText(text: string): string | null {
 
 export type Jwt = { header: Record<string, unknown>; payload: Record<string, unknown>; signature: string };
 
+/** The three parts of a pasted token; an `Authorization: Bearer ...` header is accepted as it comes from the browser. */
+const jwtParts = (token: string) => token.trim().replace(/^(?:authorization:\s*)?bearer\s+/i, "").split(".");
+
 export function decodeJwt(token: string): Jwt | null {
-  const [h, p, s = ""] = token.trim().split(".");
+  const [h, p, s = ""] = jwtParts(token);
   const part = (x?: string): Record<string, unknown> | null => {
     const text = x ? decodeText(x) : null;
     try {
@@ -103,12 +122,12 @@ export async function signJwt(header: object, payload: object, secret: string): 
   return `${base}.${toBase64(await hmacBytes(hash, secret, base), true)}`;
 }
 
-/** null when the algorithm isn't an HMAC one (an RSA signature needs the public key, which isn't here). */
+/** null when there is nothing to check against: no secret typed yet, or an algorithm that isn't HMAC (RSA needs the public key). */
 export async function verifyJwt(token: string, secret: string): Promise<boolean | null> {
   const jwt = decodeJwt(token);
   const hash = HMAC.get(String(jwt?.header.alg));
-  if (!jwt || !hash) return null;
-  const [h, p] = token.trim().split(".");
+  if (!jwt || !hash || !secret) return null;
+  const [h, p] = jwtParts(token);
   return toBase64(await hmacBytes(hash, secret, `${h}.${p}`), true) === jwt.signature;
 }
 

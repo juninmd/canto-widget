@@ -357,7 +357,7 @@ function AddFeed({ onAdded, autoFocus = false }: { onAdded: (view: ReadsView) =>
           placeholder={t("reads.add.placeholder")}
           className="canto-field min-w-0 flex-1 px-2 py-1 text-xs"
         />
-        <button type="submit" disabled={working || feed.trim() === ""} aria-busy={working} className={`${LINK} font-semibold text-accent-text`}>
+        <button type="submit" disabled={working || feed.trim() === ""} aria-busy={working} className={`${LINK} text-xs font-semibold text-accent-text`}>
           {working ? t("reads.add.working") : t("reads.add.submit")}
         </button>
       </div>

@@ -34,10 +34,11 @@ export function nextRuns(expr: string, from: Date, n = 3): Date[] {
   const d = new Date(from);
   d.setSeconds(0, 0);
   const out: Date[] = [];
+  // Cron fires on day-of-month OR weekday when both are restricted; a field that starts with "*" (like "*/2") is not.
+  const eitherDay = !parts[2].startsWith("*") && !parts[4].startsWith("*");
   for (let i = 0; i < 60 * 24 * 366 && out.length < n; i++) {
     d.setMinutes(d.getMinutes() + 1);
-    // Cron fires on day-of-month OR weekday when both are restricted.
-    const dayOk = (parts[2] !== "*" && parts[4] !== "*") ? f[2].has(d.getDate()) || f[4].has(d.getDay()) : f[2].has(d.getDate()) && f[4].has(d.getDay());
+    const dayOk = eitherDay ? f[2].has(d.getDate()) || f[4].has(d.getDay()) : f[2].has(d.getDate()) && f[4].has(d.getDay());
     if (f[0].has(d.getMinutes()) && f[1].has(d.getHours()) && f[3].has(d.getMonth() + 1) && dayOk) out.push(new Date(d));
   }
   return out;

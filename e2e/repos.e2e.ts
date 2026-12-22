@@ -73,7 +73,7 @@ test("the repositories subtab is a tree of groups: it searches locally, shows de
   await page.getByRole("treeitem", { name: "acme, 3 repositórios" }).click();
   await expect(page.getByRole("treeitem", { name: "acme/atlas" })).toContainText("frota");
   await page.getByLabel("Filtrar repositórios").fill("frota");
-  await expect(page.getByRole("treeitem", { name: "oficina-dev, 1 repositórios" })).toHaveCount(0);
+  await expect(page.getByRole("treeitem", { name: "oficina-dev, 1 repositório" })).toHaveCount(0);
   await expect(page.getByRole("treeitem", { name: "acme/atlas" })).toBeVisible();
   if (process.env.SHOT2) {
     await page.getByRole("button", { name: "lista" }).click();

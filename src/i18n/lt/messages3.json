@@ -202,7 +202,7 @@
   "focus.saveFailed": "Nepavyko išsaugoti fokusavimo laiko: {error}",
   "focus.summaryHeading": "Sutelktas laikas",
   "focus.settingsTitle": "Fokusas",
-  "focus.settingsHint": "Laikmatis veikia pradėjus užduotį. Laikas saugykloje išsaugomas kiekvieną minutę ir pristabdant.",
+  "focus.settingsHint": "Laikmatis veikia pradėjus užduotį. Laikas saugykloje išsaugomas kas 5 minutes ir pristabdant.",
   "focus.settingsOverNudge": "Įspėkite, kai sąmata viršijama",
   "focus.reportLine": "Sutelktas laikas",
   "plan.viewLabel": "dienotvarkės vaizdas",

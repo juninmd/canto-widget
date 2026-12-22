@@ -347,6 +347,7 @@ pub fn run() {
             google::cmd::contacts_list,
             prefs::prefs_get,
             prefs::prefs_set,
+            prefs::prefs_set_many,
             gmail::alert::gmail_alerts_get,
             gmail::alert::gmail_alerts_set,
             weather::cmd::weather_get,

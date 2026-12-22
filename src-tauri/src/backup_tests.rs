@@ -161,3 +161,9 @@ fn the_list_is_newest_first_and_shows_only_the_two_kinds() {
     );
     let _ = std::fs::remove_dir_all(&st.dir);
 }
+
+#[test]
+fn an_evening_copy_in_brazil_carries_todays_date_not_utc_tomorrow() {
+    let evening = chrono::DateTime::parse_from_rfc3339("2026-12-21T22:05:00-03:00").unwrap();
+    assert_eq!(day_at(evening), "2026-12-21");
+}

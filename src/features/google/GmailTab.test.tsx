@@ -81,7 +81,7 @@ test("selected mail is read in one batch from the bar", async () => {
   render(<GmailTab onNotice={(m) => notices.push(m)} />);
   await showImportant();
   fireEvent.click(await screen.findByLabelText("selecionar Contrato revisado"));
-  const bar = await screen.findByLabelText("1 selecionados");
+  const bar = await screen.findByLabelText("1 selecionado");
   fireEvent.click(screen.getByText("todos"));
   expect(bar.textContent).toContain("2 selecionados");
   fireEvent.click(screen.getAllByText("marcar como lido").at(-1)!);
@@ -191,7 +191,7 @@ test("j/k walk the mail from the keyboard, s stars and e archives the focused on
   await waitFor(() => expect(screen.queryByText("Contrato revisado") === null).toBe(true));
   expect(calls).toContainEqual({ cmd: "gmail_modify", args: { ids: ["m1"], action: "archive" } });
   fireEvent.keyDown(second, { key: "x" });
-  expect(await screen.findByLabelText("1 selecionados")).toBeTruthy();
+  expect(await screen.findByLabelText("1 selecionado")).toBeTruthy();
 });
 
 test("/ reaches the Gmail search like the other tabs", async () => {

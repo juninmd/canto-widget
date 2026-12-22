@@ -202,7 +202,7 @@
   "focus.saveFailed": "Tarkennusaikaa ei voitu tallentaa: {error}",
   "focus.summaryHeading": "Keskitetty aika",
   "focus.settingsTitle": "Keskity",
-  "focus.settingsHint": "Ajastin toimii aloittamassasi tehtävässä. Aikaa tallennetaan holviin minuutin välein ja tauolla.",
+  "focus.settingsHint": "Ajastin toimii aloittamassasi tehtävässä. Aikaa tallennetaan holviin 5 minuutin välein ja tauolla.",
   "focus.settingsOverNudge": "Varoita, kun arvio ylittyy",
   "focus.reportLine": "Keskitetty aika",
   "plan.viewLabel": "esityslistanäkymä",

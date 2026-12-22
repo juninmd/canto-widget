@@ -202,7 +202,7 @@
   "focus.saveFailed": "Impossibile salvare il tempo di concentrazione: {error}",
   "focus.summaryHeading": "Tempo concentrato",
   "focus.settingsTitle": "Concentrarsi",
-  "focus.settingsHint": "Il timer viene eseguito in base all'attività avviata. Il tempo viene salvato nel caveau ogni minuto e in pausa.",
+  "focus.settingsHint": "Il timer viene eseguito in base all'attività avviata. Il tempo viene salvato nel caveau ogni 5 minuti e in pausa.",
   "focus.settingsOverNudge": "Avvisa quando la stima viene superata",
   "focus.reportLine": "Tempo concentrato",
   "plan.viewLabel": "vista dell'agenda",

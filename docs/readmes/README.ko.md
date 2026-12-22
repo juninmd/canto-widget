@@ -439,6 +439,10 @@ OneDrive, 동기화...), 시스템 및 **업데이트** 섹션에서 **설치된
 |---|
 | ![Agenda tab on tomorrow with the day stepper, the first meeting and the day in one line](../prints/app/75-agenda-dia.png) |
 
+| Tasks: a task typed for another day says where it went | Agenda without a Google account: the day's tasks and an offer to connect |
+|---|---|
+| ![Tasks tab with a toast saying the task was created for another day](../prints/app/168-tarefa-outro-dia.png) | ![Agenda tab with a timed task on the day line and a link to Settings to connect Google](../prints/app/169-agenda-sem-google.png) |
+
 | 작업: 타이머 및 그룹화된 목록이 포함된 현재 작업 | GitHub: 목록 위의 요약 스트립 | GitLab: CI 타일이 없는 동일한 스트립 |
 |---|---|---|
 | ![Tasks tab with a card for the next task, its timer and estimate, and the list split into pending and done](../prints/app/72-tarefas-agora.png) | ![GitHub tab with reviews, my PRs, failed CI and my issues counted above the lists](../prints/app/73-github-resumo.png) | ![GitLab tab with the same summary strip, without CI](../prints/app/74-gitlab-resumo.png) |

@@ -202,7 +202,7 @@
   "focus.saveFailed": "Die Fokuszeit konnte nicht gespeichert werden: {error}",
   "focus.summaryHeading": "Konzentrierte Zeit",
   "focus.settingsTitle": "Konzentrieren Sie sich",
-  "focus.settingsHint": "Der Timer läuft für die von Ihnen gestartete Aufgabe. Die Zeit wird jede Minute und bei Pause im Tresor gespeichert.",
+  "focus.settingsHint": "Der Timer läuft für die von Ihnen gestartete Aufgabe. Die Zeit wird alle 5 Minuten und bei Pause im Tresor gespeichert.",
   "focus.settingsOverNudge": "Warnen Sie, wenn die Schätzung überschritten wird",
   "focus.reportLine": "Konzentrierte Zeit",
   "plan.viewLabel": "Tagesordnungsansicht",

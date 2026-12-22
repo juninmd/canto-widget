@@ -1638,5 +1638,7 @@
   "update.notify.label": "Notify me about new versions",
   "update.notify.hint": "Canto checks in the background and tells you once per version.",
   "update.notify.off": "off",
-  "update.notify.every": "every {hours} h"
+  "update.notify.every": "every {hours} h",
+  "brief.lead.tasks": "{n} open {n|task|tasks}",
+  "tasks.addedOn": "{n|Task|Tasks} created for {day}"
 }

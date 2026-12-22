@@ -100,7 +100,7 @@
   "google.signingOut": "atsijungimas...",
   "google.signOut": "atsijungti",
   "google.heading": "Google Kalendorius",
-  "google.intro": "Neprivaloma. Paskyra naudojama tik dienos įvykiams skaityti (tik skaitoma); jokie saugyklos duomenys nesiunčiami į Google.",
+  "google.intro": "Optional. With the account, Canto shows your calendar, Gmail, Drive, contacts and Google Tasks, and changes something only when you ask: answer an invite, archive an email, add or complete a Google task. No vault data goes to Google on its own.",
   "google.ownCredentials": "naudoti savo OAuth kredencialus (išplėstinė)",
   "google.oauthCredentials": "OAuth kredencialai {saved}",
   "google.oauthSaved": "(išsaugota)",

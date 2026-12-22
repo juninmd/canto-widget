@@ -94,5 +94,5 @@ export const weather: Record<keyof typeof source, string> = {
   "weather.moon.lastQuarter": "last quarter",
   "weather.moon.waningCrescent": "waning crescent",
   "weather.moon.lit": "{n}% illuminated",
-  "weather.moon.toFull": "full in {n} days",
+  "weather.moon.toFull": "full in {n} {n|day|days}",
 };

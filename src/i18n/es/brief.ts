@@ -10,6 +10,7 @@ export const brief = {
   "brief.greeting.evening": "Buenas noches.",
   "brief.lead.meetings.one": "1 reunión",
   "brief.lead.meetings": "{n} reuniones",
+  "brief.lead.tasks": "{n} {n|tarea abierta|tareas abiertas}",
   "brief.lead.rain": "lluvia desde las {time}",
   "brief.lead.reviews.one": "1 revisión esperándote",
   "brief.lead.reviews": "{n} revisiones esperándote",
@@ -49,7 +50,7 @@ export const brief = {
   "brief.mail.unread": "sin leer",
   "brief.mail.important": "importantes",
   "brief.mail.starred": "destacados",
-  "brief.yesterday.done": "{n} tareas hechas",
+  "brief.yesterday.done": "{n} {n|tarea hecha|tareas hechas}",
   "brief.yesterday.focus": "{time} de enfoque",
   "brief.preview": "ver el resumen ahora",
 } as const;

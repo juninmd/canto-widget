@@ -202,7 +202,7 @@
   "focus.saveFailed": "Nevarēja saglabāt fokusa laiku: {error}",
   "focus.summaryHeading": "Koncentrēts laiks",
   "focus.settingsTitle": "Fokuss",
-  "focus.settingsHint": "Taimeris darbojas pēc jūsu sāktā uzdevuma. Laiks tiek saglabāts glabātavā katru minūti un pauzē.",
+  "focus.settingsHint": "Taimeris darbojas pēc jūsu sāktā uzdevuma. Laiks tiek saglabāts glabātavā ik pēc 5 minūtēm un pauzē.",
   "focus.settingsOverNudge": "Brīdiniet, ja aplēse ir pārsniegta",
   "focus.reportLine": "Koncentrēts laiks",
   "plan.viewLabel": "dienas kārtības skats",

@@ -202,7 +202,7 @@
   "focus.saveFailed": "Haikuweza kuhifadhi muda wa kuzingatia: {error}",
   "focus.summaryHeading": "Wakati uliowekwa",
   "focus.settingsTitle": "Kuzingatia",
-  "focus.settingsHint": "Kipima muda kinatumia kazi unayoanzisha. Muda huhifadhiwa kwenye kuba kila dakika na kwa kusitisha.",
+  "focus.settingsHint": "Kipima muda kinatumia kazi unayoanzisha. Muda huhifadhiwa kwenye kuba kila dakika 5 na kwa kusitisha.",
   "focus.settingsOverNudge": "Onya wakati makadirio yamepitwa",
   "focus.reportLine": "Wakati uliowekwa",
   "plan.viewLabel": "mtazamo wa ajenda",

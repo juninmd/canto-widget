@@ -202,7 +202,7 @@
   "focus.saveFailed": "无法保存对焦时间：{error}",
   "focus.summaryHeading": "专注时间",
   "focus.settingsTitle": "焦点",
-  "focus.settingsHint": "计时器根据您启动的任务运行。每分钟和暂停时时间都会保存到保管库中。",
+  "focus.settingsHint": "计时器根据您启动的任务运行。每 5 分钟和暂停时时间都会保存到保管库中。",
   "focus.settingsOverNudge": "超出估计时发出警告",
   "focus.reportLine": "专注时间",
   "plan.viewLabel": "议程视图",

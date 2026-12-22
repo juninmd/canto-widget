@@ -100,7 +100,7 @@
   "google.signingOut": "välja logides...",
   "google.signOut": "logi välja",
   "google.heading": "Google Kalender",
-  "google.intro": "Valikuline. Kontot kasutatakse ainult päeva sündmuste lugemiseks (kirjutuskaitstud); Google varahoidla andmed ei lähe.",
+  "google.intro": "Optional. With the account, Canto shows your calendar, Gmail, Drive, contacts and Google Tasks, and changes something only when you ask: answer an invite, archive an email, add or complete a Google task. No vault data goes to Google on its own.",
   "google.ownCredentials": "kasutage oma OAuth mandaati (täpsem)",
   "google.oauthCredentials": "OAuth mandaadid {saved}",
   "google.oauthSaved": "(salvestatud)",

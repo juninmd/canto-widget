@@ -100,7 +100,7 @@
   "google.signingOut": "साइन आउट करना...",
   "google.signOut": "साइन आउट करें",
   "google.heading": "Google कैलेंडर",
-  "google.intro": "वैकल्पिक. खाते का उपयोग केवल दिन की घटनाओं को पढ़ने के लिए किया जाता है (केवल पढ़ने के लिए); कोई वॉल्ट डेटा Google पर नहीं जाता है।",
+  "google.intro": "Optional. With the account, Canto shows your calendar, Gmail, Drive, contacts and Google Tasks, and changes something only when you ask: answer an invite, archive an email, add or complete a Google task. No vault data goes to Google on its own.",
   "google.ownCredentials": "अपने स्वयं के OAuth क्रेडेंशियल्स का उपयोग करें (उन्नत)",
   "google.oauthCredentials": "OAuth क्रेडेंशियल {saved}",
   "google.oauthSaved": "(सहेजा गया)",

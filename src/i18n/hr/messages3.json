@@ -202,7 +202,7 @@
   "focus.saveFailed": "Nije moguće spremiti vrijeme fokusa: {error}",
   "focus.summaryHeading": "Fokusirano vrijeme",
   "focus.settingsTitle": "Fokusirajte se",
-  "focus.settingsHint": "Mjerač vremena radi na zadatku koji pokrenete. Vrijeme se sprema u trezor svake minute i na pauzi.",
+  "focus.settingsHint": "Mjerač vremena radi na zadatku koji pokrenete. Vrijeme se sprema u trezor svakih 5 minuta i na pauzi.",
   "focus.settingsOverNudge": "Upozorenje kada je procjena premašena",
   "focus.reportLine": "Fokusirano vrijeme",
   "plan.viewLabel": "pogled na dnevni red",

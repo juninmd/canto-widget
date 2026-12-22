@@ -147,7 +147,7 @@ test("show more fetches the next page of that section only and skips repeats", a
   });
   expect(screen.getAllByText("Revisar o cofre")).toHaveLength(1);
   expect(screen.getByText("Segundo PR")).toBeTruthy();
-  expect(screen.getByText("mostrar mais (1 restantes)")).toBeTruthy();
+  expect(screen.getByText("mostrar mais (1 restante)")).toBeTruthy();
 });
 
 test("the filter goes to the search and the issues chip hides PR-only sections", async () => {
@@ -372,7 +372,7 @@ test("snoozing a review request hides it for 4 h, keeps a counter and can bring 
   await mount();
   fireEvent.click(screen.getByRole("button", { name: "adiar Antigo por 4 horas" }));
   expect(screen.queryByText("Antigo")).toBeNull();
-  fireEvent.click(screen.getByText("1 adiados"));
+  fireEvent.click(screen.getByText("1 adiado"));
   expect(screen.getByText("Antigo")).toBeTruthy();
   expect(Object.keys(JSON.parse(localStorage.getItem("canto.reviewSnooze") ?? "{}"))).toEqual([reviewItems[1].url]);
 });

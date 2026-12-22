@@ -100,7 +100,7 @@
   "google.signingOut": "oturum kapatılıyor...",
   "google.signOut": "oturumu kapat",
   "google.heading": "Google Takvim",
-  "google.intro": "İsteğe bağlı. Hesap yalnızca günün olaylarını okumak için kullanılır (salt okunur); Google'a hiçbir kasa verisi gitmiyor.",
+  "google.intro": "Optional. With the account, Canto shows your calendar, Gmail, Drive, contacts and Google Tasks, and changes something only when you ask: answer an invite, archive an email, add or complete a Google task. No vault data goes to Google on its own.",
   "google.ownCredentials": "kendi OAuth kimlik bilgilerinizi kullanın (gelişmiş)",
   "google.oauthCredentials": "OAuth kimlik bilgileri {saved}",
   "google.oauthSaved": "(kaydedildi)",

@@ -100,7 +100,7 @@
   "google.signingOut": "サインアウトしています...",
   "google.signOut": "サインアウトする",
   "google.heading": "Google カレンダー",
-  "google.intro": "オプション。このアカウントは、その日のイベントを読み取るためにのみ使用されます (読み取り専用)。 Google にはボールト データは送信されません。",
+  "google.intro": "Optional. With the account, Canto shows your calendar, Gmail, Drive, contacts and Google Tasks, and changes something only when you ask: answer an invite, archive an email, add or complete a Google task. No vault data goes to Google on its own.",
   "google.ownCredentials": "独自の OAuth 資格情報を使用する (上級)",
   "google.oauthCredentials": "OAuth 資格情報 {saved}",
   "google.oauthSaved": "(保存済み)",

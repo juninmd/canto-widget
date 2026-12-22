@@ -100,7 +100,7 @@
   "google.signingOut": "Abmelden...",
   "google.signOut": "abmelden",
   "google.heading": "Google Kalender",
-  "google.intro": "Optional. Das Konto dient nur zum Lesen der Tagesereignisse (schreibgeschützt); Es gehen keine Tresordaten an Google.",
+  "google.intro": "Optional. With the account, Canto shows your calendar, Gmail, Drive, contacts and Google Tasks, and changes something only when you ask: answer an invite, archive an email, add or complete a Google task. No vault data goes to Google on its own.",
   "google.ownCredentials": "Verwenden Sie Ihre eigenen OAuth-Anmeldeinformationen (erweitert)",
   "google.oauthCredentials": "OAuth Anmeldeinformationen {saved}",
   "google.oauthSaved": "(gespeichert)",

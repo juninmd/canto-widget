@@ -202,7 +202,7 @@
   "focus.saveFailed": "Fookusaega ei saanud salvestada: {error}",
   "focus.summaryHeading": "Keskendunud aeg",
   "focus.settingsTitle": "Keskendu",
-  "focus.settingsHint": "Taimer töötab teie alustatud ülesandel. Aeg salvestatakse varahoidlasse iga minut ja pausi korral.",
+  "focus.settingsHint": "Taimer töötab teie alustatud ülesandel. Aeg salvestatakse varahoidlasse iga 5 minuti järel ja pausi korral.",
   "focus.settingsOverNudge": "Hoiatage, kui kalkulatsioon on ületatud",
   "focus.reportLine": "Keskendunud aeg",
   "plan.viewLabel": "päevakava vaade",

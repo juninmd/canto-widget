@@ -202,7 +202,7 @@
   "focus.saveFailed": "Časa fokusa ni bilo mogoče shraniti: {error}",
   "focus.summaryHeading": "Osredotočen čas",
   "focus.settingsTitle": "Fokus",
-  "focus.settingsHint": "Časovnik teče pri opravilu, ki ga začnete. Čas se shrani v trezor vsako minuto in med premorom.",
+  "focus.settingsHint": "Časovnik teče pri opravilu, ki ga začnete. Čas se shrani v trezor vsakih 5 minut in med premorom.",
   "focus.settingsOverNudge": "Opozorilo, ko je ocena presežena",
   "focus.reportLine": "Osredotočen čas",
   "plan.viewLabel": "pogled dnevnega reda",
