@@ -6,6 +6,7 @@ import { fold, foldIncludes } from "../lib/fold";
 import { t } from "../i18n";
 import type { Tab } from "./TabBar";
 import { Group, Row } from "./GlobalSearchGroup";
+import { addDays, mondayOf } from "../features/planner/plannerView";
 
 const CAP = 5;
 
@@ -37,11 +38,12 @@ type Props = {
   onError: (m: string) => void;
 };
 
-/** Only today's tasks are searched (a task of another day has nowhere to jump to); notes, clipboard and
+/** Today's tasks jump to Tarefas, other days in the current week to the Planejador; notes, clipboard and
  * transcripts are tab-wide. Everything stays local: no source here makes a network call. */
 export default function GlobalSearch({ today, privacy, agenda = [], onNavigate, onClose, onError }: Props) {
   const [query, setQuery] = useState("");
   const [tasks, setTasks] = useState<Task[]>([]);
+  const [otherTasks, setOtherTasks] = useState<Task[]>([]);
   const [notes, setNotes] = useState<Note[]>([]);
   const [notesTotal, setNotesTotal] = useState(0);
   const [clips, setClips] = useState<ClipItem[]>([]);
@@ -59,6 +61,7 @@ export default function GlobalSearch({ today, privacy, agenda = [], onNavigate, 
     if (!q) {
       bump();
       setTasks([]);
+      setOtherTasks([]);
       setNotes([]);
       setNotesTotal(0);
       setClips([]);
@@ -75,7 +78,14 @@ export default function GlobalSearch({ today, privacy, agenda = [], onNavigate, 
           .tasksForDay(today)
           .then((all) => {
             if (!isLatest(id)) return;
-            setTasks(all.filter((x) => foldIncludes(x.title, low)));
+            setTasks((all ?? []).filter((x) => foldIncludes(x.title, low)));
+          }),
+        api
+          .tasksRange(mondayOf(today), addDays(mondayOf(today), 6))
+          .then((groups) => {
+            if (!isLatest(id)) return;
+            const all = (groups ?? []).flatMap((group) => group.tasks);
+            setOtherTasks(all.filter((x) => x.day !== today && foldIncludes(x.title, low)));
           }),
         api
           .notesSearch(q, CAP)
@@ -147,7 +157,7 @@ export default function GlobalSearch({ today, privacy, agenda = [], onNavigate, 
       <div className="-mx-1 min-h-0 flex-1 overflow-y-auto px-1">
         {!query.trim() ? (
           <p className="px-1 text-xs text-muted">{t("search.hint")}</p>
-        ) : !(tasks.length || notes.length || clips.length || transcripts.length || events.length || repos.length) ? (
+        ) : !(tasks.length || otherTasks.length || notes.length || clips.length || transcripts.length || events.length || repos.length) ? (
           settled === query.trim() && <p className="px-1 text-xs text-muted">{t("search.empty")}</p>
         ) : (
           <>
@@ -155,6 +165,13 @@ export default function GlobalSearch({ today, privacy, agenda = [], onNavigate, 
               <Group title={t("search.groupTasks")} onOpen={() => go("tasks")}>
                 {tasks.slice(0, CAP).map((x) => (
                   <Row key={x.id} text={x.title} mask={mask} onOpen={() => go("tasks")} />
+                ))}
+              </Group>
+            )}
+            {otherTasks.length > 0 && (
+              <Group title={t("search.groupPlanner")} more={Math.max(otherTasks.length - CAP, 0)} onOpen={() => go("planner")}>
+                {otherTasks.slice(0, CAP).map((x) => (
+                  <Row key={x.id} text={x.title} mask={mask} onOpen={() => go("planner")} />
                 ))}
               </Group>
             )}

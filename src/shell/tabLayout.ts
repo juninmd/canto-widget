@@ -10,8 +10,8 @@ const PINNED_KEY = "canto.railPinned";
 export type TabGroup = "day" | "code" | "explore";
 
 export const TAB_GROUP: Partial<Record<Tab, TabGroup>> = {
-  home: "day", tasks: "day", notes: "day", clipboard: "day", agenda: "day",
-  github: "code", gitlab: "code", status: "code",
+  home: "day", tasks: "day", planner: "day", notes: "day", clipboard: "day", agenda: "day",
+  github: "code", gitlab: "code", status: "code", agents: "code",
   models: "explore", activity: "explore", gmail: "day", gdrive: "day", contacts: "day", weather: "explore", map: "explore", market: "explore", system: "explore", dev: "explore", steam: "explore", reads: "explore",
 };
 

@@ -85,6 +85,7 @@ pub mod password;
 pub mod paste_plain;
 pub mod picked;
 pub mod plain_text;
+pub mod planner;
 pub mod pr_state;
 pub mod prefs;
 pub mod priority;
@@ -162,6 +163,8 @@ pub fn run() {
             commands::vault_touch,
             password::vault_change_password,
             commands::tasks_for_day,
+            planner::tasks_range,
+            planner::task_move_day,
             commands::task_add,
             commands::task_toggle,
             commands::task_rename,

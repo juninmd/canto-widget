@@ -31,9 +31,12 @@ export type Task = {
   context?: TaskContext | null;
 };
 export type TaskContext = { kind: "app" | "wifi"; name: string };
+export type DayTasks = { day: string; tasks: Task[] };
 
 export const tasksApi = {
   tasksForDay: (day: string) => invoke<Task[]>("tasks_for_day", { day }),
+  tasksRange: (fromDay: string, toDay: string) => invoke<DayTasks[]>("tasks_range", { fromDay, toDay }),
+  taskMoveDay: (id: string, day: string) => invoke<void>("task_move_day", { id, day }),
   taskAdd: (title: string, day: string) => invoke<Task>("task_add", { title, day }),
   taskToggle: (id: string) => invoke<void>("task_toggle", { id }),
   /** Marks as done without toggling: a repeating task doesn't reopen. */

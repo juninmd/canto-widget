@@ -89,6 +89,20 @@ reminder is already set; add **`!high`** (or `!alta`, `!média`, `!baixa`) for t
 </td>
 </tr>
 <tr>
+<td><img src="docs/prints/app/planner.png" alt="Planner tab: seven-day strip with task counts and pending badges, agenda-event markers, quick capture and the selected day's events and task list"></td>
+<td>
+
+### 🗓️ Plan the week, not just today
+
+**Planner** (hidden by default) lays out seven days with each day's task count, pending badges and a marker for days
+with calendar events. Move between weeks or jump back to today, pick a day and see its agenda events and reorderable
+task list with the same row actions as Tasks. **Quick capture** adds straight to the selected day (no date token
+needed), each task can be **moved to another day** (recurring series stay put with a clear message), and **copy
+summary** puts the day's tasks and meetings on the clipboard. One IPC call loads the week (up to 31 days).
+
+</td>
+</tr>
+<tr>
 <td>
 
 ### 📅 Meeting starting? It tells you.
@@ -299,6 +313,21 @@ Drive and Contacts tabs start hidden, one checkbox away in Settings.
 
 </td>
 <td><img src="docs/prints/app/104-google-tarefas.png" alt="Tasks tab with the Google Tasks section below the day's tasks: a capture field and three open tasks, one of them late"></td>
+</tr>
+<tr>
+<td><img src="docs/prints/app/agents.png" alt="Agents tab: MCP server status card, filter tiles with counts, search and agent cards with installed badge, binary path, release version, install command and expanded release notes"></td>
+<td>
+
+### 🧩 Agents without hunting the terminal
+
+**Agents** is an opt-in tab (hidden by default, desktop only) listing the coding-agent CLIs Canto knows — Claude
+Code, Codex, Gemini CLI, OpenCode, Copilot, Aider, Antigravity CLI, VS Code and Grok Build — with what is installed
+on this machine, the binary path, the latest GitHub release and an expandable, sanitized changelog, plus a copyable
+install command. Filter tiles (all, installed, not installed, with a release) and search narrow the list. A compact
+card shows whether the local **MCP server** is active, its masked endpoint and the latest agent calls, with a
+shortcut to Settings → MCP.
+
+</td>
 </tr>
 <tr>
 <td>

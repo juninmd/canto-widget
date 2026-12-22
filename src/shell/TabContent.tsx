@@ -11,6 +11,7 @@ import ClipboardTab from "../features/clipboard/ClipboardTab";
 import AgendaTab from "../features/agenda/AgendaTab";
 import {
   ActivityTab,
+  AgentsTab,
   ContactsTab,
   GDriveTab,
   GithubTab,
@@ -19,6 +20,7 @@ import {
   MapTab,
   MarketTab,
   ModelsTab,
+  PlannerTab,
   ReadsTab,
   SettingsTab,
   StatusTab,
@@ -56,6 +58,7 @@ export default function TabContent(p: TabContentProps) {
     <Suspense fallback={<Skeleton label={TABS.find((item) => item.id === tab)?.label ?? tab} />}>
       {tab === "home" && <HomeTab today={today} agenda={agenda.items} onError={onError} onTasksChanged={p.onTasksChanged} />}
       {tab === "tasks" && <TasksTab today={today} version={p.tasksVersion} agenda={agenda.items} onError={onError} />}
+      {tab === "planner" && <PlannerTab today={today} version={p.tasksVersion} agenda={agenda.items} onError={onError} />}
       {tab === "notes" && (
         <NotesTab
           today={today}
@@ -87,6 +90,7 @@ export default function TabContent(p: TabContentProps) {
       {tab === "gitlab" && <GitlabTab onError={onError} />}
       {tab === "steam" && <SteamTab onError={onError} />}
       {tab === "status" && <StatusTab />}
+      {tab === "agents" && <AgentsTab onError={onError} onOpenSettings={() => p.onOpenSettingsAt("mcp")} />}
       {tab === "models" && <ModelsTab />}
       {tab === "weather" && <WeatherTab />}
       {tab === "map" && <MapTab />}
