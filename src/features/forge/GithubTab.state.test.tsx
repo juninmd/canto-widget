@@ -55,7 +55,7 @@ test("coming back to the tab paints the last lists and filter at once, then refr
   await settle();
   fireEvent.change(screen.getByLabelText("Filtrar issues e PRs"), { target: { value: "cofre" } });
   await act(async () => {
-    fireEvent.click(screen.getByRole("button", { name: "filtrar" }));
+    fireEvent.submit(screen.getByRole("search"));
   });
   await settle();
   first.unmount();

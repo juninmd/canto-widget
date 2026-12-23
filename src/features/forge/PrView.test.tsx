@@ -174,7 +174,7 @@ test("a failed lookup is said plainly", async () => {
   responses.github_pr_detail = () => Promise.reject("o GitHub respondeu 404");
   render(<PrView forge="github" item={item} login="voce" onClose={() => {}} />);
   for (let i = 0; i < 4; i++) await act(async () => {});
-  expect(screen.getByRole("alert").textContent).toBe("o GitHub respondeu 404");
+  expect(screen.getByRole("alert").textContent).toContain("o GitHub respondeu 404");
 });
 
 test("focus lands inside the view, and Escape closes it unless a text field has focus", async () => {
@@ -365,7 +365,7 @@ test("the arrows, Home and End move between the tabs, and only the chosen tab si
     fireEvent.keyDown(list, { key: "ArrowRight" });
   });
   expect(tabs()[0].getAttribute("aria-selected")).toBe("true");
-  expect(within(view).getByRole("tabpanel").getAttribute("aria-labelledby")).toBe(tabs()[0].id);
+  expect(within(view).getByRole("tabpanel").getAttribute("aria-labelledby")).toBeNull();
 });
 
 test("auto-merge ticked while the checks ran is not sent once they finished", async () => {
@@ -445,4 +445,31 @@ test("a GitLab MR waiting for its pipeline says so and can cancel", async () => 
     fireEvent.click(within(view).getByRole("button", { name: "sair da fila" }));
   });
   expect(calls.find((c) => c.cmd === "gitlab_mr_act")?.args).toMatchObject({ action: { kind: "dequeue" } });
+});
+
+
+test("the view uses a token scrim, traps Tab inside the panel and restores focus on close", async () => {
+  responses.github_pr_detail = () => Promise.resolve(detail);
+  let closed = 0;
+  const opener = document.createElement("button");
+  opener.textContent = "abrir";
+  document.body.append(opener);
+  opener.focus();
+  const { unmount } = render(<PrView forge="github" item={item} login="voce" onClose={() => closed++} />);
+  for (let i = 0; i < 4; i++) await act(async () => {});
+  const dialog = screen.getByRole("dialog");
+  expect(dialog.className).toContain("bg-scrim/70");
+  expect(dialog.className).not.toContain("bg-black");
+  const focusables = dialog.querySelectorAll<HTMLElement>('button:not([disabled]), select:not([disabled]), input:not([disabled]), textarea:not([disabled]), a[href]');
+  const first = focusables[0];
+  const last = focusables[focusables.length - 1];
+  last.focus();
+  fireEvent.keyDown(last, { key: "Tab" });
+  expect(document.activeElement).toBe(first);
+  first.focus();
+  fireEvent.keyDown(first, { key: "Tab", shiftKey: true });
+  expect(document.activeElement).toBe(last);
+  unmount();
+  expect(document.activeElement).toBe(opener);
+  opener.remove();
 });

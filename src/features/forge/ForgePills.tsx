@@ -1,6 +1,7 @@
 import { useRef, type ReactNode } from "react";
 import type { ChecksStatus } from "../../lib/api";
 import { t, type MessageKey } from "../../i18n";
+import { CheckIcon, CrossIcon } from "../../components/Icons";
 
 export type PillTone = "ok" | "bad" | "warn" | "info" | "neutral";
 
@@ -17,7 +18,7 @@ const DOT = "before:size-1.5 before:shrink-0 before:rounded-full before:content-
 /** A small label: the word carries the meaning, the tone's dot only reinforces it. */
 export function Pill({ tone, title, children }: { tone: PillTone; title?: string; children: ReactNode }) {
   return (
-    <span title={title} className={`inline-flex shrink-0 items-center gap-1 whitespace-nowrap text-[10.5px] font-medium leading-[18px] ${DOT} ${TONE[tone]}`}>
+    <span title={title} className={`inline-flex shrink-0 items-center gap-1 whitespace-nowrap text-xs font-medium leading-5 ${DOT} ${TONE[tone]}`}>
       {children}
     </span>
   );
@@ -30,7 +31,7 @@ const CI: Record<ChecksStatus, { label: MessageKey; tone: PillTone }> = {
   none: { label: "forge.checks.none", tone: "neutral" },
 };
 
-/** The glyph in the wording keeps the state readable without color. */
+/** The state is also drawn as an icon and a tone, so color is never the only signal. */
 export function CiPill({ status }: { status: ChecksStatus }) {
   const { label, tone } = CI[status];
   const text = t(label);
@@ -42,11 +43,13 @@ export function CiPill({ status }: { status: ChecksStatus }) {
       role="img"
       aria-label={text}
       title={text}
-      className={`inline-flex shrink-0 items-center gap-1 whitespace-nowrap text-[10.5px] font-medium leading-[18px] ${TONE[tone]}`}
+      className={`inline-flex shrink-0 items-center gap-1 whitespace-nowrap text-xs font-medium leading-5 ${TONE[tone]}`}
     >
       {status === "running" && <i aria-hidden="true" data-ci-spin className="canto-ci-spin size-2 rounded-full border-[1.5px] border-current border-t-transparent" />}
+      {status === "success" && <CheckIcon />}
+      {status === "failure" && <CrossIcon />}
       {settled && <i key={status} aria-hidden="true" data-ci-settled={status} className={`size-1.5 rounded-full bg-current ${status === "success" ? "canto-ci-pass" : "canto-ci-fail"}`} />}
-      {text}
+      <span>{text}</span>
     </span>
   );
 }
@@ -58,7 +61,7 @@ export function LabelChip({ name }: { name: string }) {
   const h = hueOf(name);
   return (
     <span
-      className="max-w-full truncate rounded-sm border px-1 text-[10px] font-medium leading-4"
+      className="max-w-full truncate rounded-sm border px-1 text-xs font-medium leading-4"
       style={{ borderColor: `hsl(${h} 70% 55% / .45)`, color: `color-mix(in srgb, hsl(${h} 70% 55%) 65%, var(--color-fg))` }}
     >
       {name}
