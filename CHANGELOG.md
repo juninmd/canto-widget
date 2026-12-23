@@ -67,6 +67,7 @@ versões em [SemVer](https://semver.org/lang/pt-BR/).
 
 ### Corrigido
 
+- **"Trocas de app" na aba Atividade só conta troca de app**: voltar ao mesmo app depois do almoço ou de uma pausa contava como troca, e o número do dia (e o do dia anterior) ficava inflado.
 - **Preferências voltam a ser salvas em disco**: tema, idioma, abas e o resto das escolhas só ficavam no navegador interno, porque o comando que grava a cópia ao lado do cofre não estava registrado. Uma atualização que limpasse esse armazenamento levava as escolhas junto.
 - **Aviso, mini-dashboard e captura seguem o tema, a densidade e o idioma na hora**: essas janelas ficavam com o que estava valendo na abertura do app até reiniciar.
 - **Janela parada na tela**: quando o mini-dashboard se escondia, o widget aberto achava que era ele e parava de atualizar (abas podiam ficar em branco até o mouse passar por cima); e o mini-dashboard congelava quando o widget era escondido.
