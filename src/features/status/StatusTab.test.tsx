@@ -117,7 +117,7 @@ test("services are a single column with a labeled state pill, and the header cou
   expect(screen.getByText("fora do ar")).toBeTruthy();
   expect(screen.getByText("operacional")).toBeTruthy();
   expect(screen.getByText("GitHub").closest("section")?.getAttribute("data-level")).toBe("ok");
-  expect(screen.getByText("1 com problema · 1 operacionais")).toBeTruthy();
+  expect(screen.getByText("1 com problema · 1 operacional")).toBeTruthy();
 });
 
 const live = (indicator: string) => ({ indicator, description: indicator });

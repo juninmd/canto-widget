@@ -75,3 +75,13 @@ test("every plural names a parameter the message really receives", () => {
     }
   }
 });
+
+test("status, endpoint and commenter counts agree with a count of one", async () => {
+  const { t } = await import(".");
+  expect(t("status.summary", { bad: 0, ok: 1 })).toBe("0 com problema · 1 operacional");
+  expect(t("status.summary", { bad: 1, ok: 3 })).toBe("1 com problema · 3 operacionais");
+  expect(t("uiStatus.count", { n: 1 })).toBe("1 endpoint");
+  expect(t("uiStatus.count", { n: 4 })).toBe("4 endpoints");
+  expect(t("forge.commenters.subtitle", { people: 1, comments: 1, prs: 1 })).toBe("1 pessoa · 1 comentário em 1 PR");
+  expect(t("forge.commenters.subtitle", { people: 2, comments: 5, prs: 3 })).toBe("2 pessoas · 5 comentários em 3 PRs");
+});
