@@ -12,7 +12,7 @@ import { IssueIcon, PullIcon, CheckIcon } from "../../components/Icons";
 import { prSize } from "./forgeSize";
 import type { AttentionReason } from "./forgeAttention";
 import { ExternalGlyph, StarGlyph, WarningGlyph } from "./ForgeIcons";
-import ForgeRowActions from "./ForgeRowActions";
+import ForgeRowActions, { CardQuickActions } from "./ForgeRowActions";
 
 const STALE_DAYS = 7;
 // The icon's ring says the PR's state at a glance; the pills below spell it out, so color is never the only signal.
@@ -196,6 +196,7 @@ export default function ForgeRow({ item, login, forge, waiting, ci, conflict, re
         canCheck={canCheck}
         onCheck={() => void loadChecks()}
       />
+      {grid && <CardQuickActions item={item} forge={forge} />}
     </li>
   );
 }

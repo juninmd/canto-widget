@@ -22,10 +22,22 @@ type Props = {
   onCheck: () => void;
 };
 
+/** The "⋯" of a PR card, alone in the card's bottom corner. */
+export function CardQuickActions({ item, forge }: { item: ForgeItem; forge: Forge }) {
+  if (!item.is_pr) return null;
+  return (
+    <div className="absolute bottom-1.5 right-1.5 rounded-md border border-edge bg-panel p-0.5 opacity-0 transition-opacity group-focus-within:opacity-100 group-hover:opacity-100 motion-reduce:transition-none">
+      <PrQuickActions item={item} forge={forge} />
+    </div>
+  );
+}
+
 /** Row actions that stay in the tab order while hidden; hover or focus-within reveals them. */
 export default function ForgeRowActions(p: Props) {
   const { item } = p;
-  if (!(p.onSnooze || p.canCheck || p.onPeek || p.canWatch || p.onPin || item.is_pr)) return null;
+  // On a card the quick menu sits in its own corner: in the wrapped bar it made the bar tall enough to cover the card's text.
+  const quick = item.is_pr && !p.grid;
+  if (!(p.onSnooze || p.canCheck || p.onPeek || p.canWatch || p.onPin || quick)) return null;
   return (
     <div className={`absolute top-1.5 flex items-center gap-0.5 rounded-md border border-edge bg-panel p-0.5 opacity-0 transition-opacity group-focus-within:opacity-100 group-hover:opacity-100 motion-reduce:transition-none ${p.grid ? "inset-x-1.5 flex-wrap justify-end" : "right-7 whitespace-nowrap"}`}>
       {p.onPeek && (
@@ -66,7 +78,7 @@ export default function ForgeRowActions(p: Props) {
           {t("forge.checks.show")}
         </button>
       )}
-      {item.is_pr && <PrQuickActions item={item} forge={p.forge} />}
+      {quick && <PrQuickActions item={item} forge={p.forge} />}
     </div>
   );
 }
