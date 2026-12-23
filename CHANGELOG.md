@@ -67,6 +67,7 @@ versões em [SemVer](https://semver.org/lang/pt-BR/).
 
 ### Corrigido
 
+- **Descrição do cron com nomes**: em Dev > Agenda, "0 9 * * mon-fri" agora aparece como "de segunda a sexta" (antes "nos dias da semana mon-fri"), "sat,sun" como "domingo e sábado", "dec" como "dezembro" e "9-18/2" como "a cada 2 horas, entre 9h e 18h" (antes "às 9-18/2h"). Os nomes seguem o idioma do app.
 - **Preferências voltam a ser salvas em disco**: tema, idioma, abas e o resto das escolhas só ficavam no navegador interno, porque o comando que grava a cópia ao lado do cofre não estava registrado. Uma atualização que limpasse esse armazenamento levava as escolhas junto.
 - **Aviso, mini-dashboard e captura seguem o tema, a densidade e o idioma na hora**: essas janelas ficavam com o que estava valendo na abertura do app até reiniciar.
 - **Janela parada na tela**: quando o mini-dashboard se escondia, o widget aberto achava que era ele e parava de atualizar (abas podiam ficar em branco até o mouse passar por cima); e o mini-dashboard congelava quando o widget era escondido.
