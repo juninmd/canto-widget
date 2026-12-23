@@ -40,9 +40,21 @@ test("a tab hidden by default also starts hidden for someone who saved a choice 
   expect(parseHidden(null)).not.toContain("models");
 });
 
-function Harness({ start }: { start: Tab[] }) {
+function Harness({ start, startOrder = [] }: { start: Tab[]; startOrder?: Tab[] }) {
   const [hidden, setHidden] = useState<Tab[]>(start);
-  return <TabsSection hidden={hidden} onChange={setHidden} layout="horizontal" onLayout={() => {}} pinned={false} onPinned={() => {}} />;
+  const [order, setOrder] = useState<Tab[]>(startOrder);
+  return (
+    <TabsSection
+      hidden={hidden}
+      onChange={setHidden}
+      order={order}
+      onOrder={setOrder}
+      layout="horizontal"
+      onLayout={() => {}}
+      pinned={false}
+      onPinned={() => {}}
+    />
+  );
 }
 
 test("unchecking hides a tab and the last visible one can't be unchecked", () => {
@@ -54,4 +66,27 @@ test("unchecking hides a tab and the last visible one can't be unchecked", () =>
   expect(gitlab.checked).toBe(false);
   expect(tasks.disabled).toBe(true);
   expect(screen.queryByLabelText("Ajustes")).toBeNull();
+});
+
+const ALL_BUT = (...shown: Tab[]) => visibleTabs([]).map((t) => t.id).filter((id) => id !== "settings" && id !== "home" && !shown.includes(id));
+const orderShown = () => screen.getAllByRole("listitem").map((row) => row.textContent?.replace(/Alt\+\d|⠿|↑|↓/g, "").trim());
+
+test("the arrows reorder the visible tabs, the ends can't move further, and the default order comes back", () => {
+  render(<Harness start={ALL_BUT("tasks", "notes", "agenda")} />);
+  expect(orderShown()).toEqual(["Tarefas", "Notas", "Agenda", "Home"]);
+  expect((screen.getByLabelText("mover Tarefas para cima") as HTMLButtonElement).disabled).toBe(true);
+  expect((screen.getByLabelText("mover Home para baixo") as HTMLButtonElement).disabled).toBe(true);
+  fireEvent.click(screen.getByLabelText("mover Agenda para cima"));
+  fireEvent.click(screen.getByLabelText("mover Agenda para cima"));
+  expect(orderShown()).toEqual(["Agenda", "Tarefas", "Notas", "Home"]);
+  fireEvent.click(screen.getByText("restaurar a ordem padrão"));
+  expect(orderShown()).toEqual(["Tarefas", "Notas", "Agenda", "Home"]);
+  expect(screen.queryByText("restaurar a ordem padrão")).toBeNull();
+});
+
+test("a tab shown again goes back to the slot it had in the saved order", () => {
+  render(<Harness start={ALL_BUT("tasks", "agenda")} startOrder={["agenda", "notes", "tasks"]} />);
+  expect(orderShown()).toEqual(["Agenda", "Tarefas", "Home"]);
+  fireEvent.click(screen.getByLabelText("Notas"));
+  expect(orderShown()).toEqual(["Agenda", "Notas", "Tarefas", "Home"]);
 });

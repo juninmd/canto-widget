@@ -1,5 +1,7 @@
 import type { Tab } from "../../shell/TabBar";
-import { HIDEABLE } from "../../shell/tabs";
+import { HIDEABLE, visibleTabs } from "../../shell/tabs";
+import { moveTab, orderTabs } from "../../shell/tabOrder";
+import TabOrderList from "./TabOrderList";
 import { t } from "../../i18n";
 import { SettingsSection } from "./SettingsSection";
 import TabLayoutPicker from "./TabLayoutPicker";
@@ -8,6 +10,9 @@ import type { TabLayout } from "../../shell/tabLayout";
 type Props = {
   hidden: Tab[];
   onChange: (hidden: Tab[]) => void;
+  /** Saved order of the tabs; empty means the shipped one. */
+  order: Tab[];
+  onOrder: (order: Tab[]) => void;
   layout: TabLayout;
   onLayout: (layout: TabLayout) => void;
   pinned: boolean;
@@ -15,8 +20,10 @@ type Props = {
 };
 
 /** Hiding a tab only takes it off the bar; its data stays in the vault. */
-export default function TabsSection({ hidden, onChange, layout, onLayout, pinned, onPinned }: Props) {
+export default function TabsSection({ hidden, onChange, order, onOrder, layout, onLayout, pinned, onPinned }: Props) {
   const shown = HIDEABLE.filter((t) => !hidden.includes(t.id)).length;
+  const ordered = orderTabs(visibleTabs(hidden), order).filter((tab) => tab.id !== "settings");
+  const visible = ordered.map((tab) => tab.id);
   return (
     <div className="flex flex-col gap-3">
       <SettingsSection title={t("settings.tabs.layout")}>
@@ -48,6 +55,14 @@ export default function TabsSection({ hidden, onChange, layout, onLayout, pinned
           })}
         </div>
         <p className="text-[11px] leading-snug text-faint">{t("settings.tabs.hint")}</p>
+      </SettingsSection>
+      <SettingsSection title={t("settings.tabs.order")}>
+        <TabOrderList
+          tabs={ordered}
+          onMove={(id, to) => onOrder(moveTab(order, visible, id, to))}
+          onReset={order.length > 0 ? () => onOrder([]) : undefined}
+        />
+        <p className="text-[11px] leading-snug text-faint">{t("settings.tabs.orderHint")}</p>
       </SettingsSection>
     </div>
   );

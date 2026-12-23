@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 import { useIndicator } from "./useIndicator";
 import { TAB_GROUP } from "./tabLayout";
+import { groupsContiguous } from "./tabOrder";
 import { t } from "../i18n";
 import { panelId, tabId, type Tab, type TABS } from "./TabBar";
 import TabIcon from "./TabIcon";
@@ -46,6 +47,7 @@ export default function TabRail({ current, onChange, tabs, pinned, onPinned }: P
 
   const items = tabs.filter((tab) => tab.id !== "settings");
   const settings = tabs.find((tab) => tab.id === "settings");
+  const grouped = groupsContiguous(items.map((tab) => TAB_GROUP[tab.id]));
 
   const tabButton = (tab: (typeof TABS)[number]) => {
     const i = tabs.indexOf(tab);
@@ -98,7 +100,7 @@ export default function TabRail({ current, onChange, tabs, pinned, onPinned }: P
           className="canto-tabs relative flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto overflow-x-hidden [scrollbar-width:none]"
         >
           {items.map((tab) => {
-            const group = TAB_GROUP[tab.id];
+            const group = grouped ? TAB_GROUP[tab.id] : undefined;
             const heading = group && group !== last ? group : undefined;
             const gap = heading && last !== undefined;
             last = group ?? last;

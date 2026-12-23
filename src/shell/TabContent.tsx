@@ -42,7 +42,7 @@ export interface TabContentProps {
   jumpQuery: string;
   jumpSeq: number;
   settingsFocus: SectionId | null;
-  settings: Pick<SettingsProps, "hiddenTabs" | "onHiddenTabs" | "layout" | "onLayout" | "pinned" | "onPinned" | "reminderLead" | "onReminderLead">;
+  settings: Pick<SettingsProps, "hiddenTabs" | "onHiddenTabs" | "tabOrder" | "onTabOrder" | "layout" | "onLayout" | "pinned" | "onPinned" | "reminderLead" | "onReminderLead">;
   onError: (message: string) => void;
   onNotice: (message: string) => void;
   onTasksChanged: () => void;
