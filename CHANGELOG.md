@@ -67,6 +67,7 @@ versões em [SemVer](https://semver.org/lang/pt-BR/).
 
 ### Corrigido
 
+- **Expressão cron fora dos limites é recusada no formulário**: em Dev > Agenda, "0,75 * * * *", "0-99 * * * *" ou "1-2-3 * * * *" eram aceitas (com descrição e próximas execuções) e o erro só aparecia no `crontab`. Agora mostram "Expressão cron inválida" e o botão de criar fica desligado, como no próprio cron.
 - **Preferências voltam a ser salvas em disco**: tema, idioma, abas e o resto das escolhas só ficavam no navegador interno, porque o comando que grava a cópia ao lado do cofre não estava registrado. Uma atualização que limpasse esse armazenamento levava as escolhas junto.
 - **Aviso, mini-dashboard e captura seguem o tema, a densidade e o idioma na hora**: essas janelas ficavam com o que estava valendo na abertura do app até reiniciar.
 - **Janela parada na tela**: quando o mini-dashboard se escondia, o widget aberto achava que era ele e parava de atualizar (abas podiam ficar em branco até o mouse passar por cima); e o mini-dashboard congelava quando o widget era escondido.

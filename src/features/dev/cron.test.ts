@@ -7,7 +7,7 @@ test("an expression is valid only with five known fields", () => {
   expect(parseCron("*/15 9-18 * * 1-5")).not.toBeNull();
   expect(parseCron("0 3 * * *")).not.toBeNull();
   expect(parseCron("0 3 * *")).toBeNull();
-  expect(parseCron("61 3 * * *")?.[0].has(61)).toBeFalsy();
+  expect(parseCron("61 3 * * *")).toBeNull();
   expect(parseCron("a b c d e")).toBeNull();
   expect(parseCron("0 0 * * mon")?.[4].has(1)).toBe(true);
   expect(parseCron("0 0 * * 7")?.[4].has(0)).toBe(true);
@@ -42,4 +42,25 @@ test("inherited object properties are not cron macros", () => {
 test("a step on the day of month is not a restriction, so the weekday still filters", () => {
   const days = nextRuns("0 9 */2 * 1", at("2026-11-01T00:00:00"), 3).map((d) => d.getDay());
   expect(days).toEqual([1, 1, 1]);
+});
+
+test("values, ranges and lists outside a field's limits are invalid, as crontab says", () => {
+  expect(parseCron("0,75 * * * *")).toBeNull();
+  expect(parseCron("0-99 * * * *")).toBeNull();
+  expect(parseCron("1-2-3 * * * *")).toBeNull();
+  expect(parseCron("30-10 * * * *")).toBeNull();
+  expect(parseCron("0 24 * * *")).toBeNull();
+  expect(parseCron("0 0 0 * *")).toBeNull();
+  expect(parseCron("0 0 * 13 *")).toBeNull();
+  expect(parseCron("0 0 * * 8")).toBeNull();
+  expect(parseCron("0,,5 * * * *")).toBeNull();
+  expect(describeCron("0,75 * * * *")).toBeNull();
+});
+
+test("the edges of each field stay valid", () => {
+  expect(parseCron("59 23 31 12 7")).not.toBeNull();
+  expect(parseCron("0 0 1 1 0")).not.toBeNull();
+  expect(parseCron("5/10 * * * *")?.[0].has(55)).toBe(true);
+  expect(parseCron("0 0 * * 5-7")?.[4]).toEqual(new Set([5, 6, 0]));
+  expect(parseCron("0 0 * * mon-fri")?.[4]).toEqual(new Set([1, 2, 3, 4, 5]));
 });
