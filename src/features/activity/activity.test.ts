@@ -82,6 +82,14 @@ test("focus stats keep the longest end when a span inside the same app run ends 
   expect(out.switches).toBe(0);
 });
 
+test("coming back to the same app after a break is not a change of app", () => {
+  const s = (app: string, a: number, b: number) => ({ app, start: a, end: b });
+  // Code until lunch, Code after lunch, a coffee in the afternoon: still zero changes of app.
+  expect(focusStats([s("Code", 0, 3600), s("Code", 7200, 9000), s("Code", 9600, 12000)]).switches).toBe(0);
+  // Only the real changes count: Code → Slack → (break) → Slack → Code.
+  expect(focusStats([s("Code", 0, 600), s("Slack", 600, 700), s("Slack", 2000, 2100), s("Code", 2100, 2500)]).switches).toBe(2);
+});
+
 test("week stats average only the days with records and point at the busiest", () => {
   expect(weekStats([100, 0, 300])).toEqual({ average: 200, best: 2 });
   expect(weekStats([0, 0])).toEqual({ average: 0, best: -1 });
