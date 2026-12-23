@@ -174,6 +174,11 @@ impl AppState {
         let plain = blob.open(&key, VAULT_AAD)?;
         let data: VaultData = serde_json::from_slice(&plain)?;
         crate::password::finish_interrupted(&self.dir, &salt)?;
+        // Best-effort: files left readable by others (older build, hand copy) become owner-only again.
+        let tightened = crate::store_perms::tighten(&self.dir);
+        if tightened > 0 {
+            eprintln!("canto: {tightened} item(s) in the data folder were readable by others; now owner-only");
+        }
         *self.session.lock_safe() = Some(Session { key, password: Zeroizing::new(password.to_string()), salt, data });
         self.touch();
         crate::resilient::wake_watchers();

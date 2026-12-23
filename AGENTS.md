@@ -88,6 +88,8 @@ build dependencies):
   text the user sees. Comments only for *why*, one line; no narration, no section banners.
 - Files aim for ~200 lines and split by responsibility (Rust tests in `*_tests.rs` siblings via `#[path]`). Split a longer
   one when you change it, not as a drive-by.
+  `scripts/file-size.test.ts` enforces it: a new file over 200 lines fails, and files in `scripts/file-size.allow.json`
+  may only shrink (after shortening one, `bun scripts/file-size.ts` lowers its entry; never add or raise one by hand).
 - One feature per module; commands are thin, logic is a pure function with a unit test.
 - **UI code lives where it is used**: `src/features/<name>/`, moving to `src/lib` or `src/components` when a second
   feature needs it. Look there before writing a hook or a primitive. Folders stay flat and no two modules differ only by

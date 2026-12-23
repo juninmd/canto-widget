@@ -97,6 +97,10 @@ versões em [SemVer](https://semver.org/lang/pt-BR/).
 - **Revisão de datas e contagens nas telas**: o alerta de serviço com problema diz "desde qui., 08/10 · 19:15" quando a queda começou em outro dia (antes só a hora); o aviso "próxima busca" dos Modelos IA e o "dados de ..." da Atividade fazem o mesmo; o lembrete de tarefa de outro dia (atrasada) mostra o dia, não só a hora; a nota de reunião passa a registrar o dia; o resumo da aba Status API deixa de contar como "operacionais" os serviços cuja página não pôde ser lida; "Já passaram: 1" no lugar de "1 já passaram".
 - **Data no pop-up de novo convite**: o convite mostrava só a hora; agora mostra o dia da semana, a data e a hora (ex.: "seg., 23/11 · 21:16"). Outros alertas de reunião seguem só com a hora.
 
+### Segurança
+
+- **Permissões dos arquivos antigos**: no Linux e no macOS, ao destrancar o cofre o Canto volta para só o dono (0600 nos arquivos, 0700 na pasta de dados) o que ficou legível por outros usuários da máquina, por exemplo um `vault.json` copiado à mão ou gravado por uma versão antiga. Se não conseguir corrigir algum arquivo, o desbloqueio segue normal. Pastas que você escolheu (backup, sincronização) não mudam.
+
 ### Adicionado
 
 - **Prévia de PR e MR em tela cheia, no GitHub e no GitLab**: clicar em um PR (ou MR) abre uma visão que ocupa a janela do Canto, com as abas **Geral**, **Conversa**, **Pipeline**, **Arquivos**, **Diff**, **Revisores** e **Comentar**. A Conversa agrupa cada thread com o trecho do diff e as respostas, tem filtros (todas, abertas, resolvidas), esconde bots e deixa **responder** e, no GitLab, **resolver ou reabrir** a discussão. O Pipeline mostra os jobs por estágio com o tempo e o link do log; o Diff mostra todos os arquivos com número de linha e as threads nas suas linhas. Em Revisores dá para **aprovar** e, no GitHub, **pedir mudanças** (o motivo é obrigatório), sempre com confirmação. O GitLab ganha a mesma prévia, que antes só existia no GitHub. Conversa, arquivos e diff só são lidos quando a aba abre. Resolver threads no GitHub continua só no site (precisa de GraphQL).
