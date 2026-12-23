@@ -278,3 +278,19 @@ fn a_timer_flush_persists_exact_seconds_and_rolls_back_on_a_failed_write() {
     assert!(!st.add_task_time("gone", 10).unwrap(), "a deleted task is a no-op");
     let _ = std::fs::remove_dir_all(&st.dir);
 }
+
+#[cfg(unix)]
+#[test]
+fn unlocking_makes_a_loose_vault_file_owner_only() {
+    use std::os::unix::fs::PermissionsExt;
+    let st = state("perms");
+    st.create("senha-mestra").unwrap();
+    st.lock();
+    let vault = store::vault_path(&st.dir);
+    std::fs::set_permissions(&vault, std::fs::Permissions::from_mode(0o644)).unwrap();
+    std::fs::set_permissions(&st.dir, std::fs::Permissions::from_mode(0o755)).unwrap();
+    st.unlock("senha-mestra").unwrap();
+    assert_eq!(std::fs::metadata(&vault).unwrap().permissions().mode() & 0o777, 0o600);
+    assert_eq!(std::fs::metadata(&st.dir).unwrap().permissions().mode() & 0o777, 0o700);
+    let _ = std::fs::remove_dir_all(&st.dir);
+}

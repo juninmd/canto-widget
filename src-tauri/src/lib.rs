@@ -100,6 +100,7 @@ pub mod startup;
 pub mod status;
 pub mod steam;
 pub mod store;
+pub mod store_perms;
 #[cfg(desktop)]
 pub mod strip;
 pub mod subtask;
