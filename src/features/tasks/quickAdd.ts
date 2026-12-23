@@ -33,13 +33,16 @@ const DAY_WORDS: Record<string, number> = {
 const WEEKDAYS: Record<string, number> = {
   dom: 0, domingo: 0, seg: 1, segunda: 1, ter: 2, "terça": 2, terca: 2, qua: 3, quarta: 3,
   qui: 4, quinta: 4, sex: 5, sexta: 5, "sáb": 6, sab: 6, "sábado": 6, sabado: 6,
+  sunday: 0, sun: 0, monday: 1, mon: 1, tuesday: 2, tue: 2, tues: 2, wednesday: 3, wed: 3,
+  thursday: 4, thu: 4, thur: 4, thurs: 4, friday: 5, fri: 5, saturday: 6, sat: 6,
+  lunes: 1, martes: 2, "miércoles": 3, miercoles: 3, jueves: 4, viernes: 5,
 };
 // The words that lead to a day leave with it ("na sexta", "até dia 25/12"), and so does the comma after it.
 // Groups: what comes before (1) and the day (2).
 const DAY_TOKEN =
   /(^|\s)(?:(?:na|no|nesta|neste|em|dia|para|pra|até|ate|on|by|for|until)\s+){0,2}(\p{L}+(?:-feira)?|\d{1,2}\/\d{1,2})[,;]?(?=\s|$)/giu;
-// Weekdays that are also everyday words: "Segunda via do boleto", "Ter paciência", "Ler Dom Casmurro".
-const ALSO_A_WORD = /^(?:segunda|ter[cç]a|quarta|quinta|sexta|ter|dom)$/i;
+// Weekdays that are also everyday words: "Segunda via do boleto", "Ter paciência", "Ler Dom Casmurro", "Buy sun cream".
+const ALSO_A_WORD = /^(?:segunda|ter[cç]a|quarta|quinta|sexta|ter|dom|sun|sat|wed|mon)$/i;
 /** What may follow such a word for it to still be a day: nothing, a time, or a word that starts the rest of the plan. */
 const AFTER_WEEKDAY = /^\s*(?:$|(?:[àa]s\s+|at\s+)?\d{1,2}(?:h|:)|[àa]s\s+\d|(?:com|à|no|na|em|with)\s|de\s+(?:manhã|tarde|noite)(?:\s|$))/iu;
 // "1/2 kg" is a fraction and "parcela 3/12" is a count, not dates.

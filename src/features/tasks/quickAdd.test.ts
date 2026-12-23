@@ -100,3 +100,25 @@ describe("parseQuickTask day tokens", () => {
     expect(parseQuickTask("amanhã", now)).toEqual({ title: "amanhã", time: null });
   });
 });
+
+describe("parseQuickTask weekdays in English and Spanish", () => {
+  const now = new Date(2026, 10, 16, 10, 0); // Monday 16/11/2026
+
+  test("English weekday names set the day like the Portuguese ones", () => {
+    expect(parseQuickTask("Call mom friday", now)).toEqual({ title: "Call mom", time: null, day: "2026-11-20" });
+    expect(parseQuickTask("Meeting on Monday at 3pm", now)).toEqual({ title: "Meeting", time: "15:00", day: "2026-11-23" });
+    expect(parseQuickTask("Pay rent by Thu", now)).toEqual({ title: "Pay rent", time: null, day: "2026-11-19" });
+  });
+
+  test("Spanish weekday names set the day", () => {
+    expect(parseQuickTask("Llamar lunes", now)).toEqual({ title: "Llamar", time: null, day: "2026-11-23" });
+    expect(parseQuickTask("Dentista viernes 10:00", now)).toEqual({ title: "Dentista", time: "10:00", day: "2026-11-20" });
+    expect(parseQuickTask("Clase miércoles", now)).toEqual({ title: "Clase", time: null, day: "2026-11-18" });
+  });
+
+  test("short English forms that are also words stay in the title", () => {
+    expect(parseQuickTask("Buy sun cream", now)).toEqual({ title: "Buy sun cream", time: null });
+    expect(parseQuickTask("Fix the chair I sat on", now)).toEqual({ title: "Fix the chair I sat on", time: null });
+    expect(parseQuickTask("Gym sun 9:00", now)).toEqual({ title: "Gym", time: "09:00", day: "2026-11-22" });
+  });
+});
