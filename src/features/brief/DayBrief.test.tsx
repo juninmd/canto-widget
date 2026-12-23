@@ -53,15 +53,20 @@ test("an empty day says so instead of leaving a blank screen", async () => {
   expect(screen.getByText("Nada com hora marcada hoje.")).toBeTruthy();
 });
 
-test("the agenda axis puts each meeting on the timeline and the meeting link joins", async () => {
+test("the agenda block shows the meeting under way and the next one, not the whole day, and the link joins", async () => {
   replies.open_link = () => Promise.resolve();
-  await mount([meeting("m1", 10, { meet: "https://meet.example/abc" })]);
-  const axis = screen.getByRole("group", { name: "Linha do tempo do dia" });
-  expect(axis.textContent).toContain("reunião m1");
+  await mount([meeting("m0", 8, { meet: "https://meet.example/now" }), meeting("m1", 10), meeting("m2", 14), meeting("m3", 16)]);
+  expect(screen.getByText("reunião m0")).toBeTruthy();
+  expect(screen.getByText("termina em 28 min")).toBeTruthy();
+  expect(screen.getByText("reunião m1")).toBeTruthy();
+  expect(screen.getByText("em 1h28")).toBeTruthy();
+  expect(screen.queryByText("reunião m2") === null).toBe(true);
+  expect(screen.getByText("mais 2 reuniões depois, na aba Agenda")).toBeTruthy();
+  expect(screen.queryByRole("group", { name: "Linha do tempo do dia" }) === null).toBe(true);
   await act(async () => {
-    fireEvent.click(screen.getByTitle("entrar na reunião"));
+    fireEvent.click(screen.getByRole("button", { name: "entrar na reunião: reunião m0" }));
   });
-  expect(calls.find(([c]) => c === "open_link")?.[1]).toEqual({ url: "https://meet.example/abc" });
+  expect(calls.find(([c]) => c === "open_link")?.[1]).toEqual({ url: "https://meet.example/now" });
 });
 
 test("ticking a task saves it, and a refusal puts it back and tells the user", async () => {

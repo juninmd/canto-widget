@@ -1584,13 +1584,7 @@
   "brief.mail": "Inbox",
   "brief.market": "Market",
   "brief.yesterday": "Yesterday",
-  "brief.axis": "Timeline of the day",
-  "brief.legend.meeting": "meeting",
-  "brief.legend.task": "timed task",
-  "brief.legend.rain": "rain",
-  "brief.now": "now",
   "brief.join": "join the meeting",
-  "brief.rainPeak": "rain {pct}%",
   "brief.invite": "no answer",
   "brief.priority.high": "high",
   "brief.range": "{min}° / {max}°",
@@ -1704,5 +1698,8 @@
   "update.notify.off": "off",
   "update.notify.every": "every {hours} h",
   "brief.lead.tasks": "{n} open {n|task|tasks}",
-  "tasks.addedOn": "{n|Task|Tasks} created for {day}"
+  "tasks.addedOn": "{n|Task|Tasks} created for {day}",
+  "brief.joinShort": "join",
+  "brief.nowNext.none": "No more meetings today.",
+  "brief.nowNext.later": "{n} more {n|meeting|meetings} later, in the Agenda tab"
 }

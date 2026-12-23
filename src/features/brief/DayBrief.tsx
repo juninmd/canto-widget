@@ -6,7 +6,7 @@ import { duration, meetingMinutes } from "../tasks/summary";
 import { whenLabel } from "../agenda/agenda";
 import { clock, greetingFor, pendingInvites, rainRuns } from "./briefModel";
 import { CodeBlock, MailBlock, MarketBlock, Stat, TaskList, WeatherBlock, YesterdayBlock } from "./BriefBlocks";
-import BriefTimeline from "./BriefTimeline";
+import BriefNowNext from "./BriefNowNext";
 import { useBrief } from "./useBrief";
 
 const TAB = "brief";
@@ -96,7 +96,7 @@ export default function DayBrief({
 
         {hasAgenda && (
           <FoldBlock tab={TAB} id="agenda" title={t("brief.agenda")} summary={String(meetings)} className="mb-3">
-            <BriefTimeline agenda={attended} tasks={open} rain={rain} now={now} onJoin={(url) => void api.openLink(url).catch((e) => onError(errText(e)))} />
+            <BriefNowNext agenda={attended} now={now} onJoin={(url) => void api.openLink(url).catch((e) => onError(errText(e)))} />
             {invites.map((e) => (
               <p key={e.id} className="mt-2 flex items-baseline gap-2 border-t border-edge pt-2 text-[12.5px]">
                 <span className="text-faint">{whenLabel(e)}</span>
