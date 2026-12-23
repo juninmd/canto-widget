@@ -20,6 +20,7 @@ import { useToday } from "./lib/useToday";
 import Lock from "./shell/Lock";
 import type { SectionId } from "./features/settings/settingsGroups";
 import { useHiddenTabs, visibleTabs } from "./shell/tabs";
+import { orderTabs, useTabOrder } from "./shell/tabOrder";
 import { useTabLayout } from "./shell/tabLayout";
 import TabDock from "./shell/TabDock";
 import { useReminderLead } from "./features/alerts/reminderLead";
@@ -55,7 +56,8 @@ export default function App() {
 
 function Canto() {
   const [hiddenTabs, setHiddenTabs] = useHiddenTabs();
-  const tabs = visibleTabs(hiddenTabs);
+  const [tabOrder, setTabOrder] = useTabOrder();
+  const tabs = orderTabs(visibleTabs(hiddenTabs), tabOrder);
   const { layout, setLayout, pinned, setPinned } = useTabLayout();
   const [tab, setTab] = useState<Tab>(() => tabs[0].id);
   // Cleared on every manual tab switch so a stale jump doesn't re-seed a tab's search later.
@@ -372,6 +374,8 @@ function Canto() {
                 settings={{
                   hiddenTabs,
                   onHiddenTabs: setHiddenTabs,
+                  tabOrder,
+                  onTabOrder: setTabOrder,
                   layout,
                   onLayout: setLayout,
                   pinned,

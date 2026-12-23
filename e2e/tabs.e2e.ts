@@ -139,3 +139,38 @@ test.describe("vertical layout", () => {
     await expect(page.getByRole("tablist")).toHaveAttribute("aria-orientation", "horizontal");
   });
 });
+
+test("tabs reordered in Ajustes move on the bar, Alt+1 follows, and the order survives a reload", async ({ page }) => {
+  await page.setViewportSize({ width: 420, height: 580 });
+  await mockTauri(page);
+  await page.goto("/");
+  await goTab(page, "Ajustes");
+  const order = page.getByRole("list", { name: "Ordem das abas" });
+  await order.scrollIntoViewIfNeeded();
+  for (let i = 0; i < 3; i++) await page.getByRole("button", { name: "mover Agenda para cima" }).click();
+  const names = () => page.getByRole("tab").evaluateAll((tabs) => tabs.map((t) => t.textContent?.trim()));
+  expect((await names()).slice(0, 2)).toEqual(["Agenda", "Tarefas"]);
+  await page.keyboard.press("Alt+1");
+  await expect(page.getByRole("tab", { name: "Agenda", exact: true })).toHaveAttribute("aria-selected", "true");
+  await page.reload();
+  await page.getByRole("tablist").first().waitFor();
+  expect((await names()).slice(0, 2)).toEqual(["Agenda", "Tarefas"]);
+});
+
+test("dragging a tab by its handle in Ajustes reorders it", async ({ page }) => {
+  await page.setViewportSize({ width: 420, height: 580 });
+  await mockTauri(page);
+  await page.goto("/");
+  await goTab(page, "Ajustes");
+  const order = page.getByRole("list", { name: "Ordem das abas" });
+  await order.scrollIntoViewIfNeeded();
+  const handle = order.getByRole("listitem").filter({ hasText: "Clipboard" }).locator('[aria-hidden="true"]').first();
+  const target = await order.getByRole("listitem").filter({ hasText: "Tarefas" }).boundingBox();
+  const box = await handle.boundingBox();
+  await page.mouse.move(box!.x + box!.width / 2, box!.y + box!.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(box!.x + box!.width / 2, target!.y + 2, { steps: 8 });
+  await page.mouse.up();
+  const rows = await order.getByRole("listitem").evaluateAll((items) => items.map((li) => li.querySelector(".truncate")?.textContent));
+  expect(rows.slice(0, 2)).toEqual(["Clipboard", "Tarefas"]);
+});

@@ -73,3 +73,13 @@ test("the expanded rail paints above the sticky search of Ajustes (z-10)", () =>
   const z = Number(/\bz-(\d+)\b/.exec(rail.className)?.[1]);
   expect(z).toBeGreaterThan(10);
 });
+
+test("group headings show in the shipped order and drop when a custom order mixes the groups", () => {
+  const { unmount } = render(<Harness />);
+  expect(screen.getByText("Meu dia")).toBeTruthy();
+  unmount();
+  const mixed = TABS.filter((t) => ["tasks", "github", "notes", "settings"].includes(t.id));
+  render(<Harness tabs={[mixed[0], mixed[2], mixed[1], mixed[3]]} />);
+  expect(screen.queryByText("Meu dia")).toBeNull();
+  expect(screen.getAllByRole("tab").map((t) => t.getAttribute("aria-label"))).toEqual(["Tarefas", "GitHub", "Notas", "Ajustes"]);
+});

@@ -82,3 +82,14 @@ test("first run: create the vault, then the welcome", async ({ browser }) => {
   await settle(page, 1200);
   await shoot(page, "onboarding");
 });
+
+test("settings: tab order, with Agenda moved to the front of the bar", async ({ browser }) => {
+  const page = await fullScene(browser);
+  await openTab(page, "Ajustes");
+  await toSection(page, /Ordem das abas/);
+  for (let i = 0; i < 3; i++) await page.getByRole("button", { name: "mover Agenda para cima" }).click();
+  await settle(page, 600);
+  await shoot(page, "settings-tab-order");
+  await openTab(page, "Agenda");
+  await shoot(page, "tabs-reordered");
+});

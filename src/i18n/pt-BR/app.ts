@@ -216,6 +216,12 @@ export const app = {
 
   "settings.tabs.title": "Abas visíveis",
   "settings.tabs.hint": "Ajustes fica sempre visível. Alt+1, Alt+2… seguem a ordem das abas visíveis.",
+  "settings.tabs.order": "Ordem das abas",
+  "settings.tabs.orderHint": "Arraste pela alça ou use as setas. Vale para a barra, a lateral e o dock; Ajustes fica sempre por último.",
+  "settings.tabs.drag": "arraste para mudar a ordem",
+  "settings.tabs.moveUp": "mover {tab} para cima",
+  "settings.tabs.moveDown": "mover {tab} para baixo",
+  "settings.tabs.orderReset": "restaurar a ordem padrão",
 
   "settings.barAgenda.title": "Agenda na barra do sistema",
   "settings.barAgenda.label": "mostrar o próximo evento na barra do sistema",

@@ -1704,5 +1704,11 @@
   "update.notify.off": "off",
   "update.notify.every": "every {hours} h",
   "brief.lead.tasks": "{n} open {n|task|tasks}",
-  "tasks.addedOn": "{n|Task|Tasks} created for {day}"
+  "tasks.addedOn": "{n|Task|Tasks} created for {day}",
+  "settings.tabs.order": "Tab order",
+  "settings.tabs.orderHint": "Drag by the handle or use the arrows. It applies to the top bar, the side bar and the dock; Settings always stays last.",
+  "settings.tabs.drag": "drag to change the order",
+  "settings.tabs.moveUp": "move {tab} up",
+  "settings.tabs.moveDown": "move {tab} down",
+  "settings.tabs.orderReset": "restore the default order"
 }

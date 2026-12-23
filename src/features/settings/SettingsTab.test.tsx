@@ -25,6 +25,8 @@ async function mount(focus: "google" | null = null) {
       <SettingsTab
         onError={() => {}}
         hiddenTabs={[]}
+        tabOrder={[]}
+        onTabOrder={() => {}}
         onHiddenTabs={() => {}}
         layout="horizontal"
         onLayout={() => {}}
@@ -155,6 +157,8 @@ test("a focus jump clears an active search filter so the target section is visib
       <SettingsTab
         onError={() => {}}
         hiddenTabs={[]}
+        tabOrder={[]}
+        onTabOrder={() => {}}
         onHiddenTabs={() => {}}
         layout="horizontal"
         onLayout={() => {}}
@@ -177,6 +181,8 @@ test("a focus jump clears an active search filter so the target section is visib
       <SettingsTab
         onError={() => {}}
         hiddenTabs={[]}
+        tabOrder={[]}
+        onTabOrder={() => {}}
         onHiddenTabs={() => {}}
         layout="horizontal"
         onLayout={() => {}}

@@ -221,6 +221,12 @@ export const app: Record<keyof typeof source, string> = {
 
   "settings.tabs.title": "Pestañas visibles",
   "settings.tabs.hint": "Ajustes siempre está visible. Alt+1, Alt+2… siguen el orden de las pestañas visibles.",
+  "settings.tabs.order": "Orden de las pestañas",
+  "settings.tabs.orderHint": "Arrastra por el asa o usa las flechas. Vale para la barra superior, la lateral y el dock; Ajustes siempre queda al final.",
+  "settings.tabs.drag": "arrastra para cambiar el orden",
+  "settings.tabs.moveUp": "mover {tab} hacia arriba",
+  "settings.tabs.moveDown": "mover {tab} hacia abajo",
+  "settings.tabs.orderReset": "restaurar el orden predeterminado",
 
   "settings.barAgenda.title": "Agenda en la barra del sistema",
   "settings.barAgenda.label": "mostrar el próximo evento en la barra del sistema",
