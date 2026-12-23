@@ -67,6 +67,7 @@ versões em [SemVer](https://semver.org/lang/pt-BR/).
 
 ### Corrigido
 
+- **"Trocas de app" na aba Atividade só conta troca de app**: voltar ao mesmo app depois do almoço ou de uma pausa contava como troca, e o número do dia (e o do dia anterior) ficava inflado.
 - **Singular quando é um só**: o resumo do Status API ("1 operacional"), a contagem de endpoints ("1 endpoint") e o catálogo de comentaristas ("1 pessoa · 1 comentário em 1 PR") ficavam no plural com 1, em português, inglês e espanhol.
 - **Preferências voltam a ser salvas em disco**: tema, idioma, abas e o resto das escolhas só ficavam no navegador interno, porque o comando que grava a cópia ao lado do cofre não estava registrado. Uma atualização que limpasse esse armazenamento levava as escolhas junto.
 - **Aviso, mini-dashboard e captura seguem o tema, a densidade e o idioma na hora**: essas janelas ficavam com o que estava valendo na abertura do app até reiniciar.
