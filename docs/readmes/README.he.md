@@ -280,6 +280,10 @@ OneDrive, Syncthing...), התחל עם המערכת ומקטע **עדכונים*
 |---|---|
 | ![Tab order in Settings: each visible tab with a drag handle, its icon, its Alt shortcut and up and down arrows, Agenda moved to the top](../prints/readme/settings-tab-order.webp) | ![The tab bar with Agenda first, then Tasks, Notes, Clipboard and Home](../prints/readme/tabs-reordered.webp) |
 
+| Home: the day's brief, with the meeting under way and the next one; the hour-by-hour day stays in Agenda |
+|---|
+| ![Home tab: greeting, the four numbers and the Agenda block with the meeting under way, a join button and the next meeting in 24 minutes](../prints/readme/home-today.webp) |
+
 | Dock layout: a floating bar with the main tabs and a grid with every tab, shown in the new Aurora skin |
 |---|
 | ![The dock layout with the grid of all tabs open over the Tasks tab, in the Aurora skin](../prints/app/106-dock-aurora.png) |

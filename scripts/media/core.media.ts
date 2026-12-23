@@ -64,3 +64,10 @@ test("activity: the day", async ({ browser }) => {
   await openTab(page, "Atividade", 1400);
   await shoot(page, "activity");
 });
+
+test("home: the day's brief, with the meeting under way and the next one", async ({ browser }) => {
+  const page = await fullScene(browser);
+  await openTab(page, "Home");
+  await settle(page, 900);
+  await shoot(page, "home-today");
+});
