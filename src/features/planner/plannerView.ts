@@ -1,4 +1,4 @@
-import { LOCALE } from "../../i18n";
+import { LOCALE, t } from "../../i18n";
 import type { AgendaItem, DayTasks } from "../../lib/api";
 import { localDayOf } from "../tasks/period";
 
@@ -59,12 +59,36 @@ export function dayOfEvent(item: AgendaItem): string {
   return localDayOf(item.start);
 }
 
+const MAX_EVENT_DAYS = 62;
+
+/**
+ * Every local day an event covers. All-day ends are exclusive dates (a vacation from the 22nd to the
+ * 26th ends on "2026-12-27"); a timed event that ends exactly at midnight does not spill into the next day.
+ */
+export function daysOfEvent(item: AgendaItem): string[] {
+  const first = dayOfEvent(item);
+  let last = first;
+  if (item.all_day && /^\d{4}-\d{2}-\d{2}$/.test(item.end) && item.end > first) last = addDays(item.end, -1);
+  else if (!item.all_day) {
+    const endMs = Date.parse(item.end);
+    if (endMs > Date.parse(item.start)) last = isoDay(new Date(endMs - 1));
+  }
+  const days = [first];
+  while (days[days.length - 1] < last && days.length < MAX_EVENT_DAYS) days.push(addDays(days[days.length - 1], 1));
+  return days;
+}
+
+/** Time shown for an event on `day`: its start on the first day, "dia inteiro" in the middle of a span, "até 18:00" on the last. */
+export function eventTimeOn(item: AgendaItem, day: string): string | null {
+  if (item.all_day || dayOfEvent(item) >= day) return null;
+  const days = daysOfEvent(item);
+  if (days[days.length - 1] > day) return t("agenda.allDay");
+  return t("planner.until", { time: new Date(item.end).toLocaleTimeString(LOCALE, { hour: "2-digit", minute: "2-digit" }) });
+}
+
 export function eventsByDay(items: readonly AgendaItem[]): Record<string, AgendaItem[]> {
   const out: Record<string, AgendaItem[]> = {};
-  for (const item of items) {
-    const day = dayOfEvent(item);
-    (out[day] ??= []).push(item);
-  }
+  for (const item of items) for (const day of daysOfEvent(item)) (out[day] ??= []).push(item);
   for (const day of Object.keys(out)) out[day] = sortEvents(out[day]);
   return out;
 }
