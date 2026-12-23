@@ -8,17 +8,17 @@ import { checkKey } from "./forgeChecks";
 import { overdue, waitHours, waitLabel, type SnoozeKind } from "./reviewRadar";
 import { t } from "../../i18n";
 import { CiPill, LabelChip, Pill } from "./ForgePills";
-import { IssueIcon, PullIcon } from "../../components/Icons";
+import { IssueIcon, PullIcon, CheckIcon } from "../../components/Icons";
 import { prSize } from "./forgeSize";
 import type { AttentionReason } from "./forgeAttention";
-import PrQuickActions from "./PrQuickActions";
+import { ExternalGlyph, StarGlyph, WarningGlyph } from "./ForgeIcons";
+import ForgeRowActions from "./ForgeRowActions";
 
 const STALE_DAYS = 7;
 // The icon's ring says the PR's state at a glance; the pills below spell it out, so color is never the only signal.
 const RING = { bad: "text-danger", info: "text-cat-meet", ok: "text-ok", none: "" };
-const ACTION = "canto-hit rounded-md px-1.5 text-[11px] text-muted hover:bg-hover hover:text-fg active:bg-active";
 
-type Props = { item: ForgeItem; login: string; forge: Forge; waiting: boolean; ci?: ChecksStatus; conflict?: boolean; review?: ReviewInfo; news?: number; onOpen?: () => void; onPeek?: () => void; grid?: boolean; avatar?: string; onSnooze?: (kind: SnoozeKind) => void; pinned?: boolean; onPin?: () => void; /** Why the item is in "precisa de mim"; names the one cause that put it there. */ reason?: AttentionReason | null };
+type Props = { item: ForgeItem; login: string; forge: Forge; waiting: boolean; ci?: ChecksStatus; conflict?: boolean; review?: ReviewInfo; news?: number; onOpen?: () => void; onPeek?: () => void; grid?: boolean; avatar?: string; onSnooze?: (kind: SnoozeKind) => void; pinned?: boolean; onPin?: () => void; /** Why the item is in "needs me"; names the one cause that put it there. */ reason?: AttentionReason | null };
 
 function DiffBar({ add, del }: { add: number; del: number }) {
   const total = add + del;
@@ -36,7 +36,7 @@ export default function ForgeRow({ item, login, forge, waiting, ci, conflict, re
   const kind = item.is_pr ? (item.draft ? t("forge.item.draftPr") : t("forge.item.pr")) : t("forge.item.issue");
   const [checks, setChecks] = useState<ChecksStatus | "loading" | null>(null);
   const wait = waiting && item.is_pr ? waitHours(item) : null;
-  // Review requests already show "aguardando"; elsewhere a PR/MR nobody touched for a week is flagged.
+  // Review requests already show "waiting"; elsewhere a PR/MR nobody touched for a week is flagged.
   const idle = !waiting && item.is_pr ? daysSince(item.updated_at) : null;
   const badge = ci ?? (checks !== "loading" ? checks : null);
   const [watching, setWatching] = useState(() => checkKey(item.repo, item.number) in loadWatched());
@@ -52,7 +52,7 @@ export default function ForgeRow({ item, login, forge, waiting, ci, conflict, re
   const band = !item.is_pr
     ? null
     : conflict
-      ? { label: `⚠ ${t("forge.item.conflict")}`, cls: "text-danger", top: "border-t-danger", title: t("forge.item.conflictTitle") }
+      ? { label: t("forge.item.conflict"), cls: "text-danger", top: "border-t-danger", title: t("forge.item.conflictTitle") }
       : badge === "failure"
         ? { label: t("forge.checks.failure"), cls: "text-danger", top: "border-t-danger", title: undefined }
         : badge === "running"
@@ -81,11 +81,12 @@ export default function ForgeRow({ item, login, forge, waiting, ci, conflict, re
         }}
         title={item.url}
         className={`relative flex w-full overflow-hidden text-left transition-colors hover:bg-hover ${
-          grid ? `h-full flex-col gap-1.5 rounded-sm border border-edge/70 p-2.5 ${band ? `border-t-2 ${band.top}` : ""}` : "gap-2.5 border-b border-edge/60 px-1.5 py-2.5"
+          grid ? `h-full flex-col gap-1.5 rounded-xl border border-edge bg-ink/40 p-2.5 ${band ? `border-t-2 ${band.top}` : ""}` : "gap-2.5 border-b border-edge/60 px-1.5 py-2.5"
         } ${conflict ? "border-danger/60" : ""}`}
       >
         {grid && band && (
-          <span role="img" aria-label={band.label} className={`flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.1em] ${band.cls}`} title={band.title}>
+          <span role="img" aria-label={band.label} className={`flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide ${band.cls}`} title={band.title}>
+            {conflict && <WarningGlyph />}
             {band.label}
           </span>
         )}
@@ -100,13 +101,13 @@ export default function ForgeRow({ item, login, forge, waiting, ci, conflict, re
         <span className="min-w-0 flex-1">
           <span className="line-clamp-2 text-sm text-fg">
             {pinned && (
-              <span aria-hidden="true" className="mr-1 text-warn">
-                ★
+              <span aria-hidden="true" className="mr-1 inline-block align-middle text-warn">
+                <StarGlyph filled />
               </span>
             )}
             {item.title}
           </span>
-          {grid && item.snippet && <span className="mt-1 line-clamp-3 block text-[11.5px] leading-snug text-muted">{item.snippet}</span>}
+          {grid && item.snippet && <span className="mt-1 line-clamp-3 block text-xs leading-snug text-muted">{item.snippet}</span>}
           {grid && !!item.labels?.length && (
             <span className="mt-1.5 flex flex-wrap gap-1">
               {item.labels.map((name) => (
@@ -114,7 +115,7 @@ export default function ForgeRow({ item, login, forge, waiting, ci, conflict, re
               ))}
             </span>
           )}
-          <span className="mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-[11px] text-muted">
+          <span className="mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-xs text-muted">
             {/* The other causes already have their own pill (CI, conflict, changes, overdue wait); this one has none. */}
             {reason === "others" && (
               <Pill tone="warn" title={t("forge.why.title")}>
@@ -123,7 +124,7 @@ export default function ForgeRow({ item, login, forge, waiting, ci, conflict, re
             )}
             {conflict && !(grid && band) && (
               <Pill tone="bad" title={t("forge.item.conflictTitle")}>
-                ⚠ {t("forge.item.conflict")}
+                <WarningGlyph /> {t("forge.item.conflict")}
               </Pill>
             )}
             {news > 0 && (
@@ -139,19 +140,19 @@ export default function ForgeRow({ item, login, forge, waiting, ci, conflict, re
             )}
             {item.is_pr && review && !review.changes && review.approvals > 0 && (
               <Pill tone="ok" title={t("forge.item.approvedTitle", { n: review.approvals })}>
-                {t("forge.item.approved", { n: review.approvals })}
+                <CheckIcon /> {t("forge.item.approved", { n: review.approvals })}
               </Pill>
             )}
             {item.is_pr && checks === "loading" && <span className="text-faint">{t("forge.checks.loading")}</span>}
             <span className="truncate">{item.reference}</span>
             {item.is_pr && review && (
-              <span title={t("forge.item.diffTitle")} className="shrink-0 font-mono text-[10.5px] tabular-nums">
+              <span title={t("forge.item.diffTitle")} className="shrink-0 font-mono text-xs tabular-nums">
                 <span className="text-ok">+{review.additions}</span> <span className="text-danger">−{review.deletions}</span>
                 <DiffBar add={review.additions} del={review.deletions} />
               </span>
             )}
             {grid && item.is_pr && review && (
-              <span title={t("forge.size.title", { size: prSize(review.additions, review.deletions) })} className="shrink-0 rounded-md border border-edge px-1.5 font-mono text-[10px] font-semibold leading-4 text-muted">
+              <span title={t("forge.size.title", { size: prSize(review.additions, review.deletions) })} className="shrink-0 rounded-md border border-edge px-1.5 font-mono text-xs font-semibold leading-4 text-muted">
                 {prSize(review.additions, review.deletions)}
               </span>
             )}
@@ -176,54 +177,25 @@ export default function ForgeRow({ item, login, forge, waiting, ci, conflict, re
           </span>
         </span>
         {!grid && !(onPeek && item.is_pr) && (
-          <span aria-hidden="true" title={t("forge.openExternal")} className="shrink-0 self-start text-[11px] text-faint">
-            ↗
+          <span aria-hidden="true" title={t("forge.openExternal")} className="shrink-0 self-start text-faint">
+            <ExternalGlyph />
           </span>
         )}
       </button>
-      {(onSnooze || canCheck || onPeek || canWatch || onPin || item.is_pr) && (
-        <div className={`absolute top-1.5 flex items-center gap-0.5 rounded-md border border-edge bg-panel p-0.5 opacity-0 transition-opacity group-focus-within:opacity-100 group-hover:opacity-100 motion-reduce:transition-none ${grid ? "inset-x-1.5 flex-wrap justify-end" : "right-7 whitespace-nowrap"}`}>
-          {onPeek && (
-            <button type="button" onClick={onPeek} aria-label={t("forge.peek.openOf", { title: item.title })} className={ACTION}>
-              {t("forge.peek.open")}
-            </button>
-          )}
-          {onPin && (
-            <button type="button" aria-pressed={pinned} onClick={onPin} aria-label={t(pinned ? "forge.pin.offOf" : "forge.pin.onOf", { title: item.title })} className={`${ACTION} ${pinned ? "text-warn" : ""}`}>
-              ★
-            </button>
-          )}
-          {canWatch && (
-            <button
-              type="button"
-              aria-pressed={watching}
-              onClick={() => setWatching(toggleWatch(item.repo, item.number, item.title))}
-              aria-label={t(watching ? "forge.watch.offOf" : "forge.watch.onOf", { title: item.title })}
-              className={ACTION}
-            >
-              {t(watching ? "forge.watch.off" : "forge.watch.on")}
-            </button>
-          )}
-          {onSnooze && (
-            <>
-              <button type="button" onClick={() => onSnooze("h4")} aria-label={t("forge.snoozeOf", { title: item.title })} className={ACTION}>
-                {t("forge.snooze")}
-              </button>
-              {(["h1", "tomorrow", "week"] as const).map((kind) => (
-                <button key={kind} type="button" onClick={() => onSnooze(kind)} aria-label={t(`forge.snoozeOf.${kind}`, { title: item.title })} className={ACTION}>
-                  {t(`forge.snooze.${kind}`)}
-                </button>
-              ))}
-            </>
-          )}
-          {canCheck && (
-            <button type="button" onClick={() => void loadChecks()} className={ACTION}>
-              {t("forge.checks.show")}
-            </button>
-          )}
-          {item.is_pr && <PrQuickActions item={item} forge={forge} />}
-        </div>
-      )}
+      <ForgeRowActions
+        item={item}
+        forge={forge}
+        grid={grid}
+        pinned={pinned}
+        onPin={onPin}
+        onPeek={onPeek}
+        onSnooze={onSnooze}
+        watching={watching}
+        canWatch={canWatch}
+        onToggleWatch={() => setWatching(toggleWatch(item.repo, item.number, item.title))}
+        canCheck={canCheck}
+        onCheck={() => void loadChecks()}
+      />
     </li>
   );
 }

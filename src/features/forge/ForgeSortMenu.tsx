@@ -2,7 +2,7 @@ import type { ForgeFilter } from "../../lib/api";
 import { sorts, type Forge } from "./forge";
 import { t } from "../../i18n";
 import ForgeMenu from "./ForgeMenu";
-import { SortIcon } from "./ForgeIcons";
+import { OrderDownIcon, OrderUpIcon, SortIcon } from "./ForgeIcons";
 
 type Props = { forge: Forge; filter: ForgeFilter; onApply: (patch: Partial<ForgeFilter>) => void };
 
@@ -19,9 +19,7 @@ export default function ForgeSortMenu({ forge, filter, onApply }: Props) {
       icon={
         <>
           <SortIcon />
-          <span aria-hidden="true" className="text-[11px]">
-            {desc ? "↓" : "↑"}
-          </span>
+          {desc ? <OrderDownIcon /> : <OrderUpIcon />}
         </>
       }
       items={[
