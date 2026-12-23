@@ -32,6 +32,8 @@ async function mount() {
       <SettingsTab
         onError={() => {}}
         hiddenTabs={[]}
+        tabOrder={[]}
+        onTabOrder={() => {}}
         onHiddenTabs={() => {}}
         layout="horizontal"
         onLayout={() => {}}

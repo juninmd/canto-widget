@@ -41,6 +41,8 @@ type Props = {
   onError: (m: string) => void;
   hiddenTabs: Tab[];
   onHiddenTabs: (hidden: Tab[]) => void;
+  tabOrder: Tab[];
+  onTabOrder: (order: Tab[]) => void;
   layout: TabLayout;
   onLayout: (layout: TabLayout) => void;
   pinned: boolean;
@@ -52,7 +54,7 @@ type Props = {
   focus?: SectionId | null;
 };
 
-export default function SettingsTab({ onError, hiddenTabs, onHiddenTabs, layout, onLayout, pinned, onPinned, reminderLead, onReminderLead, onShowShortcuts, focus = null }: Props) {
+export default function SettingsTab({ onError, hiddenTabs, onHiddenTabs, tabOrder, onTabOrder, layout, onLayout, pinned, onPinned, reminderLead, onReminderLead, onShowShortcuts, focus = null }: Props) {
   const [open, setOpen] = useState<GroupId[]>(() => withFocus(loadOpenGroups(), focus));
   const [mounted, setMounted] = useState<GroupId[]>(open);
   const [revealed, setRevealed] = useState<SectionId[]>([]);
@@ -70,7 +72,7 @@ export default function SettingsTab({ onError, hiddenTabs, onHiddenTabs, layout,
     skin: <SkinPicker />,
     density: <DensityPicker />,
     language: <LanguagePicker />,
-    tabs: <TabsSection hidden={hiddenTabs} onChange={onHiddenTabs} layout={layout} onLayout={onLayout} pinned={pinned} onPinned={onPinned} />,
+    tabs: <TabsSection hidden={hiddenTabs} onChange={onHiddenTabs} order={tabOrder} onOrder={onTabOrder} layout={layout} onLayout={onLayout} pinned={pinned} onPinned={onPinned} />,
     reminders: <RemindersSection lead={reminderLead} onChange={onReminderLead} />,
     digest: <DigestSection onError={onError} />,
     dnd: <DoNotDisturbSection onError={onError} />,

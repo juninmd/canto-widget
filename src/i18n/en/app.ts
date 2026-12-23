@@ -221,6 +221,12 @@ export const app: Record<keyof typeof source, string> = {
 
   "settings.tabs.title": "Visible tabs",
   "settings.tabs.hint": "Settings is always visible. Alt+1, Alt+2… follow the order of the visible tabs.",
+  "settings.tabs.order": "Tab order",
+  "settings.tabs.orderHint": "Drag by the handle or use the arrows. It applies to the top bar, the side bar and the dock; Settings always stays last.",
+  "settings.tabs.drag": "drag to change the order",
+  "settings.tabs.moveUp": "move {tab} up",
+  "settings.tabs.moveDown": "move {tab} down",
+  "settings.tabs.orderReset": "restore the default order",
 
   "settings.barAgenda.title": "Agenda in the system bar",
   "settings.barAgenda.label": "show the next event in the system bar",
