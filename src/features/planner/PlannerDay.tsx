@@ -9,6 +9,7 @@ import { useReorder } from "../tasks/useReorder";
 import { focusStore } from "../tasks/focus";
 import TaskRow from "../tasks/TaskRow";
 import { hour } from "../agenda/agenda";
+import { eventTimeOn } from "./plannerView";
 
 type Props = {
   day: string;
@@ -126,7 +127,7 @@ export default function PlannerDay({ day, tasks, events, onError, onReload, onRe
         >
           {events.map((event) => (
             <li key={event.id} className="flex items-baseline gap-2 text-[11.5px]">
-              <span className="shrink-0 tabular-nums text-faint">{hour(event)}</span>
+              <span className="shrink-0 tabular-nums text-faint">{eventTimeOn(event, day) ?? hour(event)}</span>
               <span className="min-w-0 flex-1 truncate text-fg">{event.title}</span>
             </li>
           ))}

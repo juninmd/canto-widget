@@ -15,6 +15,7 @@ export const planner: Record<keyof typeof source, string> = {
   "planner.moveTo": "mover a",
   "planner.moveTask": "mover {title} a otro día",
   "planner.events": "eventos del día",
+  "planner.until": "hasta {time}",
   "planner.tasksHeading": "tareas de {date}",
   "planner.pending": "{n} pendientes",
   "search.groupPlanner": "tareas de otros días",
