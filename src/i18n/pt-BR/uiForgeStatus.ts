@@ -39,7 +39,7 @@ export const uiForgeStatus = {
   "uiStatus.pill.down": "{n} fora",
   "uiStatus.pill.slow": "{n} {n|lento|lentos}",
   "uiStatus.pill.cert": "{n} a vencer",
-  "uiStatus.count": "{n} endpoints",
+  "uiStatus.count": "{n} {n|endpoint|endpoints}",
   "forge.attention.heading": "Quem precisa de mim",
   "forge.view.label": "modo de visão",
 } as const;
