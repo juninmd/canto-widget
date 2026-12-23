@@ -67,6 +67,7 @@ versões em [SemVer](https://semver.org/lang/pt-BR/).
 
 ### Corrigido
 
+- **Singular quando é um só**: o resumo do Status API ("1 operacional"), a contagem de endpoints ("1 endpoint") e o catálogo de comentaristas ("1 pessoa · 1 comentário em 1 PR") ficavam no plural com 1, em português, inglês e espanhol.
 - **Preferências voltam a ser salvas em disco**: tema, idioma, abas e o resto das escolhas só ficavam no navegador interno, porque o comando que grava a cópia ao lado do cofre não estava registrado. Uma atualização que limpasse esse armazenamento levava as escolhas junto.
 - **Aviso, mini-dashboard e captura seguem o tema, a densidade e o idioma na hora**: essas janelas ficavam com o que estava valendo na abertura do app até reiniciar.
 - **Janela parada na tela**: quando o mini-dashboard se escondia, o widget aberto achava que era ele e parava de atualizar (abas podiam ficar em branco até o mouse passar por cima); e o mini-dashboard congelava quando o widget era escondido.
