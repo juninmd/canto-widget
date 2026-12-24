@@ -366,6 +366,7 @@ export const app: Record<keyof typeof source, string> = {
   "palette.results": "actions",
   "palette.empty": "no action by that name",
   "palette.hint": "↑↓ to choose, Enter to run, Esc to close",
+  "palette.recent": "Recent",
   "palette.goTab": "Go to {tab}",
   "palette.newTask": "New task",
   "palette.newNote": "New note",

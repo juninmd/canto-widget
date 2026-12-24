@@ -405,6 +405,7 @@ picks horizontal or vertical tabs and turns on **auto close** (5 s to 5 min, pau
 ⌨️ **Everything by keyboard:** `1`…`9` (or `Alt+1`…`Alt+9`, even while typing) switch tabs, `N` creates, `/` searches, `F11` fullscreen, `Alt+L`
 locks and `?` lists the shortcuts. `Ctrl+Shift+P` (`Cmd+Shift+P` on macOS) opens a **command palette** with every
 action by name: go to a tab, new task or note, join the next meeting, copy the day's summary, switch skin, lock.
+The last five actions you ran come back under **Recent** on the next open and break close matches while you type.
 
 ## 🧭 Smaller helpers that add up
 
@@ -617,7 +618,7 @@ Five opt-in additions, each one small and sealed or kept on this computer:
 
 | Agenda: free right now | Command palette (`Ctrl+Shift+P`) |
 |---|---|
-| ![Agenda saying "free now until 13:00" because the lunch invite was declined](docs/prints/app/34-agenda-livre-agora.png) | ![Command palette listing tabs, new task, global search, join the next meeting and skins, with their shortcuts](docs/prints/app/38-paleta-comandos.png) |
+| ![Agenda saying "free now until 13:00" because the lunch invite was declined](docs/prints/app/34-agenda-livre-agora.png) | ![Command palette with recent actions at the top, then tabs, new task, global search, join the next meeting and skins, with their shortcuts](docs/prints/app/38-paleta-comandos.png) |
 
 | Do not disturb | Image in a note |
 |---|---|

@@ -1710,5 +1710,6 @@
   "settings.tabs.moveDown": "move {tab} down",
   "settings.tabs.orderReset": "restore the default order",
   "forge.attention.heading": "Needs you",
-  "forge.view.label": "view mode"
+  "forge.view.label": "view mode",
+  "palette.recent": "Recent"
 }
