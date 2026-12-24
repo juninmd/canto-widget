@@ -17,6 +17,7 @@ import { useAnnouncement } from "./useAnnouncement";
 import { DownloadIcon, PlusIcon } from "../../components/Icons";
 import SearchField from "../../components/SearchField";
 import { useNoteDraft, type NoteDraft } from "./useNoteDraft";
+import { useNoteActions } from "./useNoteActions";
 import type { Draft } from "./NoteEditor";
 
 // TipTap roughly doubles the bundle; only people who open a note pay for loading it.
@@ -92,25 +93,7 @@ ${lim}`);
     }
   }
 
-  async function pin(n: Note) {
-    try {
-      const pinned = await api.notePin(n.id);
-      await reload();
-      // Without an announcement the note "jumps" to the top or vanishes with no explanation.
-      setAnnouncement(pinned ? t("notes.pinnedAnnouncement", { title: n.title }) : t("notes.unpinnedAnnouncement", { title: n.title }));
-    } catch (e) {
-      onError(errText(e));
-    }
-  }
-
-  async function exportMd(n: Note) {
-    try {
-      const where = await api.noteExportMd(n.id);
-      if (where) setAnnouncement(t("notes.exportedAnnouncement", { title: n.title, where }));
-    } catch (e) {
-      onError(errText(e));
-    }
-  }
+  const actions = useNoteActions(reload, setAnnouncement, onError);
 
   async function importKeep() {
     try {
@@ -228,11 +211,12 @@ ${lim}`);
             compact={compact}
             className={`${isNew(n.id) ? ENTER_CLASS : ""} ${leaving.has(n.id) ? EXIT_CLASS : ""}`}
             onOpen={() => open({ id: n.id, title: n.title, body: n.body, tags: n.tags.join(", "), link: n.link ?? null })}
-            onPin={() => void pin(n)}
+            onPin={() => void actions.pin(n)}
+            onDuplicate={() => void actions.duplicate(n)}
             onDelete={() => void leave(n.id, () => remove(n))}
             onTag={(tag) => setQuery(`#${tag}`)}
             onOpenLink={(kind) => (kind === "task" ? onOpenTasks() : onOpenAgenda())}
-            onExport={() => void exportMd(n)}
+            onExport={() => void actions.exportMd(n)}
           />
         )}
       />

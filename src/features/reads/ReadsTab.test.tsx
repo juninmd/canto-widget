@@ -11,6 +11,9 @@ let icon: string | null = null;
 let pendingMark: ((value: ReadsView) => void) | null = null;
 let removeFails = false;
 let holdMark = false;
+let holdMarkAll = false;
+let markAllFails = false;
+let pendingMarkAll: ((value: ReadsView) => void) | null = null;
 let holdGet = false;
 let pendingGet: ((value: ReadsView) => void) | null = null;
 
@@ -40,6 +43,9 @@ mock.module("@tauri-apps/api/core", () => ({
     }
     if (cmd === "reads_mark" && holdMark) return new Promise((resolve) => (pendingMark = resolve));
     if (cmd === "reads_mark") return Promise.resolve({ ...view, items: view.items.map((a) => (a.id === args.id ? { ...a, unread: false } : a)) });
+    if (cmd === "reads_mark_all" && holdMarkAll) return new Promise((resolve) => (pendingMarkAll = resolve));
+    if (cmd === "reads_mark_all" && markAllFails) return Promise.reject("o cofre está trancado");
+    if (cmd === "reads_mark_all") return Promise.resolve({ ...view, items: view.items.map((a) => ({ ...a, unread: false })) });
     if (cmd === "reads_thumb") return Promise.resolve(thumb);
     if (cmd === "reads_favicon") return Promise.resolve(icon);
     return Promise.resolve(null);
@@ -60,6 +66,9 @@ beforeEach(() => {
   pendingMark = null;
   removeFails = false;
   holdMark = false;
+  holdMarkAll = false;
+  markAllFails = false;
+  pendingMarkAll = null;
   holdGet = false;
   view = EMPTY;
 });
@@ -185,6 +194,47 @@ test("a double click on marcar como lido sends a single request", async () => {
   expect(calls.filter((c) => c.cmd === "reads_mark")).toHaveLength(1);
   await act(async () => pendingMark?.({ ...view, items: view.items.map((a) => ({ ...a, unread: false })) }));
   expect(screen.getByText("0 não lidos de 1")).toBeTruthy();
+});
+
+test("marcar todas como lidas sends one request, clears the unread count and disables the button", async () => {
+  view = {
+    feeds: [{ url: "https://blog.exemplo.test/feed", label: "Blog Exemplo", error: null }],
+    items: [article("a1", "Como o cache do Cargo funciona"), article("a2", "Notas sobre escrita curta"), article("a3", "Já lida", false)],
+    fetched_at: Date.now(),
+  };
+  await show();
+  expect(screen.getByText("2 não lidos de 3")).toBeTruthy();
+  const button = screen.getByRole("button", { name: "marcar todas como lidas" });
+  expect((button as HTMLButtonElement).disabled).toBe(false);
+  await act(async () => fireEvent.click(button));
+  expect(calls.filter((c) => c.cmd === "reads_mark_all")).toHaveLength(1);
+  expect(screen.getByText("0 não lidos de 3")).toBeTruthy();
+  expect((screen.getByRole("button", { name: "marcar todas como lidas" }) as HTMLButtonElement).disabled).toBe(true);
+});
+
+test("a double click on marcar todas como lidas sends a single request", async () => {
+  view = TWO_FEEDS;
+  holdMarkAll = true;
+  await show();
+  const button = screen.getByRole("button", { name: "marcar todas como lidas" });
+  await act(async () => {
+    fireEvent.click(button);
+    fireEvent.click(button);
+  });
+  expect(calls.filter((c) => c.cmd === "reads_mark_all")).toHaveLength(1);
+  await act(async () => pendingMarkAll?.({ ...view, items: view.items.map((a) => ({ ...a, unread: false })) }));
+  expect(screen.getByText("0 não lidos de 1")).toBeTruthy();
+});
+
+test("a failed mark-all reports the error and keeps the unread count", async () => {
+  view = TWO_FEEDS;
+  markAllFails = true;
+  const errors: string[] = [];
+  render(<ReadsTab onError={(m) => errors.push(m)} />);
+  await act(async () => {});
+  await act(async () => fireEvent.click(screen.getByRole("button", { name: "marcar todas como lidas" })));
+  expect(errors).toEqual(["o cofre está trancado"]);
+  expect(screen.getByText("1 não lidos de 1")).toBeTruthy();
 });
 
 test("search and the unread filter narrow the cards, and the table lists the same articles", async () => {

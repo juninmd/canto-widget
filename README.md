@@ -84,7 +84,7 @@ sends a notification, with **snooze 10 min**.
 ### ✅ Tasks that remind you
 
 A daily checklist with time and recurrence (every day, weekdays or weekly). Type **`Daily at 9:30am`** and the
-reminder is already set; add **`!high`** (or `!alta`, `!média`, `!baixa`) for the priority, or click the dot on the row to cycle it. **Paste a list** (one item per line, with or without `-`, `[ ]` or `1.`) into the empty field and each line becomes its own task. Long titles wrap instead of being cut off. **Focus timer** on any task: give it an estimate, press ▶ and a bar pinned under every tab counts the time against it (red once you go over); the time is saved to the vault every minute. **Day summary** ready to paste (tasks, focused time, meetings with total time, PRs/MRs opened, merged, reviewed and closed without merging), a **weekly and monthly report** in markdown, and **pull over pending items** from yesterday. **Context reminders**: instead of a time, a task can wait for an app to come to the front or for a Wi-Fi network to be joined ("when I open Slack", "when I get to the office"); it rings once a day and nothing is checked while no open task has one. **Quick capture** (`Ctrl+Alt+N`, `Ctrl+Cmd+N` on macOS) jots a task or a note from any app, without opening the widget.
+reminder is already set; add **`!high`** (or `!alta`, `!média`, `!baixa`) for the priority, or click the dot on the row to cycle it. **Paste a list** (one item per line, with or without `-`, `[ ]` or `1.`) into the empty field and each line becomes its own task. Long titles wrap instead of being cut off. **Focus timer** on any task: give it an estimate, press ▶ and a bar pinned under every tab counts the time against it (red once you go over); the time is saved to the vault every minute. **Defer** a task to tomorrow, in a week or any date right from its details, or move the whole day's open tasks to tomorrow from the list menu, with undo. **Day summary** ready to paste (tasks, focused time, meetings with total time, PRs/MRs opened, merged, reviewed and closed without merging), a **weekly and monthly report** in markdown, and **pull over pending items** from yesterday. **Context reminders**: instead of a time, a task can wait for an app to come to the front or for a Wi-Fi network to be joined ("when I open Slack", "when I get to the office"); it rings once a day and nothing is checked while no open task has one. **Quick capture** (`Ctrl+Alt+N`, `Ctrl+Cmd+N` on macOS) jots a task or a note from any app, without opening the widget.
 
 </td>
 </tr>
@@ -131,7 +131,7 @@ count), and events that overlap get a **conflict** badge naming the other event.
 
 ### 🗒️ Notes as cards
 
-Searchable cards with `#tags`, pin to top and one-click tag filter; each card shows the start of the note **rendered** (titles, checklists, code, links), not raw markdown. A **WYSIWYG editor** with a compact
+Searchable cards with `#tags`, pin to top, one-click tag filter and **duplicate** (a copy with the same body, tags and link, titled "… (copy)"); each card shows the start of the note **rendered** (titles, checklists, code, links), not raw markdown. A **WYSIWYG editor** with a compact
 formatting bar (bold, italic, code, heading, lists, checklists you tick right in the text, code blocks with syntax
 highlighting, links, images) and markdown shortcuts as you type (`# `, `- `, `[ ] `, ` ``` `); an **MD** toggle
 shows the raw markdown, which is still how notes are stored, searched, synced and exported. Links open with
@@ -243,11 +243,11 @@ Settings.
 Paste the feed addresses and read them in one place: **unread count**, newest first, each card with the **source
 favicon**, the age, a summary and, when the entry has one, a **thumbnail** — all of it downloaded by Rust and
 handed over as `data:` URLs, so the window never talks to a remote origin. Cards open in the browser and can be
-marked **read/unread**; a feed that breaks stays visible in red. Keyless, 15-minute cache, the list saved next to
-the vault (it is only public addresses). The tab starts off by default.
+marked **read/unread**, or **mark all as read** in one click; a feed that breaks stays visible in red. Keyless,
+15-minute cache, the list saved next to the vault (it is only public addresses). The tab starts off by default.
 
 </td>
-<td><img src="docs/prints/app/96-leituras.png" alt="Reads tab: unread count, feed chips with one broken in red, and reading cards with source, age, summary and the open/mark-as-read actions"></td>
+<td><img src="docs/prints/app/96-leituras.png" alt="Reads tab: unread count, mark-all-as-read and refresh controls, feed chips with one broken in red, and reading cards with source, age, summary and the open/mark-as-read actions"></td>
 </tr>
 <tr>
 <td>
@@ -405,6 +405,7 @@ picks horizontal or vertical tabs and turns on **auto close** (5 s to 5 min, pau
 ⌨️ **Everything by keyboard:** `1`…`9` (or `Alt+1`…`Alt+9`, even while typing) switch tabs, `N` creates, `/` searches, `F11` fullscreen, `Alt+L`
 locks and `?` lists the shortcuts. `Ctrl+Shift+P` (`Cmd+Shift+P` on macOS) opens a **command palette** with every
 action by name: go to a tab, new task or note, join the next meeting, copy the day's summary, switch skin, lock.
+The last five actions you ran come back under **Recent** on the next open and break close matches while you type.
 
 ## 🧭 Smaller helpers that add up
 
@@ -512,7 +513,11 @@ Five opt-in additions, each one small and sealed or kept on this computer:
 
 | Tasks: progress ring, priority chips, a menu for the rest | Notes: tag chips with counts, list or grid |
 |---|---|
-| ![Tasks with a progress ring, Todas/Alta/Média/Baixa chips, a more-actions menu and priority pills](docs/prints/app/104-tarefas-refresh.png) | ![Notes with a tag chip row, Pinned and Recent sections and a list/grid toggle](docs/prints/app/105-notas-tags.png) |
+| ![Task details with defer buttons for 1 day, 7 days and a date picker, plus a progress ring, priority chips and a more-actions menu](docs/prints/app/104-tarefas-refresh.png) | ![Notes with a tag chip row, Pinned and Recent sections and a list/grid toggle](docs/prints/app/105-notas-tags.png) |
+
+| Notes: duplicate a card with one click |
+|---|
+| ![Notes list after duplicating a card: the copy keeps the body and tags, appears under Recentes and a status confirms the duplicate](docs/prints/app/185-notas-duplicar.png) |
 
 | Clipboard: type chips and cards by kind | Agenda: one control row and a countdown ring |
 |---|---|
@@ -617,7 +622,7 @@ Five opt-in additions, each one small and sealed or kept on this computer:
 
 | Agenda: free right now | Command palette (`Ctrl+Shift+P`) |
 |---|---|
-| ![Agenda saying "free now until 13:00" because the lunch invite was declined](docs/prints/app/34-agenda-livre-agora.png) | ![Command palette listing tabs, new task, global search, join the next meeting and skins, with their shortcuts](docs/prints/app/38-paleta-comandos.png) |
+| ![Agenda saying "free now until 13:00" because the lunch invite was declined](docs/prints/app/34-agenda-livre-agora.png) | ![Command palette with recent actions at the top, then tabs, new task, global search, join the next meeting and skins, with their shortcuts](docs/prints/app/38-paleta-comandos.png) |
 
 | Do not disturb | Image in a note |
 |---|---|
