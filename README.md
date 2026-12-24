@@ -243,11 +243,11 @@ Settings.
 Paste the feed addresses and read them in one place: **unread count**, newest first, each card with the **source
 favicon**, the age, a summary and, when the entry has one, a **thumbnail** — all of it downloaded by Rust and
 handed over as `data:` URLs, so the window never talks to a remote origin. Cards open in the browser and can be
-marked **read/unread**; a feed that breaks stays visible in red. Keyless, 15-minute cache, the list saved next to
-the vault (it is only public addresses). The tab starts off by default.
+marked **read/unread**, or **mark all as read** in one click; a feed that breaks stays visible in red. Keyless,
+15-minute cache, the list saved next to the vault (it is only public addresses). The tab starts off by default.
 
 </td>
-<td><img src="docs/prints/app/96-leituras.png" alt="Reads tab: unread count, feed chips with one broken in red, and reading cards with source, age, summary and the open/mark-as-read actions"></td>
+<td><img src="docs/prints/app/96-leituras.png" alt="Reads tab: unread count, mark-all-as-read and refresh controls, feed chips with one broken in red, and reading cards with source, age, summary and the open/mark-as-read actions"></td>
 </tr>
 <tr>
 <td>
