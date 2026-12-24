@@ -90,7 +90,6 @@
   "src/features/dev/DevDocker.tsx": 242,
   "src/features/dev/DevGit.tsx": 272,
   "src/features/dev/DevPorts.tsx": 294,
-  "src/features/dev/tools.ts": 233,
   "src/features/forge/ForgeRow.tsx": 202,
   "src/features/forge/ReposList.tsx": 208,
   "src/features/forge/RepoTree.tsx": 259,
