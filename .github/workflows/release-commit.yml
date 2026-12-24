@@ -128,10 +128,11 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - platform: macos-latest
+          # Both targets build on Intel: the arm64 pool ran out of runners for hours and left every release unpublished.
+          - platform: macos-26-intel
             args: --target aarch64-apple-darwin
             cache-key: macos-aarch64
-          - platform: macos-latest
+          - platform: macos-26-intel
             args: --target x86_64-apple-darwin
             cache-key: macos-x86_64
           - platform: ubuntu-22.04
