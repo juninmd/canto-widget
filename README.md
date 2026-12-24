@@ -131,7 +131,7 @@ count), and events that overlap get a **conflict** badge naming the other event.
 
 ### 🗒️ Notes as cards
 
-Searchable cards with `#tags`, pin to top and one-click tag filter; each card shows the start of the note **rendered** (titles, checklists, code, links), not raw markdown. A **WYSIWYG editor** with a compact
+Searchable cards with `#tags`, pin to top, one-click tag filter and **duplicate** (a copy with the same body, tags and link, titled "… (copy)"); each card shows the start of the note **rendered** (titles, checklists, code, links), not raw markdown. A **WYSIWYG editor** with a compact
 formatting bar (bold, italic, code, heading, lists, checklists you tick right in the text, code blocks with syntax
 highlighting, links, images) and markdown shortcuts as you type (`# `, `- `, `[ ] `, ` ``` `); an **MD** toggle
 shows the raw markdown, which is still how notes are stored, searched, synced and exported. Links open with
@@ -514,6 +514,10 @@ Five opt-in additions, each one small and sealed or kept on this computer:
 | Tasks: progress ring, priority chips, a menu for the rest | Notes: tag chips with counts, list or grid |
 |---|---|
 | ![Task details with defer buttons for 1 day, 7 days and a date picker, plus a progress ring, priority chips and a more-actions menu](docs/prints/app/104-tarefas-refresh.png) | ![Notes with a tag chip row, Pinned and Recent sections and a list/grid toggle](docs/prints/app/105-notas-tags.png) |
+
+| Notes: duplicate a card with one click |
+|---|
+| ![Notes list after duplicating a card: the copy keeps the body and tags, appears under Recentes and a status confirms the duplicate](docs/prints/app/185-notas-duplicar.png) |
 
 | Clipboard: type chips and cards by kind | Agenda: one control row and a countdown ring |
 |---|---|
