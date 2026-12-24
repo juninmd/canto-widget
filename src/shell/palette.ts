@@ -37,9 +37,22 @@ export function fuzzyScore(query: string, text: string): number | null {
   return score;
 }
 
-/** Filters and ranks by the best of title and keywords; ties keep the registration order. Empty query lists all. */
-export function rankCommands(commands: readonly PaletteCommand[], query: string): PaletteCommand[] {
-  if (!query.trim()) return [...commands];
+/** Filters and ranks by title and keywords; recent actions lead an empty query and break close matches. */
+export function rankCommands(commands: readonly PaletteCommand[], query: string, recent: readonly string[] = []): PaletteCommand[] {
+  if (!query.trim()) {
+    if (recent.length === 0) return [...commands];
+    const byId = new Map(commands.map((cmd) => [cmd.id, cmd]));
+    const top: PaletteCommand[] = [];
+    const seen = new Set<string>();
+    for (const id of recent) {
+      const cmd = byId.get(id);
+      if (!cmd || seen.has(id)) continue;
+      seen.add(id);
+      top.push(cmd);
+    }
+    return [...top, ...commands.filter((cmd) => !seen.has(cmd.id))];
+  }
+  const recency = new Map(recent.map((id, i) => [id, 5 - Math.min(i, 4)]));
   const scored: { cmd: PaletteCommand; score: number; order: number }[] = [];
   commands.forEach((cmd, order) => {
     let best: number | null = fuzzyScore(query, cmd.title);
@@ -48,7 +61,7 @@ export function rankCommands(commands: readonly PaletteCommand[], query: string)
       // A keyword hit ranks just below the same hit on the visible title.
       if (s !== null && (best === null || s - 1 > best)) best = s - 1;
     }
-    if (best !== null) scored.push({ cmd, score: best, order });
+    if (best !== null) scored.push({ cmd, score: best + (recency.get(cmd.id) ?? 0), order });
   });
   return scored.sort((a, b) => b.score - a.score || a.order - b.order).map((x) => x.cmd);
 }

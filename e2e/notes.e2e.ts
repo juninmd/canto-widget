@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { calls, mockTauri } from "./mock";
+import { calls, goTab, mockTauri } from "./mock";
 
 const NOTE = { id: "n1", title: "Lista fictícia", body: "comprar pão", tags: [], created_at: 1, updated_at: 1 };
 // 1x1 PNG, generated for the test; nothing real.
@@ -104,4 +104,23 @@ test("attaching an image inserts it at the cursor and the raw markdown mode show
   await page.keyboard.press("Control+Enter");
   expect(await savedBody(page)).toBe("comprar pão![](canto-img:e2e0)");
   expect((await calls(page)).some((c) => c.cmd === "note_image_save")).toBe(true);
+});
+
+test("duplicating a note card saves a copy with the same content and shows it in the list", async ({ page }) => {
+  const link = { kind: "task" as const, id: "t1", label: "pagar conta" };
+  await mockTauri(page, { notes: [{ ...NOTE, tags: ["casa"], link }] });
+  await page.goto("/");
+  await expect(page.getByRole("tab", { name: "Tarefas" })).toHaveAttribute("aria-selected", "true");
+  await goTab(page, "Notas");
+  await page.getByRole("button", { name: "duplicar Lista fictícia" }).click();
+  await expect(page.getByText("Lista fictícia (cópia)", { exact: true })).toBeVisible();
+  await expect(page.getByText('"Lista fictícia (cópia)" duplicada')).toHaveAttribute("role", "status");
+  const call = (await calls(page)).find((c) => c.cmd === "note_save");
+  expect(call?.args).toMatchObject({
+    id: null,
+    title: "Lista fictícia (cópia)",
+    body: "comprar pão",
+    tags: ["casa"],
+    link,
+  });
 });
