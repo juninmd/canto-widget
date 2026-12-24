@@ -103,8 +103,11 @@ fn client() -> reqwest::Result<reqwest::blocking::Client> {
 fn redacted(mut text: String, hook: &Webhook) -> String {
     let url = url::Url::parse(&hook.url).ok();
     let (path, query) = url.as_ref().map(|u| (u.path(), u.query().unwrap_or_default())).unwrap_or_default();
+    // "deploy" in an address is a word the reply may well use, not a token.
+    let word = |s: &&str| s.len() <= 12 && s.bytes().all(|b| b.is_ascii_lowercase());
     let mut needles: Vec<&str> = vec![&hook.url, &hook.secret, path];
-    needles.extend(path.split('/').chain(query.split(['&', '='])).chain(hook.secret.split_whitespace()));
+    needles.extend(path.split('/').chain(query.split(['&', '='])).filter(|s| !word(s)));
+    needles.extend(hook.secret.split_whitespace());
     needles.sort_by_key(|n| std::cmp::Reverse(n.len()));
     for needle in needles.into_iter().filter(|n| n.len() >= 6) {
         text = text.replace(needle, "…");

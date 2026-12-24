@@ -61,6 +61,16 @@ test("a step that failed shows why, and one whose time passed says it will not r
   expect(screen.getByText(/O horário das 08:30 passou/)).toBeTruthy();
 });
 
+test("running a finished step again and failing keeps the check but says the failure in red", async () => {
+  const steps = [{ id: "a", title: "Abrir os PRs", done: true }];
+  const today = { ...routine().today!, done: true, subtasks: steps };
+  list = [routine({ steps, today, last_run: { at: Date.now(), auto: false, results: [{ step: "a", ok: false, detail: "HTTP 503" }] } })];
+  open();
+  const why = await screen.findByText("HTTP 503");
+  expect(why.className).toContain("text-danger");
+  expect(why.closest("li")!.dataset.done).toBe("true");
+});
+
 test("yesterday's failure says nothing about a step still open today", async () => {
   list = [routine({ last_run: { at: Date.now() - 86_400_000, auto: true, results: [{ step: "a", ok: false, detail: "HTTP 503" }] } })];
   open();

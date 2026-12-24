@@ -4,6 +4,8 @@ import { goTab, mockTauri } from "./mock";
 import { mockRoutines } from "./routinesFixture";
 
 test("the button runs what is left, the failed step can be tried alone and a step by hand waits for the person", async ({ page }) => {
+  // The day the seed's last run happened: yesterday's answers are not shown.
+  await page.clock.setFixedTime(new Date("2026-10-09T09:00:00-03:00"));
   await mockTauri(page);
   await mockRoutines(page, ROUTINES.slice(0, 1), ["c"]);
   await page.goto("/");

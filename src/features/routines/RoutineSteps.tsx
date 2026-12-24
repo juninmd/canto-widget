@@ -60,7 +60,7 @@ export default function RoutineSteps({ routine, running, onRun, onCheck }: Props
             <span className="flex min-w-0 flex-1 flex-col justify-center">
               <span className={`break-words text-[13px] leading-snug ${done ? "text-muted" : "text-fg"}`}>{step.title}</span>
               {action && (
-                <span className={`truncate text-[11px] ${failed ? "text-danger" : "text-faint"}`} title={result ? result.detail : target(action)}>
+                <span className={`truncate text-[11px] ${result && !result.ok ? "text-danger" : "text-faint"}`} title={result ? result.detail : target(action)}>
                   {result ? result.detail : target(action)}
                 </span>
               )}
