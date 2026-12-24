@@ -1712,6 +1712,7 @@
   "forge.attention.heading": "Needs you",
   "forge.view.label": "view mode",
   "palette.recent": "Recent",
+  "reads.markAllRead": "mark all as read",
   "tasks.deferLabel": "defer",
   "tasks.deferOf": "defer {title}",
   "tasks.deferDays": "+{n} {n|day|days}",
