@@ -7,6 +7,7 @@ versões em [SemVer](https://semver.org/lang/pt-BR/).
 
 ### Adicionado
 
+- **Duplicar card de nota**: ao passar o mouse sobre um card (ou pelo teclado), o botão de copiar cria na hora uma nota nova com o mesmo conteúdo, tags e vínculo, com o título acrescido de " (cópia)" e sem herdar o alfinete. A cópia aparece no topo das recentes e um aviso confirma a duplicação; o título é cortado para caber no limite do cofre.
 - **Marcar todas as leituras como lidas**: a aba Leituras ganha o botão "marcar todas como lidas" ao lado de "atualizar"; um clique marca de uma vez todas as leituras da lista atual (o comando Rust `reads_mark_all` grava as marcas numa única escrita, sem duplicatas e respeitando o limite do histórico) e o botão se desabilita quando não há mais nada não lido.
 - **Adiar tarefas**: nos detalhes de uma tarefa (ícone de relógio), os botões "adiar +1 dia" e "+7 dias" e o campo de data movem a tarefa para outro dia em um clique; o menu "⋯" da lista ganha "adiar pendências para o amanhã", que leva todas as tarefas abertas do dia de uma vez. Um aviso com "desfazer" devolve cada tarefa ao dia original, e séries recorrentes continuam no seu dia.
 - **Paleta de comandos com histórico**: as últimas cinco ações executadas aparecem numa seção "Recentes" no topo da paleta quando ela abre vazia e desempatam a busca enquanto você digita. O histórico fica neste computador com as outras preferências; ações de abas ocultas não aparecem.

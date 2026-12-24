@@ -98,7 +98,7 @@
   "src/features/google/GmailTab.tsx": 295,
   "src/features/google/GoogleTasksSection.tsx": 208,
   "src/features/notes/NoteEditor.tsx": 219,
-  "src/features/notes/NotesTab.tsx": 241,
+  "src/features/notes/NotesTab.tsx": 225,
   "src/features/planner/PlannerTab.tsx": 202,
   "src/features/reads/ReadsTab.tsx": 205,
   "src/features/settings/StripSection.tsx": 233,
