@@ -1,4 +1,8 @@
 {
+  "notes.duplicateLabel": "duplicate {title}",
+  "notes.duplicateTitle": "duplicate card",
+  "notes.copySuffix": " (copy)",
+  "notes.duplicatedAnnouncement": "\"{title}\" duplicated",
   "notes.keep.import": "import notes from Google Keep",
   "notes.keep.help": "Import from Google Keep: export Keep at takeout.google.com, unzip it and pick the .json files in the Keep folder. The Keep API only serves Google Workspace accounts, so the import uses Takeout.",
   "notes.keep.done": "Keep: {n} imported, {dup} already here, {skip} skipped (trash or empty)",
@@ -1795,5 +1799,17 @@
   "routines.form.what": "What to do",
   "routines.form.stepName": "step name (optional)",
   "routines.form.stepNameOf": "name of step {n}",
-  "routines.form.save": "Save"
+  "routines.form.save": "Save",
+  "palette.recent": "Recent",
+  "reads.markAllRead": "mark all as read",
+  "tasks.deferLabel": "defer",
+  "tasks.deferOf": "defer {title}",
+  "tasks.deferDays": "+{n} {n|day|days}",
+  "tasks.deferDaysAria": "defer {title} {n} {n|day|days}",
+  "tasks.deferTomorrow": "tomorrow",
+  "tasks.deferredTo": "task \"{title}\" deferred to {day}",
+  "tasks.deferredOne": "1 task deferred to tomorrow",
+  "tasks.deferredMany": "{n} tasks deferred to tomorrow",
+  "tasks.deferOpen": "defer pending to tomorrow",
+  "tasks.deferOpenHint": "moves this day's unfinished tasks to tomorrow (can be undone)"
 }

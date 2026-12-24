@@ -4,8 +4,12 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import CommandPalette from "./CommandPalette";
 import { useShortcuts } from "./shortcuts";
 import type { PaletteCommand } from "./palette";
+import { RECENT_KEY } from "./paletteRecent";
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  localStorage.removeItem(RECENT_KEY);
+});
 
 const ran: string[] = [];
 const cmd = (id: string, title: string): PaletteCommand => ({ id, title, run: () => void ran.push(id) });
@@ -96,4 +100,28 @@ test("aria-expanded follows the results, and the empty message sits in a live re
   fireEvent.change(input, { target: { value: "xyz" } });
   expect(input.getAttribute("aria-expanded")).toBe("false");
   expect(screen.getByRole("status").textContent).toBe("nenhuma ação com esse nome");
+});
+
+test("a command that ran comes back under Recentes on the next open, without duplicates", () => {
+  ran.length = 0;
+  render(<Host />);
+  openPalette();
+  fireEvent.click(screen.getByRole("option", { name: /Nova tarefa/ }));
+  expect(ran).toEqual(["task.new"]);
+  openPalette();
+  expect(screen.getByText("Recentes")).toBeTruthy();
+  const options = screen.getAllByRole("option").map((o) => o.textContent);
+  expect(options[0]).toBe("Nova tarefa");
+  expect(options.filter((title) => title === "Nova tarefa")).toHaveLength(1);
+  expect(new Set(options).size).toBe(options.length);
+  expect(JSON.parse(localStorage.getItem(RECENT_KEY)!)).toEqual(["task.new"]);
+});
+
+test("typing ranks a recent close match first and hides the Recentes group", () => {
+  localStorage.setItem(RECENT_KEY, JSON.stringify(["task.new"]));
+  render(<Host />);
+  const input = openPalette();
+  fireEvent.change(input, { target: { value: "nova" } });
+  expect(screen.getAllByRole("option").map((o) => o.textContent)).toEqual(["Nova tarefa", "Nova nota"]);
+  expect(screen.queryByText("Recentes")).toBeNull();
 });

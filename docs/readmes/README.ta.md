@@ -292,6 +292,10 @@ OneDrive, Syncthing...), கணினி மற்றும் **புதுப
 |---|---|
 | ![Tasks with a progress ring, Todas/Alta/Média/Baixa chips, a more-actions menu and priority pills](../prints/app/104-tarefas-refresh.png) | ![Notes with a tag chip row, Pinned and Recent sections and a list/grid toggle](../prints/app/105-notas-tags.png) |
 
+| Notes: duplicate a card with one click |
+|---|
+| ![Notes list after duplicating a card: the copy keeps the body and tags, appears under Recentes and a status confirms the duplicate](../prints/app/185-notas-duplicar.png) |
+
 | Clipboard: type chips and cards by kind | Agenda: one control row and a countdown ring |
 |---|---|
 | ![Clipboard with a lock badge, chips by type with counts and cards with a colored type tile](../prints/app/113-clipboard-chips.png) | ![Agenda with a single control row and a countdown ring on the meeting in progress](../prints/app/114-agenda-anel.png) |
