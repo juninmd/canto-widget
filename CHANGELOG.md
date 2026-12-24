@@ -67,6 +67,7 @@ versões em [SemVer](https://semver.org/lang/pt-BR/).
 
 ### Corrigido
 
+- **Erro 403 ao baixar a atualização**: o instalador vinha da API do GitHub, que aceita só 60 pedidos por hora por endereço de rede sem login. Passado o limite (comum em VPN ou rede compartilhada), a atualização falhava com "403 Forbidden". Agora vem do link direto da release, sem esse limite. Vale também para quem já tem o Canto instalado.
 - **Atualizações voltaram a sair**: cada correção ou novidade que entra na versão principal volta a gerar uma versão com instaladores para baixar. Desde 20/12/2026 nenhuma saía, e o Canto dizia que já estava atualizado na 0.144.0.
 - **"Trocas de app" na aba Atividade só conta troca de app**: voltar ao mesmo app depois do almoço ou de uma pausa contava como troca, e o número do dia (e o do dia anterior) ficava inflado.
 - **Singular quando é um só**: o resumo do Status API ("1 operacional"), a contagem de endpoints ("1 endpoint") e o catálogo de comentaristas ("1 pessoa · 1 comentário em 1 PR") ficavam no plural com 1, em português, inglês e espanhol.
