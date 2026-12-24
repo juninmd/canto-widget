@@ -1,9 +1,11 @@
 name: Release
 
-# Release packaging builds two macOS (10x) and one Windows (2x) installer; keep it off every push.
+# The updater only sees published releases, so main must release itself. Standard runners are free on public repos.
 on:
   push:
-    tags: ['v*']
+    branches: [main]
+  schedule:
+    - cron: "17 */6 * * *"
   workflow_dispatch:
 
 permissions:
