@@ -11,7 +11,7 @@ export function canTag(commitWorkflows: string, tipWorkflows: string): boolean {
   return commitWorkflows === "" || commitWorkflows === tipWorkflows;
 }
 
-const GATING_CHECKS = ["frontend", "e2e", "rust (ubuntu-22.04)"];
+export const GATING_CHECKS = ["frontend", "e2e", "rust"];
 
 /** A commit whose own CI on main did not go green (red or superseded) cannot reliably pass the release's verify job, so folding it into the next release unblocks the queue. */
 export function ciFailed(checks: { name: string; conclusion: string | null }[]): boolean {

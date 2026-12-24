@@ -67,6 +67,7 @@ versões em [SemVer](https://semver.org/lang/pt-BR/).
 
 ### Corrigido
 
+- **Atualizações voltaram a sair**: cada correção ou novidade que entra na versão principal volta a gerar uma versão com instaladores para baixar. Desde 20/12/2026 nenhuma saía, e o Canto dizia que já estava atualizado na 0.144.0.
 - **"Trocas de app" na aba Atividade só conta troca de app**: voltar ao mesmo app depois do almoço ou de uma pausa contava como troca, e o número do dia (e o do dia anterior) ficava inflado.
 - **Singular quando é um só**: o resumo do Status API ("1 operacional"), a contagem de endpoints ("1 endpoint") e o catálogo de comentaristas ("1 pessoa · 1 comentário em 1 PR") ficavam no plural com 1, em português, inglês e espanhol.
 - **Eventos de vários dias no Planejador**: férias, viagens e conferências só apareciam no dia em que começavam, e sumiam da semana quando tinham começado na semana anterior. Agora aparecem em cada dia que cobrem, e um evento com hora mostra "dia inteiro" nos dias do meio e "até 18:00" no último.
