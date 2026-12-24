@@ -6,6 +6,7 @@ import { REPEAT_LABEL } from "../alerts/reminders";
 import { nextPriority, PRIORITY_DOT, PRIORITY_LABEL, PRIORITY_PILL } from "./priority";
 import RepeatControl from "./RepeatControl";
 import TaskContextControl from "./TaskContextControl";
+import TaskDeferControl from "./TaskDeferControl";
 import { CHIP } from "./chip";
 import { ClockIcon, PullIcon } from "../../components/Icons";
 import { FocusBadge } from "./FocusControls";
@@ -89,20 +90,7 @@ export default function TaskDetails({
           ))}
       </select>
       <TaskContextControl task={task} onChange={onContext} />
-      {onMoveDay && (
-        <label className="flex items-center gap-1">
-          {t("planner.moveTo")}
-          <input
-            type="date"
-            aria-label={t("planner.moveTask", { title: task.title })}
-            value={task.day}
-            onChange={(e) => {
-              if (e.target.value && e.target.value !== task.day) onMoveDay(e.target.value);
-            }}
-            className="canto-field !rounded-md px-1 py-0.5"
-          />
-        </label>
-      )}
+      <TaskDeferControl task={task} onMoveDay={onMoveDay} />
       <label className="flex flex-1 items-center gap-1">
         {t("tasks.prLabel")}
         <input

@@ -5,10 +5,17 @@ import { useMenu } from "../../lib/useMenu";
 
 const ITEM = "canto-hit flex min-h-[32px] w-full items-center rounded-lg px-2.5 text-left text-[12.5px] text-fg hover:bg-hover active:bg-active";
 
-type Props = { canClearDone: boolean; onSummary: () => void; onCarryOver: () => void; onClearDone: () => void };
+type Props = {
+  canClearDone: boolean;
+  canDeferOpen: boolean;
+  onSummary: () => void;
+  onCarryOver: () => void;
+  onDeferOpen: () => void;
+  onClearDone: () => void;
+};
 
 /** The "⋯" menu for the day's list actions. */
-export default function TaskMenu({ canClearDone, onSummary, onCarryOver, onClearDone }: Props) {
+export default function TaskMenu({ canClearDone, canDeferOpen, onSummary, onCarryOver, onDeferOpen, onClearDone }: Props) {
   const { open, setOpen, root, button, pick, onKeyDown } = useMenu();
   const menuId = useId();
 
@@ -45,6 +52,11 @@ export default function TaskMenu({ canClearDone, onSummary, onCarryOver, onClear
           <button type="button" role="menuitem" title={t("tasks.carryOverHint")} onClick={pick(onCarryOver)} className={ITEM}>
             {t("tasks.carryOver")}
           </button>
+          {canDeferOpen && (
+            <button type="button" role="menuitem" title={t("tasks.deferOpenHint")} onClick={pick(onDeferOpen)} className={ITEM}>
+              {t("tasks.deferOpen")}
+            </button>
+          )}
           {canClearDone && (
             <>
               <hr className="mx-1 my-1 border-edge" />
