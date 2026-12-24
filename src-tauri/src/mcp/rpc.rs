@@ -2,6 +2,7 @@
 //! with a fake backend.
 use serde_json::{json, Value};
 
+use super::prompts::{prompt_get, prompts_list};
 use super::Perms;
 
 pub const LATEST: &str = "2025-06-18";
@@ -265,34 +266,13 @@ pub const TOOLS: &[Tool] = &[
     },
 ];
 
-/// Ready-made prompts (MCP `prompts`): plain instructions that point at the tools above. They carry no data.
-pub const PROMPTS: &[(&str, &str, &str)] = &[
-    (
-        "daily_plan",
-        "Plan the day from Canto",
-        "Call get_briefing, then propose an order for today's tasks around the agenda. Keep it short and do not change anything.",
-    ),
-    (
-        "standup",
-        "Standup from Canto",
-        "Use list_tasks (include_done, today and yesterday) and list_pull_requests to write a yesterday/today/blockers standup. Do not change anything.",
-    ),
-];
-
-fn prompts_list() -> Value {
-    json!({ "prompts": PROMPTS.iter().map(|(n, d, _)| json!({ "name": n, "description": d })).collect::<Vec<_>>() })
-}
-
-fn prompt_get(params: &Value) -> Result<Value, (i64, String)> {
-    let name = params.get("name").and_then(Value::as_str).unwrap_or_default();
-    let (_, desc, text) =
-        PROMPTS.iter().find(|(n, _, _)| *n == name).ok_or((-32602, format!("unknown prompt: {name}")))?;
-    Ok(json!({ "description": desc, "messages": [{ "role": "user", "content": { "type": "text", "text": text } }] }))
+/// Every tool: the ones above and those that live beside their feature.
+pub fn tools() -> impl Iterator<Item = &'static Tool> {
+    TOOLS.iter().chain(super::routines::TOOLS)
 }
 
 pub fn tool_list(perms: &Perms) -> Value {
-    let list: Vec<Value> = TOOLS
-        .iter()
+    let list: Vec<Value> = tools()
         .filter(|t| perms.allows(t.perm))
         .map(|t| {
             json!({
@@ -343,7 +323,7 @@ fn ok_result(value: Value) -> Value {
 
 fn call(params: &Value, perms: &Perms, backend: &dyn Backend) -> Result<Value, (i64, String)> {
     let name = params.get("name").and_then(Value::as_str).unwrap_or_default();
-    let tool = TOOLS.iter().find(|t| t.name == name).ok_or((-32602, format!("unknown tool: {name}")))?;
+    let tool = tools().find(|t| t.name == name).ok_or((-32602, format!("unknown tool: {name}")))?;
     if !perms.allows(tool.perm) {
         // A tool result, not a protocol error: the model reads it and can tell the user what to switch on.
         return Ok(tool_result(format!("`{name}` is switched off in Canto (Settings > MCP > Permissions)."), true));
@@ -498,10 +478,10 @@ mod tests {
 
     #[test]
     fn tool_names_are_unique_and_every_gate_is_a_known_permission() {
-        let mut names: Vec<&str> = TOOLS.iter().map(|t| t.name).collect();
+        let mut names: Vec<&str> = tools().map(|t| t.name).collect();
         names.sort();
         names.dedup();
-        assert_eq!(names.len(), TOOLS.len());
+        assert_eq!(names.len(), tools().count());
         let all = Perms {
             clipboard: true,
             gmail: true,
@@ -511,16 +491,17 @@ mod tests {
             notes_write: true,
             notify_write: true,
             actions_write: true,
+            routines_run: true,
             ..Perms::default()
         };
-        for t in TOOLS {
+        for t in tools() {
             assert!(all.allows(t.perm), "{} gates on an unknown permission {}", t.name, t.perm);
         }
     }
 
     #[test]
     fn every_schema_is_valid_json() {
-        for t in TOOLS {
+        for t in tools() {
             assert!(serde_json::from_str::<Value>(t.schema).is_ok(), "{}", t.name);
         }
     }

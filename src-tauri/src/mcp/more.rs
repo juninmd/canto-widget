@@ -129,7 +129,7 @@ pub fn call(app: &AppHandle, name: &str, args: &Value) -> Option<Result<Value, S
                 .map(|_| json!({ "copied_chars": t.chars().count() }))
                 .map_err(|e| e.to_string())
         }
-        _ => return None,
+        _ => return super::routines::call(app, name, args),
     })
 }
 
