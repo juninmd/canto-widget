@@ -72,8 +72,8 @@ fn day_ok(day: &str) -> bool {
 pub fn list_tasks(d: &VaultData, args: &Value) -> Value {
     let day = text(args, "day");
     let all = args.get("include_done").and_then(Value::as_bool).unwrap_or(false);
-    let mut list: Vec<&Task> =
-        d.tasks.iter().filter(|t| (day.is_empty() || t.day == day) && (all || !day.is_empty() || !t.done)).collect();
+    let shown = |t: &&Task| !t.hidden() && (day.is_empty() || t.day == day) && (all || !day.is_empty() || !t.done);
+    let mut list: Vec<&Task> = d.tasks.iter().filter(shown).collect();
     // With a day given, done tasks show too unless the caller said otherwise: that is what the tab shows.
     if !day.is_empty() && !all && args.get("include_done").is_some() {
         list.retain(|t| !t.done);
@@ -257,9 +257,7 @@ impl AppBackend {
         let perms = self.perms();
         let today = chrono::Local::now().format("%Y-%m-%d").to_string();
         let mut out = json!({ "date": today });
-        out["tasks_today"] = read(&self.state(), |d| {
-            Value::Array(d.tasks.iter().filter(|t| t.day == today && !t.done).map(task_json).collect())
-        })?;
+        out["tasks_today"] = read(&self.state(), |d| Value::Array(d.open_on(&today).map(task_json).collect()))?;
         if perms.agenda {
             let events: Vec<Value> = self
                 .agenda()

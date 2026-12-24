@@ -6,11 +6,13 @@ import { seedAgenda } from "./data-agenda";
 import { GITHUB_FIXED, GITLAB_FIXED } from "./data-forge";
 import { GOOGLE, HEALTH, MARKET, MODELS, READS, STATUS, WEATHER } from "./data-ops";
 import { NOTES, TASKS } from "./data-vault";
+import { ROUTINES } from "./data-routines";
 import { SYSTEM } from "./data-system";
 import { openScene, settle, type SceneOptions } from "./stage";
 import { seedVault } from "./vault";
+import { mockRoutines } from "../../e2e/routinesFixture";
 
-const TABS = ["tasks", "notes", "clipboard", "agenda", "github", "gitlab", "steam", "status", "models", "weather", "map", "market", "system", "dev", "reads", "activity", "gmail", "gdrive", "contacts", "settings"];
+const TABS = ["tasks", "routines", "notes", "clipboard", "agenda", "github", "gitlab", "steam", "status", "models", "weather", "map", "market", "system", "dev", "reads", "activity", "gmail", "gdrive", "contacts", "settings"];
 
 /** Every answer a tab asks Rust for, so any of them can be opened from the same scene. */
 export const FIXED = {
@@ -56,6 +58,7 @@ export function fullScene(browser: Browser, o: SceneOptions = {}): Promise<Page>
     fixed: { ...FIXED, ...o.fixed },
     before: async (page) => {
       await seedVault(page, { tasks: TASKS, notes: NOTES });
+      await mockRoutines(page, ROUTINES, ["c"]);
       await seedAgenda(page);
       await seedActivity(page);
       await o.before?.(page);

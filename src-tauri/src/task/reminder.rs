@@ -167,5 +167,5 @@ pub fn watch(app: AppHandle) {
 }
 
 #[cfg(test)]
-#[path = "task_reminder_tests.rs"]
+#[path = "reminder_tests.rs"]
 mod tests;

@@ -1,6 +1,8 @@
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 
+pub use crate::routine::rule::{ExtendedRepeat, Repeat};
+
 pub fn now_ms() -> i64 {
     (time::OffsetDateTime::now_utc().unix_timestamp_nanos() / 1_000_000) as i64
 }
@@ -14,21 +16,6 @@ pub fn next_version(prev: i64, now: i64) -> i64 {
 pub trait Versioned {
     fn id(&self) -> &str;
     fn updated_at(&self) -> i64;
-}
-
-/// Task repeat rule. `weekday` for `Weekly`: 0 = Sunday ... 6 = Saturday.
-#[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq)]
-#[serde(tag = "tipo", rename_all = "snake_case")]
-pub enum Repeat {
-    #[serde(rename = "diaria")]
-    Daily,
-    #[serde(rename = "dias_uteis")]
-    Weekdays,
-    #[serde(rename = "semanal")]
-    Weekly {
-        #[serde(rename = "dia")]
-        weekday: u8,
-    },
 }
 
 #[derive(Debug, Clone, Default, Serialize, Deserialize, PartialEq)]
@@ -71,16 +58,17 @@ pub struct Task {
     pub tracked_secs: u32,
     /// Rings when the app or Wi-Fi is met instead of at a clock time. New field, same reasoning as `estimate_min`.
     #[serde(default)]
-    pub context: Option<crate::task_context::TaskContext>,
+    pub context: Option<crate::task::context::TaskContext>,
+    /// A paused routine keeps its rule and history but creates no new day. New field, same reasoning as `estimate_min`.
+    #[serde(default)]
+    pub paused: bool,
 }
 
-/// `day` for `Monthly`: 1-31, matched exactly (a 30-day month has no 31st, so it just doesn't fire that month).
-/// `days` for `SpecificDays`: 0 = Sunday ... 6 = Saturday, same as `Repeat::Weekly`.
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
-#[serde(tag = "tipo", rename_all = "snake_case")]
-pub enum ExtendedRepeat {
-    Monthly { day: u8 },
-    SpecificDays { days: Vec<u8> },
+impl Task {
+    /// Still open in a paused routine: out of the day's lists, counts and reminders until it resumes.
+    pub fn hidden(&self) -> bool {
+        self.paused && !self.done
+    }
 }
 
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq)]
@@ -152,6 +140,11 @@ pub struct VaultData {
 }
 
 impl VaultData {
+    /// Open tasks of `day`, without those of a paused routine.
+    pub fn open_on<'a>(&'a self, day: &'a str) -> impl Iterator<Item = &'a Task> {
+        self.tasks.iter().filter(move |t| t.day == day && !t.done && !t.hidden())
+    }
+
     pub fn tombstone(&mut self, id: &str, at: i64) {
         // Past the item's own stamp, or a copy stamped by a clock that runs ahead revives it on the next merge.
         let tasks = self.tasks.iter().filter(|t| t.id == id).map(|t| t.updated_at);

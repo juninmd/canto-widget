@@ -1,4 +1,4 @@
-//! Reminders that wait for a place instead of a time (see `task_context`). Rung from Rust like `task_reminder`,
+//! Reminders that wait for a place instead of a time (see `task::context`). Rung from Rust like `task::reminder`,
 //! because a parked widget's webview sleeps. Nothing is probed, and no tool is run, while no open task has a context.
 use std::collections::HashMap;
 use std::time::Duration;
@@ -12,7 +12,7 @@ use crate::error::Result;
 use crate::model::{now_ms, Task};
 use crate::notification::TASK_PREFIX;
 use crate::routine::materialize;
-use crate::task_context::{Seen, TaskContext};
+use crate::task::context::{Seen, TaskContext};
 use crate::vault::AppState;
 use crate::wifi_os;
 use crate::window;
@@ -53,7 +53,7 @@ pub fn observe(tasks: &[Task], app: impl Fn() -> Option<String>, wifi: impl Fn()
 fn with_context(state: &AppState, today: &str) -> Result<Vec<Task>> {
     state.in_background(|d| {
         let created = materialize(d, today, now_ms());
-        let list = d.tasks.iter().filter(|t| !t.done && t.context.is_some()).cloned().collect();
+        let list = d.tasks.iter().filter(|t| !t.done && !t.hidden() && t.context.is_some()).cloned().collect();
         (list, created > 0)
     })
 }

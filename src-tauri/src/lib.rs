@@ -88,7 +88,6 @@ pub mod plain_text;
 pub mod planner;
 pub mod pr_state;
 pub mod prefs;
-pub mod priority;
 pub mod reads;
 pub mod report;
 pub mod repos;
@@ -103,13 +102,10 @@ pub mod store;
 pub mod store_perms;
 #[cfg(desktop)]
 pub mod strip;
-pub mod subtask;
 pub mod sync;
 #[cfg(desktop)]
 pub mod sysmon;
-pub mod task_context;
-pub mod task_order;
-pub mod task_reminder;
+pub mod task;
 pub mod text_fold;
 pub mod traffic;
 pub mod transcripts;
@@ -172,17 +168,17 @@ pub fn run() {
             commands::task_complete,
             commands::task_link_pr,
             commands::tasks_carry_over,
-            subtask::subtask_add,
-            subtask::subtask_toggle,
-            subtask::subtask_remove,
-            priority::task_set_priority,
+            task::subtask::subtask_add,
+            task::subtask::subtask_toggle,
+            task::subtask::subtask_remove,
+            task::priority::task_set_priority,
             focus::task_set_estimate,
             focus::task_add_time,
             activity::watch::activity_status,
             activity::watch::activity_set_enabled,
             activity::watch::activity_summary,
             activity::watch::activity_clear,
-            task_order::tasks_reorder,
+            task::order::tasks_reorder,
             cmd_notes::notes_search,
             cmd_notes::note_save,
             cmd_notes::note_pin,
@@ -190,10 +186,14 @@ pub fn run() {
             cmd_keep::notes_import_keep,
             note_images::note_image_save,
             note_images::note_image_get,
-            routine::task_set_schedule,
-            routine::task_set_extended_repeat,
-            task_context::task_set_context,
-            task_reminder::reminder_lead_set,
+            routine::cmd::routines_list,
+            routine::cmd::routine_change,
+            routine::cmd::routine_run,
+            routine::cmd::routine_pick_program,
+            routine::schedule::task_set_schedule,
+            routine::schedule::task_set_extended_repeat,
+            task::context::task_set_context,
+            task::reminder::reminder_lead_set,
             lang::language_set,
             commands::item_delete,
             drive::cmd::drive_status,

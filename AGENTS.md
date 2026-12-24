@@ -37,7 +37,8 @@ React (src/)  ->  src/lib/ipc/<domain>.ts  ->  #[tauri::command] (src-tauri/src/
 | "⋯" menu, dialog focus, toast, fold, undo | `lib/useMenu.ts`, `components/useModalFocus.ts`, `lib/toast.tsx`, `components/FoldBlock.tsx`, `lib/useUndo.ts` |
 | What the quick-add line understands | `features/tasks/quickAdd.ts` (also used by `CaptureWindow.tsx`) |
 | Vault format, merge, sync, backup | `vault.rs`, `store.rs`, `crypto.rs`, `model.rs`, `sync.rs`, `backup.rs`, `password.rs` |
-| Tasks, notes | `commands.rs`, `cmd_notes.rs`, `routine.rs` (repeats), `task_reminder.rs` |
+| Tasks, notes | `commands.rs`, `cmd_notes.rs`, `task/` (steps, priority, order, reminders) |
+| Routines and repeats | `routine/`: `rule.rs` (days), `edit.rs` and `view.rs` (series and history), `actions.rs` (what a step opens, sealed per machine), `launch.rs`, `run.rs`, `watch.rs` (runs at their time); UI `features/routines/` |
 | Alerts and the pop-up | Rust `*_alert.rs`, `meeting_alert.rs`, `alert_log.rs`; UI `features/alerts/` and `AlertWindow.tsx` |
 | GitHub / GitLab | `github/`, `gitlab/`, shared `forge/`; UI `features/forge/` for both |
 | Google (agenda, Gmail, Drive, contacts, tasks) | `google/token.rs` and `google/api.rs`, then one module per product; the UI reads a missing login with `googleGate` (`features/google/google.ts`) |
@@ -146,6 +147,8 @@ Renaming any of these silently loses data or locks people out:
   the CSP allows no remote origin.
 - Validate every value coming from the webview at the command boundary (paths, URLs, times, sizes). Links opened from the
   UI must be `http(s)://`; GitHub items only keep `https://github.com/` URLs.
+- **A routine only opens what the person registered**: a program path is refused unless it came out of the system's dialog
+  (`Runs::picked`), nothing goes through a shell, and a webhook's address and secret never go back to the webview.
 - **New sealed files join `password.rs`**, or they become unreadable after a master password change. Timers and samplers
   write with `in_background`/`save_sealed`, so they never count as use and auto-lock still fires.
 - Never commit `src-tauri/google-oauth.json`, `client_secret_*.json`, `.env`, private keys, tokens or vault files.

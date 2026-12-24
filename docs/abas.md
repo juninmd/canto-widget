@@ -6,13 +6,14 @@ title: Abas e recursos
 
 # Abas e recursos
 
-O Canto tem 23 abas. Nem todas aparecem de início: **Ajustes → Abas visíveis** liga e desliga cada uma (os dados
+O Canto tem 24 abas. Nem todas aparecem de início: **Ajustes → Abas visíveis** liga e desliga cada uma (os dados
 continuam no cofre) e o layout da barra pode ser horizontal ou vertical. `Alt+1`…`Alt+9` seguem a ordem das abas
 visíveis. Todas as telas abaixo usam dados fictícios.
 
 | Aba | Começa | Precisa de | Só desktop |
 |---|:-:|---|:-:|
 | [Tarefas](#tarefas) | visível | nada (Google Tarefas opcional) | |
+| [Rotinas](#rotinas) | visível | nada | programas |
 | [Planejador](#planejador) | oculta | nada | |
 | [Notas](#notas) | visível | nada | |
 | [Clipboard](#clipboard) | visível | nada | |
@@ -45,6 +46,36 @@ rede Wi-Fi), **timer de foco** com estimativa (uma barra fixa sob todas as abas)
 meia-noite. Logado no Google, a seção **Google Tarefas** aparece abaixo do dia.
 
 ![Tarefas]({{ p }}01-tarefas.png) ![Google Tarefas]({{ p }}104-google-tarefas.png)
+
+## Rotinas
+
+Uma rotina é um grupo de passos que se repete, como "Começar o dia". Cada passo faz uma coisa:
+
+| Passo | O que faz |
+|---|---|
+| **Página** | abre um endereço `http(s)` no navegador padrão |
+| **Programa** | abre o programa que você escolher no diálogo do sistema, com argumentos opcionais (aspas agrupam; nada passa por um shell, então `~`, `%VAR%` e `&&` não são interpretados) |
+| **Webhook** | GET, POST, PUT, PATCH ou DELETE, com corpo e um cabeçalho secreto; espera até 15 s, não segue redirecionamento e mostra o código e o começo da resposta |
+| **À mão** | só um item para marcar |
+
+**Rodar** executa os passos em ordem. O que deu certo fica marcado, o que falhou mostra o motivo e não impede os
+seguintes; toque no ícone de um passo para rodar só ele. A rotina do dia é uma tarefa comum com subtarefas: aparece em
+Tarefas e no Planejador, toca o lembrete no horário e conta no resumo. Tarefas que você já repete aparecem em Rotinas.
+
+**Rodar sozinha**: com horário e pelo menos um passo com ação, marque "Rodar sozinha às ...". O Canto precisa estar
+aberto e destrancado. Se o computador estava desligado, suspenso ou o cofre trancado, a rotina **não roda atrasada**: a
+aba avisa e você decide. Passo que já está feito no dia não se repete.
+
+**Onde fica**: nome, dias e passos vão no cofre, como as tarefas, e sincronizam. O que cada passo abre fica num arquivo
+cifrado só deste computador, fora da sincronização e do backup: dois computadores não chamam o mesmo webhook, e o
+caminho de um programa só existe em uma máquina. Endereço e segredo do webhook não voltam para a tela depois de salvos.
+
+**Pausar** esconde a rotina e guarda a sequência; **excluir** apaga o que vinha pela frente e mantém os dias já feitos.
+
+No Windows abre `.exe`, atalhos (`.lnk`, só sem argumentos), `.bat` e `.cmd`; no macOS, `.app` e executáveis; no Linux,
+executáveis, AppImage e `.desktop` (pelo `gio`). No celular, páginas e webhooks funcionam e programas não.
+
+![Rotinas]({{ p }}../readme/routines.webp) ![Editar rotina]({{ p }}../readme/routines-form.webp)
 
 ## Planejador
 

@@ -21,7 +21,7 @@ test("saved data that isn't a list of known tabs is ignored, and Ajustes can nev
 test("hidden tabs leave the bar; the order of the rest is kept", () => {
   const ids = visibleTabs(["notes", "gitlab"]).map((t) => t.id);
   expect(ids).toEqual([
-    "tasks", "clipboard", "agenda", "home", "planner", "gmail", "gdrive", "contacts", "github", "status", "agents", "models", "activity",
+    "tasks", "clipboard", "agenda", "home", "routines", "planner", "gmail", "gdrive", "contacts", "github", "status", "agents", "models", "activity",
     "weather", "map", "market", "system", "dev", "steam", "reads", "settings",
   ]);
 });
@@ -58,7 +58,7 @@ function Harness({ start, startOrder = [] }: { start: Tab[]; startOrder?: Tab[] 
 }
 
 test("unchecking hides a tab and the last visible one can't be unchecked", () => {
-  render(<Harness start={["notes", "clipboard", "agenda", "github", "planner", "agents", "status", "models", "activity", "steam", "weather", "map", "market", "system", "dev", "reads", "gmail", "gdrive", "contacts"]} />);
+  render(<Harness start={["notes", "clipboard", "agenda", "github", "routines", "planner", "agents", "status", "models", "activity", "steam", "weather", "map", "market", "system", "dev", "reads", "gmail", "gdrive", "contacts"]} />);
   const gitlab = screen.getByLabelText("GitLab") as HTMLInputElement;
   const tasks = screen.getByLabelText("Tarefas") as HTMLInputElement;
   expect(tasks.disabled).toBe(false);

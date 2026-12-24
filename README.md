@@ -89,6 +89,22 @@ reminder is already set; add **`!high`** (or `!alta`, `!média`, `!baixa`) for t
 </td>
 </tr>
 <tr>
+<td><img src="docs/prints/readme/routines.webp" alt="Routines tab: a routine as a track of steps, two done, a webhook that answered HTTP 503 and one step by hand, with four weeks of history"></td>
+<td>
+
+### 🔁 Routines that do things
+
+Group the steps you repeat and run them with one click, or let them run at their time. A step can **open a page**,
+**open a program**, **call a webhook** (method, body and a secret header) or just be ticked by hand. Each one shows how it
+went; what failed stays open and can run again alone. Routines are regular recurring tasks underneath, so they show up in
+Tasks, ring the usual reminder and keep a four-week history with streaks. Running alone needs Canto open and unlocked, and
+a missed time **never runs late**: the tab tells you instead. What a step opens is sealed on this computer only (not
+synced, not in backups), programs only come from the system's file dialog and never go through a shell, and a webhook's
+address and secret are write-only.
+
+</td>
+</tr>
+<tr>
 <td><img src="docs/prints/app/planner.png" alt="Planner tab: seven-day strip with task counts and pending badges, agenda-event markers, quick capture and the selected day's events and task list"></td>
 <td>
 
