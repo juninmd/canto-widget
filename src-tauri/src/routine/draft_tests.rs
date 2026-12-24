@@ -48,17 +48,23 @@ fn a_webhook_keeps_its_address_and_secret_when_the_form_leaves_them_out() {
 }
 
 #[test]
-fn a_saved_secret_never_follows_the_webhook_to_another_server() {
-    let old = saved(hook(Some("https://ci.example/build"), "X-Token", Some("s3gredo")), None).unwrap();
-    assert!(saved(hook(Some("https://ci.example/outro"), "X-Token", None), Some(&old)).is_ok());
-    assert!(saved(hook(Some("https://evil.example/"), "X-Token", None), Some(&old)).is_err());
-    assert!(saved(hook(Some("https://evil.example/"), "X-Token", Some("novo")), Some(&old)).is_ok());
+fn a_saved_secret_only_goes_back_to_the_same_server_in_the_same_header() {
+    let old = saved(hook(Some("ci.example/build"), "X-Token", Some("s3gredo")), None).unwrap();
+    assert!(matches!(&old, Action::Webhook(w) if w.url == "https://ci.example/build"), "https is assumed");
+    assert!(saved(hook(Some("https://ci.example/outro"), "x-token", None), Some(&old)).is_ok());
+    let elsewhere = ["https://evil.example/", "http://ci.example/build", "https://ci.example:8443/build"];
+    for url in elsewhere {
+        assert!(saved(hook(Some(url), "X-Token", None), Some(&old)).is_err(), "sent the secret to {url}");
+        assert!(saved(hook(Some(url), "X-Token", Some("novo")), Some(&old)).is_ok());
+    }
+    assert!(saved(hook(None, "Title", None), Some(&old)).is_err(), "another header may publish it");
 }
 
 #[test]
 fn a_header_needs_a_name_and_a_value_that_http_accepts() {
     let url = Some("https://ci.example/");
-    for (header, secret) in [("X-Token", None), ("", Some("s")), ("tem espaço", Some("s")), ("X-Token", Some("a\nb"))]
+    for (header, secret) in
+        [("X-Token", None), ("", Some("s")), ("tem espaço", Some("s")), ("Host", Some("x")), ("X-Token", Some("a\nb"))]
     {
         assert!(saved(hook(url, header, secret), None).is_err(), "accepted {header:?} {secret:?}");
     }

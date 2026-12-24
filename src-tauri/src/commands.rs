@@ -180,7 +180,7 @@ pub fn tasks_carry_over(state: State<'_, AppState>, day: String) -> Result<usize
 
 #[tauri::command(async)]
 pub fn item_delete(state: State<'_, AppState>, id: String) -> Result<Option<String>> {
-    let removed = state.mutate(|d| d.remove(&id, now_ms()))?;
+    let removed = crate::routine::change::remove(&state, &id)?;
     let was_note = matches!(removed, Some(crate::trash::Removed::Note(_)));
     let key = removed.and_then(|r| state.store_in_trash(r));
     if was_note {

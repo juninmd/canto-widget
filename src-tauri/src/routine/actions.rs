@@ -1,12 +1,13 @@
 //! What a step does by itself: open a page, open a program or call a webhook. Kept sealed on this machine and out of
 //! the vault: a program path only exists here, and two synced computers must not both call the same webhook.
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::path::{Path, PathBuf};
 
 use serde::{Deserialize, Serialize};
 
 use super::run::LastRun;
 use crate::error::{redact, Result};
+use crate::model::VaultData;
 use crate::vault::AppState;
 
 pub const AAD: &[u8] = b"canto.routines.v1";
@@ -67,7 +68,14 @@ pub struct Settings {
     /// Runs its actions alone when its time comes.
     #[serde(default)]
     pub auto: bool,
-    /// `task::reminder::key` of the last run on schedule: a restart inside the tolerance must not repeat it.
+    /// The time agreed to in the form. A task's own time can also be changed by an AI agent or another machine, and
+    /// that must not choose when programs and webhooks run.
+    #[serde(default)]
+    pub time: Option<String>,
+    /// Also here, for a machine with an older version that syncs the task without its pause.
+    #[serde(default)]
+    pub paused: bool,
+    /// Last day it ran alone: at most once a day, whatever happens to the task.
     #[serde(default)]
     pub last_auto: String,
     #[serde(default)]
@@ -115,6 +123,23 @@ impl Action {
 }
 
 impl Book {
+    /// A routine made or changed in this tab, or one that keeps an end from an edit made anywhere.
+    pub fn knows(&self, d: &VaultData, id: &str) -> bool {
+        let series = d.tasks.iter().find(|t| t.id == id).and_then(|t| t.series.clone());
+        series.is_some_and(|series| {
+            self.routines.contains_key(&series)
+                || d.tasks.iter().any(|t| t.series.as_ref() == Some(&series) && t.until.is_some())
+        })
+    }
+
+    /// Forgets secrets and settings of steps and routines deleted elsewhere (Tarefas, another machine).
+    pub fn prune(&mut self, d: &VaultData) {
+        let steps: HashSet<&str> = d.tasks.iter().flat_map(|t| &t.subtasks).map(|s| s.id.as_str()).collect();
+        let series: HashSet<&str> = d.tasks.iter().filter_map(|t| t.series.as_deref()).collect();
+        self.actions.retain(|id, _| steps.contains(id.as_str()));
+        self.routines.retain(|id, _| series.contains(id.as_str()));
+    }
+
     pub fn programs(&self) -> impl Iterator<Item = String> + '_ {
         self.actions
             .values()

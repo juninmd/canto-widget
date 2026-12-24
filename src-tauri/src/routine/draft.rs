@@ -3,7 +3,7 @@ use std::collections::HashSet;
 
 use serde::Deserialize;
 
-use super::actions::{host, Action, Method, Webhook};
+use super::actions::{Action, Method, Webhook};
 use super::{set_extended_repeat, set_schedule};
 use crate::commands::new_id;
 use crate::error::{AppError, Result};
@@ -118,6 +118,20 @@ pub fn split_args(raw: &str) -> Result<Vec<String>> {
     Ok(out)
 }
 
+/// `https://` is assumed when nothing was typed before the host.
+fn web_address(raw: &str) -> Result<String> {
+    let raw = raw.trim();
+    let full = if raw.contains("://") { raw.to_string() } else { format!("https://{raw}") };
+    Ok(parse_web_url(&full)?.into())
+}
+
+fn origin(url: &str) -> Option<url::Origin> {
+    url::Url::parse(url).ok().map(|u| u.origin())
+}
+
+/// They frame the request itself; `reqwest` writes them.
+const RESERVED_HEADERS: [&str; 4] = ["host", "content-length", "transfer-encoding", "connection"];
+
 fn webhook(
     old: Option<&Webhook>,
     draft: Webhook,
@@ -125,24 +139,28 @@ fn webhook(
     new_secret: Option<String>,
 ) -> Result<Action> {
     let url = match (new_url.filter(|u| !u.trim().is_empty()), old) {
-        (Some(url), _) => parse_web_url(&url)?.to_string(),
+        (Some(url), _) => web_address(&url)?,
         (None, Some(old)) => old.url.clone(),
         (None, None) => return invalid("o webhook precisa de um endereço", "the webhook needs an address"),
     };
+    let header = draft.header.trim().to_string();
+    let moved = |old: &Webhook, url: &str, header: &str| {
+        origin(&old.url) != origin(url) || !old.header.eq_ignore_ascii_case(header)
+    };
     let secret = match (new_secret, old) {
         (Some(secret), _) => secret.trim().to_string(),
-        // A saved secret follows its own host only: a new address must be given it again on purpose.
-        (None, Some(old)) if !old.secret.is_empty() && host(&old.url) != host(&url) => {
+        // A saved secret only goes back to the same scheme, host and port, in the same header.
+        (None, Some(old)) if !old.secret.is_empty() && moved(old, &url, &header) => {
             return invalid(
-                "o endereço mudou de servidor: digite o segredo de novo",
-                "the address moved to another server: type the secret again",
+                "o endereço ou o cabeçalho mudou: digite o segredo de novo",
+                "the address or the header changed: type the secret again",
             )
         }
         (None, old) => old.map(|o| o.secret.clone()).unwrap_or_default(),
     };
-    let header = draft.header.trim().to_string();
     let valid_header = reqwest::header::HeaderName::from_bytes(header.as_bytes()).is_ok()
-        && reqwest::header::HeaderValue::from_str(&secret).is_ok();
+        && reqwest::header::HeaderValue::from_str(&secret).is_ok()
+        && !RESERVED_HEADERS.contains(&header.to_ascii_lowercase().as_str());
     if header.is_empty() != secret.is_empty() || (!header.is_empty() && !valid_header) {
         return invalid("preencha o nome e o valor do cabeçalho", "fill in the header's name and value");
     }
@@ -156,11 +174,7 @@ fn webhook(
 /// system's dialog or saved before: the webview cannot name a program by itself.
 pub fn resolve(draft: ActionDraft, old: Option<&Action>, known: &HashSet<String>) -> Result<Action> {
     match draft {
-        ActionDraft::Page { url } => {
-            let raw = url.trim();
-            let full = if raw.contains("://") { raw.to_string() } else { format!("https://{raw}") };
-            Ok(Action::Page { url: parse_web_url(&full)?.into() })
-        }
+        ActionDraft::Page { url } => Ok(Action::Page { url: web_address(&url)? }),
         ActionDraft::Program { path, args } => {
             if !known.contains(&path) || args.len() > MAX_SHORT || args.contains('\0') {
                 return invalid("escolha o programa pelo botão", "pick the program with the button");

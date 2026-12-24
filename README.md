@@ -99,7 +99,7 @@ Group the steps you repeat and run them with one click, or let them run at their
 went; what failed stays open and can run again alone. Routines are regular recurring tasks underneath, so they show up in
 Tasks, ring the usual reminder and keep a four-week history with streaks. Running alone needs Canto open and unlocked, and
 a missed time **never runs late**: the tab tells you instead. What a step opens is sealed on this computer only (not
-synced, not in backups), programs only come from the system's file dialog and never go through a shell, and a webhook's
+synced, not in backups), programs only come from the system's file dialog, Canto never uses a shell to open them, and a webhook's
 address and secret are write-only.
 
 </td>

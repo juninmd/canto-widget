@@ -1,6 +1,6 @@
 use super::*;
 use crate::routine::draft::{Draft, Step};
-use crate::routine::edit::{end, pause, save};
+use crate::routine::edit::{create, end, pause, save};
 use crate::routine::materialize;
 
 fn day(n: u32) -> String {
@@ -18,7 +18,7 @@ fn lived() -> (VaultData, String) {
         extended_repeat: None,
         steps,
     };
-    save(&mut d, None, &draft, &day(14), 1).unwrap();
+    create(&mut d, "r1", &draft, &day(14), 1).unwrap();
     (15..=24).for_each(|n| _ = materialize(&mut d, &day(n), 1));
     let series = d.tasks[0].series.clone().unwrap();
     (d, series)
@@ -97,4 +97,39 @@ fn a_repeating_task_made_in_tarefas_is_a_routine_and_one_that_ended_is_not() {
     assert_eq!(names(&d), ["Daily", "Começar o dia"], "what is left for today comes first");
     end(&mut d, &series, &day(24), 3).unwrap();
     assert_eq!(names(&d), ["Daily"]);
+}
+
+#[test]
+fn a_new_rule_does_not_rewrite_the_days_already_lived() {
+    let mut d = VaultData::default();
+    let draft = |repeat| Draft { title: "Revisão".into(), repeat: Some(repeat), ..Default::default() };
+    create(&mut d, "r1", &draft(Repeat::Weekly { weekday: 5 }), &day(4), 1).unwrap();
+    [11, 18].iter().for_each(|n| _ = materialize(&mut d, &day(*n), 1));
+    finish(&mut d, [4, 11, 18]);
+    save(&mut d, "r1", &draft(Repeat::Daily), &day(24), 2).unwrap();
+    let v = &list(&d, &day(24))[0];
+    assert_eq!((v.streak, state(v, 19), state(v, 23), state(v, 24)), (3, DayState::Off, DayState::Off, DayState::Open));
+    assert_eq!(materialize(&mut d, &day(20), 3), 0, "the planner must not create tasks in days gone by");
+}
+
+#[test]
+fn a_pause_does_not_forgive_the_day_missed_before_it() {
+    let (mut d, series) = lived();
+    finish(&mut d, 14..=22);
+    pause(&mut d, &series, true, &day(24), 5).unwrap();
+    pause(&mut d, &series, false, &day(24), 6).unwrap();
+    let v = &list(&d, &day(24))[0];
+    assert_eq!((state(v, 23), v.streak, v.best), (DayState::Missed, 0, 9));
+}
+
+#[test]
+fn a_pause_on_a_day_off_still_pauses() {
+    let mut d = VaultData::default();
+    let draft = Draft { title: "Revisão".into(), repeat: Some(Repeat::Weekly { weekday: 5 }), ..Default::default() };
+    create(&mut d, "r1", &draft, &day(18), 1).unwrap();
+    pause(&mut d, "r1", true, &day(23), 2).unwrap();
+    assert!(list(&d, &day(23))[0].paused && list(&d, &day(30))[0].paused);
+    pause(&mut d, "r1", false, &day(30), 3).unwrap();
+    let v = &list(&d, &day(30))[0];
+    assert_eq!((v.paused, v.next_day.as_deref()), (false, Some("2027-01-01")));
 }

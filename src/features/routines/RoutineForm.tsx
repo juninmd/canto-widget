@@ -29,18 +29,25 @@ export default function RoutineForm({ initial, editing, onSave, onClose, onError
     setWarning("");
     setForm((f) => ({ ...f, ...patch }));
   }
-  const setStep = (key: string, patch: Partial<StepForm>) => set({ steps: form.steps.map((s) => (s.key === key ? { ...s, ...patch } : s)) });
+  // From the current steps, not the rendered ones: the program dialog answers long after it was opened.
+  function setSteps(change: (steps: StepForm[]) => StepForm[]) {
+    setWarning("");
+    setForm((f) => ({ ...f, steps: change(f.steps) }));
+  }
+  const setStep = (key: string, patch: Partial<StepForm>) => setSteps((steps) => steps.map((s) => (s.key === key ? { ...s, ...patch } : s)));
 
   function add(kind: StepKind) {
-    set({ steps: [...form.steps, newStep(kind)] });
+    setSteps((steps) => [...steps, newStep(kind)]);
     // The new step is what the person came to fill in.
     setTimeout(() => list.current?.lastElementChild?.querySelector<HTMLElement>("input, li > div:nth-of-type(2) button")?.focus(), 0);
   }
 
   function move(index: number, delta: -1 | 1) {
-    const steps = [...form.steps];
-    [steps[index], steps[index + delta]] = [steps[index + delta], steps[index]];
-    set({ steps });
+    setSteps((steps) => {
+      const moved = [...steps];
+      [moved[index], moved[index + delta]] = [moved[index + delta], moved[index]];
+      return moved;
+    });
   }
 
   async function submit(e: React.FormEvent) {
@@ -87,7 +94,7 @@ export default function RoutineForm({ initial, editing, onSave, onClose, onError
                 total={form.steps.length}
                 onChange={(patch) => setStep(s.key, patch)}
                 onMove={(delta) => move(i, delta)}
-                onRemove={() => set({ steps: form.steps.filter((x) => x.key !== s.key) })}
+                onRemove={() => setSteps((steps) => steps.filter((x) => x.key !== s.key))}
                 onError={onError}
               />
             ))}

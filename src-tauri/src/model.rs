@@ -62,13 +62,9 @@ pub struct Task {
     /// A paused routine keeps its rule and history but creates no new day. New field, same reasoning as `estimate_min`.
     #[serde(default)]
     pub paused: bool,
-}
-
-impl Task {
-    /// Still open in a paused routine: out of the day's lists, counts and reminders until it resumes.
-    pub fn hidden(&self) -> bool {
-        self.paused && !self.done
-    }
+    /// Day the rule here stops creating from: the routine changed, stopped or paused then. Days before it keep it.
+    #[serde(default)]
+    pub until: Option<String>,
 }
 
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq)]
@@ -140,11 +136,6 @@ pub struct VaultData {
 }
 
 impl VaultData {
-    /// Open tasks of `day`, without those of a paused routine.
-    pub fn open_on<'a>(&'a self, day: &'a str) -> impl Iterator<Item = &'a Task> {
-        self.tasks.iter().filter(move |t| t.day == day && !t.done && !t.hidden())
-    }
-
     pub fn tombstone(&mut self, id: &str, at: i64) {
         // Past the item's own stamp, or a copy stamped by a clock that runs ahead revives it on the next merge.
         let tasks = self.tasks.iter().filter(|t| t.id == id).map(|t| t.updated_at);

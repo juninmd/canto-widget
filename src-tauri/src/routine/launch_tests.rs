@@ -56,6 +56,17 @@ fn a_server_that_never_answers_or_is_not_there_fails_without_showing_the_address
     assert!(!slow.contains("segredo") && !gone.contains("segredo"), "{slow} {gone}");
 }
 
+#[test]
+fn a_reply_that_echoes_the_address_or_the_secret_is_shown_without_them() {
+    let reply = "HTTP/1.1 404 Not Found\r\nConnection: close\r\n\r\nCannot POST /hooks/tok3n-abc?key=ch4ve-1 with Bearer s3gredo";
+    let (url, _seen) = server(reply);
+    let hook =
+        Webhook { secret: "Bearer s3gredo".into(), ..hook(url.replace("gancho", "hooks/tok3n-abc?key=ch4ve-1")) };
+    let shown = call(&hook, WEBHOOK_TIMEOUT).unwrap_err();
+    assert!(shown.starts_with("HTTP 404 · Cannot POST"), "{shown}");
+    assert!(["tok3n", "ch4ve", "s3gredo"].iter().all(|s| !shown.contains(s)), "{shown}");
+}
+
 #[cfg(desktop)]
 #[test]
 fn each_system_opens_its_own_kind_of_program() {

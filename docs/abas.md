@@ -54,7 +54,7 @@ Uma rotina é um grupo de passos que se repete, como "Começar o dia". Cada pass
 | Passo | O que faz |
 |---|---|
 | **Página** | abre um endereço `http(s)` no navegador padrão |
-| **Programa** | abre o programa que você escolher no diálogo do sistema, com argumentos opcionais (aspas agrupam; nada passa por um shell, então `~`, `%VAR%` e `&&` não são interpretados) |
+| **Programa** | abre o programa que você escolher no diálogo do sistema, com argumentos opcionais (aspas agrupam; o Canto não usa um shell, então `~` e `&&` não são interpretados) |
 | **Webhook** | GET, POST, PUT, PATCH ou DELETE, com corpo e um cabeçalho secreto; espera até 15 s, não segue redirecionamento e mostra o código e o começo da resposta |
 | **À mão** | só um item para marcar |
 
@@ -64,16 +64,18 @@ Tarefas e no Planejador, toca o lembrete no horário e conta no resumo. Tarefas 
 
 **Rodar sozinha**: com horário e pelo menos um passo com ação, marque "Rodar sozinha às ...". O Canto precisa estar
 aberto e destrancado. Se o computador estava desligado, suspenso ou o cofre trancado, a rotina **não roda atrasada**: a
-aba avisa e você decide. Passo que já está feito no dia não se repete.
+aba avisa e você decide. Ela roda sozinha no máximo uma vez por dia, e passo já feito não se repete. Mudar
+o horário fora da aba (em Tarefas, por exemplo) desliga o "rodar sozinha" até você confirmar de novo na rotina.
 
 **Onde fica**: nome, dias e passos vão no cofre, como as tarefas, e sincronizam. O que cada passo abre fica num arquivo
 cifrado só deste computador, fora da sincronização e do backup: dois computadores não chamam o mesmo webhook, e o
-caminho de um programa só existe em uma máquina. Endereço e segredo do webhook não voltam para a tela depois de salvos.
+caminho de um programa só existe em uma máquina. Endereço e segredo do webhook não voltam para a tela depois de
+salvos; ao trocar o servidor ou o nome do cabeçalho, o segredo é pedido de novo.
 
 **Pausar** esconde a rotina e guarda a sequência; **excluir** apaga o que vinha pela frente e mantém os dias já feitos.
 
-No Windows abre `.exe`, atalhos (`.lnk`, só sem argumentos), `.bat` e `.cmd`; no macOS, `.app` e executáveis; no Linux,
-executáveis, AppImage e `.desktop` (pelo `gio`). No celular, páginas e webhooks funcionam e programas não.
+No Windows abre `.exe`, atalhos (`.lnk`, só sem argumentos), `.bat` e `.cmd` (que o Windows roda pelo `cmd`); no macOS, `.app` e
+executáveis; no Linux, executáveis, AppImage e `.desktop` (pelo `gio`). No celular, páginas e webhooks funcionam e programas não.
 
 ![Rotinas]({{ p }}../readme/routines.webp) ![Editar rotina]({{ p }}../readme/routines-form.webp)
 

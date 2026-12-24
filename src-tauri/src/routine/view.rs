@@ -84,7 +84,7 @@ fn history(tasks: &[&Task], deleted: &HashMap<String, i64>, series: &str, today:
                     state_of(t, day == today)
                 }
                 None if deleted.contains_key(&instance_id(series, &day)) => DayState::Off,
-                None if last.is_some_and(|t| !t.paused && t.rule().applies_on(&day)) => DayState::Missed,
+                None if last.is_some_and(|t| t.continues_on(&day)) => DayState::Missed,
                 None => DayState::Off,
             };
             HistoryDay { day, state }
@@ -103,7 +103,8 @@ fn streaks(days: &[HistoryDay]) -> (usize, usize) {
 
 fn view(tasks: &[&Task], d: &VaultData, series: &str, today: &str) -> Option<RoutineView> {
     let now = template(tasks.iter().copied(), today)?;
-    if now.rule().is_none() {
+    // A last instance with an end and nothing after it is a routine that was deleted.
+    if now.rule().is_none() || now.until.is_some() {
         return None;
     }
     let mut days = history(tasks, &d.deleted, series, today);

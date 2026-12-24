@@ -20,7 +20,7 @@ fn draft(title: &str, repeat: Repeat, steps: &[&str]) -> Draft {
 
 fn routine(repeat: Repeat, today: &str) -> (VaultData, String) {
     let mut d = VaultData::default();
-    save(&mut d, None, &draft("Começar o dia", repeat, &["Água", "Agenda"]), today, 10).unwrap();
+    create(&mut d, "r1", &draft("Começar o dia", repeat, &["Água", "Agenda"]), today, 10).unwrap();
     let series = d.tasks[0].series.clone().unwrap();
     (d, series)
 }
@@ -57,7 +57,7 @@ fn a_draft_without_name_rule_or_step_text_is_refused_and_changes_nothing() {
     ];
     for b in bad {
         let mut d = VaultData::default();
-        assert!(save(&mut d, None, &b, THU, 1).is_err(), "accepted {:?} / {:?}", b.title, b.time);
+        assert!(create(&mut d, "r1", &b, THU, 1).is_err(), "accepted {:?} / {:?}", b.title, b.time);
         assert!(d.tasks.is_empty());
     }
 }
@@ -73,7 +73,7 @@ fn an_edit_reaches_today_and_every_day_after_but_not_the_past() {
 
     let mut new = draft("Bom dia", Repeat::Daily, &["Beber água", "Alongar"]);
     new.steps[0].id = Some(water);
-    save(&mut d, Some(&series), &new, THU, 40).unwrap();
+    save(&mut d, &series, &new, THU, 40).unwrap();
 
     assert_eq!((on(&d, WED)[0].title.as_str(), titles(on(&d, WED)[0])), ("Começar o dia", vec!["Água", "Agenda"]));
     for day in [THU, FRI] {
@@ -89,7 +89,7 @@ fn an_edit_reaches_today_and_every_day_after_but_not_the_past() {
 fn moving_a_daily_routine_to_fridays_takes_it_out_of_today_and_tomorrow_stays_empty() {
     let (mut d, series) = routine(Repeat::Daily, WED);
     materialize(&mut d, THU, 20);
-    save(&mut d, Some(&series), &draft("Revisão", Repeat::Weekly { weekday: 6 }, &[]), THU, 40).unwrap();
+    save(&mut d, &series, &draft("Revisão", Repeat::Weekly { weekday: 6 }, &[]), THU, 40).unwrap();
     assert!(on(&d, THU).is_empty());
     materialize(&mut d, THU, 50);
     materialize(&mut d, FRI, 50);
@@ -100,7 +100,7 @@ fn moving_a_daily_routine_to_fridays_takes_it_out_of_today_and_tomorrow_stays_em
 #[test]
 fn making_a_friday_routine_daily_brings_todays_copy_with_the_new_steps() {
     let (mut d, series) = routine(Repeat::Weekly { weekday: 3 }, WED);
-    save(&mut d, Some(&series), &draft("Todo dia", Repeat::Daily, &["Novo"]), THU, 40).unwrap();
+    save(&mut d, &series, &draft("Todo dia", Repeat::Daily, &["Novo"]), THU, 40).unwrap();
     materialize(&mut d, THU, 50);
     assert_eq!((on(&d, THU).len(), titles(on(&d, THU)[0])), (1, vec!["Novo"]));
 }
@@ -151,4 +151,68 @@ fn a_vault_from_before_routines_still_opens_and_nothing_is_paused() {
     let old = r#"{"id":"a","title":"t","done":false,"day":"2026-12-24","created_at":1,"updated_at":1,"repetir":{"tipo":"diaria"},"serie":"a"}"#;
     let t: Task = serde_json::from_str(old).unwrap();
     assert!(!t.paused && t.rule().applies_on(FRI));
+}
+
+#[test]
+fn changing_the_days_and_changing_back_the_same_day_loses_nothing() {
+    let (mut d, series) = routine(Repeat::Daily, WED);
+    materialize(&mut d, THU, 20);
+    materialize(&mut d, FRI, 20);
+    materialize(&mut d, SAT, 20);
+    let steps = ["Água", "Agenda"];
+    save(&mut d, &series, &draft("Começar o dia", Repeat::Weekly { weekday: 5 }, &steps), THU, 30).unwrap();
+    assert!(on(&d, THU).is_empty() && on(&d, SAT).is_empty());
+    save(&mut d, &series, &draft("Começar o dia", Repeat::Daily, &steps), THU, 40).unwrap();
+    assert_eq!((on(&d, THU).len(), on(&d, FRI).len(), on(&d, SAT).len()), (1, 1, 1));
+}
+
+#[test]
+fn a_day_deleted_by_hand_stays_deleted_after_an_edit() {
+    let (mut d, series) = routine(Repeat::Daily, WED);
+    materialize(&mut d, THU, 20);
+    let id = on(&d, THU)[0].id.clone();
+    keep_going(&mut d, &id, 25);
+    d.tombstone(&id, 25);
+    save(&mut d, &series, &draft("Outro nome", Repeat::Daily, &[]), THU, 30).unwrap();
+    materialize(&mut d, THU, 40);
+    assert!(on(&d, THU).is_empty());
+    assert_eq!(on(&d, FRI)[0].title, "Outro nome");
+}
+
+#[test]
+fn skipping_today_right_after_an_edit_keeps_the_edit() {
+    let (mut d, series) = routine(Repeat::Daily, WED);
+    materialize(&mut d, THU, 20);
+    save(&mut d, &series, &draft("Bom dia", Repeat::Daily, &["Alongar"]), THU, 30).unwrap();
+    let id = on(&d, THU)[0].id.clone();
+    keep_going(&mut d, &id, 40);
+    d.tombstone(&id, 40);
+    materialize(&mut d, THU, 50);
+    materialize(&mut d, FRI, 50);
+    assert!(on(&d, THU).is_empty());
+    assert_eq!((on(&d, FRI)[0].title.as_str(), titles(on(&d, FRI)[0])), ("Bom dia", vec!["Alongar"]));
+}
+
+#[test]
+fn a_routine_closed_early_in_tarefas_stays_closed_when_a_step_is_checked() {
+    let (mut d, _) = routine(Repeat::Daily, THU);
+    d.tasks[0].done = true;
+    let (id, step) = (d.tasks[0].id.clone(), d.tasks[0].subtasks[0].id.clone());
+    check(&mut d, &id, Some(&step), true, 20).unwrap();
+    assert!(d.tasks[0].done && d.tasks[0].subtasks[0].done);
+}
+
+#[test]
+fn on_a_merge_an_edit_or_a_pause_beats_the_copy_another_machine_made_by_itself() {
+    let (mut a, series) = routine(Repeat::Daily, WED);
+    let mut b = a.clone();
+    materialize(&mut a, THU, 100);
+    save(&mut a, &series, &draft("Bom dia", Repeat::Daily, &[]), THU, 110).unwrap();
+    pause(&mut a, &series, true, THU, 120).unwrap();
+    // The other machine has not seen it yet and its clock ticks later.
+    materialize(&mut b, THU, 500);
+    for merged in [a.clone().merge(b.clone()), b.merge(a)] {
+        assert!(on(&merged, THU).is_empty(), "the untouched copy won over the pause");
+        assert_eq!(merged.tasks.iter().find(|t| t.day == THU).unwrap().title, "Bom dia");
+    }
 }

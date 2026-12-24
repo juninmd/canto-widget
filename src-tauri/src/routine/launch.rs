@@ -99,11 +99,24 @@ fn client() -> reqwest::Result<reqwest::blocking::Client> {
     })
 }
 
-fn first_line(reply: impl Read) -> String {
+/// Many servers echo the path ("Cannot POST /hooks/<token>") or the header they refused.
+fn redacted(mut text: String, hook: &Webhook) -> String {
+    let url = url::Url::parse(&hook.url).ok();
+    let (path, query) = url.as_ref().map(|u| (u.path(), u.query().unwrap_or_default())).unwrap_or_default();
+    let mut needles: Vec<&str> = vec![&hook.url, &hook.secret, path];
+    needles.extend(path.split('/').chain(query.split(['&', '='])).chain(hook.secret.split_whitespace()));
+    needles.sort_by_key(|n| std::cmp::Reverse(n.len()));
+    for needle in needles.into_iter().filter(|n| n.len() >= 6) {
+        text = text.replace(needle, "…");
+    }
+    text
+}
+
+fn first_line(reply: impl Read, hook: &Webhook) -> String {
     let mut raw = Vec::new();
     let _ = reply.take(MAX_REPLY).read_to_end(&mut raw);
     let flat = String::from_utf8_lossy(&raw).split_whitespace().collect::<Vec<_>>().join(" ");
-    flat.chars().filter(|c| !c.is_control()).take(REPLY_CHARS).collect()
+    redacted(flat, hook).chars().filter(|c| !c.is_control()).take(REPLY_CHARS).collect()
 }
 
 pub fn call(hook: &Webhook, timeout: Duration) -> Outcome {
@@ -133,7 +146,7 @@ pub fn call(hook: &Webhook, timeout: Duration) -> Outcome {
         crate::error::net_text(e)
     })?;
     let status = reply.status();
-    let text = [format!("HTTP {}", status.as_u16()), first_line(reply)];
+    let text = [format!("HTTP {}", status.as_u16()), first_line(reply, hook)];
     let shown = text.iter().filter(|s| !s.is_empty()).cloned().collect::<Vec<_>>().join(" · ");
     if status.is_success() {
         Ok(shown)

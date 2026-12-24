@@ -1,6 +1,5 @@
 use super::draft::{apply, invalid, Draft, Step};
-use super::instance;
-use crate::commands::new_id;
+use super::{instance, instance_id};
 use crate::error::{AppError, Result};
 use crate::lang::tr;
 use crate::model::{next_version, Task, VaultData};
@@ -45,6 +44,44 @@ fn ensure_next(d: &mut VaultData, template: &Task, series: &str, today: &str, no
     }
 }
 
+/// Past instances stay as they were lived; this only stops the last one from creating days from `today` on.
+fn close_past(d: &mut VaultData, series: &str, today: &str, now: i64) {
+    if let Some(last) = last_before(d, series, today) {
+        if last.until.as_deref().is_none_or(|end| today < end) {
+            last.until = Some(today.to_string());
+            last.updated_at = next_version(last.updated_at, now);
+        }
+    }
+}
+
+/// Days an earlier change of rule took out and the new rule wants again. A day deleted by hand stays deleted: the old
+/// rule already covered it.
+fn revive(d: &mut VaultData, old: &Task, new: &Task, series: &str, today: &str, now: i64) {
+    let prefix = instance_id(series, "");
+    let gone: Vec<(String, i64)> = d.deleted.iter().map(|(id, at)| (id.clone(), *at)).collect();
+    for (id, at) in gone {
+        let Some(day) = id.strip_prefix(&prefix).filter(|day| *day >= today) else { continue };
+        if new.rule().applies_on(day) && !old.rule().applies_on(day) {
+            d.deleted.remove(&id);
+            // Past the tombstone, which another machine may still hold.
+            d.tasks.push(Task { updated_at: next_version(at, now), ..instance(new, series, day, now) });
+        }
+    }
+}
+
+/// Skipping a day in Tarefas deletes its task; when that was the newest one, the next takes over what it knew.
+pub fn keep_going(d: &mut VaultData, id: &str, now: i64) {
+    let Some(t) = d.tasks.iter().find(|t| t.id == id).cloned() else { return };
+    let Some(series) = t.series.clone().filter(|_| !t.rule().is_none() && t.until.is_none()) else { return };
+    if d.tasks.iter().any(|o| in_series(o, &series) && o.day > t.day) {
+        return;
+    }
+    let after = t.rule().days_from(&t.day).find(|day| *day > t.day);
+    if let Some(after) = after {
+        ensure_next(d, &t, &series, &after, now);
+    }
+}
+
 /// Untouched instances from `today` on that `keep` refuses; a tombstone stops a synced machine from bringing them back.
 fn drop_untouched(d: &mut VaultData, series: &str, today: &str, now: i64, keep: impl Fn(&Task) -> bool) {
     let gone: Vec<String> = d
@@ -61,23 +98,21 @@ pub fn step_ids(d: &VaultData, series: &str, today: &str) -> Vec<String> {
     template_of(d, series, today).map(|t| t.subtasks.into_iter().map(|s| s.id).collect()).unwrap_or_default()
 }
 
-fn create(d: &mut VaultData, draft: &Draft, today: &str, now: i64) -> Result<String> {
-    let mut t = Task { id: new_id(), created_at: now, ..Default::default() };
+pub fn create(d: &mut VaultData, series: &str, draft: &Draft, today: &str, now: i64) -> Result<()> {
+    let mut t = Task { id: series.to_string(), created_at: now, ..Default::default() };
     apply(&mut t, draft, now)?;
     let Some(day) = t.rule().days_from(today).next() else {
         return invalid("data inválida, use YYYY-MM-DD", "invalid date, use YYYY-MM-DD");
     };
     t.day = day;
-    let series = t.id.clone();
     d.tasks.push(t);
-    Ok(series)
+    Ok(())
 }
 
-/// Creates the routine, or changes it from `today` on: past days keep the title and the steps they had.
-/// Returns its series.
-pub fn save(d: &mut VaultData, series: Option<&str>, draft: &Draft, today: &str, now: i64) -> Result<String> {
-    let Some(series) = series else { return create(d, draft, today, now) };
-    let mut next = template_of(d, series, today)?;
+/// Changes the routine from `today` on: past days keep the title, the steps and the rule they had.
+pub fn save(d: &mut VaultData, series: &str, draft: &Draft, today: &str, now: i64) -> Result<()> {
+    let old = template_of(d, series, today)?;
+    let mut next = old.clone();
     apply(&mut next, draft, now)?;
     // Ids given to new steps here are the ones every instance gets.
     let steps =
@@ -86,14 +121,11 @@ pub fn save(d: &mut VaultData, series: Option<&str>, draft: &Draft, today: &str,
     for t in d.tasks.iter_mut().filter(|t| in_series(t, series) && t.day.as_str() >= today) {
         apply(t, &draft, now)?;
     }
-    // Days between the last instance and the next one still ask it for the rule.
-    if let Some(last) = last_before(d, series, today) {
-        (last.repeat, last.extended_repeat) = (next.repeat, next.extended_repeat.clone());
-        last.updated_at = next_version(last.updated_at, now);
-    }
+    close_past(d, series, today, now);
     drop_untouched(d, series, today, now, |t| t.rule().applies_on(&t.day));
+    revive(d, &old, &next, series, today, now);
     ensure_next(d, &next, series, today, now);
-    Ok(series.to_string())
+    Ok(())
 }
 
 /// Checks one step, or the whole routine when `step` is missing. The last step closes it; reopening it clears the steps.
@@ -102,7 +134,8 @@ pub fn check(d: &mut VaultData, id: &str, step: Option<&str>, done: bool, now: i
     match step {
         Some(step) => {
             t.subtasks.iter_mut().find(|s| s.id == step).ok_or_else(not_found)?.done = done;
-            t.done = t.subtasks.iter().all(|s| s.done);
+            // Closed early in Tarefas stays closed: only unchecking a step reopens it.
+            t.done = done && (t.done || t.subtasks.iter().all(|s| s.done));
         }
         None => {
             if !done {
@@ -115,19 +148,14 @@ pub fn check(d: &mut VaultData, id: &str, step: Option<&str>, done: bool, now: i
     Ok(())
 }
 
+/// The next instance carries the pause; the days before it keep what they were, missed ones included.
 pub fn pause(d: &mut VaultData, series: &str, paused: bool, today: &str, now: i64) -> Result<()> {
-    let mut next = template_of(d, series, today)?;
-    let mark = |t: &mut Task| {
+    let next = Task { paused, ..template_of(d, series, today)? };
+    close_past(d, series, today, now);
+    ensure_next(d, &next, series, today, now);
+    for t in d.tasks.iter_mut().filter(|t| in_series(t, series) && t.day.as_str() >= today) {
         t.paused = paused;
         t.updated_at = next_version(t.updated_at, now);
-    };
-    d.tasks.iter_mut().filter(|t| in_series(t, series) && t.day.as_str() >= today).for_each(mark);
-    if paused {
-        last_before(d, series, today).into_iter().for_each(mark);
-    } else {
-        // The last instance stays paused: it is what tells the days in between were a pause, not misses.
-        next.paused = false;
-        ensure_next(d, &next, series, today, now);
     }
     Ok(())
 }
@@ -135,10 +163,9 @@ pub fn pause(d: &mut VaultData, series: &str, paused: bool, today: &str, now: i6
 /// Stops the series and clears what was ahead; days already lived stay in the vault as plain tasks.
 pub fn end(d: &mut VaultData, series: &str, today: &str, now: i64) -> Result<()> {
     template_of(d, series, today)?;
+    close_past(d, series, today, now);
     drop_untouched(d, series, today, now, |_| false);
-    let last = d.tasks.iter().filter(|t| in_series(t, series) && t.day.as_str() < today).map(|t| t.day.clone()).max();
-    let from = last.as_deref().unwrap_or(today);
-    for t in d.tasks.iter_mut().filter(|t| in_series(t, series) && t.day.as_str() >= from) {
+    for t in d.tasks.iter_mut().filter(|t| in_series(t, series) && t.day.as_str() >= today) {
         (t.repeat, t.extended_repeat, t.paused) = (None, None, false);
         t.updated_at = next_version(t.updated_at, now);
     }

@@ -23,7 +23,9 @@ function target(a: RoutineAction): string {
  */
 export default function RoutineSteps({ routine, running, onRun, onCheck }: Props) {
   const steps = routine.today?.subtasks ?? routine.steps;
-  const results = new Map((routine.last_run?.results ?? []).map((r) => [r.step, r]));
+  // Yesterday's answer says nothing about a step still open today.
+  const ranToday = !!routine.last_run && new Date(routine.last_run.at).toDateString() === new Date().toDateString();
+  const results = new Map((ranToday ? routine.last_run!.results : []).map((r) => [r.step, r]));
   return (
     <ol className="flex flex-col">
       {steps.map((step, i) => {

@@ -1,7 +1,9 @@
 use super::*;
 use crate::model::Repeat;
-use crate::routine::actions::{path, Method};
+use crate::routine::actions::{path, Book, Method, Settings};
+use crate::routine::cmd::{card, RoutineCard};
 use crate::routine::draft::{ActionDraft, Step};
+use crate::routine::{materialize, view};
 
 const THU: &str = "2026-12-24";
 
@@ -108,4 +110,66 @@ fn actions_stay_readable_after_a_password_change() {
     st.lock();
     st.unlock("outra-senha-forte").unwrap();
     assert_eq!(st.routine_book().unwrap(), before);
+}
+
+#[test]
+fn a_step_id_from_another_routine_brings_nothing_from_it() {
+    let (st, runs) = (state("ids"), Runs::default());
+    save(&st, &runs, None, draft(vec![step("Deploy", Some(webhook()))]), true, THU).unwrap();
+    let stolen = cards(&st)[0].routine.steps[0].id.clone();
+    let keep = |url: &str| ActionDraft::Webhook {
+        method: Method::Get,
+        url: Some(url.into()),
+        body: String::new(),
+        header: "X-Token".into(),
+        secret: None,
+    };
+    let theft = Step { id: Some(stolen.clone()), title: "x".into(), action: Some(keep("https://hooks.example/")) };
+    assert!(save(&st, &runs, None, draft(vec![theft]), true, THU).is_err(), "inherited the other secret");
+    let twice = || Step { id: Some(stolen.clone()), title: "x".into(), action: None };
+    let series = cards(&st)[0].routine.series.clone();
+    save(&st, &runs, Some(series), draft(vec![twice(), twice()]), true, THU).unwrap();
+    let steps = &cards(&st)[0].routine.steps;
+    assert_ne!(steps[0].id, steps[1].id);
+}
+
+#[test]
+fn secrets_of_a_routine_deleted_elsewhere_go_away_on_the_next_save() {
+    let (st, runs) = (state("orfao"), Runs::default());
+    save(&st, &runs, None, draft(vec![step("Deploy", Some(webhook()))]), true, THU).unwrap();
+    st.mutate(|d| d.tasks.clear()).unwrap();
+    save(&st, &runs, None, draft(vec![step("Água", None)]), false, THU).unwrap();
+    let book = st.routine_book().unwrap();
+    assert_eq!((book.actions.len(), book.routines.len()), (0, 1));
+}
+
+#[test]
+fn a_new_routine_that_could_not_be_written_can_be_saved_again_without_a_copy() {
+    let (st, runs) = (state("disco"), Runs::default());
+    let blocked = path(&st.dir);
+    std::fs::create_dir_all(blocked.join("x")).unwrap();
+    let new = || draft(vec![step("PRs", Some(ActionDraft::Page { url: "github.com".into() }))]);
+    assert!(save(&st, &runs, None, new(), true, THU).is_err());
+    std::fs::remove_dir_all(&blocked).unwrap();
+    assert!(st.read(|d| d.tasks.is_empty()).unwrap());
+    save(&st, &runs, None, new(), true, THU).unwrap();
+    assert_eq!(cards(&st).len(), 1);
+}
+
+#[test]
+fn deleting_todays_task_in_tarefas_skips_the_day_and_keeps_the_routine() {
+    let (st, runs) = (state("pular"), Runs::default());
+    save(&st, &runs, None, draft(vec![step("Deploy", Some(webhook()))]), true, THU).unwrap();
+    let id = st.read(|d| d.tasks[0].id.clone()).unwrap();
+    assert!(remove(&st, &id).unwrap().is_some());
+    st.mutate(|d| materialize(d, THU, 1)).unwrap();
+    let all = cards(&st);
+    assert_eq!((all.len(), all[0].actions.len(), all[0].routine.today.is_none()), (1, 1, true));
+    // An ordinary repeating task made in Tarefas behaves as always: deleting its only day ends it.
+    let mut t = Task { id: "t1".into(), title: "Daily".into(), day: THU.into(), ..Default::default() };
+    crate::routine::set_schedule(&mut t, None, Some(Repeat::Daily), 1).unwrap();
+    st.mutate(|d| d.tasks.push(t)).unwrap();
+    remove(&st, "t1").unwrap();
+    assert_eq!(cards(&st).len(), 1);
+    assert!(!Book::default().knows(&VaultData::default(), "t1") && !Settings::default().auto);
 }

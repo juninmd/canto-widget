@@ -54,11 +54,33 @@ test("Rodar runs the whole routine, a node with an action runs only it, and a st
 });
 
 test("a step that failed shows why, and one whose time passed says it will not run late", async () => {
-  list = [routine({ late: true, last_run: { at: 1, auto: true, results: [{ step: "a", ok: false, detail: "HTTP 503" }] } })];
+  list = [routine({ late: true, last_run: { at: Date.now(), auto: true, results: [{ step: "a", ok: false, detail: "HTTP 503" }] } })];
   open();
   const why = await screen.findByText("HTTP 503");
   expect(why.closest("li")!.dataset.failed).toBe("true");
   expect(screen.getByText(/O horário das 08:30 passou/)).toBeTruthy();
+});
+
+test("yesterday's failure says nothing about a step still open today", async () => {
+  list = [routine({ last_run: { at: Date.now() - 86_400_000, auto: true, results: [{ step: "a", ok: false, detail: "HTTP 503" }] } })];
+  open();
+  const step = (await screen.findByText("Abrir os PRs")).closest("li")!;
+  expect(step.dataset.failed).toBeUndefined();
+  expect(step.textContent).toContain("github.com/pulls");
+});
+
+test("what was typed while the program dialog was open is still there when it answers", async () => {
+  let choose = (_: string) => {};
+  answer = (cmd) => (cmd === "routine_pick_program" ? new Promise<string>((done) => { choose = done; }) : null);
+  open();
+  fireEvent.click(await screen.findByRole("button", { name: "editar" }));
+  fireEvent.click(screen.getByRole("button", { name: "Abrir programa" }));
+  fireEvent.click(screen.getByRole("button", { name: "escolher programa" }));
+  fireEvent.change(screen.getByLabelText("endereço do passo 1"), { target: { value: "github.com/issues" } });
+  await waitFor(() => expect(sent("routine_pick_program")).toHaveLength(1));
+  choose("/opt/slack");
+  await screen.findByRole("button", { name: "slack" });
+  expect((screen.getByLabelText("endereço do passo 1") as HTMLInputElement).value).toBe("github.com/issues");
 });
 
 test("a new routine asks for what is missing, then saves the page with the days and the time", async () => {
