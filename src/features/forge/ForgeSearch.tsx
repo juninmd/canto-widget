@@ -3,6 +3,7 @@ import { t } from "../../i18n";
 import type { ForgeItem } from "../../lib/api";
 import useModalFocus from "../../components/useModalFocus";
 import SearchField from "../../components/SearchField";
+import { fold, foldIncludes } from "../../lib/fold";
 
 type Props = { items: ForgeItem[]; onPick: (item: ForgeItem) => void; onClose: () => void };
 
@@ -13,8 +14,8 @@ export default function ForgeSearch({ items, onPick, onClose }: Props) {
   const input = useRef<HTMLInputElement>(null);
   const dialog = useModalFocus<HTMLDivElement>({ onClose, initialFocus: input });
   const found = useMemo(() => {
-    const s = q.trim().toLowerCase();
-    return items.filter((it) => !s || `${it.title} ${it.reference}`.toLowerCase().includes(s)).slice(0, 30);
+    const s = fold(q.trim());
+    return items.filter((it) => !s || foldIncludes(`${it.title} ${it.reference}`, s)).slice(0, 30);
   }, [items, q]);
   const at = Math.min(sel, Math.max(0, found.length - 1));
   function onKey(e: React.KeyboardEvent) {

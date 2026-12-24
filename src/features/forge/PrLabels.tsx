@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { errText, type PrLabel } from "../../lib/api";
 import { t } from "../../i18n";
+import { fold, foldIncludes } from "../../lib/fold";
 import type { PrBackend } from "./prApi";
 
 /** A label as the forge colors it: the tint is the label's own color, the text stays readable on any theme. */
@@ -48,7 +49,8 @@ export default function PrLabels({ back, labels, onChanged }: { back: PrBackend;
   }
 
   const names = new Set(labels.map((l) => l.name));
-  const shown = (all ?? []).filter((l) => l.name.toLowerCase().includes(q.trim().toLowerCase()));
+  const needle = fold(q.trim());
+  const shown = (all ?? []).filter((l) => foldIncludes(l.name, needle));
   return (
     <div className="relative">
       <div className="flex flex-wrap items-center gap-1.5">
