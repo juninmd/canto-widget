@@ -43,7 +43,8 @@ já fica pronto; **`!alta`** (ou `!média`, `!baixa`) define a prioridade, e o p
 no campo vazio e cada linha vira uma tarefa. Subtarefas, link de PR, lembrete por contexto (esperar um app ou uma
 rede Wi-Fi), **timer de foco** com estimativa (uma barra fixa sob todas as abas), busca e reordenação com
 `Alt+↑/↓`. Excluir não pede confirmação: o aviso do rodapé oferece **desfazer** por 6 s. A lista vira sozinha à
-meia-noite. Logado no Google, a seção **Google Tarefas** aparece abaixo do dia.
+meia-noite. Nos detalhes da tarefa, **adiar** leva para amanhã, para a outra semana ou para uma data; o menu "⋯" adia
+de uma vez o que ficou aberto no dia, com desfazer. Logado no Google, a seção **Google Tarefas** aparece abaixo do dia.
 
 ![Tarefas]({{ p }}01-tarefas.png) ![Google Tarefas]({{ p }}104-google-tarefas.png)
 
@@ -59,7 +60,7 @@ dados da semana chegam em uma única chamada IPC (`tasks_range`, até 31 dias).
 
 ## Notas
 
-Cards pesquisáveis com `#tags`, fixar no topo e filtro por tag; cada card mostra o começo da nota já renderizado.
+Cards pesquisáveis com `#tags`, fixar no topo, filtro por tag e duplicar num clique (mesmo corpo, tags e vínculo); cada card mostra o começo da nota já renderizado.
 Editor **WYSIWYG** com barra compacta (negrito, itálico, código, títulos, listas, checklists, blocos de código com
 realce, links, imagens) e atalhos de markdown; o botão **MD** mostra o markdown cru, que é como a nota é guardada.
 Imagens (PNG, JPEG, GIF, WebP até 2 MB) ficam cifradas, só neste computador. Aguenta milhares de notas. Importa o
@@ -281,7 +282,7 @@ desconto menor que 75%.
 
 Leitor de RSS/Atom: cole os endereços e leia tudo num lugar, com contagem de não lidas, favicon, resumo e
 miniatura, tudo baixado pelo Rust. Marque como lido/não lido; um feed quebrado fica em vermelho. Cache de 15 min. A lista de feeds fica ao lado do cofre, sem
-cifra, porque são só endereços públicos.
+cifra, porque são só endereços públicos. **Marcar todas como lidas** limpa a lista num clique.
 
 ![Leituras]({{ p }}96-leituras.png)
 

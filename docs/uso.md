@@ -152,6 +152,7 @@ nunca mostra de novo.
   visível, nova tarefa, nova nota, busca global, buscar na aba atual, entrar na próxima reunião, copiar o resumo do dia,
   abrir ajustes, trocar de tema, modo privacidade, tela cheia, esconder o widget e trancar o cofre. A busca é
   aproximada e ignora acentos (`ntrf` acha "Nova tarefa"); `↑`/`↓` escolhem, `Enter` executa e `Esc` fecha.
+  As últimas cinco ações voltam em **Recentes** quando ela abre vazia.
   `Ctrl+K` continua sendo a busca de conteúdo; a paleta é para ações.
 - Atalho global **Ctrl+Alt+C** (`Ctrl+Cmd+C` no macOS) mostra/esconde o widget; troque a combinação em **Ajustes > Atalhos**.
 - Botão direito no ícone da bandeja: no topo do menu ficam os eventos de hoje; clique para entrar no Meet (ou abrir no Agenda).

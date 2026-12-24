@@ -17,6 +17,8 @@ import EmptyState from "../../components/EmptyState";
 import Skeleton from "../../components/Skeleton";
 import TaskAddForm from "./TaskAddForm";
 import { useTaskBulk } from "./useTaskBulk";
+import { canDefer, useTaskDefer } from "./useTaskDefer";
+import { refocusAfterDelete } from "./refocus";
 import { keepIfSame } from "../../lib/sameData";
 import { ChecklistIcon } from "../../components/Icons";
 import TaskDoneHeader from "./TaskDoneHeader";
@@ -27,15 +29,6 @@ import { useCompact } from "../../lib/useCompact";
 import FoldBlock from "../../components/FoldBlock";
 
 type Props = { today: string; version?: number; agenda?: AgendaItem[]; onError: (m: string) => void };
-
-/** After a delete the focused row is gone; focus goes to the next row (or the add field) instead of falling to <body>. */
-function refocusAfterDelete(list: HTMLElement | null, neighborId: string | undefined) {
-  if (document.activeElement && document.activeElement !== document.body) return;
-  const target = neighborId
-    ? list?.querySelector<HTMLElement>(`[data-reorder-id="${neighborId}"] input[type="checkbox"]`)
-    : document.querySelector<HTMLElement>('[data-shortcut="new"]');
-  target?.focus();
-}
 
 export default function TasksTab({ today, version, agenda = [], onError }: Props) {
   const [tasks, setTasks] = useState<Task[]>([]);
@@ -119,6 +112,7 @@ export default function TasksTab({ today, version, agenda = [], onError }: Props
   const doneIds = tasks.filter((task) => task.done).map((task) => task.id);
   const done = doneIds.length;
   const bulk = useTaskBulk(today, doneIds, reload, onError);
+  const defer = useTaskDefer(today, reload, onError);
   const needle = fold(query.trim());
   const matchesQuery = (task: Task) =>
     !needle || foldIncludes(task.title, needle) || (task.subtasks ?? []).some((sub) => foldIncludes(sub.title, needle)) || (task.context ? foldIncludes(task.context.name, needle) : false);
@@ -204,6 +198,7 @@ export default function TasksTab({ today, version, agenda = [], onError }: Props
       }}
       onContext={(context) => run(() => api.taskSetContext(task.id, context))}
       onSubtasksChange={reload}
+      onMoveDay={(day) => void defer.move(task, day)}
       onError={onError}
     />
   );
@@ -227,8 +222,10 @@ export default function TasksTab({ today, version, agenda = [], onError }: Props
         total={tasks.length}
         priorityFilter={priorityFilter}
         onPriorityFilter={setPriorityFilter}
+        canDeferOpen={tasks.some(canDefer)}
         onSummary={() => setSummary(true)}
         onCarryOver={() => void bulk.carryOver()}
+        onDeferOpen={() => void defer.deferOpen(tasks)}
         onClearDone={() => void bulk.clearDone()}
         compact={compact}
         onCompact={setCompact}

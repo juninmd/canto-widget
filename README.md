@@ -86,7 +86,8 @@ curl -fsSL https://raw.githubusercontent.com/juninmd/canto-widget/main/scripts/i
 
 Write the time in the title and the reminder is set. Repeat a task every day, on weekdays, weekly or monthly, split it
 into subtasks, or paste a list and get one task per line. A **focus timer** counts against your estimate under every tab.
-A task can also wait for an app to open or a Wi-Fi network to be joined. `Ctrl+Alt+N` captures one from anywhere.
+**Defer** one task, or the whole day, with undo. A task can also wait for an app to open or a Wi-Fi network to be
+joined. `Ctrl+Alt+N` captures one from anywhere.
 
 </td>
 </tr>
