@@ -17,6 +17,7 @@ visíveis. Todas as telas abaixo usam dados fictícios.
 | [Notas](#notas) | visível | nada | |
 | [Clipboard](#clipboard) | visível | nada | |
 | [Agenda](#agenda) | visível | conta Google | |
+| [Home](#home) | sempre | nada | |
 | [Gmail](#gmail) | oculta | conta Google | |
 | [Drive](#drive) | oculta | conta Google | |
 | [Contatos](#contatos) | oculta | conta Google (API People) | |
@@ -87,13 +88,30 @@ convidados com avatar e resposta, anexos e as notas do Gemini. A sub-aba **Reuni
 
 ![Agenda]({{ p }}04-agenda.png) ![Detalhes do evento]({{ p }}22-agenda-detalhes-evento.png)
 
+Na linha do tempo, cada janela livre oferece encaixar uma tarefa sem horário, e o que já passou fica recolhido. O
+aviso da reunião também traz as **notas anteriores** com o mesmo título e o botão para criar a nota de hoje.
+
+**Hora de sair.** Com endereço no evento e a sua chave da TomTom, a Agenda mostra *"saia às 12:00 · 28 min de carro"* e
+avisa na hora. Ligue em **Mapa → Avisar a hora de sair** (desligado por padrão, folga de até 20 min). O endereço só vai
+para a TomTom enquanto o aviso está ligado.
+
+![Hora de sair]({{ '/prints/novidades/agenda-saia-as.png' | relative_url }})
+
 Configuração: [Integrações → Agenda do Google](integracoes.html#agenda-do-google-opcional).
+
+## Home
+
+O resumo do dia numa tela: saudação, os números do dia (reuniões, tarefas, revisões e e-mails), a reunião em andamento e
+a próxima. As visões **semana** e **mês** trazem o relatório em markdown, e **copiar resumo** leva tudo para o clipboard.
+
+![Home]({{ '/prints/readme/home-today.webp' | relative_url }})
 
 ## Gmail
 
 Contagem de não lidas e quatro visões (**Importante**, **Não lidas**, **Com estrela**, **Entrada**), busca com a
 sintaxe do Gmail. Por e-mail: estrela, arquivar, lixeira, lido/não lido, abrir no Gmail ou virar tarefa (Google
-Tarefas); selecione vários pelos avatares para agir em lote. Opcional: notificação só de e-mail importante.
+Tarefas); selecione vários pelos avatares para agir em lote. **Escrever** abre a janela de novo e-mail do Gmail.
+Opcional: notificação só de e-mail importante.
 
 ![Gmail]({{ p }}102-gmail.png)
 
@@ -101,6 +119,7 @@ Tarefas); selecione vários pelos avatares para agir em lote. Opcional: notifica
 
 Uso do armazenamento, criação de Doc, Planilha e Apresentação em branco, e todo o Meu Drive com pastas, ou
 **recentes**, **com estrela**, **compartilhados** e **meus**, agrupados por período, filtráveis por tipo e com busca.
+As listas chegam página por página ao rolar, e pastas já vistas voltam de um cache curto.
 Por arquivo: abrir, copiar link, abrir pasta. O Canto lê só **metadados** (`drive.metadata.readonly`), nunca o conteúdo.
 
 ![Drive]({{ p }}103-drive.png)
@@ -120,6 +139,25 @@ escrever no Gmail e abrir o telefone no WhatsApp. Exige a API People habilitada 
 Filtros por texto, `repo:` e `label:`, ordenação e **mostrar mais**. A visão **Comentários** mostra quem comentou nos
 seus PRs (humanos e bots). A aba **GitLab** faz o mesmo para GitLab.com e instâncias próprias, com cache de 5 min que
 respeita o limite de requisições.
+
+- **Comece por aqui**: um cartão aponta o seu PR que não consegue avançar ou a revisão mais antiga que você deve. As
+  revisões vêm da mais antiga para a mais nova, em vermelho depois de 48 h, e podem ser adiadas (1 h, 4 h, até amanhã ou
+  uma semana). **precisa de mim** deixa só as revisões atrasadas e os seus PRs parados.
+- **Lista, grade ou fila**: a grade mostra o começo da descrição, os rótulos e o tamanho do diff. Conflito de merge
+  ganha borda vermelha e selo.
+- **Ações rápidas**: o **⋯** da linha abre no navegador, faz merge (pergunta antes e respeita a fila de merge), vira
+  rascunho ou pronto e fecha (pergunta antes), sem abrir o PR.
+- **PR na janela inteira**: clicar abre as abas Geral, Conversa, Pipeline, Arquivos, Diff, Revisores e Comentar, com as
+  threads nas linhas do diff e os vereditos **aprovar** e **pedir mudanças**, sempre com confirmação.
+- **PRs de terceiros**: os que outras pessoas abriram nos seus repositórios, mesmo sem pedido de revisão; um novo abre
+  pop-up e notificação (ligado por padrão, com interruptor em Ajustes).
+- **Novidades**: selo de comentários novos desde a última visita, botão para ocultar rascunhos e **avisar CI**, que
+  avisa quando o CI em andamento termina.
+- **Menções**: autor, trecho do texto e link, com marcar como lida e silenciar a conversa ou a pessoa.
+- **Repositórios**: árvore por organização ou lista, com descrição, tópicos, README, busca local e fixados.
+- **Pessoas**: escolher quem comentou mostra o perfil público.
+
+![PR na janela inteira]({{ p }}169-forge-pr-conversa.png) ![Repositórios]({{ p }}148-aba-repositorios.png)
 
 ![GitHub]({{ p }}05-github.png) ![GitLab]({{ p }}21-gitlab.png)
 
@@ -147,7 +185,8 @@ LLMs ranqueados pelo **Intelligence Index** da [Artificial Analysis](https://art
 conta: barra de nota, criador, preço por 1M de tokens, velocidade e contexto. Ordene por inteligência, preço,
 velocidade, contexto ou data; filtre por pesos abertos ou raciocínio. Abra a ficha completa de um modelo e marque
 até quatro para **comparar** lado a lado. Busca no máximo a cada 3 h; o sino opcional avisa quando um modelo entra
-no top 10 ou sobe dentro dele.
+no top 10 ou sobe dentro dele (confere a cada 6 h com o cofre destrancado), com selos "novo" e "subiu" por uma semana.
+A comparação traz um resumo em uma linha, radar, uma barra por métrica e a opção de ver só as diferenças.
 
 ![Modelos]({{ p }}106-modelos-chips.png) ![Comparar]({{ p }}117-modelos-comparar.png)
 
@@ -157,6 +196,10 @@ Quanto tempo você passou em cada app (só desktop, lido localmente): visões **
 linha do tempo, mapa de calor por hora, categorias com cores por skin e o tempo por tarefa do timer de foco. Nada
 sai da máquina; o histórico pode ser limpo em **Ajustes → Atividade**.
 
+O registro só começa quando você liga. Guarda apenas o nome do app em foco, num arquivo local cifrado que nunca entra em
+backup nem na sincronização. Depois de 2 minutos sem teclado ou mouse o tempo conta como ocioso. No Wayland a aba fica
+indisponível, porque o sistema não informa a janela em foco. Tocar num app muda a categoria dele.
+
 ![Atividade]({{ p }}107-atividade-meta.png)
 
 ## Clima
@@ -164,7 +207,8 @@ sai da máquina; o histórico pode ser limpo em **Ajustes → Atividade**.
 Céu animado que acompanha o tempo, as **próximas 2 horas** em passos de 15 min, oito leituras (sensação, umidade,
 vento, pressão, visibilidade, orvalho, UV, qualidade do ar), gráfico por hora, sete dias, arco do sol e fase da lua.
 Busca de cidade enquanto você digita. Usa Open-Meteo, sem chave, com cache de 30 min; o app guarda só as coordenadas
-da cidade escolhida.
+da cidade escolhida. Um selo avisa de temporal, rajadas fortes ou sol forte; as cidades já escolhidas e as populares
+ficam a um clique. Com "reduzir movimento" no sistema, o céu fica parado.
 
 ![Clima]({{ p }}92-clima.png) ![Previsão]({{ p }}93-clima-previsao.png)
 
@@ -176,6 +220,10 @@ congestionamentos, obras e bloqueios**; medidor de quanto a região está mais l
 **TomTom com a sua chave grátis** (2.500 requisições/dia, sem cartão), guardada no cofre; sem chave, a aba mostra as
 ruas do OpenStreetMap.
 
+As leituras se renovam a cada 5 min com a janela visível, e dá para ligar ou desligar as camadas de trânsito,
+ocorrências e rota. O ponto de partida e as viagens ficam cifrados. O Rust baixa os blocos do mapa e os entrega como
+imagens embutidas, então a janela não fala com nenhuma origem remota.
+
 ![Mapa]({{ p }}100-mapa.png)
 
 ## Mercado
@@ -183,6 +231,10 @@ ruas do OpenStreetMap.
 24 cotações ao vivo: 10 moedas contra o real (mais euro/dólar), 7 índices (Ibovespa, S&P 500, Nasdaq, Dow Jones,
 DAX, FTSE 100, Nikkei 225) e 7 criptomoedas. Destaque com gráfico (1D, 5D, 1M, 6M, 1Y), abertura, fechamento
 anterior e faixa de 52 semanas, mais lista filtrável por tipo. Dados do Yahoo Finance, sem chave, em memória por 15 min.
+O topo diz se o mercado em destaque está aberto e quantos ativos sobem ou caem.
+
+**Carteira**: informe ativo, quantidade e preço médio e veja o resultado do dia e o total por moeda, sem conversão entre
+moedas. Fica num arquivo cifrado neste computador. Não é recomendação de investimento.
 
 ![Mercado]({{ p }}94-mercado.png)
 
@@ -191,7 +243,8 @@ anterior e faixa de 52 semanas, mais lista filtrável por tipo. Dados do Yahoo F
 CPU, GPU, memória, disco, rede e energia em sub-abas, lidos a cada 2 s só enquanto a aba está na tela. Mostra
 temperatura, pressão de memória, os apps que mais consomem e a saúde da bateria. **Alertas do sistema** (desligados
 por padrão, um interruptor por tipo): memória acima de 90%, disco quase cheio, CPU no máximo por 5 min, CPU acima de
-85 °C, bateria abaixo de 20% fora da tomada e bateria gasta.
+85 °C, bateria abaixo de 20% fora da tomada e bateria gasta (menos de 80% da capacidade de projeto). Cada tipo espera
+um intervalo antes de repetir, menor só se piorar. Nenhuma leitura é gravada em disco nem sai da máquina.
 
 ![Sistema]({{ p }}123-sistema-geral.png)
 
@@ -203,6 +256,13 @@ ahead/behind dos repositórios que você adicionar, mais worktrees já sincroniz
 (JSON, JWT, Base64, URL, UUID e segredos, hashes com HMAC, timestamps, regex e diff, tudo local) e **Agenda**
 (lista e edita o crontab no Linux/macOS e lista o Agendador de Tarefas no Windows).
 
+- As portas vêm de `netstat` (Windows), `ss`/`lsof` (Linux) e `lsof` (macOS), com aviso quando o processo escuta na rede.
+  Só dá para encerrar um processo que segura uma porta, nunca o sistema nem o próprio Canto.
+- O Docker só aparece com o motor rodando; a limpeza remove o que está sem uso.
+- O Git lê só as pastas que você adiciona. Uma worktree só entra na lista de remoção com o trabalho já no remoto e nada
+  por commitar, e o Rust confere de novo antes de apagar.
+- Antes de cada gravação do crontab o Canto guarda um backup.
+
 ![Dev]({{ p }}132-dev-portas.png)
 
 ## Steam
@@ -210,14 +270,18 @@ ahead/behind dos repositórios que você adicionar, mais worktrees já sincroniz
 Sub-abas animadas: **Jogue agora** (todos os seus jogos, com botão Jogar, filtros e três visões), **Atualizações**
 (changelogs dos patches), **Lista de desejos** (com destaque para promoções de 75% ou mais), **Mais jogados**,
 **Ofertas**, **Em alta** e **Catálogo**; seletor de região com 12 lojas e moedas. O sino avisa promoção da lista e
-atualização dos seus jogos. As listas públicas só precisam do seu **SteamID64**; uma chave da Steam Web API é opcional.
+atualização dos seus jogos. As listas públicas só precisam do seu **SteamID64**; uma chave da Steam Web API é opcional
+e acrescenta a biblioteca e o tempo de jogo. Os jogos instalados são lidos das bibliotecas locais da Steam. Na lista de
+desejos, defina um **preço-alvo** por jogo: com o sino ligado, o Canto avisa uma vez quando o preço chega lá, mesmo com
+desconto menor que 75%.
 
 ![Steam]({{ p }}119-steam-jogue-agora.png)
 
 ## Leituras
 
 Leitor de RSS/Atom: cole os endereços e leia tudo num lugar, com contagem de não lidas, favicon, resumo e
-miniatura, tudo baixado pelo Rust. Marque como lido/não lido; um feed quebrado fica em vermelho. Cache de 15 min.
+miniatura, tudo baixado pelo Rust. Marque como lido/não lido; um feed quebrado fica em vermelho. Cache de 15 min. A lista de feeds fica ao lado do cofre, sem
+cifra, porque são só endereços públicos.
 
 ![Leituras]({{ p }}96-leituras.png)
 
@@ -228,11 +292,20 @@ Aparência, notificações, privacidade, dados e app, com busca. Veja [Ajustes](
 ## Além das abas
 
 - **Mini-dashboard**: pílula opcional na borda da tela com até 15 itens (relógio, CPU, memória, bateria, tarefas,
-  clima, próximo evento, revisões, avisos, mercado...). Ajustes → Mini-dashboard.
+  clima, próximo evento, revisões, avisos, mercado...). Ajustes → Mini-dashboard. A cor só aparece quando algo está
+  errado. Passe o mouse para ver os detalhes e clique para fixar; um cartão abre a aba dele. Lê o que o app já tem em
+  memória (só a CPU é medida, a cada 2 s, com a pílula na tela), não acessa a rede e some com um app em tela cheia.
+- **Barra lateral que se esconde**: encosta a janela na altura toda, à esquerda ou à direita do monitor escolhido, e a
+  recolhe quando o mouse sai. Desligada por padrão. Ajustes → App → Barra lateral.
+- **Próximo evento na barra do sistema**: `Daily 10:30 · em 12 min (+1)` na barra de menus (macOS), ao lado do ícone da
+  bandeja (Linux) ou na barra de tarefas (Windows; sem barra horizontal, o ícone conta os minutos). Ignora eventos de
+  dia inteiro, recusados e encerrados, e some com o cofre trancado. Desligado por padrão.
 - **Avisos**: o sino do cabeçalho abre todos os alertas pendentes (descartar todos, resolvidos hoje).
 - **Não perturbe**: silencia alertas por 30 min, 1 h, 2 h, até amanhã ou até você desligar; a lua no topo mostra
   quando termina.
 - **Modos de janela**: Mini (trilho na borda), Escondido, Normal e Maximizado.
-- **Skins**: padrão, Hueco Mundo, Drácula, Glass, Aurora, Claro e Sistema.
+- **Layout das abas**: horizontal, vertical (barra lateral em grupos) ou **dock** (barra flutuante embaixo, com as outras
+  abas numa grade).
+- **Skins**: padrão, Hueco Mundo, Drácula, Glass, Aurora, Claro, Grafite e Sistema.
 
 ![Mini-dashboard]({{ p }}150-mini-dashboard.png) ![Modos]({{ p }}62-modos-menu.png)

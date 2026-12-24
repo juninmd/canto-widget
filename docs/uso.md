@@ -61,13 +61,20 @@ nunca mostra de novo.
   funciona com "todas as prioridades" selecionado no filtro.
 - **Horário direto no título** — "Daily às 9h30", "às 14h ligar para o banco" ou "Deploy 18:00" criam a
   tarefa já com o lembrete. "14h" sozinho não conta: "Estudar 2h de Rust" é duração, não horário.
-- **Adiar** — o aviso de reunião ou de tarefa tem **adiar 10 min**: ele some e volta depois. Tarefa concluída
+- **Adiar** — o aviso de reunião ou de tarefa tem **adiar 10 min** (a seta ao lado oferece 1, 5 e 10): ele some e volta depois. Tarefa concluída
   ou apagada nesse meio-tempo não volta a tocar.
 - **Recorrência** — todo dia, dias úteis, toda semana no mesmo dia, todo mês (no mesmo dia do mês; um mês
   sem esse dia simplesmente não gera tarefa) ou em dias específicos da semana. A tarefa do dia é criada
   quando o dia chega, com id determinístico (`<série>-<dia>`): duas máquinas geram a mesma e o merge
   não duplica. Excluir o dia de hoje não apaga a série; "não repete" encerra. "Puxar pendências"
   ignora tarefas recorrentes, que já ganham a sua própria.
+- **Timer de foco**: dê uma estimativa e aperte ▶: uma barra fixa sob todas as abas conta o tempo, em vermelho quando
+  passa da estimativa. O tempo é gravado no cofre a cada minuto e entra no resumo do dia.
+- **Ciclos de foco**: em **Ajustes → Foco**, blocos de 25, 45 ou 50 min com pausa de 5 ou 10 min (15 min a cada quarto
+  bloco do dia). O timer pausa sozinho, salva o tempo e abre a barra da pausa.
+- **Lembrete por contexto**: em vez de um horário, a tarefa espera um app vir para a frente ou uma rede Wi-Fi ("quando
+  eu abrir o Slack", "quando eu chegar ao escritório"). Toca uma vez por dia, e nada é verificado enquanto nenhuma
+  tarefa aberta usa isso.
 - **Notas fixadas** — o alfinete leva o card para o topo; clicar numa `#tag` filtra só por ela.
 - **Muitas notas** — a aba mostra 50 cards por vez (fixados primeiro) e **mostrar mais** traz os próximos; a busca
   procura em todos. Um card aceita até 100 mil caracteres e o título, 300.
@@ -79,7 +86,8 @@ nunca mostra de novo.
 - **Exportar nota como .md** — o ícone de download no card abre o diálogo nativo de salvar e grava o título,
   o corpo e as tags num arquivo `.md`.
 - **Resumo do dia** — texto com o que foi concluído, o que ficou pendente, as reuniões e os **PRs/MRs que você
-  abriu hoje** no GitHub e no GitLab conectados (inclusive os já mergeados), pronto para copiar. Se uma das contas
+  abriu hoje** no GitHub e no GitLab conectados (inclusive os já mergeados), os revisados, os fechados sem merge e o
+  tempo de foco por tarefa, pronto para copiar. Se uma das contas
   não responder, o resumo diz qual e traz o resto. Uma reunião com anotações do Gemini leva o link delas na
   mesma linha.
 - **Relatório da semana e do mês** — no topo do resumo, escolha **hoje**, **semana** (de segunda até hoje) ou
@@ -112,9 +120,25 @@ nunca mostra de novo.
 - **Tempo aguardando revisão** — na lista "revisão pedida a mim", cada PR/MR mostra há quanto tempo foi aberto;
   passados 3 dias o texto fica em vermelho.
 
+## Avisos
+
+- **Um cartão por PR**: CI que falhou, mudanças pedidas, CI que passou e revisão pedida do mesmo PR dividem um cartão com
+  linha do tempo; o que um evento mais novo resolve aparece riscado. O cartão mostra autor, descrição e checks.
+- **Fila por origem**: com vários avisos, as abas do pop-up se agrupam por origem (GitHub, GitLab, agenda) e cada grupo
+  recolhe. A seta ao lado de **fechar** fecha a fila inteira.
+- **Ações rápidas**: aceitar, talvez ou recusar um convite; aprovar, pedir mudanças, fazer merge, virar rascunho,
+  fechar, comentar ou reagir num PR, sem sair do aviso.
+- **Aparência**: em **Ajustes → Notificações → Aparência dos avisos**, troque para a pilha com limite (até 3 cartões,
+  informativos na bandeja, resolvidos somem sozinhos), escolha a disposição e ligue o fechamento automático.
+- **Texto**: o conteúdo do aviso sai em markdown, e os links abrem no navegador.
+
+| Um cartão por PR | Ações rápidas |
+|---|---|
+| ![Aviso com um cartão por PR](prints/app/170-alerta-cartao-por-pr.png) | ![Ações rápidas pedindo confirmação de merge](prints/app/171-alerta-acoes-rapidas.png) |
+
 ## Aparência e atalho
 
-- Skins, escolhidas em **ajustes → Aparência**: **padrão**, **Hueco Mundo** (Bleach), **Drácula**, **Glass** (vidro translúcido com desfoque de fundo), **Aurora** (violeta e rosa, pensada para o layout Dock), **Claro** e **Sistema**, que segue o tema
+- Skins, escolhidas em **ajustes → Aparência**: **padrão**, **Hueco Mundo** (Bleach), **Drácula**, **Glass** (vidro translúcido com desfoque de fundo), **Aurora** (violeta e rosa, pensada para o layout Dock), **Claro**, **Grafite** e **Sistema**, que segue o tema
   claro/escuro do sistema operacional e troca sozinha quando ele muda. Todas passam AA em todo texto.
 - **Tamanho da interface**, em **Ajustes → Tamanho da interface**: **compacta**, **padrão** ou **confortável** —
   escala texto e espaçamento juntos, como um zoom do widget inteiro. A janela pode ser redimensionada pelas
@@ -213,6 +237,8 @@ Atalho global escondendo e trazendo o widget de volta:
   Com o Mini ligado os avisos aparecem no trilho em vez do pop-up; a notificação do sistema continua.
 - **Jogos em tela cheia**: com um app em tela cheia na frente (Windows), o Canto segura o pop-up e a notificação do
   sistema para não tirar o jogo da tela cheia, e avisa quando você sai. Desligue em **Ajustes → Jogos e tela cheia**.
+- **Sem rede**, o topo mostra o selo "sem conexão". Uma janela que falha ao desenhar mostra a mensagem com **tentar de
+  novo** e **fechar**, em vez de ficar invisível bloqueando cliques.
 - Posição e tamanho ficam em `janela.json`. Se o monitor sumir ou a janela não couber mais, ela volta ao canto.
   Em **ajustes**: "sempre na frente das outras janelas" e "voltar ao canto e ao tamanho original".
 - Fechar apenas esconde. Ícone na bandeja: mostrar/esconder, **entrar na próxima reunião com Meet** (atualiza
@@ -228,7 +254,7 @@ Atalho global escondendo e trazendo o widget de volta:
 **Ajustes → Atualizações** mostra a **versão instalada** e a **última publicada** (com a data), verificadas ao abrir
 a aba ou em **verificar agora**. Havendo versão nova, aparecem as notas do release e o botão **atualizar para X e
 reiniciar**: o Canto baixa mostrando o progresso, confere a assinatura, instala e abre de novo com o cofre trancado.
-Em fundo, o app verifica 5 s depois de abrir e a cada 6 h, e avisa uma vez por versão nova com um atalho para
+Em fundo, o app verifica 5 s depois de abrir e a cada 6 h (ou 1, 12 ou 24 h, ou nunca, em Ajustes), e avisa uma vez por versão nova com um atalho para
 Ajustes. Sem internet, o aviso de fundo fica quieto; a seção mostra o erro quando você pede para verificar.
 
 No Windows, o instalador roda em modo passivo (só a barra de progresso) e usa o mesmo formato da instalação

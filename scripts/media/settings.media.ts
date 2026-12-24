@@ -19,7 +19,7 @@ async function toSection(page: Page, title: RegExp) {
   await settle(page, 500);
 }
 
-for (const skin of ["hueco-mundo", "dracula", "glass", "claro"] as const) {
+for (const skin of ["hueco-mundo", "dracula", "glass", "aurora", "claro", "grafite"] as const) {
   test(`skin: ${skin}`, async ({ browser }) => {
     const page = await fullScene(browser, { skin });
     await settle(page, 900);
