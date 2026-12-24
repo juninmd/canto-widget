@@ -44,8 +44,8 @@ usuário, e-mail real, conteúdo de clipboard ou de reunião de verdade. O repos
 ## Publicar uma versão
 
 1. Faça merge do PR em `main` com título Conventional Commit. O workflow **Release** incrementa patch para `fix`,
-   minor para `feat` e major para `!` ou `BREAKING CHANGE`; `docs`, `chore`, `test`, `ci` e `refactor` sem quebra
-   não geram versão. Ele gera as notas, executa as verificações e compila em paralelo os instaladores de Windows,
+   `perf` e `refactor`, minor para `feat` e major para `!` ou `BREAKING CHANGE`; `docs`, `chore`, `test` e `ci` não
+   geram versão sozinhos e entram na próxima. Ele gera as notas, executa as verificações e compila em paralelo os instaladores de Windows,
    macOS (Apple Silicon e Intel) e Linux. Depois reúne e confere o `latest.json` e publica a release. Se falhar,
    corrija a causa e execute novamente o workflow; uma verificação a cada seis horas também tenta retomar.
 2. Não crie uma tag de versão nem edite a versão manualmente: a versão do instalador é definida no build da release.
@@ -57,5 +57,15 @@ usuário, e-mail real, conteúdo de clipboard ou de reunião de verdade. O repos
 4. Opcionais no repositório: secret `GOOGLE_OAUTH_JSON` (conteúdo do `google-oauth.json`, para embutir o login
    do Google) e variável `CANTO_GITHUB_CLIENT_ID` (device flow do GitHub). Sem eles a build sai igual, pedindo as
    credenciais em Ajustes.
+
+### Quando a release trava
+
+- As releases são conferidas da mais antiga para a mais nova, cada uma na sua própria árvore. Um commit que falha no
+  `release-commit.yml` segura todas as seguintes, e uma correção posterior não o destrava.
+- O `GITHUB_TOKEN` recebe 403 ao criar tag em um commit cujo `.github/workflows` difere do de todas as branches. Por
+  isso `scripts/release.ts plan` só corta commits com os mesmos workflows da `main`, e o resto entra na próxima versão.
+  Um workflow alterado durante uma release derruba aquela execução; a seguinte refaz o plano. Não resolva o 403 com um
+  token pessoal com escopo `workflows`.
+- As notas saem de `scripts/release-notes.ts` e o manifesto de atualização leva o mesmo texto: mantenha-o determinístico.
 
 Todo PR roda a CI: tipos, testes da interface e `cargo test` em Windows, macOS e Linux.

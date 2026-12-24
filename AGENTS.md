@@ -66,6 +66,9 @@ cd src-tauri && cargo test --release --test scale -- --ignored --nocapture   # l
 bun run tauri dev --config '{"identifier":"com.junin.canto.homolog"}'        # never the real identifier
 ```
 
+Judge the UI tests by the full run or by one file: `mock.module` leaks between the files of a partial run
+(`bun test src/shell` fails on a clean `main`). `CANTO_E2E_PORT` and `CANTO_MEDIA_PORT` move the servers when a port is taken.
+
 `ci.yml` runs these gates on every PR, plus `bun audit` and `cargo audit`; clippy and `cargo test` run on Ubuntu,
 Windows and macOS.
 
@@ -166,17 +169,12 @@ Renaming any of these silently loses data or locks people out:
 
 ## Releases
 
-- `release.yml` versions each first-parent commit on `main` from its title: `fix` patch, `feat` minor, `!` or
-  `BREAKING CHANGE` major. Any other type publishes nothing by itself and is folded into the next release that does. A
-  six-hour schedule retries failures. Never hand-push a version tag or edit release versions.
-- Notes come from `scripts/release-notes.ts`; the updater manifest carries the identical text, so keep it deterministic.
-- **Never green a red CI by dropping a gate** (`scripts/workflows.test.ts` pins `-D warnings`). Releases are verified
-  oldest first, each at its own tree: a commit that fails `release-commit.yml` blocks every later release, and a later fix
-  doesn't unblock it. Lint the PR before it merges.
-- **A commit the release token cannot tag is folded into the next release**: `GITHUB_TOKEN` gets a 403 for any commit whose
-  `.github/workflows` differs from every branch tip, so `scripts/release.ts plan` only cuts commits whose workflows equal
-  `main`'s. A workflow change merged during a release fails that run and the next one re-plans. Do not "fix" the 403 with
-  a PAT that has `workflows` scope.
+- `release.yml` cuts one version per first-parent commit on `main`, from its title: `feat` minor, `fix`, `perf` and
+  `refactor` patch, `!` or `BREAKING CHANGE` major; other types wait for the next one. **The title you give a PR decides
+  what installed apps receive.** Never push a version tag or edit release versions.
+- **Never green a red CI by dropping a gate** (`scripts/workflows.test.ts` pins `-D warnings`): a commit that fails
+  `release-commit.yml` blocks every later release, and a later fix doesn't unblock it. Lint before the merge.
+- Touching `release.yml`, `scripts/release*.ts` or the updater? Read "Publicar uma versão" in `CONTRIBUTING.md` first.
 
 <!-- base-actions-main-policy -->
 ## GitHub Actions — padrão obrigatório (@main)
