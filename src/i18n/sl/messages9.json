@@ -1711,5 +1711,6 @@
   "settings.tabs.orderReset": "restore the default order",
   "forge.attention.heading": "Needs you",
   "forge.view.label": "view mode",
-  "palette.recent": "Recent"
+  "palette.recent": "Recent",
+  "reads.markAllRead": "mark all as read"
 }
