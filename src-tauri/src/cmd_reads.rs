@@ -220,6 +220,32 @@ pub fn reads_mark(app: AppHandle, id: String, read: bool) -> Result<ReadsView> {
     Ok(state.view(at))
 }
 
+fn mark_all(marks: &mut Vec<String>, ids: &[String]) {
+    for id in ids {
+        marks.retain(|saved| saved != id);
+        marks.push(id.clone());
+    }
+    while marks.len() > MAX_READ {
+        marks.remove(0);
+    }
+}
+
+/// Marks every reading currently in the list as read in a single write; the newest marks stay within the cap.
+#[tauri::command(async)]
+pub fn reads_mark_all(app: AppHandle) -> Result<ReadsView> {
+    let state = app.state::<ReadsState>();
+    let ids: Vec<String> = state
+        .cached
+        .lock_safe()
+        .as_ref()
+        .map(|cached| cached.items.iter().map(|item| item.id.clone()).collect())
+        .unwrap_or_default();
+    mark_all(&mut state.read.lock_safe(), &ids);
+    state.save()?;
+    let at = state.cached.lock_safe().as_ref().map_or(0, |cached| cached.at);
+    Ok(state.view(at))
+}
+
 /// Only a download that worked is kept: a failed one is retried on the next request, not hidden for the session.
 fn remember_download(
     cache: &Capped<String, Option<String>>,
@@ -270,57 +296,5 @@ pub async fn reads_favicon(app: AppHandle, host: String) -> Option<String> {
 }
 
 #[cfg(test)]
-mod tests {
-    use super::*;
-
-    fn dir(name: &str) -> PathBuf {
-        let dir = std::env::temp_dir().join(format!("canto-reads-{}-{name}", std::process::id()));
-        std::fs::create_dir_all(&dir).unwrap();
-        dir
-    }
-
-    #[test]
-    fn unknown_addresses_are_dropped_and_marks_are_bounded() {
-        let dir = dir("sanitized");
-        std::fs::write(dir.join(FILE), r#"{"feeds":["https://ok.test/feed","file:///etc/passwd"],"read":["aaaa"]}"#)
-            .unwrap();
-        let state = ReadsState::load(&dir);
-        assert_eq!(state.feeds.lock_safe().clone(), ["https://ok.test/feed"]);
-        assert_eq!(state.read.lock_safe().clone(), ["aaaa"]);
-        {
-            let mut marks = state.read.lock_safe();
-            for i in 0..MAX_READ + 5 {
-                marks.push(format!("id{i}"));
-            }
-            while marks.len() > MAX_READ {
-                marks.remove(0);
-            }
-        }
-        assert_eq!(state.read.lock_safe().len(), MAX_READ);
-        assert_eq!(state.read.lock_safe().first().map(String::as_str), Some("id5"));
-        std::fs::remove_dir_all(&dir).unwrap();
-    }
-
-    #[test]
-    fn a_failed_download_is_not_remembered_as_no_image() {
-        let cache: Capped<String, Option<String>> = Capped::default();
-        assert_eq!(remember_download(&cache, "a".into(), None, 1), None);
-        assert!(cache.get(&"a".to_string()).is_none(), "a failed download must be retried, not served as no image");
-        assert_eq!(remember_download(&cache, "b".into(), Some("data:x".into()), 2), Some("data:x".into()));
-        assert_eq!(cache.get(&"b".to_string()), Some((2, Some("data:x".into()))));
-    }
-
-    #[test]
-    fn a_mark_survives_a_restart_and_can_be_undone() {
-        let dir = dir("marks");
-        let state = ReadsState::load(&dir);
-        state.read.lock_safe().push("abc".into());
-        state.save().unwrap();
-        assert_eq!(ReadsState::load(&dir).read.lock_safe().clone(), ["abc"]);
-        let state = ReadsState::load(&dir);
-        state.read.lock_safe().retain(|saved| saved != "abc");
-        state.save().unwrap();
-        assert!(ReadsState::load(&dir).read.lock_safe().is_empty());
-        std::fs::remove_dir_all(&dir).unwrap();
-    }
-}
+#[path = "cmd_reads_tests.rs"]
+mod tests;
