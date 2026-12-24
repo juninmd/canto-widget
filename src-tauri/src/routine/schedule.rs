@@ -1,7 +1,7 @@
 use tauri::State;
 
 use crate::error::{AppError, Result};
-use crate::model::{next_version, now_ms, ExtendedRepeat, Repeat, Task};
+use crate::model::{next_version, now_ms, ExtendedRepeat, Repeat, Task, VaultData};
 use crate::vault::AppState;
 
 /// "HH:MM" 24h. Anything else is rejected before reaching the vault.
@@ -63,12 +63,29 @@ pub fn set_extended_repeat(t: &mut Task, repeat: Option<ExtendedRepeat>, now: i6
     Ok(())
 }
 
+/// Changes one task and the days of its series that already exist after it. An edit of a day gone by stays in that day.
+pub fn reschedule(
+    d: &mut VaultData,
+    id: &str,
+    today: &str,
+    change: impl FnOnce(&mut Task) -> Result<()>,
+) -> Result<()> {
+    let t = d.tasks.iter_mut().find(|t| t.id == id).ok_or(AppError::NotFound)?;
+    let old = t.clone();
+    change(t)?;
+    if old.day.as_str() >= today {
+        super::edit::follow(d, &old, now_ms());
+    }
+    Ok(())
+}
+
+fn local_today() -> String {
+    super::rule::format_day(chrono::Local::now().date_naive())
+}
+
 #[tauri::command(async)]
 pub fn task_set_extended_repeat(state: State<'_, AppState>, id: String, repeat: Option<ExtendedRepeat>) -> Result<()> {
-    state.mutate(|d| match d.tasks.iter_mut().find(|t| t.id == id) {
-        Some(t) => set_extended_repeat(t, repeat, now_ms()),
-        None => Err(AppError::NotFound),
-    })?
+    state.mutate(|d| reschedule(d, &id, &local_today(), |t| set_extended_repeat(t, repeat, now_ms())))?
 }
 
 #[tauri::command(async)]
@@ -78,8 +95,9 @@ pub fn task_set_schedule(
     time: Option<String>,
     repeat: Option<Repeat>,
 ) -> Result<()> {
-    state.mutate(|d| match d.tasks.iter_mut().find(|t| t.id == id) {
-        Some(t) => set_schedule(t, time, repeat, now_ms()),
-        None => Err(AppError::NotFound),
-    })?
+    state.mutate(|d| reschedule(d, &id, &local_today(), |t| set_schedule(t, time, repeat, now_ms())))?
 }
+
+#[cfg(test)]
+#[path = "schedule_tests.rs"]
+mod tests;
