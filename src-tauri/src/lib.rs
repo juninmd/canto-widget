@@ -128,7 +128,6 @@ pub mod web_url;
 pub mod wifi_os;
 pub mod window;
 pub mod work_events;
-
 #[cfg(desktop)]
 pub use global_shortcuts::TOGGLE_SHORTCUT_LABEL;
 
@@ -436,6 +435,7 @@ pub fn run() {
             cmd_reads::reads_add,
             cmd_reads::reads_remove,
             cmd_reads::reads_mark,
+            cmd_reads::reads_mark_all,
             cmd_reads::reads_thumb,
             cmd_reads::reads_favicon,
             health::cmd::health_list,

@@ -58,7 +58,7 @@ dados da semana chegam em uma única chamada IPC (`tasks_range`, até 31 dias).
 
 ## Notas
 
-Cards pesquisáveis com `#tags`, fixar no topo e filtro por tag; cada card mostra o começo da nota já renderizado.
+Cards pesquisáveis com `#tags`, fixar no topo, filtro por tag e duplicar num clique (mesmo corpo, tags e vínculo); cada card mostra o começo da nota já renderizado.
 Editor **WYSIWYG** com barra compacta (negrito, itálico, código, títulos, listas, checklists, blocos de código com
 realce, links, imagens) e atalhos de markdown; o botão **MD** mostra o markdown cru, que é como a nota é guardada.
 Imagens (PNG, JPEG, GIF, WebP até 2 MB) ficam cifradas, só neste computador. Aguenta milhares de notas. Importa o

@@ -23,6 +23,8 @@ export const readsApi = {
   readsAdd: (feed: string) => invoke<ReadsView>("reads_add", { feed }),
   readsRemove: (feed: string) => invoke<ReadsView>("reads_remove", { feed }),
   readsMark: (id: string, read: boolean) => invoke<ReadsView>("reads_mark", { id, read }),
+  /** Marks every reading currently in the list as read in one write. */
+  readsMarkAll: () => invoke<ReadsView>("reads_mark_all"),
   readsThumb: (id: string) => invoke<string | null>("reads_thumb", { id }),
   readsFavicon: (host: string) => invoke<string | null>("reads_favicon", { host }),
 };
