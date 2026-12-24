@@ -1711,5 +1711,15 @@
   "settings.tabs.orderReset": "restore the default order",
   "forge.attention.heading": "Needs you",
   "forge.view.label": "view mode",
-  "palette.recent": "Recent"
+  "palette.recent": "Recent",
+  "tasks.deferLabel": "defer",
+  "tasks.deferOf": "defer {title}",
+  "tasks.deferDays": "+{n} {n|day|days}",
+  "tasks.deferDaysAria": "defer {title} {n} {n|day|days}",
+  "tasks.deferTomorrow": "tomorrow",
+  "tasks.deferredTo": "task \"{title}\" deferred to {day}",
+  "tasks.deferredOne": "1 task deferred to tomorrow",
+  "tasks.deferredMany": "{n} tasks deferred to tomorrow",
+  "tasks.deferOpen": "defer pending to tomorrow",
+  "tasks.deferOpenHint": "moves this day's unfinished tasks to tomorrow (can be undone)"
 }
