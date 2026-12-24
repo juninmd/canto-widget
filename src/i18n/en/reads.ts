@@ -18,6 +18,7 @@ export const reads: Record<keyof typeof source, string> = {
   "reads.openTitle": "open {title} in the browser",
   "reads.markRead": "mark as read",
   "reads.markUnread": "mark as unread",
+  "reads.markAllRead": "mark all as read",
   "reads.remove": "remove the feed",
   "reads.removeTitle": "remove {label}",
   "reads.minutes": "{n} min read",

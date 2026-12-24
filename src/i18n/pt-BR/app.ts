@@ -361,6 +361,7 @@ export const app = {
   "palette.results": "ações",
   "palette.empty": "nenhuma ação com esse nome",
   "palette.hint": "↑↓ escolhe, Enter executa, Esc fecha",
+  "palette.recent": "Recentes",
   "palette.goTab": "Ir para {tab}",
   "palette.newTask": "Nova tarefa",
   "palette.newNote": "Nova nota",
