@@ -1,7 +1,7 @@
 import React from "react";
 import ReactDOM from "react-dom/client";
 import WindowBoundary from "./shell/WindowBoundary";
-import { applySkin, loadSkin, followSystem } from "./lib/theme";
+import { applySkin, loadSkin, followsSystem, followSystem } from "./lib/theme";
 import { applyDensity, loadDensity } from "./lib/density";
 import { LANGUAGE } from "./i18n";
 import { IS_MOBILE } from "./lib/platform";
@@ -9,6 +9,7 @@ import { syncPrefs } from "./lib/prefsMirror";
 import { RTL_LANGUAGES } from "./i18n/languages";
 import { loadWindowRoot, windowKind } from "./shell/windowRoot";
 import { followChoices } from "./lib/followChoices";
+import { followWallpaper } from "./lib/glass/backdrop";
 import { subscribeWindowShown, windowShown } from "./lib/windowShown";
 import "./styles.css";
 import "./sonido.css";
@@ -28,10 +29,11 @@ applySkin(loadSkin());
 applyDensity(loadDensity());
 // Stays at boot, not in the picker: the system theme can change with Settings closed.
 followSystem(() => {
-  if (loadSkin() === "sistema") applySkin("sistema");
+  if (followsSystem(loadSkin())) applySkin(loadSkin());
 });
 
 followChoices();
+if (!IS_MOBILE && windowKind(location.search) === "main") followWallpaper();
 
 // The tab choices are read once while rendering, so a copy restored from the file has to land first; the window's
 // own code downloads meanwhile instead of after.

@@ -1,6 +1,7 @@
 import { LANGUAGE } from "../i18n";
 import { loadChoice, resolveLanguage } from "../i18n/language";
 import { applyDensity, loadDensity } from "./density";
+import { repaintSeed, SEED_KEY } from "./glass/apply";
 import { applySkin, loadSkin } from "./theme";
 
 /** Swapped in tests: the page can't reload under bun. */
@@ -12,7 +13,8 @@ export const page = { reload: () => location.reload() };
  */
 export function followChoices(): void {
   const shown = { skin: loadSkin(), density: loadDensity() };
-  window.addEventListener("storage", () => {
+  window.addEventListener("storage", (e) => {
+    if (e.key === SEED_KEY) repaintSeed();
     const skin = loadSkin();
     if (skin !== shown.skin) applySkin((shown.skin = skin));
     const density = loadDensity();

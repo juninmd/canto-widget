@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
+import { onLightSkin } from "../../lib/theme";
 import { api, errText, type MapTiles, type TrafficIncident, type TrafficRoute, type TrafficSpot } from "../../lib/api";
 import { DEFAULT_ZOOM, KIND_LEVEL, LEVEL_COLOR, MAX_ZOOM, MIN_ZOOM, TILE, project } from "./traffic";
 import { t } from "../../i18n";
@@ -20,7 +21,6 @@ type Props = {
 
 /** The 3×3 tiles only reach one tile away from the start: past that there would be blank map. */
 const MAX_PAN = TILE;
-const isDark = () => document.documentElement.dataset.skin !== "claro";
 
 /** Tiles from Rust laid around the starting point, with the trip's line, the incidents and "you" drawn on top. */
 export default function MapView({ origin, live, route, incidents, focused, onFocus, stamp, updated }: Props) {
@@ -34,7 +34,7 @@ export default function MapView({ origin, live, route, incidents, focused, onFoc
   useEffect(() => {
     let alive = true;
     api
-      .trafficMap(zoom, isDark())
+      .trafficMap(zoom, !onLightSkin())
       .then((m) => alive && (setTiles(m), setError("")))
       .catch((e) => alive && setError(errText(e)));
     return () => {

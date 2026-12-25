@@ -89,7 +89,10 @@ tauri-plugin-fs = "2"
 # Keychain access for Touch ID (hello_mac.rs): MIT/Apache-2.0, maintained by kornelski.
 security-framework = "3.7"
 # App Nap opt-out (meeting_alert.rs): already in the tree via tao/wry.
-objc2-foundation = { version = "0.3", default-features = false, features = ["std", "NSProcessInfo", "NSString", "NSObject"] }
+objc2-foundation = { version = "0.3", default-features = false, features = ["std", "NSProcessInfo", "NSString", "NSObject", "NSURL"] }
+# Wallpaper path for the Glass skin (wallpaper.rs): both already in the tree via tao/wry.
+objc2 = "0.6"
+objc2-app-kit = { version = "0.3", default-features = false, features = ["std", "NSScreen", "NSWorkspace"] }
 
 # Thin LTO keeps most of fat LTO's size and speed while optimizing in parallel: the installers built in 7-10 min.
 # Argon2 in an unoptimized build made every unlock in the tests take ~1s; the KDF output is unchanged.

@@ -197,7 +197,7 @@ export default function GmailTab({ onNotice }: Props) {
               {t("gmail.important", { n: mails.length })}
             </span>
           )}
-          <button type="button" onClick={() => openLink(composeLink())} className="canto-hit rounded-md bg-accent px-3 py-1 text-[11.5px] font-semibold text-ink hover:opacity-90">
+          <button type="button" onClick={() => openLink(composeLink())} className="canto-hit rounded-md bg-accent px-3 py-1 text-[11.5px] font-semibold text-on-accent hover:opacity-90">
             ✎ {t("gmail.compose")}
           </button>
           <button type="button" onClick={() => openLink(INBOX)} aria-label={t("gmail.openInbox")} className={`${MINI} bg-edge/60 hover:bg-hover`}>

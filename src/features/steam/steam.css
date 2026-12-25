@@ -3,7 +3,7 @@
   --steam-blue: #66c0f4;
   --steam-hot: #f97316;
 }
-:root[data-skin="claro"] {
+:root:is([data-skin="claro"], [data-tone="light"]) {
   --steam-blue: #0369a1;
   --steam-hot: #c2410c;
 }
@@ -36,9 +36,9 @@
 .steam-medal-1 { color: #f59e0b; }
 .steam-medal-2 { color: #94a3b8; }
 .steam-medal-3 { color: #ea580c; }
-:root[data-skin="claro"] .steam-medal-1 { color: #b45309; }
-:root[data-skin="claro"] .steam-medal-2 { color: #475569; }
-:root[data-skin="claro"] .steam-medal-3 { color: #9a3412; }
+:root:is([data-skin="claro"], [data-tone="light"]) .steam-medal-1 { color: #b45309; }
+:root:is([data-skin="claro"], [data-tone="light"]) .steam-medal-2 { color: #475569; }
+:root:is([data-skin="claro"], [data-tone="light"]) .steam-medal-3 { color: #9a3412; }
 .steam-log {
   display: grid;
   grid-template-rows: 0fr;

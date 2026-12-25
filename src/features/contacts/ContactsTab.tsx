@@ -122,7 +122,7 @@ export default function ContactsTab({ onNotice }: Props) {
           <span className="text-xs text-muted">{t("contacts.total")}</span>
         </div>
         <span className="flex items-center gap-1">
-          <button type="button" onClick={() => openLink(NEW)} className={`${MINI} bg-accent text-ink hover:opacity-90`}>
+          <button type="button" onClick={() => openLink(NEW)} className={`${MINI} bg-accent text-on-accent hover:opacity-90`}>
             + {t("contacts.new")}
           </button>
           <button type="button" onClick={() => openLink(APP)} aria-label={t("contacts.openApp")} className={`${MINI} bg-edge/60 hover:bg-hover`}>

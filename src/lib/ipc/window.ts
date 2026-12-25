@@ -64,6 +64,9 @@ export type StripSnapshot = {
 export type WindowConfig = { position: [number, number] | null; size: [number, number] | null; always_on_top: boolean; mini: boolean; sidebar: boolean; sidebar_side?: "left" | "right"; sidebar_monitor?: string | null; alert_side?: "left" | "right"; alert_monitor?: string | null };
 
 export const windowApi = {
+  /** Moves with the desktop wallpaper; null when there is none to read. */
+  wallpaperStamp: () => invoke<string | null>("wallpaper_stamp"),
+  wallpaperRead: () => invoke<ArrayBuffer>("wallpaper_read"),
   windowConfig: () => invoke<WindowConfig>("window_config"),
   windowSetAlwaysOnTop: (enabled: boolean) => invoke<void>("window_set_always_on_top", { enabled }),
   windowReset: () => invoke<void>("window_reset"),

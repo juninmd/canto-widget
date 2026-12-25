@@ -1,5 +1,5 @@
 import { afterEach, expect, test } from "bun:test";
-import { SKINS, applySkin, loadSkin, resolveSkin } from "./theme";
+import { SKINS, applySkin, followsSystem, loadSkin, onLightSkin, resolveSkin } from "./theme";
 
 const original = window.matchMedia;
 function system(light: boolean) {
@@ -35,6 +35,25 @@ test("explicit glass skin is applied to the document and persisted", () => {
   applySkin("glass");
   expect(document.documentElement.dataset.skin).toBe("glass");
   expect(loadSkin()).toBe("glass");
+});
+
+test("glass follows the light or dark choice of the system and leaves nothing behind on other skins", () => {
+  const root = document.documentElement;
+  system(true);
+  applySkin("glass");
+  expect(root.dataset.tone).toBe("light");
+  expect(onLightSkin()).toBe(true);
+  expect(root.dataset.theme).toBe("canto-claro");
+  const light = root.style.getPropertyValue("--color-panel");
+  system(false);
+  expect(followsSystem(loadSkin())).toBe(true);
+  applySkin(loadSkin());
+  expect(root.dataset.tone).toBe("dark");
+  expect(root.style.getPropertyValue("--color-panel")).not.toBe(light);
+  applySkin("grafite");
+  expect(root.dataset.tone).toBeUndefined();
+  expect(onLightSkin()).toBe(false);
+  expect(root.style.getPropertyValue("--color-panel")).toBe("");
 });
 
 test("the graphite skin is offered, applied and persisted", () => {
