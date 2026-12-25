@@ -86,6 +86,8 @@ test("the arrows reorder, and the look options are saved with a live preview", a
   expect((saved.at(-1) as { items: string[] }).items).toEqual(["event", "cpu"]);
   expect(document.querySelector("[data-strip-preview]")).toBeTruthy();
   await act(async () => fireEvent.click(screen.getByRole("tab", { name: "Aparência" })));
+  await act(async () => fireEvent.click(screen.getByLabelText("todos os itens")));
+  expect(saved.at(-1)).toMatchObject({ mode: "all" });
   await act(async () => fireEvent.click(screen.getByLabelText("compacto")));
   expect(saved.at(-1)).toMatchObject({ density: "compact" });
   await act(async () => fireEvent.click(screen.getByLabelText("vidro")));

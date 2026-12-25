@@ -334,9 +334,11 @@ Aparência, notificações, privacidade, dados e app, com busca. Veja [Ajustes](
 
 ## Além das abas
 
-- **Mini-dashboard**: pílula opcional na borda da tela com até 15 itens (relógio, CPU, memória, bateria, tarefas,
-  clima, próximo evento, revisões, avisos, mercado...). Ajustes → Mini-dashboard. A cor só aparece quando algo está
-  errado. Passe o mouse para ver os detalhes e clique para fixar; um cartão abre a aba dele. Lê o que o app já tem em
+- **Mini-dashboard**: pílula opcional na borda da tela que mostra uma coisa por vez: a reunião que começa em até 10
+  minutos, a tarefa em foco, ou a hora com dois dos seus itens. Passe o mouse e ela cresce até virar o resumo do dia;
+  clique para fixar, e uma linha abre a aba dela. Prefere ver tudo? Em Ajustes → Mini-dashboard → Aparência, "todos os
+  itens" mostra em linha até 15 itens (relógio, CPU, memória, bateria, tarefas, clima, próximo evento, revisões,
+  avisos, mercado...), com um cartão para cada. A cor só aparece quando algo está errado. Lê o que o app já tem em
   memória (só a CPU é medida, a cada 2 s, com a pílula na tela), não acessa a rede e some com um app em tela cheia.
 - **Barra lateral que se esconde**: encosta a janela na altura toda, à esquerda ou à direita do monitor escolhido, e a
   recolhe quando o mouse sai. Desligada por padrão. Ajustes → App → Barra lateral.
@@ -351,4 +353,4 @@ Aparência, notificações, privacidade, dados e app, com busca. Veja [Ajustes](
   abas numa grade).
 - **Skins**: padrão, Hueco Mundo, Drácula, Glass, Aurora, Claro, Grafite e Sistema.
 
-![Mini-dashboard]({{ p }}150-mini-dashboard.png) ![Modos]({{ p }}62-modos-menu.png)
+![Pílula em foco]({{ p }}176-pilula-foco.png) ![Resumo do dia na pílula]({{ p }}176-pilula-dia.png) ![Mini-dashboard em linha]({{ p }}150-mini-dashboard.png) ![Modos]({{ p }}62-modos-menu.png)

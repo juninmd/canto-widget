@@ -176,7 +176,7 @@ What each tab needs and does is in [the tab guide](docs/abas.md).
 
 - **One queue for alerts.** Meetings, reminders, CI, reviews and mentions share one pop-up, with one card per PR. **Do not
   disturb** silences everything for a while.
-- **Mini dashboard.** An optional pill on the screen edge with the clock, CPU, the next meeting and up to 15 items.
+- **Mini dashboard.** An optional pill on the screen edge that shows one thing at a time (the meeting about to start, the task in focus, or the clock) and grows into a summary of the day. Or keep up to 15 items in a row.
 - **MCP server for coding agents.** Off by default, on `127.0.0.1` only and behind a token. Claude Code, Codex, Cursor and
   others can read your tasks, agenda and PRs. Notes, running your routines and every write have their own switches.
 - **Profiles.** Save tabs, skin and do-not-disturb as *Work* or *Home* and switch when you join a Wi-Fi network.

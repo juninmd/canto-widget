@@ -1,0 +1,109 @@
+import { afterEach, beforeEach, expect, mock, test } from "bun:test";
+import { act } from "react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+
+const calls: string[] = [];
+const emitted: { event: string; payload?: unknown }[] = [];
+const heard = new Map<string, (e: { payload: unknown }) => void>();
+let snapshot: Record<string, unknown>;
+
+mock.module("@tauri-apps/api/core", () => ({
+  invoke: (cmd: string) => {
+    calls.push(cmd);
+    if (cmd === "strip_config_get") return Promise.resolve({ enabled: true, edge: "top", items: ["weather", "cpu"] });
+    if (cmd === "strip_snapshot") return Promise.resolve(snapshot);
+    return Promise.resolve(null);
+  },
+}));
+mock.module("@tauri-apps/api/event", () => ({
+  listen: (event: string, cb: (e: { payload: unknown }) => void) => {
+    heard.set(event, cb);
+    return Promise.resolve(() => {});
+  },
+  emit: (event: string, payload?: unknown) => {
+    emitted.push({ event, payload });
+    return Promise.resolve();
+  },
+}));
+
+const { default: StripWindow } = await import("./StripWindow");
+const { focusStore } = await import("./features/tasks/focus");
+const { shareFocus } = await import("./features/strip/sharedFocus");
+
+const inMin = (min: number, title: string) => ({ title, start_ms: Date.now() + min * 60_000, place: "", meet: true });
+
+beforeEach(() => {
+  calls.length = 0;
+  emitted.length = 0;
+  heard.clear();
+  snapshot = { cpu: 23, memory: 60, weather: { temp: 20, condition: "rain" }, event: null, agenda: [], reviews: 0, notices: 0, tasks: 0, health: { down: 0, total: 0 } };
+});
+afterEach(cleanup);
+
+async function pill() {
+  render(<StripWindow />);
+  await act(async () => {});
+  return screen.getByRole("button", { name: "Mini-dashboard do Canto" });
+}
+
+test("a file from before the option opens as one thing at a time: the clock and the chosen numbers", async () => {
+  const el = await pill();
+  expect(el.textContent).toMatch(/\d{2}:\d{2}/);
+  expect(el.textContent).toContain("20°");
+  expect(el.textContent).toContain("23%");
+});
+
+test("a meeting about to start replaces everything and can be joined without opening the pill", async () => {
+  snapshot.agenda = [inMin(4.5, "Planejamento")];
+  const el = await pill();
+  expect(el.textContent).toBe("Planejamentoem 5 min");
+  fireEvent.click(screen.getByRole("button", { name: "Entrar" }));
+  expect(calls).toContain("strip_join");
+  expect(el.getAttribute("aria-expanded")).toBe("false");
+});
+
+test("the pill asks for the running task, shows it and lets it go when the vault locks", async () => {
+  const el = await pill();
+  expect(emitted.map((e) => e.event)).toContain("canto://focus-ask");
+  const say = heard.get("canto://focus-running")!;
+  await act(async () => say({ payload: { title: "Revisar o PR", estimateMin: 45, savedSecs: 1260, flushedAt: Date.now() } }));
+  expect(el.textContent).toContain("21:00");
+  expect(el.textContent).toContain("Revisar o PR");
+  await act(async () => say({ payload: null }));
+  expect(el.textContent).not.toContain("Revisar o PR");
+});
+
+test("a click grows it into the day; a line opens its tab and Escape shrinks it back", async () => {
+  snapshot.reviews = 9;
+  const el = await pill();
+  fireEvent.click(el);
+  expect(el.getAttribute("aria-expanded")).toBe("true");
+  fireEvent.click(screen.getByRole("button", { name: /Revisões pedidas/ }));
+  expect(emitted.at(-1)).toEqual({ event: "canto://open-tab", payload: "github" });
+  fireEvent.keyDown(window, { key: "Escape" });
+  expect(screen.queryByRole("button", { name: /Revisões pedidas/ }) === null).toBe(true);
+});
+
+test("a focused task that is also the next one is not said twice; the count of open tasks stays", async () => {
+  Object.assign(snapshot, { tasks: 3, next_task: { id: "t1", title: "Revisar o PR" } });
+  const el = await pill();
+  await act(async () => heard.get("canto://focus-running")!({ payload: { title: "Revisar o PR", estimateMin: null, savedSecs: 0, flushedAt: Date.now() } }));
+  fireEvent.click(el);
+  expect(screen.getAllByText("Revisar o PR")).toHaveLength(1);
+  expect(screen.queryByText("Concluir") === null).toBe(true);
+  expect(screen.getByRole("button", { name: /Tarefas abertas/ }).textContent).toContain("3");
+});
+
+test("an empty day says so", async () => {
+  fireEvent.click(await pill());
+  expect(screen.getByText("Nada marcado para o resto do dia")).toBeTruthy();
+});
+
+test("the widget announces the task in focus and its end", async () => {
+  const stop = shareFocus();
+  await focusStore.start({ id: "t1", title: "Revisar o PR", estimateMin: 45, trackedSecs: 60 });
+  expect(emitted.at(-1)).toMatchObject({ event: "canto://focus-running", payload: { title: "Revisar o PR", savedSecs: 60 } });
+  focusStore.discard();
+  expect(emitted.at(-1)).toEqual({ event: "canto://focus-running", payload: null });
+  stop();
+});

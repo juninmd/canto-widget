@@ -97,7 +97,6 @@
   "src/features/notes/NotesTab.tsx": 225,
   "src/features/planner/PlannerTab.tsx": 202,
   "src/features/reads/ReadsTab.tsx": 205,
-  "src/features/settings/StripSection.tsx": 233,
   "src/features/tasks/TaskRow.tsx": 210,
   "src/features/tasks/TasksTab.tsx": 268,
   "src/features/weather/sky.ts": 293,

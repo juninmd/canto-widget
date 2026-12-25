@@ -6,7 +6,7 @@ pub mod place;
 pub mod readings;
 pub mod snapshot;
 
-pub use config::{known, Align, Density, Edge, StripConfig, Surface, ITEMS};
+pub use config::{known, Align, Density, Edge, Mode, StripConfig, Surface, ITEMS};
 
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU32, Ordering};
@@ -153,3 +153,7 @@ pub fn watch(app: AppHandle) {
 #[cfg(test)]
 #[path = "tests.rs"]
 mod tests;
+
+#[cfg(test)]
+#[path = "day_tests.rs"]
+mod day_tests;

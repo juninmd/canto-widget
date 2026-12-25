@@ -12,6 +12,8 @@ export type BarAgendaConfig = { enabled: boolean; count: number };
 export type StripConfig = {
   enabled: boolean;
   edge: "top" | "bottom";
+  /** One thing at a time, growing into the day; or every item in a row. */
+  mode?: "one" | "all";
   /** In the user's order. */
   items: StripItem[];
   monitor?: string | null;
@@ -41,6 +43,7 @@ export type StripConfig = {
   columns: 1 | 2;
 };
 export type NextTask = { id: string; title: string };
+export type StripDayEvent = { title: string; start_ms: number; place: string; meet: boolean };
 export type StripSnapshot = {
   cpu: number;
   memory: number;
@@ -54,6 +57,8 @@ export type StripSnapshot = {
   history: { cpu: number[]; memory: number[]; net_down: number[] } | null;
   weather: { temp: number; condition: WeatherCondition } | null;
   event: { title: string; in_min: number; meet: boolean } | null;
+  /** What is left of the agenda; only with `mode: "one"`. */
+  agenda?: StripDayEvent[];
   reviews: number;
   battery: [number, boolean] | null;
   tasks: number;

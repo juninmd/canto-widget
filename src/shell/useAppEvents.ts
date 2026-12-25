@@ -2,6 +2,7 @@ import { useEffect, type MutableRefObject } from "react";
 import { listen } from "@tauri-apps/api/event";
 import { api } from "../lib/api";
 import { focusStore } from "../features/tasks/focus";
+import { shareFocus } from "../features/strip/sharedFocus";
 import { t } from "../i18n";
 import { OPEN_TAB_EVENT, TASKS_CHANGED_EVENT } from "../features/alerts/alertEvents";
 import type { Tab } from "./TabBar";
@@ -28,6 +29,9 @@ export function useAppEvents({ unlocked, notify, refresh, changeTab, onTasksChan
       void stop.then((f) => f());
     };
   }, [refresh, notify]);
+
+  // The pill lives in its own window and shows the task in focus.
+  useEffect(shareFocus, []);
 
   // Deliberate use postpones auto-lock. Throttled: one signal per window is enough.
   useEffect(() => {
