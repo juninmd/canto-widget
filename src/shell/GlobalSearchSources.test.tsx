@@ -5,12 +5,13 @@ import type { AgendaItem } from "../lib/api";
 
 let transcripts: unknown = [];
 let repoPages: Record<string, unknown> = {};
+let clips: unknown[] = [];
 let weekTasks: { day: string; tasks: unknown[] }[] = [];
 
 mock.module("@tauri-apps/api/core", () => ({
   invoke: function (cmd: string) {
     if (cmd === "notes_search") return Promise.resolve({ total: 0, items: [] });
-    if (cmd === "clip_list") return Promise.resolve({ items: [], max_pinned: 0 });
+    if (cmd === "clip_list") return Promise.resolve({ items: clips, max_pinned: 0 });
     if (cmd === "tasks_for_day") return Promise.resolve([]);
     if (cmd === "tasks_range") return Promise.resolve(weekTasks);
     if (cmd === "transcripts_list") return transcripts instanceof Error ? Promise.reject(transcripts) : Promise.resolve(transcripts);
@@ -29,6 +30,7 @@ afterEach(() => {
   transcripts = [];
   repoPages = {};
   weekTasks = [];
+  clips = [];
 });
 
 const meeting = (id: string, title: string): AgendaItem => ({ id, title, start: "", end: "", all_day: false, location: "", meet: "", link: "" });
@@ -68,6 +70,13 @@ test("today's events are filtered by title, ignoring accents and case, without a
   expect(screen.queryByText("Almoço")).toBeNull();
   fireEvent.click(screen.getByRole("button", { name: "agenda de hoje →" }));
   expect(jumps).toEqual([["agenda", "reuniao"]]);
+});
+
+test("a copied image, which has no text, is not a blank line in the results", async () => {
+  clips = [{ id: "i1", preview: "", image: { width: 2, height: 1, bytes: 9 } }];
+  await search("imagem");
+  expect(screen.queryByText("clipboard →") === null).toBe(true);
+  expect(screen.getByText("nada encontrado") !== null).toBe(true);
 });
 
 test("a transcripts folder that cannot be read is an empty group, not an error popup", async () => {

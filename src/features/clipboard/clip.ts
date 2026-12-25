@@ -1,7 +1,8 @@
 import { LOCALE, t } from "../../i18n";
-import type { ClipItem, ClipMode } from "../../lib/api";
+import { bytes as sizeOf } from "../system/system";
+import type { ClipImage, ClipItem, ClipMode } from "../../lib/api";
 
-export type ClipKind = "link" | "color" | "json" | "email" | "phone" | "code" | "text";
+export type ClipKind = "link" | "color" | "json" | "email" | "phone" | "code" | "text" | "image";
 
 const URL_ONLY = /^https?:\/\/\S+$/i;
 const COLOR = /^(#(?:[0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})|(?:rgb|hsl)a?\([^()]{1,60}\))$/i;
@@ -26,6 +27,8 @@ export function clipKind(text: string): ClipKind {
   if (CODE_PUNCTUATION.test(s) || CODE_KEYWORD.test(s) || SQL.test(s)) return "code";
   return "text";
 }
+
+export const itemKind = (item: ClipItem): ClipKind => (item.image ? "image" : clipKind(item.preview));
 
 function isJson(t: string): boolean {
   const wrapped = (t.startsWith("{") && t.endsWith("}")) || (t.startsWith("[") && t.endsWith("]"));
@@ -52,6 +55,7 @@ export const KIND_LABEL: Record<ClipKind, string> = {
   phone: t("clipboard.kind.phone"),
   code: t("clipboard.kind.code"),
   text: t("clipboard.kind.text"),
+  image: t("clipboard.kind.image"),
 };
 
 export function compactCount(n: number): string {
@@ -61,6 +65,12 @@ export function compactCount(n: number): string {
   if (n < 999_950) return t("clipboard.countThousands", { n: fmt(n / 1_000) });
   return t("clipboard.countMillions", { n: fmt(n / 1_000_000) });
 }
+
+/** One line that stands for the item: its own text, or an image's name and size in pixels. */
+export const clipLine = ({ image, preview }: ClipItem) => (image ? `${KIND_LABEL.image} ${image.width} × ${image.height}` : preview.replace(/\s+/g, " "));
+
+/** "1920 × 1080 · 340 KB" */
+export const imageLabel = ({ width, height, bytes }: ClipImage) => `${width} × ${height} · ${sizeOf(bytes)}`;
 
 export const sizeLabel = (chars: number) => t("clipboard.chars", { n: compactCount(chars) });
 
@@ -74,12 +84,12 @@ export function clipTransforms(kind: ClipKind, preview: string): ClipMode[] {
   return [];
 }
 
-export const CLIP_KINDS: ClipKind[] = ["link", "color", "json", "email", "phone", "code", "text"];
+export const CLIP_KINDS: ClipKind[] = ["link", "color", "json", "email", "phone", "code", "text", "image"];
 
-/** How many of the given previews fall in each kind, for the counts on the filter chips. */
-export function kindCounts(previews: string[]): Record<ClipKind, number> {
-  const counts = { link: 0, color: 0, json: 0, email: 0, phone: 0, code: 0, text: 0 };
-  for (const p of previews) counts[clipKind(p)]++;
+/** How many of the given items fall in each kind, for the counts on the filter chips. */
+export function kindCounts(items: ClipItem[]): Record<ClipKind, number> {
+  const counts = { link: 0, color: 0, json: 0, email: 0, phone: 0, code: 0, text: 0, image: 0 };
+  for (const i of items) counts[itemKind(i)]++;
   return counts;
 }
 

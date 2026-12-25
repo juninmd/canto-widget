@@ -82,7 +82,6 @@ pub mod notification;
 pub mod oauth;
 pub mod own_work;
 pub mod password;
-pub mod paste_plain;
 pub mod picked;
 pub mod plain_text;
 pub mod planner;
@@ -207,7 +206,8 @@ pub fn run() {
             cmd_extras::clip_pin,
             cmd_extras::clip_delete,
             cmd_extras::clip_clear,
-            cmd_extras::clip_set_max_pinned,
+            cmd_extras::clip_prefs_set,
+            clipboard::picture::clip_thumb,
             cmd_extras::transcripts_dir,
             cmd_extras::transcripts_set_dir,
             cmd_extras::transcripts_list,

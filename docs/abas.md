@@ -105,13 +105,14 @@ Google Keep de um export do Takeout (`#keep`).
 
 ## Clipboard
 
-Histórico cifrado, com busca, fixar e filtro por tipo (link, cor, JSON, e-mail, telefone, código, texto). Passe o
+Histórico cifrado, com busca, fixar e filtro por tipo (link, cor, JSON, e-mail, telefone, código, texto, imagem). Passe o
 mouse num item para **copiá-lo reescrito**: JSON formatado ou compacto, texto numa linha, MAIÚSCULAS ou minúsculas.
 Cópias gigantes guardam só o começo e avisam. No Windows, ignora o que gerenciadores de senha marcam como sensível.
-Nunca é sincronizado. `Ctrl+Alt+V` tira a formatação do clipboard atual. `Ctrl+Alt+H` abre os copiados numa janela
+Imagens e capturas de tela entram com miniatura: as 20 mais recentes e até 20 fixadas, de até 20 MB cada
+(dá para desligar em Ajustes → Dados e contas). Nunca é sincronizado. `Ctrl+Alt+V` tira a formatação do clipboard atual. `Ctrl+Alt+H` abre os copiados numa janela
 rápida, sem mostrar o widget: setas escolhem, a prévia fica ao lado e `Enter` copia.
 
-![Clipboard]({{ p }}03-clipboard.png) ![Copiados com prévia]({{ p }}177-copiados.png)
+![Clipboard]({{ p }}03-clipboard.png) ![Copiados com prévia]({{ p }}177-copiados.png) ![Imagem na aba]({{ p }}179-copiados-imagem.png) ![Imagem na janela rápida]({{ p }}180-copiados-imagem-janela.png)
 
 ## Agenda
 

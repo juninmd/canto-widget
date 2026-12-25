@@ -5,7 +5,7 @@ import { useUndo } from "../../lib/useUndo";
 import { useLatestRequest } from "../../lib/useLatestRequest";
 import { EXIT_CLASS, useNewIds, useExit } from "../../lib/motion";
 import { useFlip } from "../../lib/useFlip";
-import { clipKind, kindCounts, sameClips } from "./clip";
+import { itemKind, kindCounts, sameClips } from "./clip";
 import { t } from "../../i18n";
 import ClipCard from "./ClipCard";
 import EmptyState from "../../components/EmptyState";
@@ -85,8 +85,8 @@ export default function ClipboardTab({ privacy, initialQuery, querySeq, onError 
   const pinnedCount = items.filter((i) => i.pinned).length;
   // Under a search the list is partial, so only an unfiltered list says how much a clear removes.
   const clearable = loadedFor === "" && !query ? items.length - pinnedCount : -1;
-  const counts = useMemo(() => kindCounts(items.map((i) => i.preview)), [items]);
-  const visible = useMemo(() => items.filter((i) => kindFilter === "all" || clipKind(i.preview) === kindFilter), [items, kindFilter]);
+  const counts = useMemo(() => kindCounts(items), [items]);
+  const visible = useMemo(() => items.filter((i) => kindFilter === "all" || itemKind(i) === kindFilter), [items, kindFilter]);
   const list = useRef<HTMLDivElement>(null);
   useFlip(list, visible.map((i) => `${i.id}:${i.pinned}`).join());
 

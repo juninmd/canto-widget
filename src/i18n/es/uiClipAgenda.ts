@@ -10,6 +10,8 @@ export const uiClipAgenda: Record<keyof typeof source, string> = {
   "clipui.settingsTitle": "Historial del portapapeles",
   "clipui.settingsMaxPinned": "Máximo de elementos fijados",
   "clipui.settingsHint": "Los fijados no se borran al limpiar ni cuando el historial se llena.",
+  "clipui.settingsImages": "Guardar imágenes copiadas",
+  "clipui.settingsImagesHint": "Las capturas de pantalla y las imágenes de hasta 20 MB entran en el historial, cifradas en la bóveda. Quedan las 20 más recientes y hasta 20 fijadas.",
   "agendaui.more": "acciones de la agenda",
   "agendaui.testAlert": "Probar aviso",
   "agendaui.lead": "Aviso 1 min antes",

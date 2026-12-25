@@ -1,5 +1,6 @@
 import { describe, expect, test } from "bun:test";
-import { clipKind, compactCount, kindCounts, parseMaxPinned, sameClips, sizeLabel } from "./clip";
+import type { ClipImage, ClipItem } from "../../lib/api";
+import { clipKind, clipLine, compactCount, imageLabel, itemKind, kindCounts, parseMaxPinned, sameClips, sizeLabel } from "./clip";
 
 describe("clipKind", () => {
   test("a lone URL is a link, but a sentence containing one is text", () => {
@@ -95,8 +96,17 @@ test("sizeLabel stays readable from a few characters to millions", () => {
   expect(sizeLabel(2_150_000)).toBe("2,2 mi caracteres");
 });
 
+const item = (preview: string, image?: ClipImage): ClipItem => ({ id: preview, preview, chars: preview.length, kept: preview.length, truncated: false, copied_at: 1, pinned: false, image });
+
+test("an image is named by its size, since it has no text", () => {
+  expect(itemKind(item("", { width: 1920, height: 1080, bytes: 348_160 }))).toBe("image");
+  expect(clipLine(item("", { width: 1920, height: 1080, bytes: 348_160 }))).toBe("imagem 1920 × 1080");
+  expect(imageLabel({ width: 1920, height: 1080, bytes: 348_160 })).toBe("1920 × 1080 · 340 KB");
+  expect(clipLine(item("duas\n  linhas"))).toBe("duas linhas");
+});
+
 test("kindCounts tallies every kind, zero included", () => {
-  expect(kindCounts(["https://a.io", "https://b.io", "#fff", "oi", "x@y.com"])).toEqual({ link: 2, color: 1, json: 0, email: 1, phone: 0, code: 0, text: 1 });
+  expect(kindCounts([...["https://a.io", "https://b.io", "#fff", "oi", "x@y.com"].map((p) => item(p)), item("", { width: 2, height: 1, bytes: 9 })])).toEqual({ link: 2, color: 1, json: 0, email: 1, phone: 0, code: 0, text: 1, image: 1 });
   expect(Object.values(kindCounts([])).every((n) => n === 0)).toBe(true);
 });
 

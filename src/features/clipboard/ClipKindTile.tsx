@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import type { ClipKind } from "./clip";
-import { LinkIcon } from "../../components/Icons";
+import { ImageIcon, LinkIcon } from "../../components/Icons";
 
 const svg = { viewBox: "0 0 24 24", width: 16, height: 16, fill: "none", stroke: "currentColor", strokeWidth: 1.8, strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": true } as const;
 
@@ -32,6 +32,7 @@ const ICON: Record<Exclude<ClipKind, "color">, ReactNode> = {
       <path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a1 1 0 0 1-1 1A15 15 0 0 1 4 5a1 1 0 0 1 1-1Z" />
     </svg>
   ),
+  image: <ImageIcon />,
 };
 
 /** Per-kind colors come from the skin's category tokens so every theme keeps its contrast. */
@@ -43,6 +44,7 @@ const TONE: Record<ClipKind, string> = {
   text: "bg-edge text-muted",
   email: "bg-cat-web/15 text-cat-web",
   phone: "bg-cat-games/15 text-cat-games",
+  image: "bg-cat-meet/15 text-cat-meet",
 };
 
 /** The left tile of a card: an icon in the kind's own color; a color item shows the color itself. */

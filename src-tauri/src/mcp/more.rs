@@ -81,14 +81,7 @@ pub fn call(app: &AppHandle, name: &str, args: &Value) -> Option<Result<Value, S
         "list_clipboard" => crate::cmd_extras::clip_list(state, text(args, "query").into())
             .map_err(|e| e.to_string())
             .and_then(json_of)
-            .map(|mut v| {
-                // The revision stamp and pin quota are UI plumbing.
-                if let Some(map) = v.as_object_mut() {
-                    map.remove("revision");
-                    map.remove("max_pinned");
-                }
-                trim(v, "items", limit(args, 20, 100))
-            }),
+            .map(|v| trim(crate::clipboard::saved::for_assistant(v), "items", limit(args, 20, 100))),
         "list_emails" => {
             let view = match text(args, "view") {
                 "" => "inbox",

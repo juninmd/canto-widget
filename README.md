@@ -122,11 +122,11 @@ merge. The **GitLab** tab does the same for GitLab.com and self-hosted instances
 
 Notes are cards with `#tags`, a WYSIWYG editor and markdown underneath, with images and checklists. The **clipboard
 history** is encrypted, recognizes links, colors, JSON and code, and copies an item back rewritten (formatted JSON, one
-line, upper or lower case). On Windows it skips what password managers mark as sensitive.
+line, upper or lower case). Copied images and screenshots show up with a thumbnail, sealed like the text. On Windows it skips what password managers mark as sensitive.
 `Ctrl+Alt+H` opens it from any app in a small window with a preview: arrows choose, `Enter` copies.
 
 </td>
-<td width="36%"><img src="docs/prints/readme/clipboard.webp" alt="Clipboard tab: filters by type, a pinned link, a color and a JSON snippet"><br><img src="docs/prints/app/177-copiados.png" alt="Quick clips window: copied items on the left and the chosen JSON indented on the right"></td>
+<td width="36%"><img src="docs/prints/readme/clipboard.webp" alt="Clipboard tab: filters by type, a pinned link, a color and a JSON snippet"><br><img src="docs/prints/app/177-copiados.png" alt="Quick clips window: copied items on the left and the chosen JSON indented on the right"><br><img src="docs/prints/app/180-copiados-imagem-janela.png" alt="Quick clips window with a copied screenshot chosen: its thumbnail in the list and larger in the preview"></td>
 </tr>
 <tr>
 <td><img src="docs/prints/readme/routines.webp" alt="Routines tab: a routine as a track of steps, two done, a webhook that answered HTTP 503 and one step by hand, with four weeks of history"></td>

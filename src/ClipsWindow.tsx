@@ -5,9 +5,10 @@ import { api, errText, type ClipItem } from "./lib/api";
 import { useLatestRequest } from "./lib/useLatestRequest";
 import { useSharedPrivacy } from "./lib/privacy";
 import { CLIPS_EVENT } from "./features/alerts/alertEvents";
-import { clipKind } from "./features/clipboard/clip";
+import { clipLine, itemKind } from "./features/clipboard/clip";
 import ClipPreview from "./features/clipboard/ClipPreview";
 import ClipKindTile from "./features/clipboard/ClipKindTile";
+import ClipThumb from "./features/clipboard/ClipThumb";
 import SearchField from "./components/SearchField";
 import { PinIcon } from "./components/Icons";
 
@@ -126,7 +127,7 @@ export default function ClipsWindow() {
       <div className="flex min-h-0 flex-1 gap-3">
         <ul id={LIST} role="listbox" aria-label={t("clips.title")} className="flex w-[250px] shrink-0 flex-col gap-0.5 overflow-y-auto">
           {list.map((i) => {
-            const kind = clipKind(i.preview);
+            const kind = itemKind(i);
             return (
               <li
                 key={i.id}
@@ -139,8 +140,12 @@ export default function ClipsWindow() {
                 onDoubleClick={() => void copy(i.id)}
                 className="flex shrink-0 cursor-default items-center gap-2 rounded-lg border border-transparent p-1 pr-2 hover:bg-hover aria-selected:border-accent aria-selected:bg-active"
               >
-                <ClipKindTile kind={kind} color={kind === "color" ? i.preview.trim() : undefined} blur={privacy} />
-                <span className={`min-w-0 flex-1 truncate text-xs ${privacy ? "blur-sm select-none" : ""}`}>{i.preview.replace(/\s+/g, " ")}</span>
+                {kind === "image" ? (
+                  <ClipThumb id={i.id} alt="" blur={privacy} className="size-9 object-cover" />
+                ) : (
+                  <ClipKindTile kind={kind} color={kind === "color" ? i.preview.trim() : undefined} blur={privacy} />
+                )}
+                <span className={`min-w-0 flex-1 truncate text-xs ${privacy ? "blur-sm select-none" : ""}`}>{clipLine(i)}</span>
                 {i.pinned && <PinIcon filled className="size-3 shrink-0 text-accent-text" />}
               </li>
             );

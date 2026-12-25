@@ -118,6 +118,7 @@ export const content: Record<keyof typeof source, string> = {
   "clipboard.kind.phone": "teléfono",
   "clipboard.kind.code": "código",
   "clipboard.kind.text": "texto",
+  "clipboard.kind.image": "imagen",
   "clipboard.as.jsonPretty": "JSON con formato",
   "clipboard.as.jsonCompact": "JSON compacto",
   "clipboard.as.oneLine": "en una línea",

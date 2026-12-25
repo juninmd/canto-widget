@@ -116,6 +116,7 @@ export const content = {
   "clipboard.kind.phone": "telefone",
   "clipboard.kind.code": "código",
   "clipboard.kind.text": "texto",
+  "clipboard.kind.image": "imagem",
   "clipboard.as.jsonPretty": "JSON formatado",
   "clipboard.as.jsonCompact": "JSON compacto",
   "clipboard.as.oneLine": "em uma linha",

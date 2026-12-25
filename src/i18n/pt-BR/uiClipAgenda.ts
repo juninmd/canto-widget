@@ -9,6 +9,8 @@ export const uiClipAgenda = {
   "clipui.settingsTitle": "Histórico do clipboard",
   "clipui.settingsMaxPinned": "Máximo de itens fixados",
   "clipui.settingsHint": "Os fixados não saem com limpar nem quando o histórico enche.",
+  "clipui.settingsImages": "Guardar imagens copiadas",
+  "clipui.settingsImagesHint": "Capturas de tela e imagens de até 20 MB entram no histórico, cifradas no cofre. Ficam as 20 mais recentes e até 20 fixadas.",
   "agendaui.more": "ações da agenda",
   "agendaui.testAlert": "Testar aviso",
   "agendaui.lead": "Aviso 1 min antes",
