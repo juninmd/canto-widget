@@ -52,6 +52,7 @@ export const tasksApi = {
   subtaskRemove: (id: string, subtaskId: string) => invoke<void>("subtask_remove", { id, subtaskId }),
   taskSetPriority: (id: string, priority: Priority | null) => invoke<void>("task_set_priority", { id, priority }),
   /** Hides the quick-capture window (Esc or after saving). */
+  /** Hides the pop-up that calls it: quick capture or the quick clips. */
   captureClose: () => invoke<void>("capture_close"),
   taskSetEstimate: (id: string, minutes: number | null) => invoke<void>("task_set_estimate", { id, minutes }),
   taskSetContext: (id: string, context: TaskContext | null) => invoke<void>("task_set_context", { id, context }),

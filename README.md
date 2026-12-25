@@ -123,9 +123,10 @@ merge. The **GitLab** tab does the same for GitLab.com and self-hosted instances
 Notes are cards with `#tags`, a WYSIWYG editor and markdown underneath, with images and checklists. The **clipboard
 history** is encrypted, recognizes links, colors, JSON and code, and copies an item back rewritten (formatted JSON, one
 line, upper or lower case). On Windows it skips what password managers mark as sensitive.
+`Ctrl+Alt+H` opens it from any app in a small window with a preview: arrows choose, `Enter` copies.
 
 </td>
-<td width="36%"><img src="docs/prints/readme/clipboard.webp" alt="Clipboard tab: filters by type, a pinned link, a color and a JSON snippet"></td>
+<td width="36%"><img src="docs/prints/readme/clipboard.webp" alt="Clipboard tab: filters by type, a pinned link, a color and a JSON snippet"><br><img src="docs/prints/app/177-copiados.png" alt="Quick clips window: copied items on the left and the chosen JSON indented on the right"></td>
 </tr>
 <tr>
 <td><img src="docs/prints/readme/routines.webp" alt="Routines tab: a routine as a track of steps, two done, a webhook that answered HTTP 503 and one step by hand, with four weeks of history"></td>
@@ -208,6 +209,7 @@ dock, and the interface has three densities.
 |---|---|
 | `Ctrl+Alt+C` | show or hide the widget, from any app |
 | `Ctrl+Alt+N` | quick capture of a task or a note |
+| `Ctrl+Alt+H` | pick something you copied, with a preview beside it |
 | `Ctrl+Alt+M` | join the next meeting |
 | `Ctrl+K` | search tasks, notes, agenda, transcripts and clipboard |
 | `Ctrl+Shift+P` | command palette: every action by name |

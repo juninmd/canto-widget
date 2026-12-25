@@ -13,4 +13,10 @@ export const uiClipAgenda: Record<keyof typeof source, string> = {
   "agendaui.more": "agenda actions",
   "agendaui.testAlert": "Test alert",
   "agendaui.lead": "Alert 1 min before",
+  "clips.title": "copied items",
+  "clips.preview": "preview of the chosen item",
+  "clips.hint": "↑ ↓ choose · Enter copies · Esc closes",
+  "clips.copy": "copy",
+  "clips.partial": "preview of the first {n} characters",
+  "shortcuts.clips": "copied items with a preview, from any app",
 };

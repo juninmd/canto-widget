@@ -15,8 +15,8 @@ pub fn on_window_event(win: &tauri::Window, event: &tauri::WindowEvent) {
             let _ = tauri::Emitter::emit_to(win, win.label(), window::SHOWN_EVENT, false);
             crate::resilient::wake_watchers();
         }
-        // Quick capture is a transient pop-up: left behind on top of other apps it covers what is under it.
-        tauri::WindowEvent::Focused(false) if win.label() == capture::CAPTURE_WINDOW => {
+        // A pop-up is transient: left behind on top of other apps it covers what is under it.
+        tauri::WindowEvent::Focused(false) if capture::is_popup(win.label()) => {
             let _ = win.hide();
         }
         tauri::WindowEvent::Moved(_) | tauri::WindowEvent::Resized(_) if win.label() == "main" => {

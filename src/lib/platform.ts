@@ -21,3 +21,6 @@ export const TOGGLE_LABEL = TOGGLE_KEYS.join("+");
 
 /** Mirrors `capture_shortcut()` in global_shortcuts.rs: Ctrl+Cmd+N on macOS, Ctrl+Alt+N elsewhere. */
 export const CAPTURE_KEYS = IS_MAC ? ["⌃", "⌘", "N"] : ["Ctrl", "Alt", "N"];
+
+/** Mirrors `clips_shortcut()` in global_shortcuts.rs: Ctrl+Cmd+H on macOS, Ctrl+Alt+H elsewhere. */
+export const CLIPS_KEYS = IS_MAC ? ["⌃", "⌘", "H"] : ["Ctrl", "Alt", "H"];
