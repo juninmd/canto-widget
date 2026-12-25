@@ -130,3 +130,9 @@ test("withTopic narrows to the repositories that carry the topic and keeps every
   expect(withTopic(repos, "nope")).toEqual([]);
   expect(withTopic(repos, null)).toBe(repos);
 });
+
+test("the filter ignores accents both ways, like the global search that jumps here with the same text", () => {
+  const index = indexRepos([repo("acme/ponte", "acme", { description: "Integração com o serviço de cobrança" }), repo("acme/atlas", "acme", { description: "Mapas da frota" })]);
+  expect(filterRepos(index, "integracao cobranca").map((r) => r.full_name)).toEqual(["acme/ponte"]);
+  expect(filterRepos(index, "Mápas").map((r) => r.full_name)).toEqual(["acme/atlas"]);
+});

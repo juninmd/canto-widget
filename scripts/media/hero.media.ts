@@ -60,9 +60,9 @@ test("prints: the dock grid and the Aurora skin", async ({ browser }) => {
   const page = await fullScene(browser, { height: 640, storage: STORAGE });
   await settle(page, 1200);
   await page.waitForTimeout(1500);
-  await page.screenshot({ path: "docs/prints/app/131-skin-aurora.png", omitBackground: true });
+  await page.screenshot({ path: "docs/prints/app/131-skin-aurora.png", omitBackground: true, animations: "disabled" });
   await page.getByRole("button", { name: "todas as abas" }).click();
   await settle(page, 700);
   await page.waitForTimeout(800);
-  await page.screenshot({ path: "docs/prints/app/106-dock-aurora.png", omitBackground: true });
+  await page.screenshot({ path: "docs/prints/app/106-dock-aurora.png", omitBackground: true, animations: "disabled" });
 });

@@ -102,3 +102,10 @@ test("every gating check is a job of ci.yml", () => {
   const jobs = [...workflowText("ci.yml").matchAll(/^  ([\w-]+):\r?\n    runs-on:/gm)].map((match) => match[1]);
   for (const check of GATING_CHECKS) expect(jobs).toContain(check);
 });
+
+// One installer without a runner blocks the whole release, and the shared Apple Silicon pool can stay full for hours.
+test("the macOS installers do not wait for an Apple Silicon runner", () => {
+  const platforms = [...workflowText("release-commit.yml").matchAll(/- platform: (macos\S*)/g)].map((match) => match[1]);
+  expect(platforms).toHaveLength(2);
+  for (const platform of platforms) expect(platform).toEndWith("-intel");
+});

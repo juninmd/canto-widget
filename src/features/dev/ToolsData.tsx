@@ -2,7 +2,8 @@ import { useState } from "react";
 import { t } from "../../i18n";
 import { Chip, CopyLine, Panel, copyText } from "./DevBits";
 import { Area, Label, Line, Note, Pre } from "./ToolBits";
-import { decodeText, encodeText, formatJson, jsonDepth, jsonPath, parseUrl, safeDecodeUri, type JsonMode } from "./tools";
+import { formatJson, jsonDepth, jsonPath, type JsonMode } from "./jsonText";
+import { decodeText, encodeText, parseUrl, safeDecodeUri } from "./tools";
 
 const MODES: JsonMode[] = ["format", "minify", "sort"];
 const ACTION =

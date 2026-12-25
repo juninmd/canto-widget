@@ -1,5 +1,6 @@
 import { expect, test } from "bun:test";
-import { decodeJwt, decodeText, digests, encodeText, expiry, formatJson, jsonDepth, jsonPath, lineDiff, parseInstant, parseUrl, randomSecret, signJwt, span, testRegex, verifyJwt } from "./tools";
+import { formatJson, jsonDepth, jsonPath } from "./jsonText";
+import { decodeJwt, decodeText, digests, encodeText, expiry, lineDiff, parseInstant, parseUrl, randomSecret, signJwt, span, testRegex, verifyJwt } from "./tools";
 
 test("JSON formats, minifies and sorts keys, and reports the parse error", () => {
   const r = (m: "format" | "minify" | "sort") => formatJson('{"b":1,"a":{"d":[1,2],"c":0}}', m) as { ok: true; value: { out: string; value: unknown } };

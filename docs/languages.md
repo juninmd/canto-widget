@@ -9,7 +9,7 @@ the document direction to RTL.
 Portuguese and English are the original catalogs. The 40 additional catalogs and 31 new README translations
 are machine translations, without native-speaker review. Technical identifiers, interpolation parameters,
 command examples, code blocks and link destinations are preserved. Some integration alert descriptions use
-English; Rust command errors continue to use Portuguese. The task parser still accepts its existing Portuguese
+English, and so do the errors the Rust commands return. The task parser still accepts its existing Portuguese
 and English keywords, such as `Daily at 9:30 !high`.
 
 Each catalog has the same keys and interpolation parameters. JSON files are split into groups of at most 175
@@ -35,6 +35,10 @@ It requires internet access and may be rate-limited. It caches results in `.tran
 directory. Runtime translation is entirely local and requires no translation service, account or credentials.
 Existing README translations are preserved apart from the language navigation. `scripts/native-labels.json`
 holds reviewed application-exit labels so an ambiguous “Quit” does not become “stop smoking.”
+
+| Searchable picker | Right-to-left text |
+|---|---|
+| ![Searchable language picker](prints/languages-picker.png) | ![Arabic interface](prints/languages-ar.png) |
 
 Regenerate the two UI captures with fictitious data:
 
