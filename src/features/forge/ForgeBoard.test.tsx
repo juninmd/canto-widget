@@ -376,9 +376,11 @@ test("the queue shows one PR at a time and J and K move through it", async () =>
   expect(within(q).getByText(/^1 de \d+$/)).toBeTruthy();
 });
 
-test("Ctrl+K searches the loaded items and Enter opens the peek", async () => {
+test("/ searches the loaded items and Enter opens the peek; Ctrl+K is left to the global search", async () => {
   await mountGithub();
   fireEvent.keyDown(document, { key: "k", ctrlKey: true });
+  expect(screen.queryByRole("dialog", { name: "Buscar PR, MR ou issue" })).toBeNull();
+  fireEvent.keyDown(document, { key: "/" });
   const box = screen.getByRole("dialog", { name: "Buscar PR, MR ou issue" });
   fireEvent.change(within(box).getByLabelText("Buscar PR, MR ou issue"), { target: { value: "cofre" } });
   expect(within(box).getByText("Revisar o cofre")).toBeTruthy();

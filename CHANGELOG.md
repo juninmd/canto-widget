@@ -88,6 +88,7 @@ versões em [SemVer](https://semver.org/lang/pt-BR/).
 - **Carteira lê e mostra os valores certos**: "29.000" no preço médio virava 29 (e o total subia 410.577%); agora o ponto antes de três dígitos vale como milhar em português. A quantidade aparece inteira ("0,00025 un.", antes "0,0003 un.") e a porcentagem segue o idioma do app.
 - **Home** não diz mais "Dia livre" quando há tarefas abertas. As caixas de marcar da Home, do Status API e do PR usam o mesmo desenho das outras (no Linux, em tema escuro, uma vazia parecia marcada).
 - **Singular e plural**: "1 card", "1 tentativa falha", "há 1 ano" e outros 60 textos em português, inglês e espanhol.
+- **Busca com `/` no GitHub e no GitLab funciona pelo teclado**: a janela abria, mas o que se digitava ia para o filtro atrás dela. Agora o cursor fica na busca, as setas mantêm o item escolhido à vista e o leitor de tela diz qual é. `Ctrl+K` nessas abas abre só a busca global (antes abria as duas janelas, uma sobre a outra).
 - **Notas**: checklist com linha em branco entre os itens não repete "[ ]" na leitura; a mesma tag digitada duas vezes ("Cozinha, cozinha") fica uma só.
 - **Desenvolvedor**: o formatador de JSON preserva números maiores que 2^53; o JWT aceita "Bearer ..." colado e, sem segredo, não diz que a assinatura é inválida; o cron `*/2` no dia do mês respeita o dia da semana.
 - **Backup** usa a data local no nome do arquivo e na cópia diária (à noite, no Brasil, saía com a data de amanhã).
