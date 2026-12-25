@@ -9,7 +9,7 @@ let snapshot: Record<string, unknown>;
 mock.module("@tauri-apps/api/core", () => ({
   invoke: (cmd: string) => {
     calls.push(cmd);
-    if (cmd === "strip_config_get") return Promise.resolve({ enabled: true, edge: "top", items: ["cpu", "event"] });
+    if (cmd === "strip_config_get") return Promise.resolve({ enabled: true, edge: "top", mode: "all", items: ["cpu", "event"] });
     if (cmd === "strip_snapshot") return Promise.resolve(snapshot);
     return Promise.resolve(null);
   },

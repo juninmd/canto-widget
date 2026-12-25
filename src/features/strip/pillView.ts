@@ -1,0 +1,41 @@
+import type { StripDayEvent, StripItem, StripSnapshot } from "../../lib/api";
+import type { SharedFocus } from "./sharedFocus";
+import { levelOf, pillText } from "./stripModel";
+
+const MIN = 60_000;
+/** A meeting takes the pill from ten minutes before it starts until five minutes in, when whoever is late has joined. */
+const BEFORE_MS = 10 * MIN;
+const AFTER_MS = 5 * MIN;
+
+export type PillView =
+  | { kind: "meeting"; event: StripDayEvent; joinable: boolean }
+  | { kind: "focus"; focus: SharedFocus }
+  | { kind: "calm" };
+
+/** The join action opens the first event with a link, so only that one may offer the button. */
+export const joinable = (event: StripDayEvent, agenda: readonly StripDayEvent[]) => event.meet && agenda.find((e) => e.meet) === event;
+
+/** The one thing that matters now: a meeting about to start, then the task in focus, then the calm line. */
+export function pickView(snap: StripSnapshot | null, focus: SharedFocus | null, now: number): PillView {
+  const agenda = snap?.agenda ?? [];
+  const event = agenda.find((e) => e.start_ms - now <= BEFORE_MS && now - e.start_ms <= AFTER_MS);
+  if (event) return { kind: "meeting", event, joinable: joinable(event, agenda) };
+  return focus ? { kind: "focus", focus } : { kind: "calm" };
+}
+
+const COUNTS: ReadonlySet<StripItem> = new Set(["tasks", "reviews", "notices"]);
+const CALM_EXTRAS = 2;
+
+/** The clock and two of the chosen items: what needs attention first, then the user's order. A zero is not news. */
+export function calmItems(items: readonly StripItem[], snap: StripSnapshot | null): StripItem[] {
+  if (!snap) return ["clock"];
+  const rest = items.filter((i) => i !== "clock" && i !== "event" && pillText(i, snap) !== null && !(COUNTS.has(i) && pillText(i, snap) === "0"));
+  const loud = rest.filter((i) => levelOf(i, snap) !== "");
+  return ["clock", ...[...loud, ...rest.filter((i) => !loud.includes(i))].slice(0, CALM_EXTRAS)];
+}
+
+/** Events of the same local day as `now`; the cache looks twelve hours ahead and may reach tomorrow. */
+export function restOfDay(agenda: readonly StripDayEvent[], now: Date): StripDayEvent[] {
+  const end = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1).getTime();
+  return agenda.filter((e) => e.start_ms < end).slice(0, 3);
+}

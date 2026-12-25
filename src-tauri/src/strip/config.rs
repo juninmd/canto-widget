@@ -43,6 +43,15 @@ pub enum Surface {
     Outline,
 }
 
+/// One thing at a time (the pill picks what matters now and grows into the day), or every chosen item in a row.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Mode {
+    #[default]
+    One,
+    All,
+}
+
 const fn yes() -> bool {
     true
 }
@@ -61,6 +70,8 @@ pub struct StripConfig {
     pub enabled: bool,
     #[serde(default)]
     pub edge: Edge,
+    #[serde(default)]
+    pub mode: Mode,
     #[serde(default = "default_items")]
     pub items: Vec<String>,
     /// Name from `place::monitor_names`; empty or gone means the monitor the widget is on.
@@ -119,6 +130,7 @@ impl Default for StripConfig {
         Self {
             enabled: false,
             edge: Edge::Top,
+            mode: Mode::One,
             items: default_items(),
             monitor: None,
             density: Density::Comfortable,

@@ -1813,5 +1813,10 @@
   "tasks.deferredMany": "{n} tasks deferred to tomorrow",
   "tasks.deferOpen": "defer pending to tomorrow",
   "tasks.deferOpenHint": "moves this day's unfinished tasks to tomorrow (can be undone)",
-  "settings.tabs.gtasksHint": "Show Google Tasks to give it its own tab; while hidden, it stays inside Tasks."
+  "settings.tabs.gtasksHint": "Show Google Tasks to give it its own tab; while hidden, it stays inside Tasks.",
+  "strip.freeDay": "Nothing left for today",
+  "settings.strip.mode": "what the pill shows",
+  "settings.strip.modeHint": "\"One thing at a time\" shows the meeting about to start, the task in focus, or the time with two of your items, and grows into a summary of the day.",
+  "settings.strip.modeOne": "one thing at a time",
+  "settings.strip.modeAll": "every item"
 }

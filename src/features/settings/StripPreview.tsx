@@ -1,5 +1,6 @@
 import type { StripConfig, StripSnapshot } from "../../lib/api";
 import { t } from "../../i18n";
+import { calmItems } from "../strip/pillView";
 import StripPill from "../strip/StripPill";
 
 /** Fictitious numbers: the preview shows the look, not this machine. */
@@ -43,7 +44,7 @@ export default function StripPreview({ cfg }: { cfg: StripConfig }) {
     >
       <div className={`flex min-h-0 flex-1 ${bottom ? "items-end" : "items-start"} ${cfg.pos == null ? EDGE_SIDE[cfg.align] : ""}`} style={{ padding: Math.round(cfg.gap / 4) }}>
         <div className="pointer-events-none max-w-full origin-top overflow-hidden" style={{ ...(cfg.pos == null ? {} : { marginLeft: `${cfg.pos * 100}%`, transform: `translateX(-${cfg.pos * 100}%)` }), opacity: cfg.opacity / 100, zoom: (Math.min(cfg.scale, 100) * 0.8) / 100 }}>
-          <StripPill items={cfg.items} snap={SAMPLE} look={cfg} now={SAMPLE_TIME} />
+          <StripPill items={cfg.mode === "all" ? cfg.items : calmItems(cfg.items, SAMPLE)} snap={SAMPLE} look={cfg} now={SAMPLE_TIME} />
         </div>
       </div>
       <span className="absolute bottom-1 right-2 text-[9px] uppercase tracking-wider text-faint">{t("settings.strip.preview")}</span>

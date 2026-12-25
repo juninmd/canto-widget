@@ -77,9 +77,9 @@ export async function mockTauri(page: Page, opts: MockOptions = {}) {
     const w = window as unknown as Record<string, unknown>;
     w.__E2E_CALLS__ = calls;
     // Lets a test ring a Rust-side event (like the alert overlay) once the app has subscribed to it.
-    w.__E2E_EMIT__ = (event: string) => {
+    w.__E2E_EMIT__ = (event: string, payload: unknown = null) => {
       const id = listeners.get(event);
-      if (id !== undefined) callbacks.get(id)?.({ event, id, payload: null });
+      if (id !== undefined) callbacks.get(id)?.({ event, id, payload });
     };
     w.__TAURI_EVENT_PLUGIN_INTERNALS__ = { unregisterListener() {} };
     w.__TAURI_INTERNALS__ = {

@@ -1,0 +1,82 @@
+import { useRef, type RefObject } from "react";
+import { api, type StripConfig, type StripItem, type StripSnapshot } from "../../lib/api";
+import { LOCALE, t } from "../../i18n";
+import { clock as timer } from "../tasks/focus";
+import FocusRing from "./FocusRing";
+import StripDay from "./StripDay";
+import { PillItems, pillSize, SURFACE, type PillDrag } from "./StripPill";
+import { calmItems, pickView } from "./pillView";
+import { focusSecs, useSeconds, useSharedFocus } from "./sharedFocus";
+import { clock, inLabel, shortTitle } from "./stripModel";
+import { useGrow } from "./useGrow";
+
+type Props = {
+  cfg: StripConfig;
+  snap: StripSnapshot | null;
+  open: boolean;
+  content: RefObject<HTMLDivElement | null>;
+  drag: PillDrag;
+  onToggle: () => void;
+  onOpen: (item: StripItem) => void;
+  onCustomize: () => void;
+  onHide: () => void;
+};
+
+/** One surface that shows a single thing and grows into the day, instead of a pill with a card hanging from it. */
+export default function StripGlance({ cfg, snap, open, content, drag, onToggle, ...actions }: Props) {
+  const shell = useRef<HTMLDivElement>(null);
+  const inner = useRef<HTMLDivElement>(null);
+  useGrow(content, shell, inner, cfg.scale ?? 100);
+  const focus = useSharedFocus();
+  const now = useSeconds(open || focus !== null);
+  const view = pickView(snap, focus, now);
+  const bottom = cfg.edge === "bottom";
+  const minutes = view.kind === "meeting" ? Math.ceil((view.event.start_ms - now) / 60_000) : 0;
+  return (
+    <div
+      ref={shell}
+      data-pill-view={open ? "day" : view.kind}
+      className={`flex justify-center overflow-hidden rounded-[18px] border ${open ? "bg-panel shadow-lg" : SURFACE[cfg.surface ?? "solid"]} ${bottom ? "items-end" : "items-start"} ${open ? "border-accent" : "border-edge"}`}
+    >
+      <div ref={inner} className={`flex w-max shrink-0 flex-col ${bottom ? "flex-col-reverse" : ""}`}>
+        <div className="flex items-center">
+          <button
+            type="button"
+            onClick={onToggle}
+            {...drag}
+            aria-expanded={open}
+            aria-label={t("strip.aria")}
+            className={`canto-hit flex flex-1 items-center whitespace-nowrap rounded-[17px] font-medium ${pillSize(cfg)}`}
+          >
+            {open ? (
+              <>
+                <span className="flex-1 text-left text-muted first-letter:uppercase">{new Date(now).toLocaleDateString(LOCALE, { weekday: "long", day: "numeric", month: "long" })}</span>
+                <span className="tnum font-semibold text-fg">{clock(new Date(now))}</span>
+              </>
+            ) : view.kind === "meeting" ? (
+              <>
+                <span aria-hidden className={`h-2 w-2 shrink-0 rounded-full ${minutes <= 5 ? "bg-danger" : "bg-warn"}`} />
+                <span className="font-semibold text-fg">{shortTitle(view.event.title, 30)}</span>
+                <span className="tnum text-muted">{inLabel(minutes)}</span>
+              </>
+            ) : view.kind === "focus" ? (
+              <>
+                <FocusRing focus={view.focus} secs={focusSecs(view.focus, now)} />
+                <span className="tnum font-semibold text-fg">{timer(focusSecs(view.focus, now))}</span>
+                <span className="text-muted">{shortTitle(view.focus.title, 30)}</span>
+              </>
+            ) : (
+              <PillItems items={calmItems(cfg.items, snap)} snap={snap} look={cfg} />
+            )}
+          </button>
+          {!open && view.kind === "meeting" && view.joinable && (
+            <button type="button" data-nav onClick={() => void api.stripJoin()} className="canto-hit mr-1 rounded-full bg-accent px-2.5 py-0.5 text-[11px] font-semibold text-on-accent">
+              {t("strip.join")}
+            </button>
+          )}
+        </div>
+        {open && snap && <StripDay items={cfg.items} snap={snap} focus={focus} now={now} {...actions} />}
+      </div>
+    </div>
+  );
+}

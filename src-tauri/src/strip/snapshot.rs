@@ -5,13 +5,23 @@ use time::format_description::well_known::Rfc3339;
 
 use crate::calendar::AgendaItem;
 use crate::resilient::LockExt;
-use crate::strip::{readings, StripConfig, StripState};
+use crate::strip::{readings, Mode, StripConfig, StripState};
 
 #[derive(Debug, Clone, PartialEq, Serialize)]
 pub struct NextEvent {
     pub title: String,
     /// Minutes until it starts; 0 while it is under way.
     pub in_min: i64,
+    pub meet: bool,
+}
+
+/// A line of the pill's day summary.
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub struct DayEvent {
+    pub title: String,
+    pub start_ms: i64,
+    /// Room or address; a link pasted as the location says nothing in a line this short.
+    pub place: String,
     pub meet: bool,
 }
 
@@ -34,6 +44,8 @@ pub struct Snapshot {
     pub memory: f32,
     pub weather: Option<Weather>,
     pub event: Option<NextEvent>,
+    /// What is left of the agenda; filled only when the pill shows one thing at a time.
+    pub agenda: Vec<DayEvent>,
     pub reviews: u32,
     /// Used % of the system disk.
     pub disk: Option<f32>,
@@ -72,12 +84,40 @@ pub fn next_event(items: &[AgendaItem], now_ms: i64) -> Option<NextEvent> {
     })
 }
 
+/// More than this doesn't fit the summary; the Agenda tab has the rest.
+const AGENDA_MAX: usize = 4;
+
+/// Timed events that haven't ended, in the API's own order.
+pub fn agenda(items: &[AgendaItem], now_ms: i64) -> Vec<DayEvent> {
+    items
+        .iter()
+        .filter(|e| !e.all_day && ms(&e.end).is_some_and(|end| end > now_ms))
+        .filter_map(|e| {
+            Some(DayEvent {
+                title: e.title.clone(),
+                start_ms: ms(&e.start)?,
+                place: if e.location.contains("://") { String::new() } else { e.location.clone() },
+                meet: !e.meet.is_empty(),
+            })
+        })
+        .take(AGENDA_MAX)
+        .collect()
+}
+
+/// What the day summary needs whatever the chosen items; all of it already in RAM.
+const DAY: [&str; 3] = ["tasks", "event", "reviews"];
+
+/// Whether `item` is read for this config.
+pub fn reads(cfg: &StripConfig, item: &str) -> bool {
+    (cfg.mode == Mode::One && DAY.contains(&item)) || cfg.items.iter().any(|i| i == item)
+}
+
 /// Items that need the system probe; one refresh serves them all.
 const SYSTEM: [&str; 7] = ["cpu", "memory", "gpu", "temp", "disk", "network", "battery"];
 
 /// Only what the user switched on is read: the CPU probe costs a refresh, so a pill without it never pays for one.
 pub fn build(app: &AppHandle, cfg: &StripConfig) -> Snapshot {
-    let on = |k: &str| cfg.items.iter().any(|i| i == k);
+    let on = |k: &str| reads(cfg, k);
     let mut snap = Snapshot::default();
     if SYSTEM.iter().any(|k| on(k)) {
         let s = app.state::<crate::sysmon::SystemMonitor>().read();
@@ -111,6 +151,9 @@ pub fn build(app: &AppHandle, cfg: &StripConfig) -> Snapshot {
     if on("event") {
         let items = app.state::<crate::meeting_cache::Upcoming>().items();
         snap.event = next_event(&items, crate::model::now_ms());
+        if cfg.mode == Mode::One {
+            snap.agenda = agenda(&items, crate::model::now_ms());
+        }
     }
     if on("reviews") {
         snap.reviews = app.state::<StripState>().reviews();

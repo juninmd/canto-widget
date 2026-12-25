@@ -1,82 +1,26 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { emit, listen } from "@tauri-apps/api/event";
-import { api, type StripConfig, type StripItem, type StripSnapshot } from "./lib/api";
-import { useWindowVisible } from "./lib/useWindowVisible";
+import { api, type StripItem } from "./lib/api";
 import { OPEN_TAB_EVENT } from "./features/alerts/alertEvents";
-import StripPill from "./features/strip/StripPill";
-import StripDetails from "./features/strip/StripDetails";
+import StripGlance from "./features/strip/StripGlance";
+import StripRow from "./features/strip/StripRow";
+import { useStripData } from "./features/strip/useStripData";
 import { ITEM_TAB } from "./features/strip/stripModel";
 import { nextFocus } from "./features/strip/stripKeys";
 import { createPillDrag } from "./features/strip/stripDrag";
 
-const LOOK = { density: "comfortable", icons: true, labels: false } as const;
+const SIDE = { start: "justify-start", center: "justify-center", end: "justify-end" } as const;
 /** Leaving the pill for the card is not leaving: a short grace keeps it from flickering shut on the way. */
 const CLOSE_MS = 250;
 
-/** The mini-dashboard's own window: a pill on the screen edge, with the details a hover or a click away. */
+/** The mini-dashboard's own window: a pill on the screen edge, with the day a hover or a click away. */
 export default function StripWindow() {
-  const [cfg, setCfg] = useState<StripConfig | null>(null);
-  const [snap, setSnap] = useState<StripSnapshot | null>(null);
+  const { cfg, snap } = useStripData();
   const [hover, setHover] = useState(false);
   const [pinned, setPinned] = useState(false);
-  const shown = useWindowVisible();
   const content = useRef<HTMLDivElement>(null);
   const closing = useRef<ReturnType<typeof setTimeout>>(undefined);
   const open = (hover && cfg?.hover !== false) || pinned;
-  const pollMs = Math.max(1, Math.min(30, cfg?.refresh ?? 2)) * 1000;
-
-  // The config changes only by a save, which the app announces to every window; the first read covers startup.
-  useEffect(() => {
-    let alive = true;
-    let heard = false;
-    void api.stripConfigGet().then(
-      (c) => alive && !heard && setCfg(c),
-      () => {},
-    );
-    const off = listen<StripConfig>("strip-config", (e) => {
-      heard = true;
-      if (e.payload) setCfg(e.payload);
-    });
-    return () => {
-      alive = false;
-      void off.then((fn) => fn(), () => {});
-    };
-  }, []);
-
-  // Hidden (option off, full-screen app in front) means no polling: nobody is looking.
-  useEffect(() => {
-    if (!shown) return;
-    let alive = true;
-    const load = () =>
-      void api.stripSnapshot().then(
-        (s) => alive && setSnap(s),
-        () => {},
-      );
-    load();
-    const timer = setInterval(load, pollMs);
-    return () => {
-      alive = false;
-      clearInterval(timer);
-    };
-  }, [shown, pollMs]);
-
-  // The window is exactly as big as its content, so the transparent rest never eats clicks on the screen edge.
-  useEffect(() => {
-    const el = content.current;
-    if (!el || typeof ResizeObserver === "undefined") return;
-    let last = "";
-    const fit = () => {
-      const { width, height } = el.getBoundingClientRect();
-      const key = `${Math.ceil(width)}x${Math.ceil(height)}`;
-      if (key === last || width === 0) return;
-      last = key;
-      void api.stripResize(Math.ceil(width), Math.ceil(height)).catch(() => {});
-    };
-    const watcher = new ResizeObserver(fit);
-    watcher.observe(el);
-    fit();
-    return () => watcher.disconnect();
-  }, []);
 
   // Dragging the pill along the edge keeps it off whatever it covers; the app moves the window with the real cursor.
   const dragger = useRef(createPillDrag((grab, commit) => api.stripDrag(grab, commit)));
@@ -166,21 +110,27 @@ export default function StripWindow() {
     void api.stripConfigSet({ ...cfg, enabled: false }).catch(() => {});
   };
 
-  const bottom = cfg?.edge === "bottom";
-  const items = cfg?.items ?? [];
-  // Faded while nobody looks; a hover or a pin brings it to full strength.
-  const opacity = open || !cfg ? 1 : cfg.opacity / 100;
+  // Nothing to show yet: an empty pill would only flash and then grow.
+  if (!cfg || !snap) return null;
+  const bottom = cfg.edge === "bottom";
+  const actions = { onOpen: openItem, onCustomize: customize, onHide: hide };
+  // The window keeps the side it is anchored to, so the room for the growth must open away from it.
+  const side = cfg.pos == null ? SIDE[cfg.align ?? "center"] : SIDE.center;
   return (
-    <div className={`flex h-screen justify-center ${bottom ? "items-end" : "items-start"}`}>
+    <div className={`flex h-screen ${side} ${bottom ? "items-end" : "items-start"}`}>
       <div
         ref={content}
         onMouseEnter={() => native.current || enter()}
         onMouseLeave={() => native.current || leave()}
-        style={{ opacity, zoom: (cfg?.scale ?? 100) / 100 }}
+        // Faded while nobody looks; a hover or a pin brings it to full strength.
+        style={{ opacity: open ? 1 : (cfg.opacity ?? 100) / 100, zoom: (cfg.scale ?? 100) / 100 }}
         className={`flex w-max flex-col items-center gap-1.5 p-0.5 transition-opacity duration-200 ${bottom ? "flex-col-reverse" : ""}`}
       >
-        <StripPill items={items} snap={snap} look={cfg ?? LOOK} open={open} onToggle={toggle} drag={dragProps} />
-        {open && snap && cfg && <StripDetails cfg={cfg} snap={snap} onOpen={openItem} onCustomize={customize} onHide={hide} />}
+        {cfg.mode === "all" ? (
+          <StripRow cfg={cfg} snap={snap} open={open} content={content} drag={dragProps} onToggle={toggle} {...actions} />
+        ) : (
+          <StripGlance cfg={cfg} snap={snap} open={open} content={content} drag={dragProps} onToggle={toggle} {...actions} />
+        )}
       </div>
     </div>
   );

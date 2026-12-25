@@ -24,7 +24,7 @@ const SNAPSHOT = {
   notices: 2,
 };
 
-const LOOK = { density: "comfortable", icons: true, labels: false, opacity: 100, charts: true };
+const LOOK = { mode: "all", density: "comfortable", icons: true, labels: false, opacity: 100, charts: true };
 
 test.use({ viewport: { width: 440, height: 860 } });
 
