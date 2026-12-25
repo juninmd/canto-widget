@@ -2,13 +2,17 @@ import { useRef, type RefObject } from "react";
 import { api, type StripConfig, type StripItem, type StripSnapshot } from "../../lib/api";
 import { LOCALE, t } from "../../i18n";
 import { clock as timer } from "../tasks/focus";
+import { useSharedPrivacy } from "../../lib/privacy";
 import FocusRing from "./FocusRing";
+import { CodeValue, CopyCode, useCode } from "./StripCode";
 import StripDay from "./StripDay";
 import { PillItems, pillSize, SURFACE, type PillDrag } from "./StripPill";
 import { calmItems, pickView } from "./pillView";
 import { focusSecs, useSeconds, useSharedFocus } from "./sharedFocus";
 import { clock, inLabel, shortTitle } from "./stripModel";
 import { useGrow } from "./useGrow";
+
+const ACTION = "canto-hit mr-1 rounded-full bg-accent px-2.5 py-0.5 text-[11px] font-semibold text-on-accent";
 
 type Props = {
   cfg: StripConfig;
@@ -23,11 +27,13 @@ type Props = {
 };
 
 /** One surface that shows a single thing and grows into the day, instead of a pill with a card hanging from it. */
-export default function StripGlance({ cfg, snap, open, content, drag, onToggle, ...actions }: Props) {
+export default function StripGlance({ cfg, snap: read, open, content, drag, onToggle, ...actions }: Props) {
   const shell = useRef<HTMLDivElement>(null);
   const inner = useRef<HTMLDivElement>(null);
   useGrow(content, shell, inner, cfg.scale ?? 100);
   const focus = useSharedFocus();
+  const privacy = useSharedPrivacy();
+  const { snap, copied, copy } = useCode(read);
   const now = useSeconds(open || focus !== null);
   const view = pickView(snap, focus, now);
   const bottom = cfg.edge === "bottom";
@@ -53,6 +59,12 @@ export default function StripGlance({ cfg, snap, open, content, drag, onToggle, 
                 <span className="flex-1 text-left text-muted first-letter:uppercase">{new Date(now).toLocaleDateString(LOCALE, { weekday: "long", day: "numeric", month: "long" })}</span>
                 <span className="tnum font-semibold text-fg">{clock(new Date(now))}</span>
               </>
+            ) : view.kind === "code" ? (
+              <>
+                <span aria-hidden className="h-2 w-2 shrink-0 rounded-full bg-accent" />
+                <CodeValue code={view.code} privacy={privacy} />
+                <span className="text-muted">{shortTitle(view.code.from, 24)}</span>
+              </>
             ) : view.kind === "meeting" ? (
               <>
                 <span aria-hidden className={`h-2 w-2 shrink-0 rounded-full ${minutes <= 5 ? "bg-danger" : "bg-warn"}`} />
@@ -69,13 +81,14 @@ export default function StripGlance({ cfg, snap, open, content, drag, onToggle, 
               <PillItems items={calmItems(cfg.items, snap)} snap={snap} look={cfg} />
             )}
           </button>
+          {!open && view.kind === "code" && <CopyCode code={view.code} copied={copied} onCopy={copy} className={ACTION} />}
           {!open && view.kind === "meeting" && view.joinable && (
-            <button type="button" data-nav onClick={() => void api.stripJoin()} className="canto-hit mr-1 rounded-full bg-accent px-2.5 py-0.5 text-[11px] font-semibold text-on-accent">
+            <button type="button" data-nav onClick={() => void api.stripJoin()} className={ACTION}>
               {t("strip.join")}
             </button>
           )}
         </div>
-        {open && snap && <StripDay items={cfg.items} snap={snap} focus={focus} now={now} {...actions} />}
+        {open && snap && <StripDay items={cfg.items} snap={snap} focus={focus} now={now} code={view.kind === "code" ? { code: view.code, privacy, copied, onCopy: copy } : null} {...actions} />}
       </div>
     </div>
   );

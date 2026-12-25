@@ -1,4 +1,4 @@
-import type { StripDayEvent, StripItem, StripSnapshot } from "../../lib/api";
+import type { StripCode, StripDayEvent, StripItem, StripSnapshot } from "../../lib/api";
 import type { SharedFocus } from "./sharedFocus";
 import { levelOf, pillText } from "./stripModel";
 
@@ -8,6 +8,7 @@ const BEFORE_MS = 10 * MIN;
 const AFTER_MS = 5 * MIN;
 
 export type PillView =
+  | { kind: "code"; code: StripCode }
   | { kind: "meeting"; event: StripDayEvent; joinable: boolean }
   | { kind: "focus"; focus: SharedFocus }
   | { kind: "calm" };
@@ -15,8 +16,9 @@ export type PillView =
 /** The join action opens the first event with a link, so only that one may offer the button. */
 export const joinable = (event: StripDayEvent, agenda: readonly StripDayEvent[]) => event.meet && agenda.find((e) => e.meet) === event;
 
-/** The one thing that matters now: a meeting about to start, then the task in focus, then the calm line. */
+/** The one thing that matters now: a sign-in code someone is waiting to type, a meeting about to start, then the task in focus, then the calm line. */
 export function pickView(snap: StripSnapshot | null, focus: SharedFocus | null, now: number): PillView {
+  if (snap?.code) return { kind: "code", code: snap.code };
   const agenda = snap?.agenda ?? [];
   const event = agenda.find((e) => e.start_ms - now <= BEFORE_MS && now - e.start_ms <= AFTER_MS);
   if (event) return { kind: "meeting", event, joinable: joinable(event, agenda) };

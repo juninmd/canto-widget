@@ -18,8 +18,8 @@ mock.module("@tauri-apps/api/core", () => ({
   invoke: (cmd: string, args: Record<string, unknown> = {}) => {
     calls.push({ cmd, args });
     if (cmd === "gmail_summary") return summary instanceof Error ? Promise.reject(summary.message) : Promise.resolve(summary);
-    if (cmd === "gmail_alerts_get") return Promise.resolve(false);
-    if (cmd === "gmail_alerts_set") return Promise.resolve(args.on);
+    if (cmd === "gmail_alerts_get") return Promise.resolve({ on: false, codes: false });
+    if (cmd === "gmail_alerts_set") return Promise.resolve(args.choices);
     if (cmd === "gtasks_add") return Promise.resolve({ id: "g1", title: args.title, due: "" });
     return Promise.resolve(null);
   },
@@ -124,7 +124,15 @@ test("the important-only alert is off until turned on", async () => {
   const box = (await screen.findByLabelText(/Avisar só os importantes/)) as HTMLInputElement;
   expect(box.checked).toBe(false);
   fireEvent.click(box);
-  expect(calls).toContainEqual({ cmd: "gmail_alerts_set", args: { on: true } });
+  expect(calls).toContainEqual({ cmd: "gmail_alerts_set", args: { choices: { on: true, codes: false } } });
+});
+
+test("reading mail for sign-in codes is a choice of its own, off until turned on", async () => {
+  render(<GmailTab onNotice={() => {}} />);
+  const box = (await screen.findByLabelText(/Mostrar códigos de acesso/)) as HTMLInputElement;
+  expect(box.checked).toBe(false);
+  fireEvent.click(box);
+  expect(calls).toContainEqual({ cmd: "gmail_alerts_set", args: { choices: { on: false, codes: true } } });
 });
 
 test("without a Google login there is one button to sign in, and an old login asks for a reconnect", async () => {

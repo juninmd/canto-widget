@@ -43,6 +43,8 @@ export type StripConfig = {
   columns: 1 | 2;
 };
 export type NextTask = { id: string; title: string };
+/** `at` is when its e-mail arrived, in ms. */
+export type StripCode = { value: string; from: string; at: number };
 export type StripDayEvent = { title: string; start_ms: number; place: string; meet: boolean };
 export type StripSnapshot = {
   cpu: number;
@@ -59,6 +61,8 @@ export type StripSnapshot = {
   event: { title: string; in_min: number; meet: boolean } | null;
   /** What is left of the agenda; only with `mode: "one"`. */
   agenda?: StripDayEvent[];
+  /** Sign-in code that just arrived by e-mail; under the same condition. */
+  code?: StripCode | null;
   reviews: number;
   battery: [number, boolean] | null;
   tasks: number;
@@ -86,6 +90,8 @@ export const windowApi = {
   stripConfigSet: (config: StripConfig) => invoke<StripConfig>("strip_config_set", { config }),
   stripSnapshot: () => invoke<StripSnapshot>("strip_snapshot"),
   stripResize: (width: number, height: number) => invoke<void>("strip_resize", { width, height }),
+  /** Rust writes the code to the clipboard and takes it off the pill. */
+  gmailCodeCopy: () => invoke<void>("gmail_code_copy"),
   stripJoin: () => invoke<void>("strip_join"),
   /** `grab`: where the pill was held, in px from its center. The drop (`commit`) saves the place. */
   stripDrag: (grab: number, commit: boolean) => invoke<void>("strip_drag", { grab, commit }),

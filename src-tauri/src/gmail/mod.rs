@@ -1,6 +1,9 @@
 //! Gmail: the inbox's unread count and one view of it (important, unread, starred), optionally searched.
 pub mod actions;
 pub mod alert;
+pub mod code;
+#[cfg(desktop)]
+pub mod code_watch;
 
 use serde::{Deserialize, Serialize};
 
@@ -123,18 +126,36 @@ pub fn list(token: &str, view: &str, search: &str) -> Result<GmailSummary> {
     )?;
     let wanted: Vec<&str> =
         ids.messages.iter().map(|m| m.id.as_str()).filter(|id| crate::google::api::valid_id(id)).collect();
-    let important = fetch_all(&wanted, |id| {
-        send::<RawMessage>(
-            "gmail",
-            http.get(format!("{API}/messages/{id}")).bearer_auth(token).query(&[
-                ("format", "metadata"),
-                ("metadataHeaders", "From"),
-                ("metadataHeaders", "Subject"),
-            ]),
-        )
-        .map(RawMessage::into_mail)
-    })?;
+    let important = fetch_all(&wanted, |id| message(&http, token, id))?;
     Ok(GmailSummary { unread: inbox.messages_unread, important })
+}
+
+fn message(http: &reqwest::blocking::Client, token: &str, id: &str) -> Result<Mail> {
+    let request = http.get(format!("{API}/messages/{id}")).bearer_auth(token).query(&[
+        ("format", "metadata"),
+        ("metadataHeaders", "From"),
+        ("metadataHeaders", "Subject"),
+    ]);
+    send::<RawMessage>("gmail", request).map(RawMessage::into_mail)
+}
+
+/// Mail that arrived after `after_s` (epoch seconds) and is not in `read` yet; `read` keeps only what is still listed.
+#[cfg(desktop)]
+fn since(token: &str, after_s: i64, read: &mut std::collections::HashSet<String>) -> Result<Vec<Mail>> {
+    let http = client()?;
+    // Gmail leaves spam and trash out of a listing unless asked.
+    let q = format!("after:{after_s}");
+    let ids: IdList = send(
+        "gmail",
+        http.get(format!("{API}/messages")).bearer_auth(token).query(&[("q", q.as_str()), ("maxResults", LIST_MAX)]),
+    )?;
+    let listed: Vec<&str> =
+        ids.messages.iter().map(|m| m.id.as_str()).filter(|id| crate::google::api::valid_id(id)).collect();
+    read.retain(|id| listed.contains(&id.as_str()));
+    let new: Vec<&str> = listed.into_iter().filter(|id| !read.contains(*id)).collect();
+    let mails = fetch_all(&new, |id| message(&http, token, id))?;
+    read.extend(mails.iter().map(|m| m.id.clone()));
+    Ok(mails)
 }
 
 /// Fetches every message at once, in list order. One that vanished or failed between the list and its fetch is

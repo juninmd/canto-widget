@@ -1,8 +1,9 @@
 import type { ReactNode } from "react";
-import { api, type StripItem, type StripSnapshot } from "../../lib/api";
+import { api, type StripCode, type StripItem, type StripSnapshot } from "../../lib/api";
 import { t } from "../../i18n";
 import { clock as timer } from "../tasks/focus";
 import FocusRing from "./FocusRing";
+import { CodeValue, CopyCode } from "./StripCode";
 import StripFooter from "./StripFooter";
 import { ICONS } from "./stripIcons";
 import { clock, levelOf, pillText } from "./stripModel";
@@ -15,6 +16,7 @@ type Props = {
   snap: StripSnapshot;
   focus: SharedFocus | null;
   now: number;
+  code: { code: StripCode; privacy: boolean; copied: boolean; onCopy: () => void } | null;
   onOpen: (item: StripItem) => void;
   onCustomize: () => void;
   onHide: () => void;
@@ -39,17 +41,27 @@ function Row({ lead, title, sub, end, onOpen, action }: { lead: ReactNode; title
 }
 
 /** What the pill grows into: the task in focus, what is left of the agenda, the next task and the reviews waiting. */
-export default function StripDay({ items, snap, focus, now, onOpen, onCustomize, onHide }: Props) {
+export default function StripDay({ items, snap, focus, now, code, onOpen, onCustomize, onHide }: Props) {
   const { next, completing, complete } = useCompleteNext(snap);
   const agenda = snap.agenda ?? [];
   const events = restOfDay(agenda, new Date(now));
   const task = next && next.title !== focus?.title ? next : null;
   const extras = items.filter((i) => !SAID.has(i) && pillText(i, snap) !== null);
-  const empty = !focus && events.length === 0 && !task && snap.tasks <= 1 && snap.reviews === 0;
+  const empty = !code && !focus && events.length === 0 && !task && snap.tasks <= 1 && snap.reviews === 0;
   return (
     <div className="flex w-[340px] flex-col gap-1 p-1.5">
       {empty && <p className="px-2 py-1.5 text-xs text-muted">{t("strip.freeDay")}</p>}
       <ul className="flex flex-col">
+        {code && (
+          <li className="flex items-center gap-2 rounded-lg px-2 py-1 text-xs">
+            <span className="grid w-9 shrink-0 place-items-center">
+              <span aria-hidden className="h-2 w-2 rounded-full bg-accent" />
+            </span>
+            <CodeValue code={code.code} privacy={code.privacy} />
+            <span className="min-w-0 flex-1 truncate text-muted">{code.code.from}</span>
+            <CopyCode code={code.code} copied={code.copied} onCopy={code.onCopy} className={`${ACTION} bg-accent text-on-accent`} />
+          </li>
+        )}
         {focus && (
           <Row
             lead={<FocusRing focus={focus} secs={focusSecs(focus, now)} />}

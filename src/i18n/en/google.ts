@@ -21,6 +21,8 @@ export const google: Record<keyof typeof source, string> = {
   "gmail.toTaskDone": "Task created in Google Tasks",
   "gmail.alerts": "Alert only important mail",
   "gmail.alertsHint": "A system notification when mail Gmail marked as Important arrives; the rest only counts.",
+  "gmail.codes": "Show sign-in codes on the pill",
+  "gmail.codesHint": "When mail with a code arrives, the mini dashboard pill shows it ready to copy for 5 minutes. Canto reads the subject and the first lines of new mail, and the code stays out of the clipboard history. Needs the mini dashboard on, showing one thing at a time.",
   "gdrive.search": "search Drive",
   "gdrive.filter.recent": "Recent",
   "gdrive.filter.starred": "Starred",

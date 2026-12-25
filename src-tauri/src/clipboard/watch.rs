@@ -1,5 +1,9 @@
 //! What the clipboard watcher remembers between ticks, so it decrypts the history only for really new text.
 use sha2::{Digest, Sha256};
+#[cfg(desktop)]
+use tauri::Manager;
+#[cfg(desktop)]
+use tauri_plugin_clipboard_manager::ClipboardExt;
 
 #[derive(Default)]
 pub struct ClipWatch {
@@ -31,6 +35,36 @@ impl ClipWatch {
         self.digest = digest;
         Some(text)
     }
+}
+
+/// Only decrypts the history when the text actually changed, else it would pay a read + AES-GCM of the whole file 50 times a minute.
+#[cfg(desktop)]
+pub fn watch(app: tauri::AppHandle) {
+    crate::resilient::supervise("clipboard-watch", move || {
+        let mut content = ClipWatch::default();
+        let mut seen = crate::resilient::wake_revision();
+        loop {
+            let Some(state) = app.try_state::<crate::vault::AppState>() else {
+                seen = crate::resilient::wait_watchers(seen, None);
+                continue;
+            };
+            if !state.is_unlocked() {
+                // Forget what was seen so the first copy after unlocking isn't mistaken for a repeat; sleep until unlock.
+                content = ClipWatch::default();
+                seen = crate::resilient::wait_watchers(seen, None);
+                continue;
+            }
+            if let Some(text) = content
+                .next(crate::clipboard::os::sequence(), crate::clipboard::os::concealed, || {
+                    app.clipboard().read_text().ok()
+                })
+                .filter(|text| !app.state::<crate::gmail::code_watch::GmailCodes>().is_code(text))
+            {
+                let _ = state.clip_update(|hist| Ok(((), hist.push(&text, crate::commands::new_id()))));
+            }
+            seen = crate::resilient::wait_watchers(seen, Some(std::time::Duration::from_millis(1200)));
+        }
+    });
 }
 
 #[cfg(test)]

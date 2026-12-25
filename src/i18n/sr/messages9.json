@@ -1824,5 +1824,10 @@
   "clips.hint": "↑ ↓ choose · Enter copies · Esc closes",
   "clips.copy": "copy",
   "clips.partial": "preview of the first {n} characters",
-  "shortcuts.clips": "copied items with a preview, from any app"
+  "shortcuts.clips": "copied items with a preview, from any app",
+  "strip.copyCode": "Copy",
+  "strip.codeCopied": "Copied",
+  "strip.copyCodeFrom": "copy the code from {from}",
+  "gmail.codes": "Show sign-in codes on the pill",
+  "gmail.codesHint": "When mail with a code arrives, the mini dashboard pill shows it ready to copy for 5 minutes. Canto reads the subject and the first lines of new mail, and the code stays out of the clipboard history. Needs the mini dashboard on, showing one thing at a time."
 }

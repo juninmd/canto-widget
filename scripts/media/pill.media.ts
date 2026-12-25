@@ -26,6 +26,7 @@ const SHOTS = [
   { name: "foco", focus: true },
   { name: "reuniao", snap: { agenda: SOON } },
   { name: "dia", focus: true, open: true },
+  { name: "codigo", snap: { code: { value: "482913", from: "Loja Aurora", at: NOW.getTime() } } },
 ];
 
 for (const { name, focus, snap, open } of SHOTS) {

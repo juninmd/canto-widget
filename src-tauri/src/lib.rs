@@ -125,8 +125,6 @@ pub mod web_url;
 pub mod wifi_os;
 pub mod window;
 pub mod work_events;
-#[cfg(desktop)]
-pub use global_shortcuts::TOGGLE_SHORTCUT_LABEL;
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
@@ -355,6 +353,8 @@ pub fn run() {
             prefs::prefs_set_many,
             gmail::alert::gmail_alerts_get,
             gmail::alert::gmail_alerts_set,
+            #[cfg(desktop)]
+            gmail::code_watch::gmail_code_copy,
             weather::cmd::weather_get,
             mcp::mcp_get,
             mcp::mcp_set_enabled,

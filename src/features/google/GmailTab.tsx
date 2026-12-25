@@ -9,6 +9,7 @@ import { useFlip } from "../../lib/useFlip";
 import { t } from "../../i18n";
 import ErrorBanner from "../../components/ErrorBanner";
 import GmailBulkBar from "./GmailBulkBar";
+import GmailChoices from "./GmailChoices";
 import GmailRow, { MINI } from "./GmailRow";
 import GoogleGate from "./GoogleGate";
 import SearchField from "../../components/SearchField";
@@ -38,7 +39,6 @@ export default function GmailTab({ onNotice }: Props) {
   const [summary, setSummary] = useState<GmailSummary | null>(null);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
-  const [alerts, setAlerts] = useState(false);
   const [selected, setSelected] = useState<ReadonlySet<string>>(new Set());
   const [exits, setExits] = useState<Record<string, GmailAction>>({});
   // Mail with a request on its way: a second click (double click, or a key held down) waits for the first answer.
@@ -74,9 +74,6 @@ export default function GmailTab({ onNotice }: Props) {
     const timer = setTimeout(() => void load(view, search), search ? SEARCH_PAUSE_MS : 0);
     return () => clearTimeout(timer);
   }, [load, view, search]);
-  useEffect(() => {
-    api.gmailAlertsGet().then(setAlerts, () => {});
-  }, []);
   useRefreshEvent("gmail", () => void load(view, search));
 
   const gate = googleGate(error);
@@ -270,25 +267,7 @@ export default function GmailTab({ onNotice }: Props) {
         />
       )}
       <FoldBlock tab="gmail" id="alerts" title={t("fold.gmail.alerts")}>
-      <label className="wx-glass flex cursor-pointer items-start gap-3 p-3 text-xs">
-        <span className="flex-1">
-          <span className="block text-fg">{t("gmail.alerts")}</span>
-          <span className="mt-0.5 block text-[11px] text-muted">{t("gmail.alertsHint")}</span>
-        </span>
-        <input
-          type="checkbox"
-          checked={alerts}
-          onChange={(e) => {
-            const on = e.target.checked;
-            setAlerts(on);
-            api.gmailAlertsSet(on).catch((err) => {
-              setAlerts(!on);
-              setError(errText(err));
-            });
-          }}
-          className="mt-0.5 size-4 accent-[var(--color-accent)]"
-        />
-      </label>
+        <GmailChoices onError={setError} />
       </FoldBlock>
     </div>
   );

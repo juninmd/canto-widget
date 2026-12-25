@@ -17,7 +17,7 @@ export const GOOGLE_FIXED = {
       },
     ],
   },
-  gmail_alerts_get: false,
+  gmail_alerts_get: { on: false, codes: false },
   gtasks_list: [{ id: "g1", title: "Renovar seguro do carro", due: "", notes: "" }],
   contacts_list: {
     total: 2,

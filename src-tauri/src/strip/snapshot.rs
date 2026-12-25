@@ -46,6 +46,8 @@ pub struct Snapshot {
     pub event: Option<NextEvent>,
     /// What is left of the agenda; filled only when the pill shows one thing at a time.
     pub agenda: Vec<DayEvent>,
+    /// Sign-in code that just arrived by e-mail, under the same condition.
+    pub code: Option<crate::gmail::code_watch::Code>,
     pub reviews: u32,
     /// Used % of the system disk.
     pub disk: Option<f32>,
@@ -119,6 +121,9 @@ const SYSTEM: [&str; 7] = ["cpu", "memory", "gpu", "temp", "disk", "network", "b
 pub fn build(app: &AppHandle, cfg: &StripConfig) -> Snapshot {
     let on = |k: &str| reads(cfg, k);
     let mut snap = Snapshot::default();
+    if cfg.mode == Mode::One {
+        snap.code = app.state::<crate::gmail::code_watch::GmailCodes>().current(crate::model::now_ms());
+    }
     if SYSTEM.iter().any(|k| on(k)) {
         let s = app.state::<crate::sysmon::SystemMonitor>().read();
         snap.cpu = s.cpu.usage;

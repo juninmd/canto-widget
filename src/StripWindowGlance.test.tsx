@@ -107,3 +107,25 @@ test("the widget announces the task in focus and its end", async () => {
   expect(emitted.at(-1)).toEqual({ event: "canto://focus-running", payload: null });
   stop();
 });
+
+test("a sign-in code is copied by Rust from the pill or from the day, and leaves at once", async () => {
+  snapshot.code = { value: "482913", from: "Exemplo", at: 1 };
+  const el = await pill();
+  expect(el.textContent).toBe("482913Exemplo");
+  await act(async () => void fireEvent.click(el));
+  const copy = screen.getByRole("button", { name: "copiar o código de Exemplo" });
+  await act(async () => void fireEvent.click(copy));
+  await act(async () => void fireEvent.click(copy));
+  expect(calls.filter((c) => c === "gmail_code_copy")).toHaveLength(1);
+  expect(screen.getByRole("button", { name: "Copiado" })).toBeTruthy();
+  await act(async () => new Promise((r) => setTimeout(r, 1300)));
+  expect(document.body.textContent).not.toContain("482913");
+});
+
+test("a code stays blurred until the widget says privacy mode is off", async () => {
+  snapshot.code = { value: "482913", from: "Exemplo", at: 1 };
+  await pill();
+  expect(screen.getByText("482913").className).toContain("blur");
+  await act(async () => heard.get("canto://privacy")?.({ payload: false }));
+  expect(screen.getByText("482913").className).not.toContain("blur");
+});
