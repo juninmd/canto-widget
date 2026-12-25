@@ -13,7 +13,7 @@ use super::run::{run_in_app, LastRun, Pick, Runs};
 use super::view::{self, RoutineView};
 use super::watch::is_late;
 use crate::error::{AppError, Result};
-use crate::model::now_ms;
+use crate::model::{now_ms, Subtask};
 use crate::resilient::LockExt;
 use crate::vault::AppState;
 
@@ -26,12 +26,28 @@ fn valid(today: &str) -> Result<()> {
 #[derive(Debug, Serialize)]
 pub struct RoutineCard {
     #[serde(flatten)]
-    pub(super) routine: RoutineView,
+    pub(crate) routine: RoutineView,
     /// By step id; a step without one is checked by hand.
-    pub(super) actions: HashMap<String, ActionView>,
-    pub(super) auto: bool,
-    pub(super) late: bool,
-    pub(super) last_run: Option<LastRun>,
+    pub(crate) actions: HashMap<String, ActionView>,
+    pub(crate) auto: bool,
+    pub(crate) late: bool,
+    pub(crate) last_run: Option<LastRun>,
+}
+
+impl RoutineCard {
+    /// Today's own steps when there is a today, which may have been edited; the routine's otherwise.
+    pub fn steps(&self) -> impl Iterator<Item = &Subtask> {
+        self.routine.today.as_ref().map_or(&self.routine.steps, |t| &t.subtasks).iter()
+    }
+
+    pub fn kind(&self, step: &str) -> &'static str {
+        match self.actions.get(step) {
+            Some(ActionView::Page { .. }) => "page",
+            Some(ActionView::Program { .. }) => "program",
+            Some(ActionView::Webhook { .. }) => "webhook",
+            None => "manual",
+        }
+    }
 }
 
 pub fn card(routine: RoutineView, book: &Book) -> RoutineCard {
@@ -49,10 +65,16 @@ pub fn card(routine: RoutineView, book: &Book) -> RoutineCard {
 #[tauri::command(async)]
 pub fn routines_list(state: State<'_, AppState>, runs: State<'_, Runs>, today: String) -> Result<Vec<RoutineCard>> {
     valid(&today)?;
-    state.mutate_if(|d| super::materialize(d, &today, now_ms()) > 0)?;
+    state.touch();
+    cards(&state, &runs, &today)
+}
+
+/// Does not count as use, so an agent reading it never keeps the vault open.
+pub fn cards(state: &AppState, runs: &Runs, today: &str) -> Result<Vec<RoutineCard>> {
+    state.in_background(|d| ((), super::materialize(d, today, now_ms()) > 0))?;
     let book = state.routine_book()?;
     let mut cards: Vec<RoutineCard> =
-        state.read(|d| view::list(d, &today).into_iter().map(|r| card(r, &book)).collect())?;
+        state.in_background(|d| (view::list(d, today).into_iter().map(|r| card(r, &book)).collect(), false))?;
     // Halfway through its own run it is not late yet.
     cards.iter_mut().for_each(|c| c.late &= !runs.is_active(&c.routine.series));
     Ok(cards)
