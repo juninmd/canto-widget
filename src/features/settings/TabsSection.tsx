@@ -55,6 +55,7 @@ export default function TabsSection({ hidden, onChange, order, onOrder, layout, 
           })}
         </div>
         <p className="text-[11px] leading-snug text-faint">{t("settings.tabs.hint")}</p>
+        <p className="text-[11px] leading-snug text-faint">{t("settings.tabs.gtasksHint")}</p>
       </SettingsSection>
       <SettingsSection title={t("settings.tabs.order")}>
         <TabOrderList

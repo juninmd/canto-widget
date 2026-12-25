@@ -28,9 +28,9 @@ import { fold, foldIncludes } from "../../lib/fold";
 import { useCompact } from "../../lib/useCompact";
 import FoldBlock from "../../components/FoldBlock";
 
-type Props = { today: string; version?: number; agenda?: AgendaItem[]; onError: (m: string) => void };
+type Props = { today: string; version?: number; agenda?: AgendaItem[]; googleTasks?: boolean; onError: (m: string) => void };
 
-export default function TasksTab({ today, version, agenda = [], onError }: Props) {
+export default function TasksTab({ today, version, agenda = [], googleTasks = true, onError }: Props) {
   const [tasks, setTasks] = useState<Task[]>([]);
   const [compact, setCompact] = useCompact("tasks");
   const [editing, setEditing] = useState<{ id: string; title: string } | null>(null);
@@ -262,7 +262,7 @@ export default function TasksTab({ today, version, agenda = [], onError }: Props
           <EmptyState icon={<ChecklistIcon />} title={needle ? t("browse.noResultsFor", { query: query.trim() }) : t("tasks.emptyPriority")} />
         )}
       </ul>
-      <GoogleTasksSection today={today} onError={onError} />
+      {googleTasks && <GoogleTasksSection today={today} onError={onError} />}
     </div>
   );
 }

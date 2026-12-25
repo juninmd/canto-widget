@@ -1,4 +1,5 @@
 import { afterEach, expect, test } from "bun:test";
+import { knownTabs } from "../../shell/tabs";
 import { createProfileStore, newProfile, parseProfiles, profileForWifi, MAX_PROFILES } from "./profiles";
 
 afterEach(() => localStorage.clear());
@@ -7,12 +8,20 @@ const setup = { hidden: ["steam" as const, "market" as const], skin: "dracula" a
 
 test("a profile is read back with what it bundled, and garbage is dropped entry by entry", () => {
   const good = newProfile("Trabalho", setup, " Escritorio-Exemplo ");
+  const known = knownTabs();
   const list = parseProfiles(
-    JSON.stringify([good, { id: "x" }, { id: "y", name: "  " }, { id: good.id, name: "repetido" }, { id: "z", name: "Casa", hidden: ["nope", "steam"], skin: "inexistente", dnd: "yes", wifi: 5 }, 7, null]),
+    JSON.stringify([{ ...good, known }, { id: "x" }, { id: "y", name: "  " }, { id: good.id, name: "repetido" }, { id: "z", name: "Casa", hidden: ["nope", "steam"], known, skin: "inexistente", dnd: "yes", wifi: 5 }, 7, null]),
   );
   expect(list.map((p) => p.name)).toEqual(["Trabalho", "Casa"]);
   expect(list[0]).toMatchObject({ hidden: ["market", "steam"], skin: "dracula", dnd: true, wifi: "Escritorio-Exemplo" });
   expect(list[1]).toMatchObject({ hidden: ["steam"], skin: "padrao", dnd: false, wifi: "" });
+});
+
+test("a profile saved before Google Tarefas had a tab keeps it inside Tarefas; one saved with the tab on keeps the tab", () => {
+  const old = { id: "a", name: "Antigo", hidden: ["steam"] };
+  expect(parseProfiles(JSON.stringify([old]))[0].hidden).toEqual(["gtasks", "steam"]);
+  createProfileStore().add(newProfile("Novo", { ...setup, hidden: ["steam"] }));
+  expect(createProfileStore().list()[0].hidden).toEqual(["steam"]);
 });
 
 test("unreadable storage is an empty list, not a crash", () => {

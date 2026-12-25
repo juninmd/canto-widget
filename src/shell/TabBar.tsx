@@ -6,7 +6,7 @@ import { t } from "../i18n";
 import TabMore, { TabBadge } from "./TabMore";
 
 export type Tab =
-  | "home" | "tasks" | "routines" | "planner" | "notes" | "clipboard" | "agenda" | "github" | "gitlab" | "steam" | "status" | "agents" | "models"
+  | "home" | "tasks" | "gtasks" | "routines" | "planner" | "notes" | "clipboard" | "agenda" | "github" | "gitlab" | "steam" | "status" | "agents" | "models"
   | "weather" | "map" | "market" | "system" | "dev" | "reads" | "activity" | "gmail" | "gdrive" | "contacts" | "settings";
 
 /** Grouped as the vertical bar shows them; Home sits right after them and is where the morning summary rings. */
@@ -18,6 +18,7 @@ export const TABS: { id: Tab; label: string }[] = [
   { id: "home", label: t("tabs.home") },
   { id: "routines", label: t("routines.tab") },
   { id: "planner", label: t("planner.tab") },
+  { id: "gtasks", label: t("gtasks.title") },
   { id: "gmail", label: "Gmail" },
   { id: "gdrive", label: "Drive" },
   { id: "contacts", label: t("contacts.tab") },

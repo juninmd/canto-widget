@@ -25,6 +25,7 @@ export const MarketTab = lazyTab(() => import("../features/market/MarketTab"));
 export const SystemTab = lazyTab(() => import("../features/system/SystemTab"));
 export const DevTab = lazyTab(() => import("../features/dev/DevTab"));
 export const GmailTab = lazyTab(() => import("../features/google/GmailTab"));
+export const GoogleTasksTab = lazyTab(() => import("../features/google/GoogleTasksTab"));
 export const GDriveTab = lazyTab(() => import("../features/google/GDriveTab"));
 export const ContactsTab = lazyTab(() => import("../features/contacts/ContactsTab"));
 export const StatusTab = lazyTab(() => import("../features/status/StatusTab"));
@@ -37,7 +38,7 @@ export const ActivityTab = lazyTab(() => import("../features/activity/ActivityTa
 /** Warms every tab chunk one at a time once the window is idle, so the first click on a tab skips the skeleton. */
 export function preloadTabs(): () => void {
   let stopped = false;
-  const queue = [SettingsTab, GithubTab, GitlabTab, SteamTab, AgentsTab, RoutinesTab, PlannerTab, WeatherTab, MapTab, ReadsTab, MarketTab, SystemTab, DevTab, GmailTab, GDriveTab, ContactsTab, StatusTab, ModelsTab, ActivityTab].map((tab) => tab.preload);
+  const queue = [SettingsTab, GithubTab, GitlabTab, SteamTab, AgentsTab, RoutinesTab, PlannerTab, WeatherTab, MapTab, ReadsTab, MarketTab, SystemTab, DevTab, GmailTab, GoogleTasksTab, GDriveTab, ContactsTab, StatusTab, ModelsTab, ActivityTab].map((tab) => tab.preload);
   const next = () => {
     const load = queue.shift();
     if (!load || stopped) return;

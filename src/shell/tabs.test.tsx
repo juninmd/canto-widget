@@ -13,7 +13,7 @@ test("saved data that isn't a list of known tabs is ignored, and Ajustes can nev
   expect(parseHidden("{oops")).toEqual([]);
   expect(parseHidden('{"github":true}')).toEqual([]);
   expect(parseHidden(null)).toEqual([
-    "gitlab", "status", "activity", "planner", "steam", "agents", "weather", "map", "market", "reads", "gmail", "gdrive", "contacts", "system", "dev",
+    "gitlab", "status", "activity", "planner", "steam", "agents", "weather", "map", "market", "reads", "gtasks", "gmail", "gdrive", "contacts", "system", "dev",
   ]);
   expect(parseHidden("[]")).toEqual([]);
 });
@@ -21,14 +21,14 @@ test("saved data that isn't a list of known tabs is ignored, and Ajustes can nev
 test("hidden tabs leave the bar; the order of the rest is kept", () => {
   const ids = visibleTabs(["notes", "gitlab"]).map((t) => t.id);
   expect(ids).toEqual([
-    "tasks", "clipboard", "agenda", "home", "routines", "planner", "gmail", "gdrive", "contacts", "github", "status", "agents", "models", "activity",
+    "tasks", "clipboard", "agenda", "home", "routines", "planner", "gtasks", "gmail", "gdrive", "contacts", "github", "status", "agents", "models", "activity",
     "weather", "map", "market", "system", "dev", "steam", "reads", "settings",
   ]);
 });
 
 test("a tab hidden by default also starts hidden for someone who saved a choice before it existed; AI models is visible", () => {
   const before = JSON.stringify(["tasks", "notes", "gitlab"]);
-  const added: Tab[] = ["planner", "steam", "agents", "weather", "map", "market", "reads", "gmail", "gdrive", "contacts", "system", "dev"];
+  const added: Tab[] = ["planner", "steam", "agents", "weather", "map", "market", "reads", "gtasks", "gmail", "gdrive", "contacts", "system", "dev"];
   expect(hideNewTabs(["gitlab"], before)).toEqual(["gitlab", "status", "activity", ...added]);
   expect(hideNewTabs([], "{oops")).toEqual(added);
   const known = JSON.stringify([
@@ -58,7 +58,7 @@ function Harness({ start, startOrder = [] }: { start: Tab[]; startOrder?: Tab[] 
 }
 
 test("unchecking hides a tab and the last visible one can't be unchecked", () => {
-  render(<Harness start={["notes", "clipboard", "agenda", "github", "routines", "planner", "agents", "status", "models", "activity", "steam", "weather", "map", "market", "system", "dev", "reads", "gmail", "gdrive", "contacts"]} />);
+  render(<Harness start={["notes", "clipboard", "agenda", "github", "routines", "planner", "agents", "status", "models", "activity", "steam", "weather", "map", "market", "system", "dev", "reads", "gtasks", "gmail", "gdrive", "contacts"]} />);
   const gitlab = screen.getByLabelText("GitLab") as HTMLInputElement;
   const tasks = screen.getByLabelText("Tarefas") as HTMLInputElement;
   expect(tasks.disabled).toBe(false);
