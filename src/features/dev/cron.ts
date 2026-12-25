@@ -54,15 +54,29 @@ const MACROS: Record<string, string> = { "@reboot": "reboot", "@daily": "daily",
 export function describeCron(expr: string): string | null {
   const e = expr.trim();
   if (Object.hasOwn(MACROS, e)) return t(`dev.cron.macro.${MACROS[e]}` as MessageKey);
-  if (!parseCron(e)) return null;
+  const sets = parseCron(e);
+  if (!sets) return null;
   const [m, h, d, mo, w] = e.split(/\s+/);
   const parts: string[] = [];
   parts.push(m.startsWith("*/") ? t("dev.cron.everyMin", { n: m.slice(2) }) : m === "*" ? t("dev.cron.eachMin") : t("dev.cron.atMin", { n: m }));
-  if (h !== "*") parts.push(/^\d+-\d+$/.test(h) ? t("dev.cron.between", { a: h.split("-")[0], b: h.split("-")[1] }) : h.startsWith("*/") ? t("dev.cron.everyHour", { n: h.slice(2) }) : t("dev.cron.atHour", { n: h }));
+  const stepped = /^(\d+)-(\d+)\/(\d+)$/.exec(h);
+  if (stepped) parts.push(`${t("dev.cron.everyHour", { n: stepped[3] })}, ${t("dev.cron.between", { a: stepped[1], b: stepped[2] })}`);
+  else if (h !== "*") parts.push(/^\d+-\d+$/.test(h) ? t("dev.cron.between", { a: h.split("-")[0], b: h.split("-")[1] }) : h.startsWith("*/") ? t("dev.cron.everyHour", { n: h.slice(2) }) : t("dev.cron.atHour", { n: h }));
   if (d !== "*") parts.push(t("dev.cron.onDay", { n: d }));
-  if (mo !== "*") parts.push(t("dev.cron.inMonth", { n: mo }));
-  if (w !== "*") parts.push(w === "1-5" ? t("dev.cron.weekdays") : t("dev.cron.onWeekday", { n: w }));
+  if (mo !== "*") parts.push(t("dev.cron.inMonth", { n: names(sets[3], { month: "long" }, (n) => new Date(2026, n - 1, 1)) }));
+  if (w !== "*") {
+    const days = [...sets[4]].sort((a, b) => a - b);
+    // Names come from the parsed set, so "mon-fri", "1-5" and "1,2,3,4,5" read the same way.
+    parts.push(days.join() === "1,2,3,4,5" ? t("dev.cron.weekdays") : t("dev.cron.onWeekday", { n: names(sets[4], { weekday: "long" }, (n) => new Date(2026, 1, n + 1)) }));
+  }
   return parts.join(", ");
+}
+
+/** Month or weekday numbers as names in the user's language: "domingo e sábado", "dezembro". */
+function names(set: Set<number>, style: Intl.DateTimeFormatOptions, date: (n: number) => Date): string {
+  const fmt = new Intl.DateTimeFormat(LOCALE, style);
+  const list = [...set].sort((a, b) => a - b).map((n) => fmt.format(date(n)));
+  return new Intl.ListFormat(LOCALE, { type: "conjunction" }).format(list);
 }
 
 /** A task's schedule for a list row: its own expression, or the time Windows gave. */

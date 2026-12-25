@@ -44,6 +44,14 @@ test("a step on the day of month is not a restriction, so the weekday still filt
   expect(days).toEqual([1, 1, 1]);
 });
 
+test("weekdays, months and hour steps are described with names, not raw tokens", () => {
+  expect(describeCron("0 9 * * mon-fri")).toBe("No minuto 0, às 9h, de segunda a sexta");
+  expect(describeCron("0 9 * * 1")).toBe("No minuto 0, às 9h, nos dias da semana segunda-feira");
+  expect(describeCron("0 9 * * sat,sun")).toBe("No minuto 0, às 9h, nos dias da semana domingo e sábado");
+  expect(describeCron("0 9-18/2 * * *")).toBe("No minuto 0, a cada 2 horas, entre 9h e 18h");
+  expect(describeCron("0 0 1 dec *")).toBe("No minuto 0, às 0h, no dia 1, no mês dezembro");
+});
+
 test("values, ranges and lists outside a field's limits are invalid, as crontab says", () => {
   expect(parseCron("0,75 * * * *")).toBeNull();
   expect(parseCron("0-99 * * * *")).toBeNull();
