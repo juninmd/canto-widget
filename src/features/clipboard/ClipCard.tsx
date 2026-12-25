@@ -1,9 +1,10 @@
 import type { ClipItem, ClipMode } from "../../lib/api";
-import { clipKind, clipTransforms, compactCount, KIND_LABEL, sizeLabel } from "./clip";
+import { clipLine, clipTransforms, compactCount, imageLabel, itemKind, KIND_LABEL, sizeLabel } from "./clip";
 import { timeAgo } from "../../lib/time";
 import { LOCALE, t } from "../../i18n";
 import ClipTransforms from "./ClipTransforms";
 import ClipKindTile from "./ClipKindTile";
+import ClipThumb from "./ClipThumb";
 import { useMemo, useState } from "react";
 import { CrossIcon, MoreIcon, PinIcon } from "../../components/Icons";
 
@@ -23,7 +24,7 @@ const CODE_LINES = 4;
 
 export default function ClipCard({ item: i, copied, className, privacy, onCopy, onCopyAs, onPin, onDelete }: Props) {
   // Parent re-renders on every copy and poll; the card's text is what these derive from, so only a change recomputes them.
-  const kind = useMemo(() => clipKind(i.preview), [i.preview]);
+  const kind = useMemo(() => itemKind(i), [i]);
   const codeLines = useMemo(() => i.preview.replace(/\s+$/, "").split("\n"), [i.preview]);
   const modes = useMemo(() => (i.truncated ? [] : clipTransforms(kind, i.preview)), [i.truncated, kind, i.preview]);
   const copyTitle = i.truncated ? t("clipboard.copyTruncatedTitle", { size: sizeLabel(i.kept) }) : t("clipboard.copyAgainTitle");
@@ -41,7 +42,9 @@ export default function ClipCard({ item: i, copied, className, privacy, onCopy, 
         <div className="min-w-0 flex-1">
           {/* The button's ::after stretches over the whole card, so a click anywhere copies; the actions sit above it. */}
           <button type="button" data-clip-copy className="block w-full text-left outline-none after:absolute after:inset-0 after:rounded-xl focus-visible:after:ring-2 focus-visible:after:ring-accent" title={copyTitle} onClick={onCopy}>
-            {kind === "color" ? (
+            {kind === "image" ? (
+              <ClipThumb id={i.id} alt={clipLine(i)} blur={privacy} className="max-h-28 w-fit" />
+            ) : kind === "color" ? (
               <span className={`block font-mono text-xs text-fg ${mask}`}>{i.preview.trim()}</span>
             ) : kind === "code" || kind === "json" ? (
               <pre className={`overflow-hidden whitespace-pre [mask-image:linear-gradient(to_right,black_calc(100%-20px),transparent)] rounded bg-panel px-2 py-1 font-mono text-[11px] leading-snug text-fg ${mask}`}>
@@ -69,6 +72,7 @@ export default function ClipCard({ item: i, copied, className, privacy, onCopy, 
             ) : (
               <span title={new Date(i.copied_at).toLocaleString(LOCALE)}>{timeAgo(i.copied_at)}</span>
             )}
+            {i.image && <span>· {imageLabel(i.image)}</span>}
             {i.chars >= SHOW_SIZE_FROM && !i.truncated && <span>· {sizeLabel(i.chars)}</span>}
           </div>
         </div>

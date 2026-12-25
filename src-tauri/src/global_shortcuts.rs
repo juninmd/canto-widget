@@ -8,7 +8,7 @@ use tauri_plugin_global_shortcut::{Code, GlobalShortcutExt, Modifiers, Shortcut,
 
 use crate::error::AppError;
 use crate::resilient::LockExt;
-use crate::{capture, paste_plain, tray_live, window};
+use crate::{capture, clipboard::paste_plain, tray_live, window};
 
 const FILE: &str = "atalho.json";
 

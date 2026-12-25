@@ -1,10 +1,12 @@
 import { invoke } from "@tauri-apps/api/core";
 
 export type ClipMode = "json_pretty" | "json_compact" | "one_line" | "upper" | "lower";
+/** Set only on image items, whose `preview` is empty. `bytes` is the size as kept. */
+export type ClipImage = { width: number; height: number; bytes: number };
 // `preview` is the first 500 characters; copying fetches the stored text in Rust.
-export type ClipItem = { id: string; preview: string; chars: number; kept: number; truncated: boolean; copied_at: number; pinned: boolean };
+export type ClipItem = { id: string; preview: string; chars: number; kept: number; truncated: boolean; copied_at: number; pinned: boolean; image?: ClipImage };
 /** `revision` is absent from older backends and mocks; then every poll refetches. */
-export type ClipList = { items: ClipItem[]; max_pinned: number; revision?: string };
+export type ClipList = { items: ClipItem[]; max_pinned: number; images?: boolean; revision?: string };
 
 export const clipboardApi = {
   clipList: (query: string) => invoke<ClipList>("clip_list", { query }),
@@ -18,5 +20,8 @@ export const clipboardApi = {
   clipPin: (id: string) => invoke<void>("clip_pin", { id }),
   clipDelete: (id: string) => invoke<string | null>("clip_delete", { id }),
   clipClear: () => invoke<string | null>("clip_clear"),
-  clipSetMaxPinned: (max: number) => invoke<void>("clip_set_max_pinned", { max }),
+  /** A small PNG as a `data:` URL; the full image stays in Rust. */
+  clipThumb: (id: string) => invoke<string>("clip_thumb", { id }),
+  /** Only what is passed changes. */
+  clipPrefsSet: (prefs: { maxPinned?: number; images?: boolean }) => invoke<void>("clip_prefs_set", prefs),
 };

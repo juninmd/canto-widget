@@ -46,6 +46,24 @@ test("arrows choose, the preview follows and Enter copies without pasting", asyn
   await expect.poll(async () => (await calls(page)).some((c) => c.cmd === "capture_close")).toBe(true);
 });
 
+test("a copied image shows its thumbnail beside the list and Enter copies it", async ({ page }) => {
+  const dot = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==";
+  const image = clip("i1", "", 0, { image: { width: 1920, height: 1080, bytes: 296_400 } });
+  await mockTauri(page, { fixed: { clip_list: { items: [image, ...ITEMS], max_pinned: 100 }, clip_thumb: dot } });
+  await page.clock.setFixedTime(NOW);
+  await page.goto("/?clips");
+  await expect(page.getByRole("combobox")).toBeFocused();
+  await emit(page, "canto://privacy", false);
+  await emit(page, "canto://clips", null);
+  const preview = page.getByRole("region", { name: "prévia do item escolhido" });
+  await expect(preview.getByAltText("imagem 1920 × 1080")).toBeVisible();
+  await expect(page.getByRole("option").first()).toContainText("imagem 1920 × 1080");
+  await emit(page, "canto://privacy", true);
+  await expect(preview.getByRole("img")).toHaveCSS("filter", "blur(12px)");
+  await page.getByRole("combobox").press("Enter");
+  await expect.poll(async () => (await calls(page)).find((c) => c.cmd === "clip_copy")?.args).toEqual({ id: "i1" });
+});
+
 test("the chosen row stays in sight while the arrows walk past the edge", async ({ page }) => {
   await open(page);
   await page.keyboard.press("ArrowUp");

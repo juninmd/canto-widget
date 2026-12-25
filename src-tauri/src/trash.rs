@@ -52,6 +52,13 @@ impl Trash {
             .collect()
     }
 
+    /// Same for images copied to the clipboard history.
+    pub fn picture_ids(&self) -> Vec<String> {
+        let queue = self.0.lock_safe();
+        let clips = queue.iter().filter_map(|(_, item)| if let Removed::Clips(c) = item { Some(c) } else { None });
+        clips.flatten().filter(|c| c.image.is_some()).map(|c| c.id.clone()).collect()
+    }
+
     /// Called on lock: plaintext content doesn't survive a closed vault.
     pub fn clear(&self) {
         self.0.lock_safe().clear();
@@ -112,7 +119,7 @@ impl ClipHistory {
     /// Returns items to their chronological position, without duplicating what was re-copied.
     pub fn restore(&mut self, items: Vec<ClipItem>) {
         for item in items {
-            if !self.items.iter().any(|i| i.id == item.id || i.text == item.text) {
+            if !self.items.iter().any(|i| i.id == item.id || i.same_content(&item)) {
                 self.items.push(item);
             }
         }

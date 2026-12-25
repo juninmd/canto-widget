@@ -98,7 +98,7 @@ export default function GlobalSearch({ today, privacy, agenda = [], onNavigate, 
           .clipList(q)
           .then((list) => {
             if (!isLatest(id)) return;
-            setClips(list.items);
+            setClips(list.items.filter((c) => !c.image));
           }),
       ];
       void Promise.allSettled(lookups).then((done) => {

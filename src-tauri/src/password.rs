@@ -7,7 +7,7 @@ use zeroize::Zeroizing;
 
 use crate::activity::ACTIVITY_AAD;
 use crate::backup::{backups_dir, EXTENSION};
-use crate::clipboard::CLIP_AAD;
+use crate::clipboard::{picture, CLIP_AAD};
 use crate::crypto::VaultKey;
 use crate::error::{AppError, Result};
 use crate::model::now_ms;
@@ -121,7 +121,9 @@ pub(crate) fn finish_interrupted(dir: &Path, vault_salt: &[u8]) -> Result<()> {
         store::mentions_path(dir),
         store::repos_path(dir),
     ];
-    for path in peripherals.into_iter().chain(backup_files(dir)).chain(note_images::files(dir)) {
+    for path in
+        peripherals.into_iter().chain(backup_files(dir)).chain(note_images::files(dir)).chain(picture::files(dir))
+    {
         let next = staged(&path);
         match store::read_json::<SealedBlob>(&next) {
             Ok(None) => {}
@@ -162,12 +164,13 @@ fn reencrypted_backups(dir: &Path, old: &VaultKey, new: &VaultKey, salt: &[u8]) 
 
 /// Staged one at a time, not batched: dozens of 2 MB images would otherwise sit in RAM together.
 fn stage_images(dir: &Path, old: &VaultKey, new: &VaultKey, salt: &[u8]) -> Result<()> {
-    for path in note_images::files(dir) {
-        match reencrypt(&path, NOTE_IMAGE_AAD, old, new, salt) {
+    let notes = note_images::files(dir).into_iter().map(|p| (p, NOTE_IMAGE_AAD));
+    for (path, aad) in notes.chain(picture::files(dir).into_iter().map(|p| (p, picture::CLIP_IMAGE_AAD))) {
+        match reencrypt(&path, aad, old, new, salt) {
             Ok(Some(r)) => store::write_json_atomic(&staged(&r.path), &r.blob)?,
             Ok(None) => {}
             Err(e @ AppError::Io(_)) => return Err(e),
-            // Already unreadable with the old key: left as-is, the note shows it as unavailable.
+            // Already unreadable with the old key: left as-is, shown as unavailable.
             Err(_) => {}
         }
     }

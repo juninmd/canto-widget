@@ -1,15 +1,18 @@
 pub mod os;
+pub mod paste_plain;
+pub mod picture;
+#[cfg(desktop)]
+pub mod picture_os;
+pub mod saved;
 pub mod secret;
 pub mod transform;
 pub mod watch;
 
-use crate::resilient::LockExt;
 use serde::{Deserialize, Serialize};
 
 use crate::error::Result;
 use crate::model::now_ms;
-use crate::store::{self, SealedBlob};
-use crate::vault::AppState;
+use picture::ClipPicture;
 
 pub const CLIP_AAD: &[u8] = b"canto.clip.v1";
 const MAX_ITEMS: usize = 100;
@@ -28,6 +31,13 @@ pub struct ClipHistory {
     /// grow the vault forever. `prune()` never evicts a pinned item; only `clip_pin` enforces it.
     #[serde(default = "default_max_pinned")]
     pub max_pinned: usize,
+    /// Whether copied images are kept too; turning it off leaves the ones already saved.
+    #[serde(default = "default_images")]
+    pub images: bool,
+}
+
+fn default_images() -> bool {
+    true
 }
 
 fn default_max_pinned() -> usize {
@@ -36,7 +46,7 @@ fn default_max_pinned() -> usize {
 
 impl Default for ClipHistory {
     fn default() -> Self {
-        Self { items: Vec::new(), max_pinned: default_max_pinned() }
+        Self { items: Vec::new(), max_pinned: default_max_pinned(), images: default_images() }
     }
 }
 
@@ -50,6 +60,19 @@ pub struct ClipItem {
     // Size of what was really copied; 0 in items saved before the cap existed.
     #[serde(default)]
     pub chars: usize,
+    /// An image item has no text; the picture itself sits sealed in its own files.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub image: Option<ClipPicture>,
+}
+
+impl ClipItem {
+    pub fn same_content(&self, other: &ClipItem) -> bool {
+        match (&self.image, &other.image) {
+            (Some(a), Some(b)) => a.digest == b.digest,
+            (None, None) => self.text == other.text,
+            _ => false,
+        }
+    }
 }
 
 #[derive(Debug, Serialize)]
@@ -61,6 +84,8 @@ pub struct ClipView {
     pub truncated: bool,
     pub copied_at: i64,
     pub pinned: bool,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub image: Option<picture::PictureView>,
 }
 
 impl From<&ClipItem> for ClipView {
@@ -74,6 +99,7 @@ impl From<&ClipItem> for ClipView {
             truncated: i.chars > stored,
             copied_at: i.copied_at,
             pinned: i.pinned,
+            image: i.image.as_ref().map(Into::into),
         }
     }
 }
@@ -86,6 +112,7 @@ impl ClipHistory {
     /// Toggles pin, refusing to add a new one past `max_pinned`. Unpinning always succeeds.
     pub fn toggle_pin(&mut self, id: &str) -> Result<()> {
         let (pinned_now, max) = (self.pinned_count(), self.max_pinned);
+        let pinned_images = self.items.iter().filter(|i| i.pinned && i.image.is_some()).count();
         let Some(item) = self.items.iter_mut().find(|i| i.id == id) else {
             return Ok(());
         };
@@ -94,6 +121,14 @@ impl ClipHistory {
                 "{} {max} {}",
                 crate::lang::tr("limite de", "limit of"),
                 crate::lang::tr("itens fixados atingido", "pinned items reached")
+            )));
+        }
+        if !item.pinned && item.image.is_some() && pinned_images >= picture::MAX_PINNED {
+            return Err(crate::error::AppError::Config(format!(
+                "{} {} {}",
+                crate::lang::tr("limite de", "limit of"),
+                picture::MAX_PINNED,
+                crate::lang::tr("imagens fixadas atingido", "pinned images reached")
             )));
         }
         item.pinned = !item.pinned;
@@ -112,13 +147,14 @@ impl ClipHistory {
         }
         let pinned = self.items.iter().any(|i| i.text == text && i.pinned);
         self.items.retain(|i| i.text != text);
-        self.items.insert(0, ClipItem { id, text, copied_at: now_ms(), pinned, chars });
+        self.items.insert(0, ClipItem { id, text, copied_at: now_ms(), pinned, chars, image: None });
         self.prune();
         true
     }
 
     pub(crate) fn prune(&mut self) {
         let (mut kept, mut used) = (0, 0);
+        let mut pictures = picture::Quota::default();
         let mut first = true;
         self.items.retain(|i| {
             if i.pinned {
@@ -126,68 +162,11 @@ impl ClipHistory {
             }
             kept += 1;
             used += i.text.chars().count();
-            let keep = first || (kept <= MAX_ITEMS && used <= BUDGET_CHARS);
+            let fits = i.image.as_ref().is_none_or(|p| pictures.fits(p));
+            let keep = first || (fits && kept <= MAX_ITEMS && used <= BUDGET_CHARS);
             first = false;
             keep
         });
-    }
-}
-
-impl AppState {
-    pub fn clip_load(&self) -> Result<ClipHistory> {
-        let guard = self.session.lock_safe();
-        let Some(session) = guard.as_ref() else {
-            return Ok(ClipHistory::default());
-        };
-        match store::read_json::<SealedBlob>(&store::clip_path(&self.dir))? {
-            None => Ok(ClipHistory::default()),
-            Some(blob) => match blob.open(session.key(), CLIP_AAD) {
-                Ok(plain) => Ok(serde_json::from_slice(&plain)?),
-                // History is disposable: an unreadable envelope must not lock up the widget.
-                Err(_) => Ok(ClipHistory::default()),
-            },
-        }
-    }
-
-    /// Cheap fingerprint of the history (lock state + file stamp and size): the tab's poll asks this
-    /// every 2.5s and only pays the read + AES-GCM + JSON of `clip_load` when it changed. Any writer
-    /// (watcher, restore, password change) replaces the file, so it moves the stamp too.
-    pub fn clip_revision(&self) -> String {
-        if !self.is_unlocked() {
-            return "locked".into();
-        }
-        match std::fs::metadata(store::clip_path(&self.dir)) {
-            Ok(meta) => {
-                let stamp = meta
-                    .modified()
-                    .ok()
-                    .and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok())
-                    .map_or(0, |d| d.as_nanos());
-                format!("{stamp}:{}", meta.len())
-            }
-            Err(_) => "empty".into(),
-        }
-    }
-
-    /// Load-modify-save under `clip_lock`; saves only when `f` reports a change.
-    pub fn clip_update<T>(&self, f: impl FnOnce(&mut ClipHistory) -> Result<(T, bool)>) -> Result<T> {
-        let _serial = self.clip_lock.lock_safe();
-        let mut hist = self.clip_load()?;
-        let (out, changed) = f(&mut hist)?;
-        if changed {
-            self.clip_save(&hist)?;
-        }
-        Ok(out)
-    }
-
-    pub fn clip_save(&self, hist: &ClipHistory) -> Result<()> {
-        let guard = self.session.lock_safe();
-        let Some(session) = guard.as_ref() else {
-            return Ok(());
-        };
-        let plain = zeroize::Zeroizing::new(serde_json::to_vec(hist)?);
-        let blob = SealedBlob::seal(session.key(), session.salt(), &plain, CLIP_AAD, now_ms())?;
-        store::write_json_atomic(&store::clip_path(&self.dir), &blob)
     }
 }
 

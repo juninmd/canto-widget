@@ -55,7 +55,7 @@ test("clipboard: hovering or tabbing to a card shows its actions, and the page d
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
 });
 
-test("settings: the pinned limit lives under Dados e contas and saves through clip_set_max_pinned", async ({ page }) => {
+test("settings: the pinned limit lives under Dados e contas and saves through clip_prefs_set", async ({ page }) => {
   await mockTauri(page, { fixed: { clip_list: { items: [], max_pinned: 60 } } });
   await page.goto("/");
   await goTab(page, "Ajustes");
@@ -63,7 +63,7 @@ test("settings: the pinned limit lives under Dados e contas and saves through cl
   const field = page.getByLabel("máximo de itens fixados");
   await expect(field).toHaveValue("60");
   await field.fill("25");
-  await expect.poll(async () => (await calls(page)).filter((c) => c.cmd === "clip_set_max_pinned").at(-1)?.args).toEqual({ max: 25 });
+  await expect.poll(async () => (await calls(page)).filter((c) => c.cmd === "clip_prefs_set").at(-1)?.args).toEqual({ maxPinned: 25 });
 });
 
 const stamp = (h: number, m = 0) => {

@@ -28,7 +28,7 @@ fn note(id: &str) -> Note {
 }
 
 fn clip(id: &str, text: &str, copied_at: i64) -> ClipItem {
-    ClipItem { id: id.into(), text: text.into(), copied_at, pinned: false, chars: 0 }
+    ClipItem { id: id.into(), text: text.into(), copied_at, pinned: false, chars: 0, image: None }
 }
 
 fn vault(name: &str) -> AppState {

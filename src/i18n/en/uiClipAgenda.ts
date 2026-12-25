@@ -10,6 +10,8 @@ export const uiClipAgenda: Record<keyof typeof source, string> = {
   "clipui.settingsTitle": "Clipboard history",
   "clipui.settingsMaxPinned": "Maximum pinned items",
   "clipui.settingsHint": "Pinned items survive clearing and the history limit.",
+  "clipui.settingsImages": "Keep copied images",
+  "clipui.settingsImagesHint": "Screenshots and images up to 20 MB go into the history, encrypted in the vault. The 20 most recent stay, plus up to 20 pinned.",
   "agendaui.more": "agenda actions",
   "agendaui.testAlert": "Test alert",
   "agendaui.lead": "Alert 1 min before",

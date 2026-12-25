@@ -17,6 +17,7 @@ use crate::vault::AppState;
 pub struct ClipList {
     pub items: Vec<ClipView>,
     pub max_pinned: usize,
+    pub images: bool,
     /// Stamp taken before the read: a copy landing mid-read moves it again, so the next poll refetches.
     pub revision: String,
 }
@@ -37,25 +38,29 @@ pub fn clip_list(state: State<'_, AppState>, query: String) -> Result<ClipList> 
     let q = crate::text_fold::fold(query.trim());
     let revision = state.clip_revision();
     let hist = state.clip_load()?;
-    let items = hist
-        .items
-        .iter()
-        .filter(|i| q.is_empty() || crate::text_fold::contains(&i.text, &q))
-        .map(ClipView::from)
-        .collect();
-    Ok(ClipList { items, max_pinned: hist.max_pinned, revision })
+    let items = hist.items.iter().filter(|i| q.is_empty() || i.matches(&q)).map(ClipView::from).collect();
+    Ok(ClipList { items, max_pinned: hist.max_pinned, images: hist.images, revision })
 }
 
-/// Clamped so a typo (`0`, a huge number) can't lock pinning out or defeat the cap's purpose.
+/// Each choice is optional, so changing one never writes a stale copy of the other. The cap is clamped so a typo
+/// (`0`, a huge number) can't lock pinning out or defeat its purpose.
 #[tauri::command(async)]
-pub fn clip_set_max_pinned(state: State<'_, AppState>, max: usize) -> Result<()> {
-    state.clip_update(|hist| Ok((hist.max_pinned = max.clamp(1, MAX_PINNED_CEILING), true)))
+pub fn clip_prefs_set(state: State<'_, AppState>, max_pinned: Option<usize>, images: Option<bool>) -> Result<()> {
+    state.clip_update(|hist| {
+        hist.max_pinned = max_pinned.map_or(hist.max_pinned, |max| max.clamp(1, MAX_PINNED_CEILING));
+        hist.images = images.unwrap_or(hist.images);
+        Ok(((), true))
+    })
 }
 
 #[tauri::command(async)]
 pub fn clip_copy(app: tauri::AppHandle, state: State<'_, AppState>, id: String) -> Result<()> {
     let hist = state.clip_load()?;
     let item = hist.items.iter().find(|i| i.id == id).ok_or(AppError::NotFound)?;
+    #[cfg(desktop)]
+    if item.image.is_some() {
+        return crate::clipboard::picture_os::copy_back(&app, &state, &item.id);
+    }
     app.clipboard().write_text(item.text.clone()).map_err(|e| AppError::Io(e.to_string()))
 }
 
