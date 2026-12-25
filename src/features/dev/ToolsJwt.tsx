@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { LOCALE, t, type MessageKey } from "../../i18n";
 import { Chip, CopyLine, copyText } from "./DevBits";
 import { Area, Label, Line, Note, Pre, relative } from "./ToolBits";
+import { numberOf, parseExact } from "./jsonText";
 import { JWT_ALGS, decodeJwt, expiry, signJwt, verifyJwt } from "./tools";
 
 const SEED = { alg: "HS256", typ: "JWT" };
@@ -11,7 +12,7 @@ const EXPIRES: [string, number][] = [["none", 0], ["1h", 3600], ["1d", 86400], [
 const pretty = (v: unknown) => JSON.stringify(v, null, 2);
 const parse = (s: string): object | null => {
   try {
-    const v: unknown = JSON.parse(s);
+    const v = parseExact(s);
     return v && typeof v === "object" ? v : null;
   } catch {
     return null;
@@ -56,12 +57,11 @@ export default function ToolJwt() {
     const now = Math.floor(Date.now() / 1000);
     setPayload(pretty(seconds ? { ...rest, iat: now, exp: now + seconds } : rest));
   };
-  const claim = (k: string, v: unknown) =>
-    ["iat", "exp", "nbf"].includes(k) && typeof v === "number"
-      ? new Date(v * 1000).toLocaleString(LOCALE)
-      : typeof v === "object"
-        ? JSON.stringify(v)
-        : String(v);
+  const claim = (k: string, v: unknown) => {
+    const at = ["iat", "exp", "nbf"].includes(k) ? numberOf(v) : null;
+    if (at !== null) return new Date(at * 1000).toLocaleString(LOCALE);
+    return typeof v === "object" ? JSON.stringify(v) : String(v);
+  };
 
   return (
     <>

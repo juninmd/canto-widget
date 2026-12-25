@@ -89,8 +89,12 @@ test("builds and verifies one updater manifest after parallel uploads", () => {
     "2026-09-22T00:00:00.000Z",
   );
   expect(Object.keys(manifest.platforms)).toHaveLength(11);
+  // api.github.com allows 60 anonymous requests an hour per IP, then answers 403 and the installed app cannot update.
+  expect(manifest.platforms["darwin-aarch64"].url)
+    .toBe("https://github.com/juninmd/canto-widget/releases/download/v0.3.2/Canto_0.3.2_aarch64.app.tar.gz");
+  for (const { url } of Object.values(manifest.platforms)) expect(url).not.toContain("api.github.com");
   expect(() => verifyReleaseManifest(manifest, release, "v0.3.2", "0.3.2", "juninmd/canto-widget")).not.toThrow();
-  manifest.platforms["windows-x86_64"].url = "https://api.github.com/repos/juninmd/canto-widget/releases/assets/999";
+  manifest.platforms["windows-x86_64"].url = "https://github.com/juninmd/canto-widget/releases/download/v0.3.1/Canto_0.3.2_x64-setup.exe";
   expect(() => verifyReleaseManifest(manifest, release, "v0.3.2", "0.3.2", "juninmd/canto-widget")).toThrow("windows-x86_64");
 });
 

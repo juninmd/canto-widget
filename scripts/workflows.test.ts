@@ -1,5 +1,6 @@
 import { expect, test } from "bun:test";
 import { readFileSync, readdirSync } from "node:fs";
+import { GATING_CHECKS } from "./release-git";
 
 function clippyCommands(workflow: string): string[] {
   const text = readFileSync(new URL(`../.github/workflows/${workflow}`, import.meta.url), "utf8");
@@ -87,4 +88,24 @@ test("the four baseline guardrails call juninmd/base-actions@main", () => {
   }
   expect(comments).toContain("pull-requests: read");
   expect(comments).toContain("issues: read");
+});
+
+// Without the push trigger nothing ever tags main, and the installed apps silently stop seeing new versions.
+test("release.yml runs on every push to main and retries on a schedule", () => {
+  const triggers = /\non:\n([\s\S]*?)\n\S/.exec(workflowText("release.yml"))?.[1] ?? "";
+  expect(triggers).toMatch(/push:\s*\n\s+branches: \[main\]/);
+  expect(triggers).toContain("schedule:");
+});
+
+// A renamed CI job would make a red commit look green to the planner, and it would then block every later release.
+test("every gating check is a job of ci.yml", () => {
+  const jobs = [...workflowText("ci.yml").matchAll(/^  ([\w-]+):\r?\n    runs-on:/gm)].map((match) => match[1]);
+  for (const check of GATING_CHECKS) expect(jobs).toContain(check);
+});
+
+// One installer without a runner blocks the whole release, and the shared Apple Silicon pool can stay full for hours.
+test("the macOS installers do not wait for an Apple Silicon runner", () => {
+  const platforms = [...workflowText("release-commit.yml").matchAll(/- platform: (macos\S*)/g)].map((match) => match[1]);
+  expect(platforms).toHaveLength(2);
+  for (const platform of platforms) expect(platform).toEndWith("-intel");
 });

@@ -7,7 +7,11 @@ export type Position = { symbol: string; qty: number; avg: number };
 export type WalletLine = { symbol: string; qty: number; avg: number; price: number; currency: string; value: number; day: number; total: number | null };
 export type WalletTotals = { currency: string; value: number; day: number; total: number | null; cost: number };
 
-/** Reads "0,05", "1.250,5", "29,000.50" or "29000": the last separator is the decimal one unless a kind repeats. */
+const GROUP = new Intl.NumberFormat(LOCALE, { useGrouping: true }).formatToParts(1_234_567).find((p) => p.type === "group")?.value;
+const ONE_GROUP = /^[1-9]\d{0,2}[.,]\d{3}$/;
+
+/** Reads "0,05", "1.250,5", "29,000.50" or "29000": the last separator is the decimal one unless a kind repeats, or it is
+ * the language's thousands separator before exactly three digits ("29.000" in pt-BR). */
 export function parseDecimal(text: string): number | null {
   const s = text.replace(/[^\d.,]/g, "");
   if (!/\d/.test(s)) return null;
@@ -17,12 +21,15 @@ export function parseDecimal(text: string): number | null {
   let out = s;
   if (last >= 0) {
     const kind = s[last];
-    const repeats = s.split(kind).length > 2;
-    out = repeats ? s.replace(/[.,]/g, "") : s.slice(0, last).replace(/[.,]/g, "") + "." + s.slice(last + 1);
+    const grouping = s.split(kind).length > 2 || (kind === GROUP && ONE_GROUP.test(s));
+    out = grouping ? s.replace(/[.,]/g, "") : s.slice(0, last).replace(/[.,]/g, "") + "." + s.slice(last + 1);
   }
   const n = Number(out);
   return Number.isFinite(n) && n >= 0 && n <= 1e12 ? n : null;
 }
+
+/** How much is held, in the reader's language and down to a satoshi: rounding "0,00025" would show another amount. */
+export const formatQty = (qty: number): string => qty.toLocaleString(LOCALE, { maximumFractionDigits: 8 });
 
 /** Each holding against the quote of the same asset; one with no quote right now is left out of the sums. */
 export function walletLines(positions: Position[], quotes: MarketQuote[]): WalletLine[] {

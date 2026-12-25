@@ -2,7 +2,7 @@ import type { Note } from "../../lib/api";
 import { timeAgo } from "../../lib/time";
 import { highlight } from "../../lib/highlight";
 import { LOCALE, t } from "../../i18n";
-import { CrossIcon, DownloadIcon, PinIcon } from "../../components/Icons";
+import { CopyIcon, CrossIcon, DownloadIcon, PinIcon } from "../../components/Icons";
 import NoteLinkKind from "./NoteLinkKind";
 import NoteThumbs from "./NoteThumbs";
 import NotePreview from "./NotePreview";
@@ -14,6 +14,7 @@ type Props = {
   privacy: boolean;
   onOpen: () => void;
   onPin: () => void;
+  onDuplicate: () => void;
   onDelete: () => void;
   onTag: (tag: string) => void;
   onOpenLink: (kind: "task" | "event") => void;
@@ -22,14 +23,14 @@ type Props = {
   compact?: boolean;
 };
 
-export default function NoteCard({ note: n, className, query, privacy, onOpen, onPin, onDelete, onTag, onOpenLink, onExport, compact = false }: Props) {
+export default function NoteCard({ note: n, className, query, privacy, onOpen, onPin, onDuplicate, onDelete, onTag, onOpenLink, onExport, compact = false }: Props) {
   const mask = privacy ? "blur-sm select-none" : "";
   const actionBtn = `${compact ? "bg-ink/90 " : ""}canto-hit grid size-6 shrink-0 place-items-center rounded-md hover:bg-hover active:bg-active focus-visible:opacity-100 group-hover:opacity-100 [@media(hover:none)]:opacity-100`;
   return (
     <li data-flip={n.id} className={`group relative rounded-xl border bg-ink/60 p-3 transition-colors hover:bg-ink ${n.fixada ? "border-accent/60" : "border-edge hover:border-line"} ${className}`}>
       <div className="flex items-start justify-between gap-2">
         <button type="button" className="min-w-0 flex-1 text-left" onClick={onOpen}>
-          <p className={`truncate text-sm font-medium text-fg ${compact ? `${n.fixada ? "pr-6" : ""} group-hover:pr-[4.5rem] group-focus-within:pr-[4.5rem]` : ""} ${mask}`}>{highlight(n.title, query)}</p>
+          <p className={`truncate text-sm font-medium text-fg ${compact ? `${n.fixada ? "pr-6" : ""} group-hover:pr-[6.5rem] group-focus-within:pr-[6.5rem]` : ""} ${mask}`}>{highlight(n.title, query)}</p>
           <NotePreview body={n.body} query={query} className={mask} compact={compact} />
           <NoteThumbs body={n.body} className={`mt-1 ${mask}`} />
         </button>
@@ -45,6 +46,15 @@ export default function NoteCard({ note: n, className, query, privacy, onOpen, o
             className={`${actionBtn} ${n.fixada ? "text-accent-text" : "text-faint opacity-0 hover:text-fg"}`}
           >
             <PinIcon filled={!!n.fixada} />
+          </button>
+          <button
+            type="button"
+            onClick={onDuplicate}
+            aria-label={t("notes.duplicateLabel", { title: n.title })}
+            title={t("notes.duplicateTitle")}
+            className={`${actionBtn} text-faint opacity-0 hover:text-fg`}
+          >
+            <CopyIcon />
           </button>
           <button
             type="button"

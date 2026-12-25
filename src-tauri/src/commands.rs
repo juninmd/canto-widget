@@ -72,7 +72,7 @@ pub fn vault_lock(state: State<'_, AppState>) {
 pub fn tasks_for_day(state: State<'_, AppState>, day: String) -> Result<Vec<Task>> {
     state.mutate_if(|d| crate::routine::materialize(d, &day, now_ms()) > 0)?;
     state.read(|d| {
-        let mut list: Vec<Task> = d.tasks.iter().filter(|t| t.day == day).cloned().collect();
+        let mut list: Vec<Task> = d.tasks.iter().filter(|t| t.day == day && !t.hidden()).cloned().collect();
         list.sort_by_key(|t| (t.done, t.order.unwrap_or(t.created_at), t.created_at));
         list
     })
@@ -180,7 +180,7 @@ pub fn tasks_carry_over(state: State<'_, AppState>, day: String) -> Result<usize
 
 #[tauri::command(async)]
 pub fn item_delete(state: State<'_, AppState>, id: String) -> Result<Option<String>> {
-    let removed = state.mutate(|d| d.remove(&id, now_ms()))?;
+    let removed = crate::routine::change::remove(&state, &id)?;
     let was_note = matches!(removed, Some(crate::trash::Removed::Note(_)));
     let key = removed.and_then(|r| state.store_in_trash(r));
     if was_note {

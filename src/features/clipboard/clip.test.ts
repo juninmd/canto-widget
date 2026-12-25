@@ -39,6 +39,48 @@ describe("clipKind", () => {
     expect(clipKind("+55 11 98765-4321")).toBe("phone");
     expect(clipKind("11987654321")).toBe("phone");
     expect(clipKind("2026-09-18")).toBe("text");
+    expect(clipKind("555.123.4567")).toBe("phone");
+    expect(clipKind("3722-1234")).toBe("phone");
+    expect(clipKind("16 3722-1234")).toBe("phone");
+  });
+
+  test.each([
+    ["an IP address", "192.168.10.25"],
+    ["a Brazilian date", "24-12-2026"],
+    ["a dotted date", "24.12.2026"],
+    ["a CEP", "01310-100"],
+    ["a CPF", "123.456.789-09"],
+    ["an RG", "12.345.678-9"],
+    ["a grouped number", "1.250.000.000"],
+    ["a coordinate", "-23.550520"],
+  ])("%s has the characters of a phone but is not one", (_what, text) => {
+    expect(clipKind(text)).toBe("text");
+  });
+
+  test.each(["Use o cupom CANTO10 até sexta", "Let me know if it works", "Update the doc when you can", "pub às 20h com o time", "class das 10h cancelada"])(
+    "a sentence that opens with a keyword is text: %s",
+    (text) => {
+      expect(clipKind(text)).toBe("text");
+    },
+  );
+
+  test.each([
+    "import os",
+    'import { useState } from "react"',
+    "import numpy as np",
+    "export const total = 3",
+    "let total = 3",
+    "function soma(a, b)",
+    "def soma(a, b):",
+    "class Pedido:",
+    "pub struct Pedido",
+    "select id\nfrom pedidos",
+    "UPDATE pedidos SET pago = 1",
+    "insert into pedidos values (1)",
+    "<div class=\"caixa\">oi</div>",
+    "use std::fs",
+  ])("real code stays code: %s", (text) => {
+    expect(clipKind(text)).toBe("code");
   });
 });
 

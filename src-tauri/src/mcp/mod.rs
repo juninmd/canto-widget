@@ -5,6 +5,9 @@
 pub mod agents;
 pub mod http;
 pub mod more;
+mod perms;
+mod prompts;
+pub mod routines;
 pub mod rpc;
 pub mod tools;
 
@@ -19,6 +22,8 @@ use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use tauri::{AppHandle, Manager, State};
 
+pub use perms::Perms;
+
 use crate::error::{AppError, Result};
 use crate::store;
 use crate::vault::AppState;
@@ -29,93 +34,6 @@ const TOKEN_AAD: &[u8] = b"canto-mcp-token-v1";
 const AGENTS_FILE: &str = "mcp_agents.json";
 const AGENTS_AAD: &[u8] = b"canto-mcp-agents-v1";
 pub const DEFAULT_PORT: u16 = 47615;
-
-/// One switch per resource. Reads are on except the private ones (notes, clipboard, e-mail, contacts); writes are off.
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
-#[serde(default)]
-pub struct Perms {
-    pub notifications: bool,
-    pub tasks: bool,
-    pub notes: bool,
-    pub agenda: bool,
-    pub prs: bool,
-    pub system: bool,
-    pub weather: bool,
-    pub agents: bool,
-    pub models: bool,
-    pub status: bool,
-    pub market: bool,
-    pub mentions: bool,
-    pub repos: bool,
-    pub steam: bool,
-    pub health: bool,
-    pub clipboard: bool,
-    pub gmail: bool,
-    pub contacts: bool,
-    pub tasks_write: bool,
-    pub notes_write: bool,
-    pub notify_write: bool,
-    pub actions_write: bool,
-}
-
-impl Default for Perms {
-    fn default() -> Self {
-        Self {
-            notifications: true,
-            tasks: true,
-            notes: false,
-            agenda: true,
-            prs: true,
-            system: true,
-            weather: true,
-            agents: true,
-            models: true,
-            status: true,
-            market: true,
-            mentions: true,
-            repos: true,
-            steam: true,
-            health: true,
-            clipboard: false,
-            gmail: false,
-            contacts: false,
-            tasks_write: false,
-            notes_write: false,
-            notify_write: false,
-            actions_write: false,
-        }
-    }
-}
-
-impl Perms {
-    pub fn allows(&self, key: &str) -> bool {
-        match key {
-            "notifications" => self.notifications,
-            "tasks" => self.tasks,
-            "notes" => self.notes,
-            "agenda" => self.agenda,
-            "prs" => self.prs,
-            "system" => self.system,
-            "weather" => self.weather,
-            "agents" => self.agents,
-            "models" => self.models,
-            "status" => self.status,
-            "market" => self.market,
-            "mentions" => self.mentions,
-            "repos" => self.repos,
-            "steam" => self.steam,
-            "health" => self.health,
-            "clipboard" => self.clipboard,
-            "gmail" => self.gmail,
-            "contacts" => self.contacts,
-            "tasks_write" => self.tasks_write,
-            "notes_write" => self.notes_write,
-            "notify_write" => self.notify_write,
-            "actions_write" => self.actions_write,
-            _ => false,
-        }
-    }
-}
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(default)]

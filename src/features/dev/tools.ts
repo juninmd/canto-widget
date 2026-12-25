@@ -1,56 +1,6 @@
 // Pure helpers behind the Utilitários sub-tab: nothing here touches the network or the disk.
 
-export type Parsed<T> = { ok: true; value: T } | { ok: false; error: string };
-
-const fail = (e: unknown): { ok: false; error: string } => ({ ok: false, error: e instanceof Error ? e.message : String(e) });
-
-type RawJson = { rawJSON?: (text: string) => unknown; isRawJSON?: (v: unknown) => boolean };
-const { rawJSON, isRawJSON } = JSON as RawJson;
-
-/**
- * Parses keeping each number as it was typed: a 64-bit id such as 12345678901234567890 would otherwise come back as
- * ...567000. Older webviews lack `JSON.rawJSON` and fall back to plain numbers.
- */
-export function parseExact(text: string): unknown {
-  if (!rawJSON) return JSON.parse(text);
-  const keep = (_key: string, v: unknown, ctx?: { source?: string }) =>
-    typeof v === "number" && ctx?.source !== undefined && String(v) !== ctx.source ? rawJSON(ctx.source) : v;
-  return JSON.parse(text, keep as Parameters<typeof JSON.parse>[1]);
-}
-
-const isBranch = (v: unknown): v is object => typeof v === "object" && v !== null && !isRawJSON?.(v);
-
-export function sortKeys(v: unknown): unknown {
-  if (Array.isArray(v)) return v.map(sortKeys);
-  if (isBranch(v)) return Object.fromEntries(Object.keys(v).sort().map((k) => [k, sortKeys((v as Record<string, unknown>)[k])]));
-  return v;
-}
-
-export function jsonDepth(v: unknown): number {
-  return isBranch(v) ? 1 + Object.values(v).reduce<number>((deepest, x) => Math.max(deepest, jsonDepth(x)), 0) : 0;
-}
-
-/** `abas[0].id` into the value it points at, or undefined. */
-export function jsonPath(v: unknown, path: string): unknown {
-  let cur: unknown = v;
-  for (const key of path.replace(/\[(\d+)\]/g, ".$1").split(".").filter(Boolean)) {
-    if (!isBranch(cur)) return undefined;
-    cur = (cur as Record<string, unknown>)[key];
-  }
-  return cur;
-}
-
-export type JsonMode = "format" | "minify" | "sort";
-
-export function formatJson(text: string, mode: JsonMode): Parsed<{ out: string; value: unknown }> {
-  try {
-    const value = parseExact(text);
-    const shown = mode === "sort" ? sortKeys(value) : value;
-    return { ok: true, value: { out: mode === "minify" ? JSON.stringify(shown) : JSON.stringify(shown, null, 2), value } };
-  } catch (e) {
-    return fail(e);
-  }
-}
+import { isBranch, numberOf, parseExact } from "./jsonText";
 
 const enc = new TextEncoder();
 const hex = (b: ArrayBuffer) => [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, "0")).join("");
@@ -94,8 +44,8 @@ export function decodeJwt(token: string): Jwt | null {
   const part = (x?: string): Record<string, unknown> | null => {
     const text = x ? decodeText(x) : null;
     try {
-      const v: unknown = text === null ? null : JSON.parse(text);
-      return v && typeof v === "object" && !Array.isArray(v) ? (v as Record<string, unknown>) : null;
+      const v = text === null ? null : parseExact(text);
+      return isBranch(v) && !Array.isArray(v) ? (v as Record<string, unknown>) : null;
     } catch {
       return null;
     }
@@ -134,8 +84,8 @@ export async function verifyJwt(token: string, secret: string): Promise<boolean 
 export type Expiry = { kind: "none" } | { kind: "valid" | "expired"; ms: number };
 
 export function expiry(payload: Record<string, unknown>, now = Date.now()): Expiry {
-  const exp = payload.exp;
-  if (typeof exp !== "number") return { kind: "none" };
+  const exp = numberOf(payload.exp);
+  if (exp === null) return { kind: "none" };
   const ms = exp * 1000 - now;
   return { kind: ms < 0 ? "expired" : "valid", ms };
 }
