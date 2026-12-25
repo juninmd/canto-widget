@@ -8,12 +8,16 @@ function field(text: string, i: number): Set<number> | null {
   const [min, max] = RANGES[i];
   const out = new Set<number>();
   const num = (s: string) => (/^\d+$/.test(s) ? Number(s) : NAMES[i][s.toLowerCase()]);
+  const top = i === 4 ? 7 : max; // crontab takes 7 as Sunday too
   for (const part of text.split(",")) {
-    const [range, stepText] = part.split("/");
+    const [range, stepText, extra] = part.split("/");
     const step = stepText === undefined ? 1 : Number(stepText);
-    const [a, b] = range === "*" ? [min, max] : range.includes("-") ? range.split("-").map(num) : [num(range), stepText === undefined ? num(range) : max];
-    if (a === undefined || b === undefined || !Number.isInteger(step) || step < 1) return null;
-    for (let n = a; n <= b; n += step) if (n >= min && n <= (i === 4 ? 7 : max)) out.add(i === 4 && n === 7 ? 0 : n);
+    const ends = range.split("-");
+    if (extra !== undefined || ends.length > 2) return null;
+    const [a, b] = range === "*" ? [min, max] : ends.length === 2 ? ends.map(num) : [num(range), stepText === undefined ? num(range) : max];
+    // Like crontab, a value out of the field's limits or a backwards range makes the whole expression invalid.
+    if (a === undefined || b === undefined || !Number.isInteger(step) || step < 1 || a < min || b > top || a > b) return null;
+    for (let n = a; n <= b; n += step) out.add(i === 4 && n === 7 ? 0 : n);
   }
   return out.size ? out : null;
 }
