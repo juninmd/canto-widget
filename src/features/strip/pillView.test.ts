@@ -20,6 +20,11 @@ test("a meeting takes the pill only around its start, and beats the focus", () =
   expect(kind(-6)).toBe("focus");
 });
 
+test("a code someone is waiting to type beats even a meeting", () => {
+  const code = { value: "482913", from: "Exemplo", at: NOW };
+  expect(pickView({ ...base, agenda: [at(1)], code }, focus, NOW)).toEqual({ kind: "code", code });
+});
+
 test("a long meeting under way does not hide the next one about to start", () => {
   const view = pickView({ ...base, agenda: [at(-90, "Workshop"), at(5, "Daily")] }, null, NOW);
   expect(view.kind === "meeting" && view.event.title).toBe("Daily");

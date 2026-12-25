@@ -5,8 +5,6 @@ use tauri_plugin_clipboard_manager::ClipboardExt;
 use serde::Serialize;
 
 use crate::calendar::{self, AgendaItem};
-#[cfg(desktop)]
-use crate::clipboard::watch::ClipWatch;
 use crate::clipboard::{ClipItem, ClipView, MAX_PINNED_CEILING};
 use crate::commands::new_id;
 use crate::error::{AppError, Result};
@@ -120,41 +118,6 @@ pub fn clip_capture(app: tauri::AppHandle, state: State<'_, AppState>) -> Result
     Ok(())
 }
 
-#[cfg(mobile)]
-pub fn watch_clipboard(_app: tauri::AppHandle) {}
-
-/// Only decrypts the history when the text actually changed, else it would pay a read + AES-GCM of the whole file 50 times a minute.
-#[cfg(desktop)]
-pub fn clipboard_watch_active(unlocked: bool) -> bool {
-    unlocked
-}
-
-#[cfg(desktop)]
-pub fn watch_clipboard(app: tauri::AppHandle) {
-    crate::resilient::supervise("clipboard-watch", move || {
-        let mut content = ClipWatch::default();
-        let mut seen = crate::resilient::wake_revision();
-        loop {
-            let Some(state) = app.try_state::<AppState>() else {
-                seen = crate::resilient::wait_watchers(seen, None);
-                continue;
-            };
-            if !clipboard_watch_active(state.is_unlocked()) {
-                // Forget what was seen so the first copy after unlocking isn't mistaken for a repeat; sleep until unlock.
-                content = ClipWatch::default();
-                seen = crate::resilient::wait_watchers(seen, None);
-                continue;
-            }
-            if let Some(text) = content.next(crate::clipboard::os::sequence(), crate::clipboard::os::concealed, || {
-                app.clipboard().read_text().ok()
-            }) {
-                let _ = state.clip_update(|hist| Ok(((), hist.push(&text, new_id()))));
-            }
-            seen = crate::resilient::wait_watchers(seen, Some(std::time::Duration::from_millis(1200)));
-        }
-    });
-}
-
 fn transcript_dir(state: &AppState) -> PathBuf {
     let cfg: Option<TranscriptSettings> = store::read_json(&store::settings_path(&state.dir)).unwrap_or_default();
     match cfg.map(|c| c.dir).filter(|d| !d.is_empty()) {
@@ -214,15 +177,4 @@ pub fn open_link(url: String) -> Result<()> {
     // http(s) links only: the alert must never become a local scheme executor.
     let url = crate::web_url::parse_web_url(&url)?;
     tauri_plugin_opener::open_url(url.as_str(), None::<&str>).map_err(|e| AppError::Io(e.to_string()))
-}
-
-#[cfg(all(test, desktop))]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn the_clipboard_watcher_sleeps_while_locked() {
-        assert!(!clipboard_watch_active(false));
-        assert!(clipboard_watch_active(true));
-    }
 }

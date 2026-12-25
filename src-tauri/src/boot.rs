@@ -52,6 +52,7 @@ pub fn setup(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
         app.manage(window::state::WindowState::load(&dir));
         app.manage(sysmon::SystemMonitor::default());
         app.manage(strip::StripState::load(&dir));
+        app.manage(gmail::code_watch::GmailCodes::default());
         app.manage(bar_agenda::BarAgenda::load(&dir));
         app.manage(sysmon::alert::SystemAlerts::load(&dir));
         app.manage(global_shortcuts::ToggleShortcut::load(&dir));
@@ -62,7 +63,10 @@ pub fn setup(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
     #[cfg(mobile)]
     notification::ask_permission(app.handle().clone());
     background::start(app.handle().clone(), dir.clone());
-    cmd_extras::watch_clipboard(app.handle().clone());
+    #[cfg(desktop)]
+    clipboard::watch::watch(app.handle().clone());
+    #[cfg(desktop)]
+    gmail::code_watch::watch(app.handle().clone());
     #[cfg(desktop)]
     tray_live::watch(app.handle().clone());
     #[cfg(desktop)]

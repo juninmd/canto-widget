@@ -11,7 +11,7 @@ const GOOGLE = {
     unread: 27,
     important: [{ id: "m1", from: "Marina Lopes", subject: "Contrato revisado", snippet: "Consegue assinar?", date: Date.now(), link: "https://mail.google.com/mail/u/0/#inbox/t1", unread: true, starred: false }],
   },
-  gmail_alerts_get: false,
+  gmail_alerts_get: { on: false, codes: false },
   gtasks_list: [{ id: "g1", title: "Renovar seguro do carro", due: "", notes: "" }],
   gtasks_add: { id: "g2", title: "Enviar proposta", due: "", notes: "" },
   contacts_list: {

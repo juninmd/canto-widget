@@ -21,6 +21,8 @@ export const google: Record<keyof typeof source, string> = {
   "gmail.toTaskDone": "Tarea creada en Google Tasks",
   "gmail.alerts": "Avisar solo los importantes",
   "gmail.alertsHint": "Notificación del sistema cuando llega un correo que Gmail marcó como Importante; el resto solo cuenta.",
+  "gmail.codes": "Mostrar códigos de acceso en la píldora",
+  "gmail.codesHint": "Cuando llega un correo con un código, la píldora del mini-dashboard lo muestra listo para copiar durante 5 minutos. Canto lee el asunto y el comienzo de los correos nuevos, y el código no entra en el historial del portapapeles. Requiere el mini-dashboard activado, mostrando una cosa a la vez.",
   "gdrive.search": "buscar en Drive",
   "gdrive.filter.recent": "Recientes",
   "gdrive.filter.starred": "Destacados",

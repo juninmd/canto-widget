@@ -155,9 +155,10 @@ A lista do Google Tarefas em aba própria: adicionar (com notas), editar, conclu
 Contagem de não lidas e quatro visões (**Importante**, **Não lidas**, **Com estrela**, **Entrada**), busca com a
 sintaxe do Gmail. Por e-mail: estrela, arquivar, lixeira, lido/não lido, abrir no Gmail ou virar tarefa (Google
 Tarefas); selecione vários pelos avatares para agir em lote. **Escrever** abre a janela de novo e-mail do Gmail.
-Opcional: notificação só de e-mail importante.
+Opcional: notificação só de e-mail importante e **código de acesso na pílula** do mini-dashboard, pronto para copiar por
+5 minutos (o código fica só na memória e não entra no histórico de copiados).
 
-![Gmail]({{ p }}102-gmail.png)
+![Gmail]({{ p }}102-gmail.png) ![Código de acesso na pílula]({{ p }}176-pilula-codigo.png)
 
 ## Drive
 

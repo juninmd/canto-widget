@@ -1,8 +1,8 @@
-//! Opt-in OS notification for each new unread message Gmail marks as important. The choice lives next to the
+//! Opt-in OS notification for each new unread message Gmail marks as important. The Gmail choices live next to the
 //! vault (not secret); the messages are only held in RAM to tell new from already seen.
 use std::collections::HashSet;
 use std::path::{Path, PathBuf};
-use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::Mutex;
 use std::time::Duration;
 
 use serde::{Deserialize, Serialize};
@@ -10,6 +10,7 @@ use tauri::{AppHandle, Manager, State};
 
 use crate::error::Result;
 use crate::gmail::Mail;
+use crate::resilient::LockExt;
 use crate::vault::AppState;
 
 const TICK: Duration = Duration::from_secs(2 * 60);
@@ -17,30 +18,37 @@ const FILE: &str = "gmail_alertas.json";
 /// Bounds the remembered ids over a long session; losing them only risks ringing a message already shown.
 const MAX_SEEN: usize = 1000;
 
-#[derive(Default, Serialize, Deserialize)]
-struct Saved {
-    on: bool,
+#[derive(Debug, Clone, Copy, Default, PartialEq, Serialize, Deserialize)]
+pub struct Choices {
+    /// Notify what Gmail marks as important.
+    #[serde(default)]
+    pub on: bool,
+    /// Show a sign-in code that just arrived on the pill (`code_watch.rs`).
+    #[serde(default)]
+    pub codes: bool,
 }
 
 pub struct GmailAlerts {
     path: PathBuf,
-    on: AtomicBool,
+    choices: Mutex<Choices>,
 }
 
 impl GmailAlerts {
     pub fn load(dir: &Path) -> Self {
-        let saved: Saved = crate::store::read_json(&dir.join(FILE)).ok().flatten().unwrap_or_default();
-        Self { path: dir.join(FILE), on: AtomicBool::new(saved.on) }
+        let saved: Choices = crate::store::read_json(&dir.join(FILE)).ok().flatten().unwrap_or_default();
+        Self { path: dir.join(FILE), choices: Mutex::new(saved) }
     }
 
-    pub fn on(&self) -> bool {
-        self.on.load(Ordering::Relaxed)
+    pub fn choices(&self) -> Choices {
+        *self.choices.lock_safe()
     }
 
-    fn set(&self, on: bool) -> Result<bool> {
-        crate::store::write_json_atomic(&self.path, &Saved { on })?;
-        self.on.store(on, Ordering::Relaxed);
-        Ok(on)
+    fn set(&self, choices: Choices) -> Result<Choices> {
+        let mut current = self.choices.lock_safe();
+        crate::store::write_json_atomic(&self.path, &choices)?;
+        *current = choices;
+        crate::resilient::wake_watchers();
+        Ok(choices)
     }
 }
 
@@ -61,20 +69,20 @@ pub fn remember(prev: Option<&HashSet<String>>, current: &[Mail]) -> HashSet<Str
 }
 
 #[tauri::command]
-pub fn gmail_alerts_get(alerts: State<'_, GmailAlerts>) -> bool {
-    alerts.on()
+pub fn gmail_alerts_get(alerts: State<'_, GmailAlerts>) -> Choices {
+    alerts.choices()
 }
 
 #[tauri::command(async)]
-pub fn gmail_alerts_set(alerts: State<'_, GmailAlerts>, on: bool) -> Result<bool> {
-    alerts.set(on)
+pub fn gmail_alerts_set(alerts: State<'_, GmailAlerts>, choices: Choices) -> Result<Choices> {
+    alerts.set(choices)
 }
 
 pub fn watch(app: AppHandle) {
     crate::resilient::supervise("gmail-alert", move || {
         let mut seen: Option<(String, HashSet<String>)> = None;
         loop {
-            if !app.state::<GmailAlerts>().on() {
+            if !app.state::<GmailAlerts>().choices().on {
                 seen = None;
             } else {
                 let state = app.state::<AppState>();
@@ -134,9 +142,15 @@ mod tests {
     fn the_choice_survives_a_restart() {
         let dir = std::env::temp_dir().join(format!("canto-gmail-alerts-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
-        assert!(!GmailAlerts::load(&dir).on(), "off until the user turns it on");
-        GmailAlerts::load(&dir).set(true).unwrap();
-        assert!(GmailAlerts::load(&dir).on());
+        assert_eq!(GmailAlerts::load(&dir).choices(), Choices::default(), "off until the user turns it on");
+        GmailAlerts::load(&dir).set(Choices { on: false, codes: true }).unwrap();
+        assert_eq!(GmailAlerts::load(&dir).choices(), Choices { on: false, codes: true });
+        std::fs::write(dir.join(FILE), r#"{"on":true}"#).unwrap();
+        assert_eq!(
+            GmailAlerts::load(&dir).choices(),
+            Choices { on: true, codes: false },
+            "a file from before the codes"
+        );
         std::fs::remove_dir_all(&dir).unwrap();
     }
 }

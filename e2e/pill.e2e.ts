@@ -82,3 +82,14 @@ test("the arrows walk the day and the join button reaches the meeting", async ({
   await page.keyboard.press("Enter");
   await expect.poll(async () => (await calls(page)).some((c) => c.cmd === "strip_join")).toBe(true);
 });
+
+test("a code from an e-mail can be copied before and after the pill grows, without clipping", async ({ page }) => {
+  const pill = await open(page, {}, { code: { value: "482913", from: "Loja Aurora", at: at(10, 5) } });
+  await expect(pill).toContainText("482913");
+  const copy = page.getByRole("button", { name: "copiar o código de Loja Aurora" });
+  await expect(copy).toBeVisible();
+  await pill.click();
+  await copy.click();
+  expect((await calls(page)).filter((c) => c.cmd === "gmail_code_copy")).toHaveLength(1);
+  await expect(page.getByText("482913")).toBeHidden();
+});

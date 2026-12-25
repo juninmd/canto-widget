@@ -3,6 +3,8 @@ import { invoke } from "@tauri-apps/api/core";
 /** Gmail: the inbox's unread count and the newest mail of one view (`date` in ms). */
 export type GmailMail = { id: string; from: string; subject: string; snippet: string; date: number; link: string; unread: boolean; starred: boolean };
 export type GmailSummary = { unread: number; important: GmailMail[] };
+/** `on` notifies important mail; `codes` shows a sign-in code that just arrived on the pill. */
+export type GmailChoices = { on: boolean; codes: boolean };
 export type GmailView = "important" | "unread" | "starred" | "inbox";
 export type GmailAction = "read" | "unread" | "star" | "unstar" | "archive" | "trash";
 /** An open Google Tasks task; `due` is `YYYY-MM-DD` or empty. */
@@ -58,8 +60,8 @@ export const googleApi = {
   /** Gmail, Google Tasks and Drive reuse the Agenda's Google login; Rust holds the token. */
   gmailSummary: (view: GmailView, search: string) => invoke<GmailSummary>("gmail_summary", { view, search }),
   gmailModify: (ids: string[], action: GmailAction) => invoke<void>("gmail_modify", { ids, action }),
-  gmailAlertsGet: () => invoke<boolean>("gmail_alerts_get"),
-  gmailAlertsSet: (on: boolean) => invoke<boolean>("gmail_alerts_set", { on }),
+  gmailAlertsGet: () => invoke<GmailChoices>("gmail_alerts_get"),
+  gmailAlertsSet: (choices: GmailChoices) => invoke<GmailChoices>("gmail_alerts_set", { choices }),
   gtasksList: () => invoke<GTask[]>("gtasks_list"),
   gtasksAdd: (title: string, notes = "") => invoke<GTask>("gtasks_add", notes ? { title, notes } : { title }),
   /** Rewrites title and notes; an empty `notes` clears them. */

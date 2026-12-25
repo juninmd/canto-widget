@@ -20,6 +20,8 @@ export const google = {
   "gmail.toTaskDone": "Tarefa criada no Google Tarefas",
   "gmail.alerts": "Avisar só os importantes",
   "gmail.alertsHint": "Notificação do sistema quando chega um e-mail que o Gmail marcou como Importante; o resto só entra na contagem.",
+  "gmail.codes": "Mostrar códigos de acesso na pílula",
+  "gmail.codesHint": "Quando chega um e-mail com código, a pílula do mini-dashboard mostra o número pronto para copiar, por 5 minutos. O Canto lê o assunto e o começo dos e-mails novos, e o código não entra no histórico de copiados. Precisa do mini-dashboard ligado, mostrando uma coisa por vez.",
   "gdrive.search": "buscar no Drive",
   "gdrive.filter.recent": "Recentes",
   "gdrive.filter.starred": "Com estrela",

@@ -5,7 +5,7 @@ permalink: /privacy/
 
 # Canto privacy policy
 
-_Last updated: 2026-11-12_ · [Português (Brasil)](#política-de-privacidade-do-canto)
+_Last updated: 2026-12-25_ · [Português (Brasil)](#política-de-privacidade-do-canto)
 
 Canto is an open-source desktop widget (Windows, macOS, Linux). Source: https://github.com/juninmd/canto-widget
 
@@ -40,6 +40,9 @@ When you choose **Sign in with Google**, Canto asks for the permissions below. E
 - Canto's use of information received from Google APIs adheres to the
   [Google API Services User Data Policy](https://developers.google.com/terms/api-services-user-data-policy),
   including the Limited Use requirements.
+- **Sign-in codes (optional, off by default):** when you turn it on, Canto reads the sender, subject and snippet of mail
+  from the last five minutes to find a code and show it on the mini dashboard. The code stays in memory for five minutes
+  at most, is never written to disk and never enters the clipboard history.
 - Gmail actions are performed only when you click them. Canto never sends email and never permanently deletes messages.
 
 ## Your control
@@ -57,7 +60,7 @@ https://github.com/juninmd/canto-widget/issues
 
 # Política de privacidade do Canto
 
-_Última atualização: 2026-11-12_
+_Última atualização: 2026-12-25_
 
 O Canto é um widget de desktop de código aberto. **Não há servidor nem analytics**: o que o app lê da sua conta Google
 é buscado no seu próprio computador e fica nele. O desenvolvedor nunca recebe, guarda nem vê os seus dados.
@@ -67,6 +70,9 @@ O Canto é um widget de desktop de código aberto. **Não há servidor nem analy
   Drive (nunca o conteúdo) e contatos (leitura), além de nome, e-mail e foto para mostrar a conta conectada.
 - **Como trata:** as chamadas vão direto do seu computador para as APIs do Google. O token de login fica **criptografado
   no seu disco** (AES-256-GCM, chave derivada da sua senha mestra com Argon2id) e nunca sai da máquina.
+- **Códigos de acesso (opcional, desligado por padrão):** ao ligar, o Canto lê remetente, assunto e trecho dos e-mails dos
+  últimos cinco minutos para achar um código e mostrar no mini-dashboard. O código fica só na memória, por no máximo cinco
+  minutos, e nunca vai para o disco nem para o histórico de copiados.
 - **O que não faz:** não vende, não compartilha, não usa para publicidade nem para treinar IA, e ninguém lê os dados.
   O uso segue a [Política de Dados de Usuário dos Serviços de API do Google](https://developers.google.com/terms/api-services-user-data-policy),
   incluindo os requisitos de Uso Limitado. O Canto nunca envia e-mail nem apaga mensagens de forma permanente.
