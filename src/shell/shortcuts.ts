@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { CAPTURE_KEYS, IS_MAC, MOD_KEY, TOGGLE_KEYS } from "../lib/platform";
+import { CAPTURE_KEYS, CLIPS_KEYS, IS_MAC, MOD_KEY, TOGGLE_KEYS } from "../lib/platform";
 import { t } from "../i18n";
 /** `index` is 1-based and counts only the visible tabs, so Alt+N matches what the bar shows. */
 export type Action =
@@ -53,6 +53,7 @@ export const SHORTCUT_GROUPS: { title: string; items: Shortcut[] }[] = [
     items: [
       { keys: TOGGLE_KEYS, description: t("shortcuts.toggle") },
       { keys: CAPTURE_KEYS, description: t("shortcuts.capture") },
+      { keys: CLIPS_KEYS, description: t("shortcuts.clips") },
       { keys: ["F11"], description: t("shortcuts.fullscreen") },
     ],
   },

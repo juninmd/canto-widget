@@ -30,7 +30,7 @@
   "src-tauri/src/gitlab/mod.rs": 231,
   "src-tauri/src/gitlab/review.rs": 433,
   "src-tauri/src/gitlab/tests.rs": 211,
-  "src-tauri/src/global_shortcuts.rs": 283,
+  "src-tauri/src/global_shortcuts.rs": 282,
   "src-tauri/src/health/mod.rs": 227,
   "src-tauri/src/health/watch.rs": 248,
   "src-tauri/src/lib.rs": 493,

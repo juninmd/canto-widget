@@ -53,7 +53,8 @@ fn validate(text: &str) -> crate::error::Result<Shortcut> {
             .into(),
         ));
     }
-    let taken = [join_shortcut(), join_fallback_shortcut(), paste_plain_shortcut(), capture_shortcut()];
+    let taken =
+        [join_shortcut(), join_fallback_shortcut(), paste_plain_shortcut(), capture_shortcut(), clips_shortcut()];
     if taken.contains(&shortcut) {
         return Err(AppError::Config(
             crate::lang::tr(
@@ -111,55 +112,47 @@ pub async fn toggle_shortcut_set(app: tauri::AppHandle, accelerator: String) -> 
     .await
 }
 
-// Win+F, Cmd+F and Super+F belong to the system, so the default sits on the Ctrl+Alt (Ctrl+Cmd on macOS) family.
+// Win+F, Cmd+F and Super+F belong to the system, so every shortcut sits on the Ctrl+Alt (Ctrl+Cmd on macOS) family.
+const MODS: Modifiers = if cfg!(target_os = "macos") {
+    Modifiers::SUPER.union(Modifiers::CONTROL)
+} else {
+    Modifiers::CONTROL.union(Modifiers::ALT)
+};
+
 fn toggle_shortcut() -> Shortcut {
-    #[cfg(target_os = "macos")]
-    let mods = Modifiers::SUPER | Modifiers::CONTROL;
-    #[cfg(not(target_os = "macos"))]
-    let mods = Modifiers::CONTROL | Modifiers::ALT;
-    Shortcut::new(Some(mods), Code::KeyC)
+    Shortcut::new(Some(MODS), Code::KeyC)
 }
 
 pub const TOGGLE_SHORTCUT_LABEL: &str = if cfg!(target_os = "macos") { "Ctrl+Cmd+C" } else { "Ctrl+Alt+C" };
 
 fn join_shortcut() -> Shortcut {
-    #[cfg(target_os = "macos")]
-    let mods = Modifiers::SUPER | Modifiers::CONTROL;
-    #[cfg(not(target_os = "macos"))]
-    let mods = Modifiers::CONTROL | Modifiers::ALT;
-    Shortcut::new(Some(mods), Code::KeyM)
+    Shortcut::new(Some(MODS), Code::KeyM)
 }
 
 fn join_fallback_shortcut() -> Shortcut {
-    #[cfg(target_os = "macos")]
-    let mods = Modifiers::SUPER | Modifiers::CONTROL | Modifiers::SHIFT;
-    #[cfg(not(target_os = "macos"))]
-    let mods = Modifiers::CONTROL | Modifiers::ALT | Modifiers::SHIFT;
-    Shortcut::new(Some(mods), Code::KeyM)
+    Shortcut::new(Some(MODS | Modifiers::SHIFT), Code::KeyM)
 }
 
 const JOIN_LABEL: &str = if cfg!(target_os = "macos") { "Ctrl+Cmd+M" } else { "Ctrl+Alt+M" };
 const JOIN_FALLBACK_LABEL: &str = if cfg!(target_os = "macos") { "Ctrl+Cmd+Shift+M" } else { "Ctrl+Alt+Shift+M" };
 
 fn paste_plain_shortcut() -> Shortcut {
-    #[cfg(target_os = "macos")]
-    let mods = Modifiers::SUPER | Modifiers::CONTROL;
-    #[cfg(not(target_os = "macos"))]
-    let mods = Modifiers::CONTROL | Modifiers::ALT;
-    Shortcut::new(Some(mods), Code::KeyV)
+    Shortcut::new(Some(MODS), Code::KeyV)
 }
 
 const PASTE_PLAIN_LABEL: &str = if cfg!(target_os = "macos") { "Ctrl+Cmd+V" } else { "Ctrl+Alt+V" };
 
 fn capture_shortcut() -> Shortcut {
-    #[cfg(target_os = "macos")]
-    let mods = Modifiers::SUPER | Modifiers::CONTROL;
-    #[cfg(not(target_os = "macos"))]
-    let mods = Modifiers::CONTROL | Modifiers::ALT;
-    Shortcut::new(Some(mods), Code::KeyN)
+    Shortcut::new(Some(MODS), Code::KeyN)
 }
 
 const CAPTURE_LABEL: &str = if cfg!(target_os = "macos") { "Ctrl+Cmd+N" } else { "Ctrl+Alt+N" };
+
+fn clips_shortcut() -> Shortcut {
+    Shortcut::new(Some(MODS), Code::KeyH)
+}
+
+const CLIPS_LABEL: &str = if cfg!(target_os = "macos") { "Ctrl+Cmd+H" } else { "Ctrl+Alt+H" };
 
 fn register_with_fallback<E>(
     primary: Shortcut,
@@ -176,8 +169,7 @@ fn register_with_fallback<E>(
 }
 
 pub fn register(app: &tauri::AppHandle) -> tauri::Result<()> {
-    let (join, join_fallback, paste_plain, capture) =
-        (join_shortcut(), join_fallback_shortcut(), paste_plain_shortcut(), capture_shortcut());
+    let (join, join_fallback, paste_plain) = (join_shortcut(), join_fallback_shortcut(), paste_plain_shortcut());
     app.plugin(
         tauri_plugin_global_shortcut::Builder::new()
             .with_handler(move |app, shortcut, event| {
@@ -190,17 +182,22 @@ pub fn register(app: &tauri::AppHandle) -> tauri::Result<()> {
                     tray_live::join_next_meeting(app);
                 } else if shortcut == &paste_plain {
                     paste_plain::strip_formatting(app);
-                } else if shortcut == &capture {
+                } else if *shortcut == capture_shortcut() {
                     let _ = capture::open(app);
+                } else if *shortcut == clips_shortcut() {
+                    let _ = capture::open_clips(app);
                 }
             })
             .build(),
     )?;
 
     let toggle = *app.state::<ToggleShortcut>().current.lock_safe();
-    for (shortcut, label) in
-        [(toggle, "mostrar/esconder"), (paste_plain_shortcut(), PASTE_PLAIN_LABEL), (capture_shortcut(), CAPTURE_LABEL)]
-    {
+    for (shortcut, label) in [
+        (toggle, "mostrar/esconder"),
+        (paste_plain_shortcut(), PASTE_PLAIN_LABEL),
+        (capture_shortcut(), CAPTURE_LABEL),
+        (clips_shortcut(), CLIPS_LABEL),
+    ] {
         if let Err(error) = app.global_shortcut().register(shortcut) {
             eprintln!("atalho global indisponivel ({label}): {error}");
         }
@@ -244,6 +241,8 @@ mod tests {
         assert!(all.iter().all(|s| *s != capture_shortcut()));
         let others = [join_shortcut(), join_fallback_shortcut(), paste_plain_shortcut(), capture_shortcut()];
         assert!(others.iter().all(|s| *s != toggle_shortcut()), "the default show/hide shortcut is free");
+        assert!(all.iter().chain(&others).all(|s| *s != clips_shortcut()));
+        assert!(validate(&CLIPS_LABEL.replace("Cmd", "Super")).is_err(), "the quick clips already own it");
         assert!(validate(TOGGLE_SHORTCUT_LABEL.replace("Cmd", "Super").as_str()).is_ok());
     }
 

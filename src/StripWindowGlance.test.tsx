@@ -64,7 +64,7 @@ test("a meeting about to start replaces everything and can be joined without ope
 
 test("the pill asks for the running task, shows it and lets it go when the vault locks", async () => {
   const el = await pill();
-  expect(emitted.map((e) => e.event)).toContain("canto://focus-ask");
+  expect(emitted.map((e) => e.event)).toContain("canto://focus-running-ask");
   const say = heard.get("canto://focus-running")!;
   await act(async () => say({ payload: { title: "Revisar o PR", estimateMin: 45, savedSecs: 1260, flushedAt: Date.now() } }));
   expect(el.textContent).toContain("21:00");

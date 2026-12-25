@@ -18,6 +18,7 @@ No macOS, `Ctrl+Alt` vira `Ctrl+Cmd` (e o atalho de mostrar/esconder é `Ctrl+Cm
 | `Ctrl+Alt+M` (`Ctrl+Cmd+M`) | entra na próxima reunião com Meet; se o atalho estiver ocupado, o Canto usa `Ctrl+Alt+Shift+M` (`Ctrl+Cmd+Shift+M`) |
 | `Ctrl+Alt+V` (`Ctrl+Cmd+V`) | tira a formatação do clipboard atual (nunca cola sozinho: depois é só `Ctrl+V`) |
 | `Ctrl+Alt+N` (`Ctrl+Cmd+N`) | abre a **captura rápida**, uma janelinha para criar tarefa ou nota |
+| `Ctrl+Alt+H` (`Ctrl+Cmd+H`) | abre os **copiados**: digite para buscar, setas escolhem, a prévia fica ao lado, `Enter` copia e `Esc` fecha (nunca cola sozinho) |
 
 Troque a combinação de mostrar/esconder em **Ajustes → Atalhos**: aperte a nova combinação e pronto. `Win+F`, `Cmd+F` e
 `Super+F` são reservados pelo sistema e podem ser recusados; nesse caso o atalho atual continua valendo.

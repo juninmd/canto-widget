@@ -1818,5 +1818,11 @@
   "settings.strip.mode": "what the pill shows",
   "settings.strip.modeHint": "\"One thing at a time\" shows the meeting about to start, the task in focus, or the time with two of your items, and grows into a summary of the day.",
   "settings.strip.modeOne": "one thing at a time",
-  "settings.strip.modeAll": "every item"
+  "settings.strip.modeAll": "every item",
+  "clips.title": "copied items",
+  "clips.preview": "preview of the chosen item",
+  "clips.hint": "↑ ↓ choose · Enter copies · Esc closes",
+  "clips.copy": "copy",
+  "clips.partial": "preview of the first {n} characters",
+  "shortcuts.clips": "copied items with a preview, from any app"
 }

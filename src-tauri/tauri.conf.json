@@ -85,6 +85,23 @@
         "visible": false,
         "center": true,
         "dragDropEnabled": false
+      },
+      {
+        "label": "clips",
+        "create": false,
+        "title": "Canto",
+        "url": "index.html?clips",
+        "width": 640,
+        "height": 380,
+        "resizable": false,
+        "decorations": false,
+        "transparent": true,
+        "shadow": false,
+        "alwaysOnTop": true,
+        "skipTaskbar": true,
+        "visible": false,
+        "center": true,
+        "dragDropEnabled": false
       }
     ],
     "security": {

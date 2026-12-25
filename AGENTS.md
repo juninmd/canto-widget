@@ -18,7 +18,7 @@ React (src/)  ->  src/lib/ipc/<domain>.ts  ->  #[tauri::command] (src-tauri/src/
 - **Rust owns everything that must survive a closed window**: vault, tokens, network, timers, alerts, tray. Hidden
   webviews sleep, so anything that has to ring on time is a Rust thread, never a `setInterval`.
 - **React only draws and asks.** No token, vault key or remote request ever reaches the webview.
-- **Four webviews, one bundle**: `main`, `alert`, `strip` and `capture`, told apart by the query string in
+- **Five webviews, one bundle**: `main`, `alert`, `strip`, `capture` and `clips`, told apart by the query string in
   `shell/windowRoot.ts`. They share `localStorage` and hear each other through the `storage` event only
   (`lib/followChoices.ts`).
 - **Three places keep state**: the vault (`vault.json`, sealed and synced, through `state.mutate`), other sealed or plain files next
