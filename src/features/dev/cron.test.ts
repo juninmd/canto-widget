@@ -7,7 +7,7 @@ test("an expression is valid only with five known fields", () => {
   expect(parseCron("*/15 9-18 * * 1-5")).not.toBeNull();
   expect(parseCron("0 3 * * *")).not.toBeNull();
   expect(parseCron("0 3 * *")).toBeNull();
-  expect(parseCron("61 3 * * *")?.[0].has(61)).toBeFalsy();
+  expect(parseCron("61 3 * * *")).toBeNull();
   expect(parseCron("a b c d e")).toBeNull();
   expect(parseCron("0 0 * * mon")?.[4].has(1)).toBe(true);
   expect(parseCron("0 0 * * 7")?.[4].has(0)).toBe(true);
@@ -50,4 +50,25 @@ test("weekdays, months and hour steps are described with names, not raw tokens",
   expect(describeCron("0 9 * * sat,sun")).toBe("No minuto 0, às 9h, nos dias da semana domingo e sábado");
   expect(describeCron("0 9-18/2 * * *")).toBe("No minuto 0, a cada 2 horas, entre 9h e 18h");
   expect(describeCron("0 0 1 dec *")).toBe("No minuto 0, às 0h, no dia 1, no mês dezembro");
+});
+
+test("values, ranges and lists outside a field's limits are invalid, as crontab says", () => {
+  expect(parseCron("0,75 * * * *")).toBeNull();
+  expect(parseCron("0-99 * * * *")).toBeNull();
+  expect(parseCron("1-2-3 * * * *")).toBeNull();
+  expect(parseCron("30-10 * * * *")).toBeNull();
+  expect(parseCron("0 24 * * *")).toBeNull();
+  expect(parseCron("0 0 0 * *")).toBeNull();
+  expect(parseCron("0 0 * 13 *")).toBeNull();
+  expect(parseCron("0 0 * * 8")).toBeNull();
+  expect(parseCron("0,,5 * * * *")).toBeNull();
+  expect(describeCron("0,75 * * * *")).toBeNull();
+});
+
+test("the edges of each field stay valid", () => {
+  expect(parseCron("59 23 31 12 7")).not.toBeNull();
+  expect(parseCron("0 0 1 1 0")).not.toBeNull();
+  expect(parseCron("5/10 * * * *")?.[0].has(55)).toBe(true);
+  expect(parseCron("0 0 * * 5-7")?.[4]).toEqual(new Set([5, 6, 0]));
+  expect(parseCron("0 0 * * mon-fri")?.[4]).toEqual(new Set([1, 2, 3, 4, 5]));
 });
