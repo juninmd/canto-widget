@@ -6,7 +6,7 @@ title: Abas e recursos
 
 # Abas e recursos
 
-O Canto tem 24 abas. Nem todas aparecem de início: **Ajustes → Abas visíveis** liga e desliga cada uma (os dados
+O Canto tem 25 abas. Nem todas aparecem de início: **Ajustes → Abas visíveis** liga e desliga cada uma (os dados
 continuam no cofre) e o layout da barra pode ser horizontal ou vertical. `Alt+1`…`Alt+9` seguem a ordem das abas
 visíveis. Todas as telas abaixo usam dados fictícios.
 
@@ -19,6 +19,7 @@ visíveis. Todas as telas abaixo usam dados fictícios.
 | [Clipboard](#clipboard) | visível | nada | |
 | [Agenda](#agenda) | visível | conta Google | |
 | [Home](#home) | sempre | nada | |
+| [Google Tarefas](#google-tarefas) | oculta | conta Google | |
 | [Gmail](#gmail) | oculta | conta Google | |
 | [Drive](#drive) | oculta | conta Google | |
 | [Contatos](#contatos) | oculta | conta Google (API People) | |
@@ -45,7 +46,8 @@ no campo vazio e cada linha vira uma tarefa. Subtarefas, link de PR, lembrete po
 rede Wi-Fi), **timer de foco** com estimativa (uma barra fixa sob todas as abas), busca e reordenação com
 `Alt+↑/↓`. Excluir não pede confirmação: o aviso do rodapé oferece **desfazer** por 6 s. A lista vira sozinha à
 meia-noite. Nos detalhes da tarefa, **adiar** leva para amanhã, para a outra semana ou para uma data; o menu "⋯" adia
-de uma vez o que ficou aberto no dia, com desfazer. Logado no Google, a seção **Google Tarefas** aparece abaixo do dia.
+de uma vez o que ficou aberto no dia, com desfazer. Logado no Google, a seção **Google Tarefas** aparece abaixo do dia; quem prefere
+separar liga a aba [Google Tarefas](#google-tarefas).
 
 ![Tarefas]({{ p }}01-tarefas.png) ![Google Tarefas]({{ p }}104-google-tarefas.png)
 
@@ -139,6 +141,13 @@ O resumo do dia numa tela: saudação, os números do dia (reuniões, tarefas, r
 a próxima. As visões **semana** e **mês** trazem o relatório em markdown, e **copiar resumo** leva tudo para o clipboard.
 
 ![Home]({{ '/prints/readme/home-today.webp' | relative_url }})
+
+## Google Tarefas
+
+A lista do Google Tarefas em aba própria: adicionar (com notas), editar, concluir e ver em lista ou grade. Ligue em
+**Ajustes → Abas visíveis**. Com a aba visível, a seção sai de Tarefas; ocultando a aba, ela volta para lá.
+
+![Google Tarefas em aba própria]({{ p }}186-aba-google-tarefas.png) ![A opção em Ajustes]({{ p }}187-ajustes-aba-google-tarefas.png)
 
 ## Gmail
 

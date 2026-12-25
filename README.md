@@ -141,13 +141,14 @@ and unlocked; a missed time **never runs late**, the tab tells you instead. What
 </tr>
 </table>
 
-### And 15 more tabs, off until you want them
+### And 16 more tabs, off until you want them
 
 Turn each one on in **Settings → Visible tabs**.
 
 | | Tab | What you get |
 |---|---|---|
 | 🗓️ | **Planner** | the week ahead with tasks and events per day; move a task to another day |
+| ☑️ | **Google Tasks** | your Google list on its own tab; while the tab is off, it sits inside Tasks |
 | 📬 | **Gmail**, **Drive**, **Contacts** | important mail with bulk actions, files by name, birthdays; Drive contents are never read |
 | 🌤️ | **Weather** | an animated sky, rain in the next 2 hours and seven days, with no key |
 | 🗺️ | **Map** | live traffic, your trips and the best time to leave, with your own free TomTom key |

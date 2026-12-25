@@ -61,6 +61,25 @@ test("Gmail, Drive and Google Tasks work from their tabs", async ({ page }) => {
   await expect.poll(async () => (await calls(page)).find((c) => c.cmd === "open_link")?.args).toEqual({ url: "https://docs.google.com/document/d/d1/edit" });
 });
 
+test("showing the Google Tarefas tab in Ajustes takes the list out of Tarefas, and hiding it brings it back", async ({ page }) => {
+  await page.setViewportSize({ width: 900, height: 700 });
+  await mockTauri(page, { hiddenTabs: ["gtasks"], knownTabs: [...ALL_TABS, "gtasks"], fixed: GOOGLE });
+  await page.goto("/");
+  const task = page.getByText("Renovar seguro do carro");
+  await expect(task).toBeVisible();
+  await goTab(page, "Ajustes");
+  await page.getByRole("checkbox", { name: "Google Tarefas" }).check();
+  await goTab(page, "Tarefas");
+  await expect(page.getByPlaceholder(/tarefa/i).first()).toBeVisible();
+  await expect(task).toHaveCount(0);
+  await goTab(page, "Google Tarefas");
+  await expect(task).toBeVisible();
+  await goTab(page, "Ajustes");
+  await page.getByRole("checkbox", { name: "Google Tarefas" }).uncheck();
+  await goTab(page, "Tarefas");
+  await expect(task).toBeVisible();
+});
+
 test("Contatos lists the address book, filters it and opens a contact in Google", async ({ page }) => {
   await page.setViewportSize({ width: 900, height: 700 });
   await mockTauri(page, { hiddenTabs: [], knownTabs: ALL_TABS, fixed: GOOGLE });
@@ -82,7 +101,7 @@ test("Contatos lists the address book, filters it and opens a contact in Google"
 
 test("choices lost with the webview's storage come back from the file, and new ones go to it", async ({ page }) => {
   await page.setViewportSize({ width: 900, height: 700 });
-  await mockTauri(page, { fixed: { prefs_get: { "canto.hiddenTabs": '["gitlab"]', "canto.knownTabs": JSON.stringify(ALL_TABS), "canto.densidade": "compacta" } } });
+  await mockTauri(page, { fixed: { prefs_get: { "canto.hiddenTabs": '["gitlab"]', "canto.knownTabs": JSON.stringify([...ALL_TABS, "gtasks"]), "canto.densidade": "compacta" } } });
   await page.goto("/");
   await expect(page.getByRole("tablist").first()).toBeVisible();
   await expect.poll(() => page.evaluate(() => localStorage.getItem("canto.hiddenTabs"))).toBe('["gitlab"]');

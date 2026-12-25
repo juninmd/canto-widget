@@ -93,7 +93,6 @@
   "src/features/forge/RepoTree.tsx": 259,
   "src/features/google/GDriveTab.tsx": 216,
   "src/features/google/GmailTab.tsx": 295,
-  "src/features/google/GoogleTasksSection.tsx": 208,
   "src/features/notes/NoteEditor.tsx": 219,
   "src/features/notes/NotesTab.tsx": 225,
   "src/features/planner/PlannerTab.tsx": 202,

@@ -216,6 +216,7 @@ export const app = {
 
   "settings.tabs.title": "Abas visíveis",
   "settings.tabs.hint": "Ajustes fica sempre visível. Alt+1, Alt+2… seguem a ordem das abas visíveis.",
+  "settings.tabs.gtasksHint": "Marque Google Tarefas para ela ter aba própria; desmarcada, ela fica dentro de Tarefas.",
   "settings.tabs.order": "Ordem das abas",
   "settings.tabs.orderHint": "Arraste pela alça ou use as setas. Vale para a barra, a lateral e o dock; Ajustes fica sempre por último.",
   "settings.tabs.drag": "arraste para mudar a ordem",
