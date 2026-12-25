@@ -6,7 +6,7 @@ import McpStatusCard from "./McpStatusCard";
 const perms = {
   notifications: true, tasks: true, notes: false, agenda: true, prs: true, system: true, weather: true, agents: true,
   models: true, status: true, market: true, mentions: true, repos: true, steam: true, health: true, clipboard: false,
-  gmail: false, contacts: false, tasks_write: false, notes_write: false, notify_write: false, actions_write: false,
+  gmail: false, contacts: false, tasks_write: false, notes_write: false, notify_write: false, actions_write: false, routines_run: false,
 };
 
 const mcp = (extra: Partial<McpView> = {}): McpView => ({

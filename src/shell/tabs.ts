@@ -13,7 +13,7 @@ const offered = TABS.filter((t) => !IS_MOBILE || !DESKTOP_ONLY_TABS.includes(t.i
 /** Ajustes can't be hidden: it's the only way back to the other tabs. Home is where the morning summary rings, so it stays too. */
 export const HIDEABLE = offered.filter((t) => t.id !== "settings" && t.id !== "home");
 
-/** Nineteen tabs don't fit the default width; GitLab, Status API, Atividade, Steam, Agentes, Clima, Mapa, Mercado, Leituras, Gmail, Drive, Contatos and Sistema start hidden, one checkbox away in Ajustes. */
+/** Most tabs don't fit the default width; GitLab, Status API, Atividade, Steam, Agentes, Clima, Mapa, Mercado, Leituras, Gmail, Drive, Contatos and Sistema start hidden, one checkbox away in Ajustes. */
 const DEFAULT_HIDDEN: Tab[] = ["gitlab", "status", "activity", "planner", "steam", "agents", "weather", "map", "market", "reads", "gmail", "gdrive", "contacts", "system", "dev"];
 
 /** Nothing saved yet means the default; unknown ids (a tab removed in an update) and corrupt data are ignored. */

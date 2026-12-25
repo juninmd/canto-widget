@@ -100,7 +100,7 @@ fn sort_day(tasks: &mut [Task]) {
 fn group_tasks(tasks: &[Task], days: &[String]) -> Vec<DayTasks> {
     days.iter()
         .map(|day| {
-            let mut list: Vec<Task> = tasks.iter().filter(|t| t.day == *day).cloned().collect();
+            let mut list: Vec<Task> = tasks.iter().filter(|t| t.day == *day && !t.hidden()).cloned().collect();
             sort_day(&mut list);
             DayTasks { day: day.clone(), tasks: list }
         })

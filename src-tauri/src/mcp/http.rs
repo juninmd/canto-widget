@@ -101,7 +101,7 @@ pub fn handle(
         let reply = rpc::dispatch(m, perms, backend);
         if let (Some(r), Some("tools/call")) = (&reply, m.get("method").and_then(Value::as_str)) {
             let tool = m["params"]["name"].as_str().unwrap_or_default();
-            let write = rpc::TOOLS.iter().any(|t| t.name == tool && t.write);
+            let write = rpc::tools().any(|t| t.name == tool && t.write);
             log(agents::entry(cred, tool, agents::outcome_of(r), write));
         }
         reply

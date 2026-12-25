@@ -127,6 +127,18 @@ line, upper or lower case). On Windows it skips what password managers mark as s
 </td>
 <td width="36%"><img src="docs/prints/readme/clipboard.webp" alt="Clipboard tab: filters by type, a pinned link, a color and a JSON snippet"></td>
 </tr>
+<tr>
+<td><img src="docs/prints/readme/routines.webp" alt="Routines tab: a routine as a track of steps, two done, a webhook that answered HTTP 503 and one step by hand, with four weeks of history"></td>
+<td>
+
+### 🔁 Routines that open what you need
+
+Group the steps you repeat and run them with one click, or alone at their time. A step can **open a page**, **open a
+program**, **call a webhook** or just be ticked by hand, and each one shows how it went. Running alone needs Canto open
+and unlocked; a missed time **never runs late**, the tab tells you instead. What a step opens is sealed on this computer.
+
+</td>
+</tr>
 </table>
 
 ### And 15 more tabs, off until you want them
@@ -165,7 +177,7 @@ What each tab needs and does is in [the tab guide](docs/abas.md).
   disturb** silences everything for a while.
 - **Mini dashboard.** An optional pill on the screen edge with the clock, CPU, the next meeting and up to 15 items.
 - **MCP server for coding agents.** Off by default, on `127.0.0.1` only and behind a token. Claude Code, Codex, Cursor and
-  others can read your tasks, agenda and PRs. Notes and every write are separate switches.
+  others can read your tasks, agenda and PRs. Notes, running your routines and every write have their own switches.
 - **Profiles.** Save tabs, skin and do-not-disturb as *Work* or *Home* and switch when you join a Wi-Fi network.
 - **Synced folder.** Point Canto at Dropbox, OneDrive or Syncthing and it merges the encrypted vault between machines.
 
