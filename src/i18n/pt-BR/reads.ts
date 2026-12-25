@@ -16,6 +16,7 @@ export const reads = {
   "reads.openTitle": "abrir {title} no navegador",
   "reads.markRead": "marcar como lido",
   "reads.markUnread": "marcar como não lido",
+  "reads.markAllRead": "marcar todas como lidas",
   "reads.remove": "remover o feed",
   "reads.removeTitle": "remover {label}",
   "reads.minutes": "{n} min de leitura",

@@ -140,12 +140,15 @@ Em **Ajustes → Servidor MCP** (desligado por padrão) o Canto abre um endpoint
   repositórios, sistema, clima, agentes, modelos, status de APIs, mercado, Steam e endpoints. Desligados: notas,
   clipboard, Gmail, contatos e as escritas (criar/concluir tarefa, criar nota/acrescentar texto). Ferramenta
   desligada nem aparece na lista.
+- **Rotinas têm interruptor próprio**, desligado: `run_routine` roda só rotinas que você cadastrou (abre as páginas e
+  programas e chama os webhooks delas) e devolve como cada passo foi. O agente não cria nem edita o que uma rotina
+  abre, e `list_routines` não mostra caminho de programa, endereço nem segredo de webhook.
 
 Ferramentas: `list_notifications`, `list_tasks`, `list_notes`, `get_note`, `list_agenda`, `list_pull_requests`,
 `list_mentions`, `list_repositories`, `get_system_status`, `get_weather`, `list_agents`, `get_ai_models`,
 `get_api_status`, `get_market`, `list_steam_deals`, `list_steam_trending`, `list_health`, `list_clipboard`,
-`list_emails`, `list_contacts`, e as de escrita `create_task`, `complete_task`, `create_note`, `append_to_note`
-(nenhuma apaga nada). Respostas longas são cortadas em 60 KB. A tela traz o comando ou o trecho de configuração
+`list_emails`, `list_contacts`, `list_routines`, e as de escrita `create_task`, `complete_task`, `create_note`,
+`append_to_note` (nenhuma apaga nada) e `run_routine`. Respostas longas são cortadas em 60 KB. A tela traz o comando ou o trecho de configuração
 com o token para Claude Code, Codex, OpenCode, Gemini CLI, Cursor, VS Code/Copilot, Windsurf e, via `mcp-remote`,
 Claude Desktop e outros. **Agentes com token próprio**: além do token compartilhado, cada agente pode ter o seu
 (até 10); um agente (ou o token compartilhado) marcado como **somente leitura** nunca escreve, mesmo com os

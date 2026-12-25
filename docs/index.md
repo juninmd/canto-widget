@@ -22,7 +22,7 @@ criptografado**. Sem servidor, sem conta, sem telemetria.
 - 🏠 **Seus dados ficam com você**: sem servidor, sem conta. O backup é um único arquivo `.canto` cifrado.
 - ⏰ **Você não perde o horário**: 1 minuto antes da reunião e na hora do lembrete o widget aparece, toca e
   notifica, com **adiar 10 min**.
-- 🪶 **Leve**: Tauri v2 (Rust + webview do sistema), instalador de cerca de 3,5 MB.
+- 🪶 **Leve**: Tauri v2 (Rust + webview do sistema), instalador para Windows de 9,7 MB na v0.145.0.
 - 🔄 **Sempre atualizado**: atualiza de dentro do app e só instala pacote assinado pela chave do projeto.
 
 ## Comece por aqui

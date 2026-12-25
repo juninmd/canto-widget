@@ -2,9 +2,9 @@
 //! its timers, so the UI watcher never rang with the widget parked in the tray.
 use std::collections::HashMap;
 use std::sync::atomic::{AtomicI64, Ordering};
-use std::time::{Duration, Instant};
+use std::time::Duration;
 
-use chrono::{Local, NaiveDate, NaiveDateTime, NaiveTime, TimeZone};
+use chrono::{DateTime, Local, NaiveDate, NaiveDateTime, NaiveTime, TimeZone, Utc};
 use tauri::{AppHandle, Manager, State};
 
 use crate::calendar::AgendaItem;
@@ -119,7 +119,8 @@ pub fn to_event(t: &Task) -> AgendaItem {
 #[derive(Default)]
 pub struct Memory {
     pub rung: Rung,
-    last: Option<(NaiveDateTime, Instant)>,
+    /// Wall time too: a monotonic clock stops while a Linux or macOS machine sleeps, and the gap would look short.
+    last: Option<(NaiveDateTime, DateTime<Utc>)>,
 }
 
 impl Memory {
@@ -132,7 +133,9 @@ impl Memory {
     pub fn tick(&mut self, now: NaiveDateTime, lead: i64, tasks_for: impl Fn(&str) -> Vec<Task>) -> Vec<Task> {
         // A short real gap means the local clock itself jumped (DST): cover what it skipped.
         // A long one (sleep, hibernate) falls back to the tolerance instead of ringing old reminders.
-        let since = self.last.filter(|(_, at)| at.elapsed() < TICK * 3).map_or(now, |(naive, _)| naive);
+        let wall = Utc::now();
+        let short = |at: DateTime<Utc>| (wall - at).num_seconds().unsigned_abs() < TICK.as_secs() * 3;
+        let since = self.last.filter(|(_, at)| short(*at)).map_or(now, |(naive, _)| naive);
         self.rung.forget_before(now);
         let mut ring = Vec::new();
         for day in days_to_check(since, now, lead) {
@@ -141,7 +144,7 @@ impl Memory {
             fresh.iter().for_each(|t| self.rung.insert(t));
             ring.extend(fresh);
         }
-        self.last = Some((now, Instant::now()));
+        self.last = Some((now, wall));
         ring
     }
 }
@@ -167,5 +170,5 @@ pub fn watch(app: AppHandle) {
 }
 
 #[cfg(test)]
-#[path = "task_reminder_tests.rs"]
+#[path = "reminder_tests.rs"]
 mod tests;

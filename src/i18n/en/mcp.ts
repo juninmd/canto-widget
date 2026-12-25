@@ -39,6 +39,7 @@ export const mcp = {
   "settings.mcp.perm.notes_write": "create notes and append text",
   "settings.mcp.perm.notify_write": "show system notifications",
   "settings.mcp.perm.actions_write": "run health checks and copy text to the clipboard",
+  "settings.mcp.perm.routines_run": "run your routines (opens pages and programs, calls webhooks)",
   "settings.mcp.agents": "Connect an agent",
   "settings.mcp.agentsHint": "Pick your agent, copy and paste. The config already carries your token and is saved in the agent's file: treat it like a password.",
   "settings.mcp.agentFile": "in {file}",

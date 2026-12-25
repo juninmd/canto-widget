@@ -23,7 +23,7 @@ NATIVE = sorted(set(re.findall(
 )))
 README = (ROOT / "README.md").read_text(encoding="utf-8")
 README = re.sub(r"<sub>\*\*English\*\*.*?</sub>", "", README)
-README = "\n".join(line for line in README.splitlines() if not line.startswith("**[Features]"))
+README = "\n".join(line for line in README.splitlines() if not line.startswith("**["))
 README_LINES = README.splitlines()
 READ_ME_KEYS = []
 in_code = False

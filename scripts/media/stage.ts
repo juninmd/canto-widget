@@ -42,6 +42,8 @@ export async function openScene(browser: Browser, opts: SceneOptions = {}): Prom
   );
   await before?.(page);
   await page.goto(new URL(path, BASE).href);
+  // The bundle loads the app on demand after `load`: a scene that clicks nothing would be shot before the first paint.
+  await page.waitForFunction(() => (document.getElementById("root")?.innerText ?? "").trim() !== "");
   await page.clock.runFor(400);
   return page;
 }

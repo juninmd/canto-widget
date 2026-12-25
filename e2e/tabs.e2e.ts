@@ -29,7 +29,7 @@ for (const [width, height] of [[420, 580], [360, 440]]) {
     const shown = await page.getByRole("tab").count();
     await more.click();
     const waiting = await page.getByRole("menuitem").count();
-    expect(shown + waiting, "every tab is either on the bar or in the menu").toBe(8);
+    expect(shown + waiting, "every tab is either on the bar or in the menu").toBe(9);
     await expect(page.getByRole("menuitem", { name: /^Ajustes/ })).toBeVisible();
   });
 }
@@ -66,7 +66,7 @@ test("with room for everything the bar shows every tab and no menu", async ({ pa
   await page.setViewportSize({ width: 1100, height: 700 });
   await mockTauri(page);
   await page.goto("/");
-  await expect(page.getByRole("tab")).toHaveCount(8);
+  await expect(page.getByRole("tab")).toHaveCount(9);
   await expect(page.getByRole("button", { name: /^mais/ })).toHaveCount(0);
 });
 
@@ -100,7 +100,7 @@ test.describe("vertical layout", () => {
 
   test("every tab is on the rail, with no 'mais' menu, and the content keeps its width", async ({ page }) => {
     await expect(page.getByRole("tablist")).toHaveAttribute("aria-orientation", "vertical");
-    await expect(page.getByRole("tab")).toHaveCount(8);
+    await expect(page.getByRole("tab")).toHaveCount(9);
     await expect(page.getByRole("button", { name: /^mais/ })).toHaveCount(0);
     const rail = await page.getByRole("tablist").evaluate((el) => el.parentElement!.getBoundingClientRect().width);
     expect(rail).toBeLessThanOrEqual(53);

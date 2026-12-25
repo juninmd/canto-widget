@@ -14,6 +14,7 @@ export const planner = {
   "planner.moveTo": "mover para",
   "planner.moveTask": "mover {title} para outro dia",
   "planner.events": "eventos do dia",
+  "planner.until": "até {time}",
   "planner.tasksHeading": "tarefas de {date}",
   "planner.pending": "{n} pendentes",
   "search.groupPlanner": "tarefas de outros dias",

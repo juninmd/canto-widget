@@ -19,6 +19,8 @@ type Props = {
   inputRef?: RefObject<HTMLInputElement | null>;
   /** Down arrow from the field: the tab moves focus into its list. */
   onArrowDown?: () => void;
+  /** The results list the field drives while focus stays in it: the list's id and the chosen option's. */
+  listbox?: { id: string; active?: string };
 };
 
 /** The search box every list tab shares: magnifier, clear button, Esc clears, Down enters the list. */
@@ -34,6 +36,7 @@ export default function SearchField({
   footer,
   inputRef,
   onArrowDown,
+  listbox,
 }: Props) {
   const own = useRef<HTMLInputElement>(null);
   const ref = inputRef ?? own;
@@ -49,6 +52,7 @@ export default function SearchField({
           value={value}
           data-shortcut={shortcut ? "search" : undefined}
           aria-label={label}
+          {...(listbox && { role: "combobox", "aria-autocomplete": "list" as const, "aria-expanded": listbox.active !== undefined, "aria-controls": listbox.id, "aria-activedescendant": listbox.active })}
           placeholder={placeholder}
           autoComplete="off"
           maxLength={maxLength}

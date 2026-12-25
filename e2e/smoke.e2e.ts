@@ -81,7 +81,7 @@ test("the Status API tab lists the services from api_status", async ({ page }) =
   });
   await page.goto("/");
   await goTab(page, "Status API");
-  await expect(page.getByText("1 com problema · 1 operacionais")).toBeVisible();
+  await expect(page.getByText("1 com problema · 1 operacional")).toBeVisible();
   await expect(page.getByText("Serviço Exemplo")).toBeVisible();
   await expect(page.getByText("Outro Serviço")).toBeVisible();
   await expect(page.getByText("sem incidentes")).toBeVisible();
