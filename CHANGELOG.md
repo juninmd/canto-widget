@@ -84,6 +84,7 @@ versões em [SemVer](https://semver.org/lang/pt-BR/).
 - **Tarefa criada para outro dia diz para onde foi**: aparece "Tarefa criada para qui., 24/12" em vez de a tarefa sumir sem aviso.
 - **Agenda sem conta Google com tarefas no dia** mostra o convite para conectar em vez de um erro vermelho com "tentar de novo", e em inglês Gmail, Drive, Contatos e Google Tarefas também reconhecem a falta de login.
 - **Mercado**: ativo parado (0,0%) fica neutro, sem seta verde, e não conta como alta.
+- **Carteira lê e mostra os valores certos**: "29.000" no preço médio virava 29 (e o total subia 410.577%); agora o ponto antes de três dígitos vale como milhar em português. A quantidade aparece inteira ("0,00025 un.", antes "0,0003 un.") e a porcentagem segue o idioma do app.
 - **Home** não diz mais "Dia livre" quando há tarefas abertas. As caixas de marcar da Home, do Status API e do PR usam o mesmo desenho das outras (no Linux, em tema escuro, uma vazia parecia marcada).
 - **Singular e plural**: "1 card", "1 tentativa falha", "há 1 ano" e outros 60 textos em português, inglês e espanhol.
 - **Notas**: checklist com linha em branco entre os itens não repete "[ ]" na leitura; a mesma tag digitada duas vezes ("Cozinha, cozinha") fica uma só.

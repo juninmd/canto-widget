@@ -168,7 +168,7 @@ test("the wallet turns what the user holds into the day's result and the total, 
   });
   expect(total.textContent).toMatch(/\$\s59\.201,00/);
   expect(total.textContent).toMatch(/hoje \+\$\s726,00/);
-  expect(total.textContent).toMatch(/total \+\$\s9\.201,00 \(18[.,]4%\)/);
+  expect(total.textContent).toMatch(/total \+\$\s9\.201,00 \(18,4%\)/);
 
   fireEvent.change(screen.getByLabelText("Quantidade"), { target: { value: "1000" } });
   fireEvent.change(screen.getByLabelText("Preço médio"), { target: { value: "5,10" } });
@@ -182,6 +182,17 @@ test("the wallet turns what the user holds into the day's result and the total, 
 
   fireEvent.click(screen.getByRole("button", { name: "remover Euro da carteira" }));
   await waitFor(() => expect(calls.filter((c) => c.cmd === "wallet_set").at(-1)?.args).toEqual({ positions: [{ symbol: "BTC/USD", qty: 0.5, avg: 100000 }] }));
+});
+
+test("a small coin holding bought at 29.000 is saved as 29 thousand and listed with every decimal", async () => {
+  render(<MarketTab />);
+  await screen.findByText(/Informe quanto você tem de cada ativo/);
+  fireEvent.change(screen.getByLabelText("Ativo"), { target: { value: "BTC/USD" } });
+  fireEvent.change(screen.getByLabelText("Quantidade"), { target: { value: "0,00025" } });
+  fireEvent.change(screen.getByLabelText("Preço médio"), { target: { value: "29.000" } });
+  fireEvent.click(screen.getByRole("button", { name: "Salvar" }));
+  expect(await screen.findByText("0,00025 un.")).toBeTruthy();
+  expect(wallet).toEqual([{ symbol: "BTC/USD", qty: 0.00025, avg: 29000 }]);
 });
 
 test("a wallet with nothing in it explains itself and offers no total", async () => {
