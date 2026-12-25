@@ -141,6 +141,14 @@ describe("prCommenters", () => {
     expect(searched[0].login).toBe("joao");
   });
 
+  test("the text search ignores accents in the title and in the comment", () => {
+    const comment = { id: 1, author: "ana", author_type: "User", avatar_url: "", body: "Falta a migração", created_at: "2026-09-15T10:00:00Z", url: "", repo: "octo/canto", prNumber: 7, prTitle: "Relatórios por período", prUrl: "u" };
+    const groups = groupCommenters([comment]);
+    expect(filterCommenters(groups, "migracao", false)).toHaveLength(1);
+    expect(filterCommenters(groups, "relatorios", false)).toHaveLength(1);
+    expect(filterCommenters(groups, "outro", false)).toHaveLength(0);
+  });
+
   test("fetchInBatches chunks calls and collects results", async () => {
     const items = [1, 2, 3, 4, 5, 6, 7];
     const got = await fetchInBatches(items, 3, async (n) => {

@@ -29,3 +29,14 @@ test("retries the repository labels after a failed fetch when the picker is reop
   expect(screen.getByText("bug")).toBeTruthy();
   cleanup();
 });
+
+test("the label filter finds an accented label typed without the accent", async () => {
+  const back = { repoLabels: () => Promise.resolve([{ name: "Documentação", color: "0075ca" }, { name: "bug", color: "d73a4a" }]) } as unknown as PrBackend;
+  render(<PrLabels back={back} labels={[]} onChanged={() => {}} />);
+  fireEvent.click(screen.getByRole("button", { name: /./, expanded: false }));
+  await flush();
+  fireEvent.change(screen.getByRole("textbox"), { target: { value: "documentacao" } });
+  expect(screen.queryAllByRole("checkbox").length).toBe(1);
+  expect(screen.queryByText("Documentação") !== null).toBe(true);
+  cleanup();
+});

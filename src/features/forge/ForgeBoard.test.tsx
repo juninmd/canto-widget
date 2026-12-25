@@ -387,6 +387,14 @@ test("Ctrl+K searches the loaded items and Enter opens the peek", async () => {
   expect(screen.queryByRole("dialog", { name: "Buscar PR, MR ou issue" })).toBeNull();
 });
 
+test("the jump search finds a PR with accents typed without them", async () => {
+  await mountGithub({ ...board, review_requested: { total: 1, items: [pr(1, "Correção da migração de sessões")] } });
+  fireEvent.keyDown(document, { key: "/" });
+  const box = screen.getByRole("dialog", { name: "Buscar PR, MR ou issue" });
+  fireEvent.change(within(box).getByLabelText("Buscar PR, MR ou issue"), { target: { value: "migracao" } });
+  expect(within(box).queryByText("Correção da migração de sessões") !== null).toBe(true);
+});
+
 test("the single attention block names my failing PR and hides the PR next step on the issues sub-tab", async () => {
   await mountGithub();
   expect(screen.getByText("Comece por aqui")).toBeTruthy();

@@ -1,21 +1,22 @@
 import { LOCALE } from "../../i18n";
+import { fold } from "../../lib/fold";
 import type { ContributionDay, RepoInfo, RepoPage } from "../../lib/api";
 
 export type RepoView = "tree" | "flat";
 export type RepoSort = "recent" | "name" | "stars";
 
-/** A repository with its search text lowercased once: filtering thousands of them per keystroke stays cheap. */
+/** A repository with its search text folded once: filtering thousands of them per keystroke stays cheap. */
 export type Indexed = { repo: RepoInfo; hay: string };
 
 export const indexRepos = (repos: RepoInfo[]): Indexed[] =>
   repos.map((repo) => ({
     repo,
-    hay: [repo.full_name, repo.description, repo.language, ...repo.topics].join("\n").toLowerCase(),
+    hay: fold([repo.full_name, repo.description, repo.language, ...repo.topics].join("\n")),
   }));
 
-/** Every word of the text must appear in the name, group, about, language or topics (case-insensitive). */
+/** Every word of the text must appear in the name, group, about, language or topics (case and accents aside). */
 export function filterRepos(items: Indexed[], text: string): RepoInfo[] {
-  const words = text.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  const words = fold(text.trim()).split(/\s+/).filter(Boolean);
   const hits = words.length === 0 ? items : items.filter((i) => words.every((w) => i.hay.includes(w)));
   return hits.map((i) => i.repo);
 }
