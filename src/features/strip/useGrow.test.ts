@@ -1,7 +1,9 @@
 import { expect, test } from "bun:test";
-import { OVERSHOOT, roomFor, SPRING } from "./useGrow";
+import { readFileSync } from "node:fs";
+import { OVERSHOOT, roomFor } from "./useGrow";
 
-const stops = SPRING.slice("linear(".length, -1).split(", ").map(Number);
+const css = readFileSync(new URL("../../styles.css", import.meta.url), "utf8");
+const stops = (css.match(/--ease-mola: linear\(([^)]+)\)/)?.[1] ?? "").split(", ").map(Number);
 
 test("the spring starts at rest, passes the target a little and ends exactly on it", () => {
   expect(stops[0]).toBe(0);
@@ -9,6 +11,17 @@ test("the spring starts at rest, passes the target a little and ends exactly on 
   expect(Math.max(...stops)).toBeGreaterThan(1.02);
   expect(Math.max(...stops) - 1).toBeLessThanOrEqual(OVERSHOOT);
   expect(stops.every(Number.isFinite)).toBe(true);
+});
+
+test("a spring never drives a fade out or a movement with steps of its own, where it would bounce at each step", () => {
+  const all = css + readFileSync(new URL("../../motion.css", import.meta.url), "utf8");
+  const sprung = [...all.matchAll(/(canto-[\w-]+) \d+ms var\(--ease-mola\)/g)].map((m) => m[1]);
+  expect(sprung).toContain("canto-menu");
+  for (const name of new Set(sprung)) {
+    const body = all.match(new RegExp(`@keyframes ${name} \\{([^]*?)\\n {0,2}\\}`))?.[1] ?? "";
+    expect(body.trim(), name).toStartWith("from {");
+    expect(body.match(/\{/g)?.length, name).toBe(1);
+  }
 });
 
 test("the window has room for both ends and the overshoot, growing or shrinking", () => {

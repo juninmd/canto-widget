@@ -9,11 +9,6 @@ export const OVERSHOOT = 0.07;
 /** A digit more or less is not a new view. */
 const NUDGE_PX = 12;
 
-/** A damped spring sampled into a CSS easing: goes a little past the target, then settles. */
-export const SPRING = `linear(${Array.from({ length: 40 }, (_, i) => {
-  const t = (i / 40) * 7.5;
-  return (1 - Math.exp(-0.78 * t) * (Math.cos(0.9 * t) + 0.87 * Math.sin(0.9 * t))).toFixed(3);
-}).join(", ")}, 1)`;
 const PLAIN = "cubic-bezier(0.2, 0.8, 0.2, 1)";
 
 /** Big enough for both ends and the overshoot, so nothing is clipped on the way. */
@@ -22,7 +17,8 @@ export const roomFor = (from: Size, to: Size): Size => ({
   h: Math.max(from.h, to.h) + Math.abs(to.h - from.h) * OVERSHOOT,
 });
 
-const easing = () => (globalThis.CSS?.supports?.("transition-timing-function", "linear(0, 1)") ? SPRING : PLAIN);
+/** The app's own spring (`--ease-mola` in styles.css), already a curve this webview understands. */
+const easing = (el: Element) => getComputedStyle(el).getPropertyValue("--ease-mola").trim() || PLAIN;
 const moves = () => typeof window !== "undefined" && !!window.matchMedia?.("(prefers-reduced-motion: no-preference)").matches;
 
 /**
@@ -55,7 +51,7 @@ export function useGrow(content: RefObject<HTMLElement | null>, shell: RefObject
       el.style.height = `${to.h}px`;
       if (!from || !moves() || !el.animate || (Math.abs(to.w - from.w) <= NUDGE_PX && to.h === from.h)) return void fit(to);
       const step = (s: Size) => ({ width: `${s.w}px`, height: `${s.h}px` });
-      const anim = el.animate([step(from), step(to)], { duration: DURATION_MS, easing: easing() });
+      const anim = el.animate([step(from), step(to)], { duration: DURATION_MS, easing: easing(el) });
       child.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, delay: 60, fill: "backwards", easing: "ease-out" });
       running = anim;
       anim.pause();
