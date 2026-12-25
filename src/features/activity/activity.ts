@@ -94,7 +94,7 @@ export function withoutHidden<T extends { app: string }>(items: T[], hidden: Rea
 
 const SAME_BLOCK_GAP_SECS = 60;
 
-/** The longest stretch in one app (touching spans merge) and how many times the focus changed app. */
+/** The longest stretch in one app (touching spans merge) and how many times the focus changed app: coming back to the same app after a break is not a change. */
 export function focusStats(spans: ActivitySpan[]) {
   const sorted = [...spans].sort((a, b) => a.start - b.start);
   let best = { app: "", start: 0, secs: 0 };
@@ -103,7 +103,7 @@ export function focusStats(spans: ActivitySpan[]) {
   for (const s of sorted) {
     if (run.app === s.app && s.start - run.end <= SAME_BLOCK_GAP_SECS) run.end = Math.max(run.end, s.end);
     else {
-      if (run.app) switches++;
+      if (run.app && run.app !== s.app) switches++;
       run = { app: s.app, start: s.start, end: s.end };
     }
     if (run.end - run.start > best.secs) best = { app: run.app, start: run.start, secs: run.end - run.start };

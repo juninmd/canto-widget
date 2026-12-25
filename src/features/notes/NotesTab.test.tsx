@@ -16,6 +16,7 @@ mock.module("@tauri-apps/api/core", () => ({
       return Promise.resolve({ total: notes.length, items: notes.slice(0, limit) });
     }
     if (cmd === "note_pin") return Promise.resolve(true);
+    if (cmd === "note_save") return Promise.resolve({ id: "n9", title: String(args?.title), body: String(args?.body), tags: args?.tags ?? [], created_at: 2, updated_at: 2 });
     if (cmd === "note_export_md") return Promise.resolve("C:\\fake\\wifi.md");
     if (cmd === "note_image_get") return Promise.resolve(`data:image/png;base64,${args?.id === "ab12" ? "QUI=" : "Q0Q="}`);
     return Promise.resolve(null);
@@ -166,6 +167,24 @@ test("exporting asks the vault for a path and announces where it was saved", asy
   });
   expect(calls.find((c) => c.cmd === "note_export_md")?.args).toEqual({ id: "n1" });
   expect(screen.getByText(/exportada em C:\\fake\\wifi\.md/).getAttribute("role")).toBe("status");
+});
+
+test("duplicating a card saves a copy with the same content, tags and link, then announces it", async () => {
+  await listWith({ link: { kind: "task", id: "t1", label: "pagar conta" } });
+  const before = calls.filter((c) => c.cmd === "notes_search").length;
+  await act(async () => {
+    fireEvent.click(screen.getByLabelText("duplicar wifi"));
+    await Promise.resolve();
+  });
+  expect(calls.find((c) => c.cmd === "note_save")?.args).toMatchObject({
+    id: null,
+    title: "wifi (cópia)",
+    body: "senha",
+    tags: ["casa"],
+    link: { kind: "task", id: "t1", label: "pagar conta" },
+  });
+  expect(calls.filter((c) => c.cmd === "notes_search").length).toBeGreaterThan(before);
+  expect(screen.getByText('"wifi (cópia)" duplicada').getAttribute("role")).toBe("status");
 });
 
 test("typing a search term highlights it inside the visible cards", async () => {

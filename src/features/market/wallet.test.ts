@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 import type { MarketQuote } from "../../lib/api";
-import { parseDecimal, signedMoney, walletLines, walletTotals } from "./wallet";
+import { formatQty, parseDecimal, signedMoney, walletLines, walletTotals } from "./wallet";
 
 const quote = (symbol: string, price: number, prev: number | null, currency: string | null): MarketQuote => ({
   symbol, group: "crypto", price, change: 0, points: [], times: [], currency, prev_close: prev,
@@ -18,6 +18,25 @@ test("amounts read in either decimal style and refuse what is not a number", () 
   expect(parseDecimal("abc")).toBeNull();
   expect(parseDecimal("")).toBeNull();
   expect(parseDecimal("9999999999999")).toBeNull();
+});
+
+test("a lone thousands separator is not a decimal point: 29.000 paid for a bitcoin is 29 thousand", () => {
+  expect(parseDecimal("29.000")).toBe(29000);
+  expect(parseDecimal("1.500")).toBe(1500);
+  expect(parseDecimal("350.000")).toBe(350000);
+  // The comma is pt-BR's decimal mark, and a leading zero or another digit count can't be a thousands group.
+  expect(parseDecimal("1,500")).toBe(1.5);
+  expect(parseDecimal("0.005")).toBe(0.005);
+  expect(parseDecimal("29.0001")).toBe(29.0001);
+  expect(parseDecimal("29.5")).toBe(29.5);
+});
+
+test("a quantity is shown as it was typed, down to a satoshi", () => {
+  expect(formatQty(0.00025)).toBe("0,00025");
+  expect(formatQty(0.00000001)).toBe("0,00000001");
+  expect(formatQty(1.2345)).toBe("1,2345");
+  expect(formatQty(1500)).toBe("1.500");
+  expect(formatQty(0.1 + 0.2)).toBe("0,3");
 });
 
 test("a holding earns the day against yesterday's close and the total against what was paid", () => {

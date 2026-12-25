@@ -19,6 +19,9 @@ No macOS, `Ctrl+Alt` vira `Ctrl+Cmd` (e o atalho de mostrar/esconder é `Ctrl+Cm
 | `Ctrl+Alt+V` (`Ctrl+Cmd+V`) | tira a formatação do clipboard atual (nunca cola sozinho: depois é só `Ctrl+V`) |
 | `Ctrl+Alt+N` (`Ctrl+Cmd+N`) | abre a **captura rápida**, uma janelinha para criar tarefa ou nota |
 
+Troque a combinação de mostrar/esconder em **Ajustes → Atalhos**: aperte a nova combinação e pronto. `Win+F`, `Cmd+F` e
+`Super+F` são reservados pelo sistema e podem ser recusados; nesse caso o atalho atual continua valendo.
+
 ## Dentro do app
 
 | Atalho | O que faz |

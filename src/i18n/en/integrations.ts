@@ -452,7 +452,7 @@ export const integrations: Record<keyof typeof source, string> = {
   "forge.view.items": "Items",
   "forge.view.commenters": "Comments ({n})",
   "forge.commenters.title": "Commenters catalog",
-  "forge.commenters.subtitle": "{people} people · {comments} comments in {prs} PRs",
+  "forge.commenters.subtitle": "{people} {people|person|people} · {comments} {comments|comment|comments} in {prs} {prs|PR|PRs}",
   "forge.commenters.searchPlaceholder": "Search person or comment…",
   "forge.commenters.hideBots": "Hide bots",
   "forge.commenters.showBots": "Show bots",

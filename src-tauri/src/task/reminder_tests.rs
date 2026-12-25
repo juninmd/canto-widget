@@ -115,3 +115,16 @@ fn the_rung_memory_forgets_reminders_long_past() {
     assert!(!rung.contains(&old));
     assert!(rung.contains(&new));
 }
+
+#[test]
+fn waking_from_sleep_does_not_ring_the_hours_slept_through() {
+    let t = task("t1", "08:30");
+    let tasks_for = |day: &str| if day == "2026-09-09" { vec![t.clone()] } else { vec![] };
+    let slept = |seconds: i64| {
+        // The monotonic clock may say 20 s went by; the wall clock knows better.
+        let last = Some((now(8, 0, 0), Utc::now() - chrono::Duration::seconds(seconds)));
+        Memory { last, ..Default::default() }
+    };
+    assert!(slept(5400).tick(now(9, 30, 0), 0, tasks_for).is_empty());
+    assert_eq!(slept(20).tick(now(9, 30, 0), 0, tasks_for).len(), 1, "a short gap is the clock itself jumping");
+}

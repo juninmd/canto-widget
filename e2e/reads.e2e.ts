@@ -58,6 +58,23 @@ test("marking a card as read goes to Rust and turns the card down", async ({ pag
   expect(call?.args).toEqual({ id: "a1", read: true });
 });
 
+test("marcar todas como lidas clears the unread count in one request and disables the button", async ({ page }) => {
+  await page.setViewportSize({ width: 900, height: 700 });
+  const marked = {
+    ...READS_FIXED.reads_get,
+    items: READS_FIXED.reads_get.items.map((item) => ({ ...item, unread: false })),
+  };
+  await mockTauri(page, { hiddenTabs: HIDDEN, knownTabs: ALL_TABS, fixed: { ...READS_FIXED, reads_mark_all: marked } });
+  await page.goto("/");
+  await goTab(page, "Leituras");
+  const button = page.getByRole("button", { name: "marcar todas como lidas" });
+  await expect(button).toBeEnabled();
+  await button.click();
+  await expect(page.getByText("0 não lidos de 2")).toBeVisible();
+  await expect(button).toBeDisabled();
+  expect((await calls(page)).filter((c) => c.cmd === "reads_mark_all")).toHaveLength(1);
+});
+
 test("without a feed the tab explains and only sends the address", async ({ page }) => {
   await page.setViewportSize({ width: 900, height: 700 });
   await mockTauri(page, {

@@ -13,6 +13,7 @@ import { mcpApi } from "./ipc/mcp";
 import { modelsApi } from "./ipc/models";
 import { notesApi } from "./ipc/notes";
 import { readsApi } from "./ipc/reads";
+import { routinesApi } from "./ipc/routines";
 import { statusApi } from "./ipc/status";
 import { steamApi } from "./ipc/steam";
 import { systemApi } from "./ipc/system";
@@ -38,6 +39,7 @@ export * from "./ipc/mcp";
 export * from "./ipc/models";
 export * from "./ipc/notes";
 export * from "./ipc/reads";
+export * from "./ipc/routines";
 export * from "./ipc/status";
 export * from "./ipc/steam";
 export * from "./ipc/system";
@@ -69,6 +71,7 @@ export const api = {
   ...modelsApi,
   ...notesApi,
   ...readsApi,
+  ...routinesApi,
   ...statusApi,
   ...steamApi,
   ...systemApi,

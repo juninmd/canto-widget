@@ -16,6 +16,11 @@ const updaterBundles: Record<string, RegExp> = {
   "linux-x86_64-rpm": /[._](?:x86_64|amd64)\.rpm$/,
 };
 
+/** Never the api.github.com asset URL: its 60 anonymous requests an hour are shared by everyone behind one IP, then it answers 403. */
+function downloadUrl(repository: string, tag: string, name: string): string {
+  return `https://github.com/${repository}/releases/download/${encodeURIComponent(tag)}/${encodeURIComponent(name)}`;
+}
+
 function bundleName(assets: string[], version: string, pattern: RegExp): string | undefined {
   return assets.find((name) => name.includes(version) && pattern.test(name) && assets.includes(`${name}.sig`));
 }
@@ -35,13 +40,12 @@ export function createReleaseManifest(
 ): Manifest {
   if (release.tag_name !== tag || !release.draft || !notes.trim()) throw new Error("Tag, rascunho ou changelog inválido");
   const names = release.assets.map(({ name }) => name);
-  const prefix = `https://api.github.com/repos/${repository}/releases/assets/`;
   const platforms = Object.fromEntries(Object.entries(updaterBundles).map(([platform, pattern]) => {
     const name = bundleName(names, version, pattern);
     const asset = release.assets.find((item) => item.name === name);
     const signature = name ? signatures.get(`${name}.sig`)?.trim() : undefined;
     if (!asset || !signature) throw new Error(`Instalador ou assinatura ausente para ${platform}`);
-    return [platform, { signature, url: `${prefix}${asset.id}` }];
+    return [platform, { signature, url: downloadUrl(repository, tag, asset.name) }];
   }));
   return { version, notes, pub_date: publishedAt, platforms };
 }
@@ -53,12 +57,10 @@ export function verifyReleaseManifest(manifest: Manifest, release: Release, tag:
   if (manifest.notes.trim() !== release.body?.trim()) throw new Error("Changelog do updater difere da release");
   const names = release.assets.map((asset) => asset.name);
   if (!hasRequiredAssets(names, version)) throw new Error("Instaladores incompletos");
-  const prefix = `https://api.github.com/repos/${repository}/releases/assets/`;
   for (const [platform, pattern] of Object.entries(updaterBundles)) {
     const entry = manifest.platforms?.[platform];
-    const id = entry?.url?.startsWith(prefix) ? entry.url.slice(prefix.length) : "";
-    const asset = /^\d+$/.test(id) ? release.assets.find((item) => item.id === Number(id)) : undefined;
-    if (!entry?.signature || !asset || asset.name !== bundleName(names, version, pattern)) {
+    const name = bundleName(names, version, pattern);
+    if (!entry?.signature || !name || entry.url !== downloadUrl(repository, tag, name)) {
       throw new Error(`Updater inválido para ${platform}`);
     }
   }

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { fold, foldIncludes } from "../../lib/fold";
 import { t } from "../../i18n";
 import type { PrConvEntry, PrFile } from "../../lib/api";
 import type { Loaded } from "./usePrLoad";
@@ -43,8 +44,8 @@ export default function PrFiles({ back, files, conv, base, head, onThreads }: { 
   const all = files.data;
   const threads = new Map<string, number>();
   for (const c of conv ?? []) if (!c.reply) threads.set(c.path, (threads.get(c.path) ?? 0) + 1);
-  const needle = q.trim().toLowerCase();
-  const shown = all.filter((f) => f.name.toLowerCase().includes(needle));
+  const needle = fold(q.trim());
+  const shown = all.filter((f) => foldIncludes(f.name, needle));
   const flip = (name: string) => setOpen((s) => (s.has(name) ? new Set([...s].filter((n) => n !== name)) : new Set(s).add(name)));
   const adds = all.reduce((n, f) => n + f.additions, 0);
   const dels = all.reduce((n, f) => n + f.deletions, 0);

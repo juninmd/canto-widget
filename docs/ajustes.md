@@ -15,10 +15,11 @@ aparecem; o que é só do desktop não existe no celular.
 
 | Seção | O que controla |
 |---|---|
-| **Skin** | padrão, Hueco Mundo, Drácula, Glass, Aurora, Claro e Sistema (segue o claro/escuro do SO). Todas passam contraste AA. |
+| **Skin** | padrão, Hueco Mundo, Drácula, Glass, Aurora, Claro, Grafite e Sistema (segue o claro/escuro do SO). Todas passam contraste AA. |
 | **Tamanho da interface** | compacta, padrão ou confortável: escala texto e espaçamento juntos. |
 | **Idioma** | 42 idiomas de interface; segue o idioma do sistema até você escolher. |
-| **Abas visíveis** | liga/desliga cada aba e escolhe o layout da barra (horizontal ou vertical). Os dados ficam no cofre. |
+| **Abas visíveis** | liga/desliga cada aba e escolhe o layout da barra (horizontal, vertical ou dock) e a ordem, arrastando pela alça ou com as setas. Os dados ficam no cofre. |
+| **Perfis** | guarda abas visíveis, skin e Não perturbe com um nome (*Trabalho*, *Casa*, *Foco*). Vincule a uma rede Wi-Fi e o Canto troca ao entrar nela, com desfazer. |
 
 ## Notificações
 
@@ -30,6 +31,7 @@ aparecem; o que é só do desktop não existe no celular.
 | **Modo foco** | liga o Não perturbe sozinho, num horário ou durante reuniões, e mostra um resumo do que foi silenciado. |
 | **Jogos e tela cheia** | segura pop-up e notificação enquanto um app está em tela cheia (Windows). |
 | **Avisos de revisão** | notificação quando pedem sua revisão no GitHub/GitLab. |
+| **Aparência dos avisos** | **um cartão por PR** (linha do tempo num cartão só) ou **pilha com limite** (até 3 cartões); disposição horizontal ou vertical; fechar sozinho depois de 5 s a 5 min, com pausa enquanto o mouse está no cartão. |
 | **Meus PRs** | CI com falha, PR parado, aprovação, conflito, comentário, atribuição e menção nos seus PRs. |
 
 ## Privacidade e segurança
@@ -37,7 +39,7 @@ aparecem; o que é só do desktop não existe no celular.
 | Seção | O que controla |
 |---|---|
 | **Atividade** | liga o registro de apps em uso (desktop) e limpa o histórico. |
-| **Foco** | estimativa e timer de foco das tarefas. |
+| **Foco** | estimativa e timer de foco das tarefas; **ciclos** de 25, 45 ou 50 min com pausa de 5 ou 10 min (15 min a cada quarto bloco do dia). O timer pausa sozinho e salva o tempo. |
 | **Segurança** | trocar a senha mestra; **trancar sozinho** após 5, 15 (padrão), 30 ou 60 min, ou **nunca**; Windows Hello e Touch ID; lista dos últimos 20 desbloqueios. |
 
 O Touch ID no macOS só aparece quando o app tem o entitlement necessário; a versão atual distribuída é ad-hoc.
@@ -61,11 +63,12 @@ Detalhes de backup e merge: [Segurança e dados](seguranca.html).
 |---|---|
 | **Servidor MCP** | endpoint local para agentes de código lerem o Canto (desligado por padrão). Veja [Integrações](integracoes.html#servidor-mcp-opcional). |
 | **Janela** | sempre na frente, voltar ao canto e ao tamanho original. |
+| **Barra lateral** | encosta a janela num lado do monitor e a recolhe quando o mouse sai (desligada por padrão). |
 | **Mini-dashboard** | a pílula na borda da tela: itens, ordem, posição, monitor, tamanho, fundo e opacidade, com prévia ao vivo. |
-| **Próxima agenda na barra** | texto do próximo evento na barra de menus (macOS), ao lado do ícone (Linux) ou na barra de tarefas (Windows). |
+| **Próxima agenda na barra** | texto do próximo evento na barra de menus (macOS), ao lado do ícone (Linux) ou na barra de tarefas (Windows), e quantos eventos (1 a 3) a dica da bandeja lista. |
 | **Iniciar com o sistema** | abre só na bandeja, com o cofre trancado. |
 | **Atalhos** | lista os atalhos globais do app. Veja [Atalhos](atalhos.html). |
-| **Atualizações** | versão instalada e a última publicada, com **atualizar e reiniciar**. |
+| **Atualizações** | versão instalada e a última publicada, com **atualizar e reiniciar**. O aviso de versão nova confere a cada 1, 6 (padrão), 12 ou 24 h, ou fica desligado. |
 
 ![Servidor MCP]({{ p }}mcp/mcp-ligado.png)
 ![Mini-dashboard]({{ p }}app/151-mini-dashboard-ajustes.png)

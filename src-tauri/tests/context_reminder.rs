@@ -1,6 +1,6 @@
 use canto_widget_lib::context_reminder::{tick, Rung};
 use canto_widget_lib::model::{now_ms, Repeat, Task};
-use canto_widget_lib::task_context::{set_context, TaskContext};
+use canto_widget_lib::task::context::{set_context, TaskContext};
 use canto_widget_lib::vault::AppState;
 
 const TODAY: &str = "2026-09-09";

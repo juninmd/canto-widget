@@ -27,7 +27,8 @@ export function useForgeBoardState(initialText: string) {
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
       const typing = /INPUT|TEXTAREA|SELECT/.test((e.target as HTMLElement).tagName);
-      if ((e.key === "k" && (e.ctrlKey || e.metaKey)) || (e.key === "/" && !typing && !e.ctrlKey && !e.metaKey)) {
+      // Ctrl+K stays with the global search: answering it here too stacked two dialogs.
+      if (e.key === "/" && !typing && !e.ctrlKey && !e.metaKey) {
         e.preventDefault();
         setSearching(true);
       }

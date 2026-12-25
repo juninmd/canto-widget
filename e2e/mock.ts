@@ -7,7 +7,16 @@ export type MockStatus = {
   items: { title: string; link: string; published_at: number }[];
   error: string | null;
 };
-export type MockNote = { id: string; title: string; body: string; tags: string[]; created_at: number; updated_at: number };
+export type MockNote = {
+  id: string;
+  title: string;
+  body: string;
+  tags: string[];
+  created_at: number;
+  updated_at: number;
+  fixada?: boolean;
+  link?: { kind: "task" | "event"; id: string; label: string } | null;
+};
 export type MockOptions = {
   unlocked?: boolean;
   hiddenTabs?: string[];
@@ -41,11 +50,10 @@ export async function mockTauri(page: Page, opts: MockOptions = {}) {
     const calls: Call[] = [];
     const tasks = (): MockTask[] => JSON.parse(sessionStorage.getItem("e2e.tasks") ?? "[]");
     const save = (list: MockTask[]) => sessionStorage.setItem("e2e.tasks", JSON.stringify(list));
+    const noteList = (o.notes ?? []).map((note) => ({ ...note }));
     const fixed: Record<string, unknown> = {
       vault_status: { exists: true, unlocked: o.unlocked ?? true },
       api_status: o.statuses ?? [],
-      // Objects, not lists: the `_list`/`_search` fallback below would crash these tabs on `items`.
-      notes_search: { total: o.notes?.length ?? 0, items: o.notes ?? [] },
       clip_list: { items: [], max_pinned: 100 },
       agenda_today: [],
       // Rust always answers these with an object; null would crash the tabs, not test them.
@@ -106,6 +114,25 @@ export async function mockTauri(page: Page, opts: MockOptions = {}) {
         }
         if ((cmd === "alert_payload" || cmd === "alert_settle") && pending) return pending;
         if (cmd === "alert_log") return resolved;
+        if (cmd === "notes_search") return { total: noteList.length, items: noteList };
+        if (cmd === "note_save") {
+          const now = Date.now();
+          const id = typeof args.id === "string" && args.id ? args.id : `n${now}${noteList.length}`;
+          const existing = noteList.find((n) => n.id === id);
+          const saved = {
+            ...existing,
+            id,
+            title: String(args.title ?? ""),
+            body: String(args.body ?? ""),
+            tags: Array.isArray(args.tags) ? args.tags.map(String) : [],
+            created_at: existing?.created_at ?? now,
+            updated_at: now,
+            link: (args.link as MockNote["link"] | undefined) ?? null,
+          };
+          if (existing) Object.assign(existing, saved);
+          else noteList.unshift(saved);
+          return saved;
+        }
         if (cmd in fixed) return fixed[cmd];
         // Like a fresh install: no Google login, so the Google Tasks section stays out of the Tasks tab.
         if (cmd === "gtasks_list" || cmd === "gmail_summary") return Promise.reject("entre com o Google para ver a agenda");

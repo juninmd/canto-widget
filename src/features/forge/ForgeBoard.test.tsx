@@ -376,15 +376,25 @@ test("the queue shows one PR at a time and J and K move through it", async () =>
   expect(within(q).getByText(/^1 de \d+$/)).toBeTruthy();
 });
 
-test("Ctrl+K searches the loaded items and Enter opens the peek", async () => {
+test("/ searches the loaded items and Enter opens the peek; Ctrl+K is left to the global search", async () => {
   await mountGithub();
   fireEvent.keyDown(document, { key: "k", ctrlKey: true });
+  expect(screen.queryByRole("dialog", { name: "Buscar PR, MR ou issue" })).toBeNull();
+  fireEvent.keyDown(document, { key: "/" });
   const box = screen.getByRole("dialog", { name: "Buscar PR, MR ou issue" });
   fireEvent.change(within(box).getByLabelText("Buscar PR, MR ou issue"), { target: { value: "cofre" } });
   expect(within(box).getByText("Revisar o cofre")).toBeTruthy();
   expect(within(box).queryByText("Meu PR verde")).toBeNull();
   fireEvent.keyDown(within(box).getByLabelText("Buscar PR, MR ou issue"), { key: "Enter" });
   expect(screen.queryByRole("dialog", { name: "Buscar PR, MR ou issue" })).toBeNull();
+});
+
+test("the jump search finds a PR with accents typed without them", async () => {
+  await mountGithub({ ...board, review_requested: { total: 1, items: [pr(1, "Correção da migração de sessões")] } });
+  fireEvent.keyDown(document, { key: "/" });
+  const box = screen.getByRole("dialog", { name: "Buscar PR, MR ou issue" });
+  fireEvent.change(within(box).getByLabelText("Buscar PR, MR ou issue"), { target: { value: "migracao" } });
+  expect(within(box).queryByText("Correção da migração de sessões") !== null).toBe(true);
 });
 
 test("the single attention block names my failing PR and hides the PR next step on the issues sub-tab", async () => {

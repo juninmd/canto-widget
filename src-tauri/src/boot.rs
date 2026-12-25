@@ -43,7 +43,8 @@ pub fn setup(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
     app.manage(alert_log::AlertLog::default());
     app.manage(alert_auto_close::AutoCloseState::default());
     app.manage(fullscreen_guard::FullscreenHold::load(&dir));
-    app.manage(task_reminder::ReminderLead::default());
+    app.manage(task::reminder::ReminderLead::default());
+    app.manage(routine::run::Runs::default());
     app.manage(steam::alert::SteamAlerts::default());
     #[cfg(desktop)]
     {
@@ -72,7 +73,8 @@ pub fn setup(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
     meeting_alert::watch(app.handle().clone());
     leave::watch::watch(app.handle().clone());
     invites::watch(app.handle().clone());
-    task_reminder::watch(app.handle().clone());
+    task::reminder::watch(app.handle().clone());
+    routine::watch::watch(app.handle().clone());
     context_reminder::watch(app.handle().clone());
     steam::alert::watch(app.handle().clone());
     status::alert::watch(app.handle().clone());

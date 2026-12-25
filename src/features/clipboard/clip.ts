@@ -7,8 +7,14 @@ const URL_ONLY = /^https?:\/\/\S+$/i;
 const COLOR = /^(#(?:[0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})|(?:rgb|hsl)a?\([^()]{1,60}\))$/i;
 const EMAIL_ONLY = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const PHONE_CHARS = /^\+?[\d\s().-]+$/;
-const ISO_DATE_ONLY = /^\d{4}-\d{2}-\d{2}$/;
-const CODE_HINT = /[{};]\s*$|^\s*(?:import|export|const|let|function|def|class|select|insert|update|fn|pub|use|<\/?[a-z])\b|=>|::|\$\(|^\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}/im;
+// What shares a phone's characters without being one: ISO and day-first dates, IPv4, CEP, CPF, RG, grouped and decimal numbers.
+const NOT_PHONE =
+  /^(?:\d{4}([-.])\d{2}\1\d{2}|\d{1,2}([-.])\d{1,2}\2\d{4}|(?:\d{1,3}\.){3}\d{1,3}|\d{5}-\d{3}|\d{3}\.\d{3}\.\d{3}-\d{2}|\d{1,2}\.\d{3}\.\d{3}-\d|\d{1,3}(?:\.\d{3})+|-?\d+\.\d+)$/;
+const CODE_PUNCTUATION = /[{};]\s*$|=>|::|\$\(|^\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}|^\s*<\/?[a-z][\w-]*[\s/>]/im;
+// Languages write these in lowercase and always follow them with a shape; "Use o cupom" and "Let me know" have neither.
+const CODE_KEYWORD =
+  /^\s*(?:import\s+(?:["'{*(]|[\w.]+\s*$|.*\s(?:from|as)\s)|export\s+(?:[{*]|(?:default|const|let|function|class|type|interface|enum|async)\b)|(?:const|let)\s.*=|function\b.*\(|def\s+\w+\s*\(|class\s+\w+\s*(?:[:({]|extends\b|$)|fn\s+\w+\s*[(<]|pub\s+(?:fn|struct|enum|mod|const|use|trait|type)\b)/m;
+const SQL = /^\s*(?:select\b[\s\S]*\bfrom\s|insert\s+into\s|update\s+\S+\s+set\s)/im;
 
 export function clipKind(text: string): ClipKind {
   const s = text.trim();
@@ -17,7 +23,7 @@ export function clipKind(text: string): ClipKind {
   if (isJson(s)) return "json";
   if (EMAIL_ONLY.test(s)) return "email";
   if (isPhone(s)) return "phone";
-  if (CODE_HINT.test(s)) return "code";
+  if (CODE_PUNCTUATION.test(s) || CODE_KEYWORD.test(s) || SQL.test(s)) return "code";
   return "text";
 }
 
@@ -32,9 +38,8 @@ function isJson(t: string): boolean {
   }
 }
 
-// Only digits/spaces/()-.: a plain ISO date has the same characters, so it's excluded explicitly.
 function isPhone(t: string): boolean {
-  if (!PHONE_CHARS.test(t) || ISO_DATE_ONLY.test(t)) return false;
+  if (!PHONE_CHARS.test(t) || NOT_PHONE.test(t)) return false;
   const digits = t.replace(/\D/g, "").length;
   return digits >= 8 && digits <= 15;
 }

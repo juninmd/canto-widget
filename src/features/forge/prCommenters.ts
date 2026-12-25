@@ -1,4 +1,5 @@
 import { LOCALE } from "../../i18n";
+import { fold, foldIncludes } from "../../lib/fold";
 import type { PrComment } from "../../lib/api";
 import type { ForgeItem } from "./forgeTypes";
 
@@ -113,16 +114,16 @@ export function filterCommenters(
   query: string,
   hideBots: boolean,
 ): CommenterGroup[] {
-  const q = query.trim().toLowerCase();
+  const q = fold(query.trim());
   return groups.filter((g) => {
     if (hideBots && g.isBot) return false;
     if (!q) return true;
-    if (g.login.toLowerCase().includes(q)) return true;
+    if (foldIncludes(g.login, q)) return true;
     return g.prs.some(
       (p) =>
-        p.title.toLowerCase().includes(q) ||
-        p.repo.toLowerCase().includes(q) ||
-        p.comments.some((c) => c.body.toLowerCase().includes(q)),
+        foldIncludes(p.title, q) ||
+        foldIncludes(p.repo, q) ||
+        p.comments.some((c) => foldIncludes(c.body, q)),
     );
   });
 }

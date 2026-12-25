@@ -96,6 +96,8 @@ export function useShortcuts(active: boolean, run: (a: Action) => void) {
   useEffect(() => {
     if (!active) return;
     const onKeyDown = (e: KeyboardEvent) => {
+      // A tab that already answered the key keeps it: "/" on a forge opened its dialog and then focused the field behind.
+      if (e.defaultPrevented) return;
       const action = interpret(e, isTyping(e.target));
       if (!action) return;
       e.preventDefault();

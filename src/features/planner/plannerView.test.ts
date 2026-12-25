@@ -3,6 +3,8 @@ import type { AgendaItem, Task } from "../../lib/api";
 import {
   addDays,
   dayStats,
+  daysOfEvent,
+  eventTimeOn,
   eventsByDay,
   mondayOf,
   offsetInWeek,
@@ -77,4 +79,24 @@ test("agenda events group by local day, all-day first and timed in chronological
   expect(grouped[day].map((e) => e.id)).toEqual(["all", "early", "late"]);
   expect(grouped["2026-09-25"].map((e) => e.id)).toEqual(["next"]);
   expect(grouped[day]).toEqual([allDay, early, late]);
+});
+
+test("an event that spans several days shows on each of them, also when it started last week", () => {
+  const trip: AgendaItem = { ...event("ferias", "2026-09-19", true), end: "2026-09-24" }; // Sat 19 to Wed 23, end exclusive
+  const conf: AgendaItem = { ...event("conf", new Date(2026, 8, 24, 9, 0).toISOString()), end: new Date(2026, 8, 25, 18, 0).toISOString() };
+  const night: AgendaItem = { ...event("noite", new Date(2026, 8, 25, 22, 0).toISOString()), end: new Date(2026, 8, 26, 0, 0).toISOString() };
+  const grouped = eventsByDay([trip, conf, night]);
+  for (const day of ["2026-09-19", "2026-09-20", "2026-09-21", "2026-09-22", "2026-09-23"]) expect(grouped[day].map((e) => e.id)).toEqual(["ferias"]);
+  expect(grouped["2026-09-24"].map((e) => e.id)).toEqual(["conf"]);
+  expect(grouped["2026-09-25"].map((e) => e.id)).toEqual(["conf", "noite"]);
+  expect(grouped["2026-09-26"]).toBeUndefined(); // ends exactly at midnight
+  expect(daysOfEvent(event("one", "2026-09-24", true))).toEqual(["2026-09-24"]);
+});
+
+test("a timed event that crosses midnight says how it goes on the next days", () => {
+  const conf: AgendaItem = { ...event("conf", new Date(2026, 8, 24, 9, 0).toISOString()), end: new Date(2026, 8, 26, 18, 0).toISOString() };
+  expect(eventTimeOn(conf, "2026-09-24")).toBeNull(); // the start day keeps the start time
+  expect(eventTimeOn(conf, "2026-09-25")).toBe("dia inteiro");
+  expect(eventTimeOn(conf, "2026-09-26")).toBe("até 18:00");
+  expect(eventTimeOn(event("ferias", "2026-09-19", true), "2026-09-20")).toBeNull();
 });
