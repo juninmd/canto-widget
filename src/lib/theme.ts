@@ -1,5 +1,6 @@
 import { t } from "../i18n";
 import { applySonidoTheme } from "./sonido";
+import { paintSeed } from "./glass/apply";
 export type SkinId = "padrao" | "hueco-mundo" | "dracula" | "glass" | "aurora" | "claro" | "grafite" | "sistema";
 type SkinReal = Exclude<SkinId, "sistema">;
 
@@ -49,7 +50,9 @@ export function applySkin(skin: SkinId): void {
     setTimeout(() => delete root.dataset.skinFade, SKIN_FADE_MS);
   }
   root.dataset.skin = next;
-  applySonidoTheme(next);
+  const light = next === "glass" && isSystemLight();
+  paintSeed(next === "glass" ? (light ? "light" : "dark") : null);
+  applySonidoTheme(light ? "claro" : next);
   try {
     localStorage.setItem(KEY, skin);
   } catch {
@@ -71,6 +74,12 @@ export function subscribeSkin(onChange: () => void): () => void {
     window.removeEventListener("storage", onStorage);
   };
 }
+
+/** Whether the skin on screen is a light one, whichever way it was chosen. */
+export const onLightSkin = () => document.documentElement.dataset.skin === "claro" || document.documentElement.dataset.tone === "light";
+
+/** Glass has a light and a dark side, picked by the system like "sistema" is. */
+export const followsSystem = (skin: SkinId) => skin === "sistema" || skin === "glass";
 
 /** Reapplies when the system switches theme while the widget is open (e.g. dark mode at nightfall). */
 export function followSystem(onChange: () => void): () => void {

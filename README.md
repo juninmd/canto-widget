@@ -189,6 +189,7 @@ What each tab needs and does is in [the tab guide](docs/abas.md).
 <td align="center"><img src="docs/prints/readme/skin-hueco-mundo.webp" alt="Hueco Mundo skin" width="116"><br><b>Hueco Mundo</b></td>
 <td align="center"><img src="docs/prints/readme/skin-dracula.webp" alt="Dracula skin" width="116"><br><b>Dracula</b></td>
 <td align="center"><img src="docs/prints/readme/skin-glass.webp" alt="Glass skin" width="116"><br><b>Glass</b></td>
+<td align="center"><img src="docs/prints/readme/skin-glass-light.webp" alt="Glass skin on a light system, over a blue wallpaper" width="116"><br><b>Glass, light</b></td>
 <td align="center"><img src="docs/prints/readme/skin-aurora.webp" alt="Aurora skin" width="116"><br><b>Aurora</b></td>
 <td align="center"><img src="docs/prints/readme/skin-claro.webp" alt="Light skin" width="116"><br><b>Light</b></td>
 <td align="center"><img src="docs/prints/readme/skin-grafite.webp" alt="Graphite skin" width="116"><br><b>Graphite</b></td>

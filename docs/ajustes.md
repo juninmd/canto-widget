@@ -15,7 +15,7 @@ aparecem; o que é só do desktop não existe no celular.
 
 | Seção | O que controla |
 |---|---|
-| **Skin** | padrão, Hueco Mundo, Drácula, Glass, Aurora, Claro, Grafite e Sistema (segue o claro/escuro do SO). Todas passam contraste AA. |
+| **Skin** | padrão, Hueco Mundo, Drácula, Glass, Aurora, Claro, Grafite e Sistema (segue o claro/escuro do SO). Glass mostra o papel de parede borrado atrás da janela, tira dele a cor de destaque e também segue o claro/escuro. Todas passam contraste AA. |
 | **Tamanho da interface** | compacta, padrão ou confortável: escala texto e espaçamento juntos. |
 | **Idioma** | 42 idiomas de interface; segue o idioma do sistema até você escolher. |
 | **Abas visíveis** | liga/desliga cada aba e escolhe o layout da barra (horizontal, vertical ou dock) e a ordem, arrastando pela alça ou com as setas. Os dados ficam no cofre. |

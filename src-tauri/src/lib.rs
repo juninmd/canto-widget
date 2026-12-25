@@ -119,6 +119,7 @@ pub mod unlock_throttle;
 pub mod updater;
 pub mod updater_failure;
 pub mod vault;
+pub mod wallpaper;
 pub mod weather;
 pub mod web_url;
 pub mod wifi_os;
@@ -138,7 +139,8 @@ pub fn run() {
             let _ = window::show(app);
         }))
         .plugin(tauri_plugin_updater::Builder::new().build())
-        .plugin(tauri_plugin_autostart::Builder::new().args([autostart::ARG_AUTOSTART]).build());
+        .plugin(tauri_plugin_autostart::Builder::new().args([autostart::ARG_AUTOSTART]).build())
+        .on_window_event(tray::on_window_event);
     #[cfg(mobile)]
     let builder = builder.plugin(tauri_plugin_fs::init());
     builder
@@ -483,11 +485,9 @@ pub fn run() {
             calendar_rsvp::agenda_respond,
             contacts::photos::contact_photos,
             tray_live::badge_set_tasks,
+            wallpaper::wallpaper_stamp,
+            wallpaper::wallpaper_read,
         ])
-        .on_window_event(|_win, _event| {
-            #[cfg(desktop)]
-            tray::on_window_event(_win, _event);
-        })
         .run(tauri::generate_context!())
         .expect("erro ao iniciar o Canto");
 }

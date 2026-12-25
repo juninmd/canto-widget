@@ -144,30 +144,55 @@
   --color-scrim: #0b0b12;
 }
 
-/* Glass: vidro fosco azul-noite à la macOS; a translucidez fica só na moldura da janela. */
+/* Glass: a cor padrao, ate o papel de parede ser lido; lib/glass/palette.ts gera estes mesmos valores (ha teste). */
 :root[data-skin="glass"] {
-  --color-ink: #080d18;
-  --color-panel: #111829;
-  --color-edge: #273452;
-  --color-accent: #38a6ff;
-  --color-accent-text: #7cc8ff;
-  --color-on-accent: #041224;
-  --color-fg: #f7f9fc;
-  --color-muted: #c0cbe0;
-  --color-faint: #9eaec9;
-  --color-line: #6d83ad;
-  --color-danger: #ff857c;
+  --color-ink: #040e1a;
+  --color-panel: #091725;
+  --color-edge: #2a3744;
+  --color-accent: #7abdff;
+  --color-accent-text: #b4dfff;
+  --color-on-accent: #071727;
+  --color-fg: #ffffff;
+  --color-muted: #dae2eb;
+  --color-faint: #ccd5e0;
+  --color-line: #6c839b;
+  --color-danger: #ffc2bd;
   --color-on-danger: #260705;
-  --color-ok: #4ade80;
-  --color-warn: #ffd60a;
+  --color-ok: #8df0b1;
+  --color-warn: #ffdf85;
   --color-on-warn: #211900;
-  --color-cat-games: #ff4f73;
+  --color-cat-games: #ff7f98;
   --color-cat-meet: #64d2ff;
   --color-cat-docs: #ffd60a;
-  --color-cat-chat: #d08bff;
-  --color-cat-web: #30d158;
-  --color-cat-other: #98a2b3;
-  --color-scrim: #02060d;
+  --color-cat-chat: #d8a0ff;
+  --color-cat-web: #4fdc76;
+  --color-cat-other: #a9b2c2;
+  --color-scrim: #010407;
+}
+
+:root[data-skin="glass"][data-tone="light"] {
+  --color-ink: #e8edf3;
+  --color-panel: #f3f7fc;
+  --color-edge: #cad2db;
+  --color-accent: #0e5794;
+  --color-accent-text: #00437f;
+  --color-on-accent: #ffffff;
+  --color-fg: #0f171f;
+  --color-muted: #2e3945;
+  --color-faint: #3b4652;
+  --color-line: #687686;
+  --color-danger: #a1122f;
+  --color-on-danger: #ffffff;
+  --color-ok: #0c5c2b;
+  --color-warn: #7a3606;
+  --color-on-warn: #ffffff;
+  --color-cat-games: #a1122f;
+  --color-cat-meet: #075985;
+  --color-cat-docs: #7a3606;
+  --color-cat-chat: #5b21b6;
+  --color-cat-web: #115e59;
+  --color-cat-other: #475569;
+  --color-scrim: #091018;
 }
 
 /* Aurora: violeta profundo com rosa e ciano boreais. */

@@ -52,7 +52,7 @@ export default function GmailRow({ mail, index, now, selected, busy, leaving, on
         aria-keyshortcuts="J K X S U E # O"
         data-gmail-focus
         onClick={onSelect}
-        className={`canto-hit row-span-3 grid size-9 place-items-center self-start rounded-full text-[11px] font-bold text-fg transition-transform ${selected ? "bg-accent text-ink" : avatarTone(mail.from)}`}
+        className={`canto-hit row-span-3 grid size-9 place-items-center self-start rounded-full text-[11px] font-bold text-fg transition-transform ${selected ? "bg-accent text-on-accent" : avatarTone(mail.from)}`}
       >
         {selected ? <span key="on" className="canto-pop">✓</span> : initials(mail.from)}
       </button>

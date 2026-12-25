@@ -5,7 +5,7 @@
   --color-traffic-jam: #f97316;
   --color-traffic-stop: #dc2626;
 }
-:root[data-skin="claro"] {
+:root:is([data-skin="claro"], [data-tone="light"]) {
   --color-traffic-free: #15803d;
   --color-traffic-slow: #a16207;
   --color-traffic-jam: #b4380a;
@@ -20,7 +20,7 @@
   backdrop-filter: blur(8px);
 }
 /* OpenStreetMap only has a light style: the dark skins get it inverted, keeping the hues. */
-:root:not([data-skin="claro"]) .map-osm {
+:root:not([data-skin="claro"], [data-tone="light"]) .map-osm {
   filter: invert(1) hue-rotate(180deg) brightness(0.85) contrast(0.9);
 }
 .map-route-glow {

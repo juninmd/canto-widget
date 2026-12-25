@@ -32,7 +32,7 @@ export default function SteamConnect({ onConnected }: { onConnected: (status: St
   );
   return (
     <form onSubmit={save} className="wx-rise flex flex-col gap-3 overflow-hidden rounded-2xl border border-edge bg-panel text-xs text-muted">
-      <header className="relative flex items-center gap-3 border-b border-edge bg-[#1b2838]/60 px-4 py-4">
+      <header className="relative flex items-center gap-3 border-b border-edge bg-steam-blue/10 px-4 py-4">
         <span aria-hidden="true" className="grid size-11 shrink-0 place-items-center rounded-xl border border-steam-blue/40 bg-[#1b2838] text-xl">
           🎮
         </span>
