@@ -19,6 +19,9 @@ cd src-tauri && cargo test   # testes do núcleo em Rust
 bun run tauri build      # instalador da plataforma atual
 ```
 
+As webviews são criadas depois do estado do Rust e da bandeja, então as primeiras chamadas IPC não correm contra o
+setup; mantenha essa ordem.
+
 ## Fluxo
 
 1. Crie uma branch a partir de `main` (`feat/...`, `fix/...`, `docs/...`).

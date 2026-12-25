@@ -33,7 +33,7 @@ Escolhidos por cobrirem, juntos, tudo o que o Canto faz: **Todoist**, **TickTick
 
 | Produto | Stack | Instalador | RAM típica | Fonte |
 |---|---|---|---|---|
-| Canto | Tauri v2 (Rust+React) | 3,5 MB (NSIS) | ~185 MB privada | [medido abaixo](#footprint-medido) |
+| Canto | Tauri v2 (Rust+React) | 3,5 MB (NSIS, v0.1.0) | ~185 MB privada | [medido abaixo](#footprint-medido) |
 | Joplin | Electron | não publicado | ~250–800 MB (multi-processo) | [Fórum Joplin](https://discourse.joplinapp.org/t/joplin-ram-usage-and-too-resource-consuming/15213) |
 | Obsidian | Electron | não publicado | não publicado | [obsidian.md/pricing](https://obsidian.md/pricing) |
 | Raycast | nativo (Swift, macOS) + Windows beta | não publicado | não publicado | [raycast.com/pricing](https://www.raycast.com/pricing) |
@@ -55,6 +55,9 @@ Medido em 2026-09-18 num Windows 11 x64, versão 0.1.0 (build desta branch).
 | Instalador MSI | 5,4 MB |
 | Executável (`canto-widget.exe`) | 13,5 MB (15,3 MB antes do perfil de release com LTO + strip: −11,6%) |
 | RAM, widget aberto e ocioso | ~185 MB de memória privada (6,6 MB no processo Rust; o resto é o WebView2 do sistema) |
+
+Tamanho dos instaladores da v0.145.0 publicada (2026-12): `.exe` 9,7 MB, `.msi` 13,2 MB, `.dmg` 11,6 MB (Apple Silicon)
+e 12,7 MB (Intel), `.deb` e `.rpm` 14,5 MB, `.AppImage` 91,7 MB.
 
 A RAM foi medida no build de desenvolvimento (`tauri dev`), somando a árvore de processos 20 s após abrir.
 O release não foi medido, mas deve ficar abaixo disso: não carrega o React de desenvolvimento nem o cliente do Vite. Para
