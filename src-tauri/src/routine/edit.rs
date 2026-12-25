@@ -93,6 +93,22 @@ fn drop_untouched(d: &mut VaultData, series: &str, today: &str, now: i64, keep: 
     gone.iter().for_each(|id| d.tombstone(id, now));
 }
 
+/// A repeat or a time changed on one instance in Tarefas goes on from there. The Planner may have created the next days
+/// already, each with the old rule: left alone, they would bring a repeat that was switched off back to life.
+pub fn follow(d: &mut VaultData, old: &Task, now: i64) {
+    let Some(new) = d.tasks.iter().find(|t| t.id == old.id).cloned() else { return };
+    let Some(series) = old.series.as_deref() else { return };
+    for t in d.tasks.iter_mut().filter(|t| in_series(t, series) && t.day > old.day && !touched(t)) {
+        t.reminder_time.clone_from(&new.reminder_time);
+        (t.repeat, t.extended_repeat) = (new.repeat, new.extended_repeat.clone());
+        t.updated_at = next_version(t.updated_at, now);
+    }
+    drop_untouched(d, series, &old.day, now, |t| {
+        t.id == old.id || (!t.rule().is_none() && t.rule().applies_on(&t.day))
+    });
+    revive(d, old, &new, series, &old.day, now);
+}
+
 /// Steps the routine has now, for whoever keeps something else by step id.
 pub fn step_ids(d: &VaultData, series: &str, today: &str) -> Vec<String> {
     template_of(d, series, today).map(|t| t.subtasks.into_iter().map(|s| s.id).collect()).unwrap_or_default()
