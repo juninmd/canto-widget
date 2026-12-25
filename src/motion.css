@@ -42,11 +42,27 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  /* Sem --ease-mola: numa barra comprida, 7% do caminho sairia para fora dela. */
   .canto-indicator {
     transition:
       transform 360ms cubic-bezier(0.3, 1.2, 0.5, 1),
       width 360ms cubic-bezier(0.3, 1.2, 0.5, 1),
       height 360ms cubic-bezier(0.3, 1.2, 0.5, 1);
+  }
+
+  /* Todo menu abre do botao que o chamou, com a mesma mola. */
+  [role="menu"].absolute {
+    transform-origin: right top;
+    animation: canto-menu 380ms var(--ease-mola) backwards;
+  }
+  [role="menu"].left-0 {
+    transform-origin: left top;
+  }
+  [role="menu"].bottom-full {
+    transform-origin: right bottom;
+  }
+  [role="menu"].left-0.bottom-full {
+    transform-origin: left bottom;
   }
 
   .canto-strike[data-fresh] {
@@ -62,10 +78,10 @@
   }
 
   .canto-copied {
-    animation: canto-surgir 250ms cubic-bezier(0.3, 1.2, 0.5, 1) backwards;
+    animation: canto-surgir 380ms var(--ease-mola) backwards;
   }
   .canto-pin {
-    transition: transform 320ms cubic-bezier(0.3, 1.2, 0.5, 1);
+    transition: transform 420ms var(--ease-mola);
   }
   [aria-pressed="true"] > .canto-pin {
     transform: rotate(30deg);
@@ -96,10 +112,10 @@
     animation: canto-swipe 150ms var(--ease-sair) forwards;
   }
   .canto-roll {
-    animation: canto-roll 320ms cubic-bezier(0.3, 1.2, 0.5, 1) backwards;
+    animation: canto-roll 420ms var(--ease-mola) backwards;
   }
   .canto-pop {
-    animation: canto-pop 360ms cubic-bezier(0.3, 1.2, 0.5, 1) calc(var(--i, 0) * 50ms) backwards;
+    animation: canto-pop 460ms var(--ease-mola) calc(var(--i, 0) * 50ms) backwards;
   }
 
   .canto-ci-spin {
@@ -175,7 +191,7 @@
     animation: canto-flash 900ms ease-out;
   }
   .canto-bar-up {
-    animation: canto-bar-up 260ms cubic-bezier(0.3, 1.2, 0.5, 1) backwards;
+    animation: canto-bar-up 380ms var(--ease-mola) backwards;
   }
   .canto-float {
     animation: canto-float 3.2s ease-in-out infinite;
@@ -185,11 +201,11 @@
     animation: canto-wiggle 1.8s ease-in-out infinite;
   }
   .canto-stack {
-    animation: canto-pop 420ms cubic-bezier(0.3, 1.4, 0.5, 1) calc(var(--i, 0) * 70ms) backwards;
+    animation: canto-pop 520ms var(--ease-mola) calc(var(--i, 0) * 70ms) backwards;
   }
   .canto-unfold {
     transform-origin: top;
-    animation: canto-unfold 240ms var(--ease-entrar) backwards;
+    animation: canto-unfold 380ms var(--ease-mola) backwards;
   }
   /* Sistema: o arco do medidor varre do zero ao entrar e segue cada leitura; o cartao clicavel sobe um pouco. */
   .canto-ring {
@@ -210,7 +226,7 @@
   }
 
   .canto-box:checked::after {
-    animation: canto-check 260ms cubic-bezier(0.3, 1.2, 0.5, 1) backwards;
+    animation: canto-check 380ms var(--ease-mola) backwards;
   }
   .canto-box {
     transition:
@@ -234,6 +250,12 @@
   }
 }
 
+@keyframes canto-menu {
+  from {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+}
 @keyframes canto-strike {
   from {
     background-size: 0 1px;

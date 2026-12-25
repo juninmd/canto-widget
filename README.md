@@ -199,7 +199,10 @@ What each tab needs and does is in [the tab guide](docs/abas.md).
 </table>
 
 **Follow system** switches between light and dark with the OS. The tab bar can sit on top, on the side or in a floating
-dock, and the interface has three densities.
+dock, and the interface has three densities. Menus and panels open with a light spring, off when the system asks for less
+motion.
+
+<img src="docs/prints/app/178-menu-mola.png" alt="Four instants of a menu opening: it grows from its button, goes a little past its size and settles" width="640">
 
 <sub>Screenshots come from the real interface, in Portuguese, with fictitious data.</sub>
 
