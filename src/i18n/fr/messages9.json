@@ -1812,5 +1812,6 @@
   "tasks.deferredOne": "1 task deferred to tomorrow",
   "tasks.deferredMany": "{n} tasks deferred to tomorrow",
   "tasks.deferOpen": "defer pending to tomorrow",
-  "tasks.deferOpenHint": "moves this day's unfinished tasks to tomorrow (can be undone)"
+  "tasks.deferOpenHint": "moves this day's unfinished tasks to tomorrow (can be undone)",
+  "settings.tabs.gtasksHint": "Show Google Tasks to give it its own tab; while hidden, it stays inside Tasks."
 }

@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from "react";
 import type { Tab } from "../../shell/TabBar";
-import { parseHidden } from "../../shell/tabs";
+import { hideNewTabs, knownTabs, parseHidden } from "../../shell/tabs";
 import { SKINS, type SkinId } from "../../lib/theme";
 
 const KEY = "canto.profiles";
@@ -10,6 +10,15 @@ export const MAX_NAME = 24;
 
 /** A named setup: which tabs show, the skin, and whether alerts are silenced, with the Wi-Fi network that switches to it. */
 export type Profile = { id: string; name: string; hidden: Tab[]; skin: SkinId; dnd: boolean; wifi: string };
+
+/** Profiles saved before they recorded the tabs they knew could already choose any tab but these. */
+const ADDED_SINCE: Tab[] = ["gtasks"];
+
+/** A tab that starts hidden and shipped after the profile was saved stays hidden in it, instead of popping up when it is applied. */
+function readHidden(hidden: unknown, known: unknown): Tab[] {
+  const seen = Array.isArray(known) ? known : knownTabs().filter((id) => !ADDED_SINCE.includes(id));
+  return parseHidden(JSON.stringify(hideNewTabs(parseHidden(JSON.stringify(Array.isArray(hidden) ? hidden : [])), JSON.stringify(seen))));
+}
 
 const cleanName = (s: unknown) => (typeof s === "string" ? s.trim().slice(0, MAX_NAME) : "");
 
@@ -32,7 +41,7 @@ export function parseProfiles(raw: string | null): Profile[] {
     out.push({
       id,
       name,
-      hidden: parseHidden(JSON.stringify(Array.isArray(p.hidden) ? p.hidden : [])),
+      hidden: readHidden(p.hidden, p.known),
       skin: SKINS.some((s) => s.id === p.skin) ? (p.skin as SkinId) : "padrao",
       dnd: p.dnd === true,
       wifi: typeof p.wifi === "string" ? p.wifi.trim().slice(0, 64) : "",
@@ -58,7 +67,7 @@ export function createProfileStore() {
   const listeners = new Set<() => void>();
   const save = () => {
     try {
-      localStorage.setItem(KEY, JSON.stringify(list));
+      localStorage.setItem(KEY, JSON.stringify(list.map((p) => ({ ...p, known: knownTabs() }))));
       if (active && list.some((p) => p.id === active)) localStorage.setItem(ACTIVE_KEY, active);
       else localStorage.removeItem(ACTIVE_KEY);
     } catch {

@@ -221,6 +221,7 @@ export const app: Record<keyof typeof source, string> = {
 
   "settings.tabs.title": "Visible tabs",
   "settings.tabs.hint": "Settings is always visible. Alt+1, Alt+2… follow the order of the visible tabs.",
+  "settings.tabs.gtasksHint": "Show Google Tasks to give it its own tab; while hidden, it stays inside Tasks.",
   "settings.tabs.order": "Tab order",
   "settings.tabs.orderHint": "Drag by the handle or use the arrows. It applies to the top bar, the side bar and the dock; Settings always stays last.",
   "settings.tabs.drag": "drag to change the order",
