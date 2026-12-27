@@ -354,6 +354,9 @@ Aparência, notificações, privacidade, dados e app, com busca. Veja [Ajustes](
   itens" mostra em linha até 15 itens (relógio, CPU, memória, bateria, tarefas, clima, próximo evento, revisões,
   avisos, mercado...), com um cartão para cada. A cor só aparece quando algo está errado. Lê o que o app já tem em
   memória (só a CPU é medida, a cada 2 s, com a pílula na tela), não acessa a rede e some com um app em tela cheia.
+  Em "uma coisa por vez", quando não há nada mais urgente, mostra a **música** que toca em outro programa, com pausar e
+  próxima (Windows 10 1809 ou mais novo e Linux; no macOS, não). Vale para tudo que aparece nos controles de mídia do
+  sistema, vídeos do navegador incluídos. Desligue em Ajustes → Mini-dashboard → Itens.
 - **Barra lateral que se esconde**: encosta a janela na altura toda, à esquerda ou à direita do monitor escolhido, e a
   recolhe quando o mouse sai. Desligada por padrão. Ajustes → App → Barra lateral.
 - **Próximo evento na barra do sistema**: `Daily 10:30 · em 12 min (+1)` na barra de menus (macOS), ao lado do ícone da
@@ -367,4 +370,4 @@ Aparência, notificações, privacidade, dados e app, com busca. Veja [Ajustes](
   abas numa grade).
 - **Skins**: padrão, Hueco Mundo, Drácula, Glass, Aurora, Claro, Grafite e Sistema.
 
-![Pílula em foco]({{ p }}176-pilula-foco.png) ![Resumo do dia na pílula]({{ p }}176-pilula-dia.png) ![Mini-dashboard em linha]({{ p }}150-mini-dashboard.png) ![Modos]({{ p }}62-modos-menu.png)
+![Música na pílula]({{ p }}176-pilula-musica.png) ![Pílula em foco]({{ p }}176-pilula-foco.png) ![Resumo do dia na pílula]({{ p }}176-pilula-dia.png) ![Mini-dashboard em linha]({{ p }}150-mini-dashboard.png) ![Modos]({{ p }}62-modos-menu.png)

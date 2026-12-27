@@ -58,7 +58,7 @@ pub fn setup(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
     app.manage(morning_digest::MorningDigest::load(&dir));
     app.manage(activity::watch::ActivityState::load(&dir));
     app.manage(meeting_alert::Alerted::default());
-    app.manage(meeting_cache::Upcoming::default());
+    app.manage(calendar::meeting_cache::Upcoming::default());
     app.manage(leave::LeaveState::default());
     app.manage(alert_log::AlertLog::default());
     app.manage(alert_auto_close::AutoCloseState::default());
@@ -72,6 +72,7 @@ pub fn setup(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
         app.manage(window::state::WindowState::load(&dir));
         app.manage(sysmon::SystemMonitor::default());
         app.manage(strip::StripState::load(&dir));
+        app.manage(strip::music::Music::default());
         app.manage(gmail::code_watch::GmailCodes::default());
         clipboard::drag_out::wipe(&dir);
         app.manage(clipboard::fresh::FreshPicture::default());
@@ -115,6 +116,8 @@ pub fn setup(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
     window::sidebar::watch(app.handle().clone());
     #[cfg(desktop)]
     strip::watch(app.handle().clone());
+    #[cfg(desktop)]
+    strip::music::watch(app.handle().clone());
     #[cfg(desktop)]
     bar_agenda::watch(app.handle().clone());
     review_alert::watch(app.handle().clone());

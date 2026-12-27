@@ -6,12 +6,12 @@ use tauri::{AppHandle, Manager};
 
 use super::rpc::Backend;
 use crate::alert_log::AlertLog;
+use crate::calendar::meeting_cache::Upcoming;
 use crate::cmd_notes::{check_size, note_matches};
 use crate::commands::new_id;
 use crate::forge::filter::{ForgeFilter, Section};
 use crate::github::cmd::{valid_token, GithubState};
 use crate::github::cmd_lists::Github;
-use crate::meeting_cache::Upcoming;
 use crate::model::{now_ms, Note, Task, VaultData};
 use crate::text_fold::fold;
 use crate::vault::AppState;

@@ -41,12 +41,16 @@ export type StripConfig = {
   hide_fullscreen: boolean;
   /** Columns of cards in the details. */
   columns: 1 | 2;
+  /** The track playing in another program, when nothing is more urgent; absent in older backends. */
+  music?: boolean;
 };
 export type NextTask = { id: string; title: string };
 /** `at` is when its e-mail arrived, in ms. */
 export type StripCode = { value: string; from: string; at: number };
 export type StripDayEvent = { title: string; start_ms: number; place: string; meet: boolean };
 export type StripShot = { id: string; width: number; height: number };
+/** What another program is playing, as the system tells it. */
+export type StripTrack = { title: string; artist: string; playing: boolean; next: boolean };
 export type StripSnapshot = {
   cpu: number;
   memory: number;
@@ -66,6 +70,8 @@ export type StripSnapshot = {
   code?: StripCode | null;
   /** Image copied seconds ago; under the same condition. */
   shot?: StripShot | null;
+  /** Track playing in another program; under the same condition. */
+  music?: StripTrack | null;
   reviews: number;
   battery: [number, boolean] | null;
   tasks: number;
@@ -95,6 +101,7 @@ export const windowApi = {
   stripResize: (width: number, height: number) => invoke<void>("strip_resize", { width, height }),
   /** Rust writes the code to the clipboard and takes it off the pill. */
   gmailCodeCopy: () => invoke<void>("gmail_code_copy"),
+  stripMusic: (act: "toggle" | "next") => invoke<void>("strip_music", { act }),
   stripJoin: () => invoke<void>("strip_join"),
   /** `grab`: where the pill was held, in px from its center. The drop (`commit`) saves the place. */
   stripDrag: (grab: number, commit: boolean) => invoke<void>("strip_drag", { grab, commit }),

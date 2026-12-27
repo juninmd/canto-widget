@@ -32,6 +32,13 @@ test("a screenshot, gone in seconds, comes before a meeting but after a code", (
   expect(pickView({ ...base, shot, code }, focus, NOW).kind).toBe("code");
 });
 
+test("music only takes the place of the calm line", () => {
+  const music = { title: "Faixa", artist: "Banda", playing: true, next: true };
+  expect(pickView({ ...base, music }, null, NOW)).toEqual({ kind: "music", track: music });
+  expect(pickView({ ...base, music }, focus, NOW).kind).toBe("focus");
+  expect(pickView({ ...base, music, agenda: [at(1)] }, null, NOW).kind).toBe("meeting");
+});
+
 test("a long meeting under way does not hide the next one about to start", () => {
   const view = pickView({ ...base, agenda: [at(-90, "Workshop"), at(5, "Daily")] }, null, NOW);
   expect(view.kind === "meeting" && view.event.title).toBe("Daily");

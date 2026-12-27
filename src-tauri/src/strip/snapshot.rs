@@ -50,6 +50,8 @@ pub struct Snapshot {
     pub code: Option<crate::gmail::code_watch::Code>,
     /// Image copied seconds ago, under the same condition.
     pub shot: Option<crate::clipboard::fresh::Fresh>,
+    /// Track playing in another program, under the same condition.
+    pub music: Option<crate::strip::music::Track>,
     pub reviews: u32,
     /// Used % of the system disk.
     pub disk: Option<f32>,
@@ -126,6 +128,9 @@ pub fn build(app: &AppHandle, cfg: &StripConfig) -> Snapshot {
     if cfg.mode == Mode::One {
         snap.code = app.state::<crate::gmail::code_watch::GmailCodes>().current(crate::model::now_ms());
         snap.shot = app.state::<crate::clipboard::fresh::FreshPicture>().current(crate::model::now_ms());
+        if cfg.music {
+            snap.music = app.state::<crate::strip::music::Music>().current(crate::model::now_ms());
+        }
     }
     if SYSTEM.iter().any(|k| on(k)) {
         let s = app.state::<crate::sysmon::SystemMonitor>().read();
@@ -157,7 +162,7 @@ pub fn build(app: &AppHandle, cfg: &StripConfig) -> Snapshot {
         snap.weather = app.state::<crate::weather::state::WeatherState>().cached_now();
     }
     if on("event") {
-        let items = app.state::<crate::meeting_cache::Upcoming>().items();
+        let items = app.state::<crate::calendar::meeting_cache::Upcoming>().items();
         snap.event = next_event(&items, crate::model::now_ms());
         if cfg.mode == Mode::One {
             snap.agenda = agenda(&items, crate::model::now_ms());

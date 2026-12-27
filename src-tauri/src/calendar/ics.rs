@@ -150,7 +150,11 @@ fn item(uid: &str, comp: &ICalendarComponent, start: DateTime<Tz>, end: DateTime
         start,
         end,
         location: text(&ICalendarProperty::Location, TEXT_CHARS),
-        meet: crate::meet::meet_link(None, &[], &[description.unwrap_or_default(), place.unwrap_or_default()]),
+        meet: crate::calendar::meet::meet_link(
+            None,
+            &[],
+            &[description.unwrap_or_default(), place.unwrap_or_default()],
+        ),
         description: text(&ICalendarProperty::Description, DESCRIPTION_CHARS),
         ..Default::default()
     })

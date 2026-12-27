@@ -63,9 +63,7 @@ pub mod lang;
 pub mod leave;
 pub mod market;
 pub mod mcp;
-pub mod meet;
 pub mod meeting_alert;
-pub mod meeting_cache;
 pub mod mentions;
 pub mod model;
 pub mod models;
@@ -411,6 +409,8 @@ pub fn run() {
             strip::cmd::strip_focus,
             #[cfg(desktop)]
             strip::cmd::strip_drag,
+            #[cfg(desktop)]
+            strip::music::strip_music,
             #[cfg(desktop)]
             sysmon::system_get,
             #[cfg(desktop)]

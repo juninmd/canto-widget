@@ -3,9 +3,9 @@ use std::time::Duration;
 
 use tauri::{AppHandle, Manager};
 
+use crate::calendar::meeting_cache::Upcoming;
 use crate::leave::{is_place, leave_at, message, should_ring, LeaveState, LOOKAHEAD_MS};
 use crate::meeting_alert::start_ms;
-use crate::meeting_cache::Upcoming;
 use crate::model::now_ms;
 use crate::vault::AppState;
 

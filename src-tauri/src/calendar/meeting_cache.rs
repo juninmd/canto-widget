@@ -61,9 +61,9 @@ mod tests {
 
     #[test]
     fn the_tray_sends_no_calendar_request_of_its_own() {
-        let tray = include_str!("tray_live.rs");
+        let tray = include_str!("../tray_live.rs");
         assert!(!tray.contains("cmd_extras::agenda"), "the watcher's read is enough");
-        let watcher = include_str!("meeting_alert.rs");
+        let watcher = include_str!("../meeting_alert.rs");
         assert!(watcher.contains("Upcoming>().publish("), "the watcher must share what it fetched");
     }
 }

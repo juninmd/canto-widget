@@ -62,6 +62,21 @@ test("the pill shows the numbers and a click pins the details with Entrar", asyn
   await expect(page.getByText("Daily do time", { exact: true })).toBeHidden();
 });
 
+test("one thing at a time: with nothing urgent the pill shows the track and pauses it without opening", async ({ page }) => {
+  await mockTauri(page, {
+    fixed: {
+      "plugin:window|is_visible": true,
+      strip_config_get: { ...LOOK, mode: "one", hover: false, enabled: true, edge: "top", items: ["weather"] },
+      strip_snapshot: { ...SNAPSHOT, event: null, agenda: [], music: { title: "Manhã de feira", artist: "Trio Exemplo", playing: true, next: true } },
+    },
+  });
+  await page.goto("/?strip");
+  await expect(page.getByRole("button", { name: "Mini-dashboard do Canto" })).toContainText("Manhã de feira");
+  await page.getByRole("button", { name: "Pausar" }).click();
+  await expect.poll(async () => (await calls(page)).find((c) => c.cmd === "strip_music")?.args).toEqual({ act: "toggle" });
+  await expect(page.locator("[data-pill-view=music]")).toBeVisible();
+});
+
 test("Ocultar switches the pill off from the details", async ({ page }) => {
   await mockTauri(page, {
     fixed: {

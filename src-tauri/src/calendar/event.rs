@@ -1,8 +1,8 @@
 //! Google Calendar's event JSON, reduced to what the widget shows.
 use serde::Deserialize;
 
+use crate::calendar::meet::meet_link;
 use crate::calendar::{AgendaItem, Attachment, Guest};
-use crate::meet::meet_link;
 use crate::plain_text::plain_text;
 
 const DESCRIPTION_CHARS: usize = 1500;

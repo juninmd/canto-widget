@@ -5,6 +5,7 @@ import { clock as timer } from "../tasks/focus";
 import { useSharedPrivacy } from "../../lib/privacy";
 import FocusRing from "./FocusRing";
 import { CodeValue, CopyCode, useCode } from "./StripCode";
+import { MusicControls, MusicTitle } from "./StripMusic";
 import { OpenShot, ShotThumb } from "./StripShot";
 import StripDay from "./StripDay";
 import { PillItems, pillSize, SURFACE, type PillDrag } from "./StripPill";
@@ -85,12 +86,15 @@ export default function StripGlance({ cfg, snap: read, open, content, drag, onTo
                 <span className="tnum font-semibold text-fg">{timer(focusSecs(view.focus, now))}</span>
                 <span className="text-muted">{shortTitle(view.focus.title, 30)}</span>
               </>
+            ) : view.kind === "music" ? (
+              <MusicTitle track={view.track} privacy={privacy} />
             ) : (
               <PillItems items={calmItems(cfg.items, snap)} snap={snap} look={cfg} />
             )}
           </button>
           {!open && view.kind === "code" && <CopyCode code={view.code} copied={copied} onCopy={copy} className={ACTION} />}
           {!open && view.kind === "shot" && <OpenShot className={ACTION} />}
+          {!open && view.kind === "music" && <MusicControls track={view.track} className="mr-1" />}
           {!open && view.kind === "meeting" && view.joinable && (
             <button type="button" data-nav onClick={() => void api.stripJoin()} className={ACTION}>
               {t("strip.join")}

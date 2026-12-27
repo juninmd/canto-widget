@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { listen } from "@tauri-apps/api/event";
 import { api, type StripConfig } from "../../lib/api";
+import StripBehaviorPage from "./StripBehaviorPage";
 import StripItemsEditor from "./StripItemsEditor";
 import StripLookPage from "./StripLookPage";
 import StripPreview from "./StripPreview";
@@ -9,6 +10,7 @@ import { Row, RowGroup, Segmented, SliderRow, SwitchRow } from "./controls";
 import SubTabs from "../../components/SubTabs";
 import { useSectionError } from "./useSectionError";
 import { t } from "../../i18n";
+import { IS_MAC } from "../../lib/platform";
 import { SettingsSection } from "./SettingsSection";
 
 /** An older build answers without the newer keys. */
@@ -110,6 +112,11 @@ export default function StripSection({ onError }: { onError: (m: string) => void
                   </button>
                 ))}
               </div>
+              {!IS_MAC && cfg.mode !== "all" && (
+                <RowGroup>
+                  <SwitchRow checked={cfg.music !== false} onChange={(music) => set({ music })} label={t("settings.strip.music")} hint={t("settings.strip.musicHint")} />
+                </RowGroup>
+              )}
               <StripItemsEditor items={cfg.items} onChange={(items) => set({ items })} />
             </div>
           )}
@@ -164,33 +171,7 @@ export default function StripSection({ onError }: { onError: (m: string) => void
             <StripLookPage cfg={cfg} set={set} />
           )}
           {page === "behavior" && (
-            <div className="flex flex-col gap-2.5">
-              <RowGroup>
-                <SwitchRow checked={cfg.hover} onChange={(hover) => set({ hover })} label={t("settings.strip.hover")} hint={t("settings.strip.hoverHint")} />
-                <SwitchRow checked={cfg.hide_fullscreen} onChange={(hide_fullscreen) => set({ hide_fullscreen })} label={t("settings.strip.fullscreen")} hint={t("settings.strip.fullscreenHint")} />
-                <Row label={t("settings.strip.refresh")} hint={t("settings.strip.refreshHint")}>
-                  <Segmented
-                    name="strip-refresh"
-                    label={t("settings.strip.refresh")}
-                    value={cfg.refresh}
-                    onChange={(refresh) => set({ refresh })}
-                    options={[1, 2, 5, 10].map((n) => ({ value: n, label: t("settings.strip.seconds", { n: String(n) }) }))}
-                  />
-                </Row>
-              </RowGroup>
-              <RowGroup>
-                <Row label={t("settings.strip.columns")}>
-                  <Segmented
-                    name="strip-columns"
-                    label={t("settings.strip.columns")}
-                    value={cfg.columns}
-                    onChange={(columns) => set({ columns })}
-                    options={[{ value: 1, label: "1" }, { value: 2, label: "2" }]}
-                  />
-                </Row>
-                <SwitchRow checked={cfg.charts} onChange={(charts) => set({ charts })} label={t("settings.strip.charts")} />
-              </RowGroup>
-            </div>
+            <StripBehaviorPage cfg={cfg} set={set} />
           )}
         </>
       )}

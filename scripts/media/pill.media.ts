@@ -28,6 +28,7 @@ const SHOTS = [
   { name: "dia", focus: true, open: true },
   { name: "codigo", snap: { code: { value: "482913", from: "Loja Aurora", at: NOW.getTime() } } },
   { name: "captura", snap: { shot: { id: "ab12", width: 1600, height: 900 } } },
+  { name: "musica", snap: { music: { title: "Manhã de feira", artist: "Trio Exemplo", playing: true, next: true } } },
 ];
 
 /** A made-up screenshot: a window with a chart, drawn here so no real screen is ever in the repository. */

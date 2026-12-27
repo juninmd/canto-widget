@@ -83,7 +83,7 @@ fn tick(app: &AppHandle) {
 }
 
 fn cached_next_meeting(app: &AppHandle) -> Option<AgendaItem> {
-    app.state::<crate::meeting_cache::Upcoming>().next_with_meet(now_ms())
+    app.state::<crate::calendar::meeting_cache::Upcoming>().next_with_meet(now_ms())
 }
 
 pub fn no_meeting_label() -> &'static str {
