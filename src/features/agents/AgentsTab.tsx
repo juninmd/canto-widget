@@ -10,6 +10,7 @@ import SearchField from "../../components/SearchField";
 import Skeleton from "../../components/Skeleton";
 import Spinner from "../../components/Spinner";
 import { PulseIcon } from "../../components/Icons";
+import AccountsPanel from "./AccountsPanel";
 import AgentCard from "./AgentCard";
 import McpStatusCard from "./McpStatusCard";
 import { agentCounts, filterAgents, type AgentFilter } from "./agents";
@@ -101,6 +102,7 @@ export default function AgentsTab({ onError = () => {}, onOpenSettings = () => {
 
   return (
     <div className="flex h-full min-h-0 flex-col gap-2.5 overflow-y-auto pr-0.5 [&>*]:shrink-0">
+      <AccountsPanel />
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
           <p className="truncate text-xs font-semibold text-fg">
@@ -121,7 +123,6 @@ export default function AgentsTab({ onError = () => {}, onOpenSettings = () => {
           {t("agents.refresh")}
         </button>
       </div>
-
       <McpStatusCard view={mcp} calls={calls} loading={mcpLoading} error={mcpError} onOpenSettings={onOpenSettings} />
 
       {error && <ErrorBanner message={error} onRetry={() => void loadHarness(false)} busy={loading} />}

@@ -2,6 +2,7 @@ pub mod cmd;
 pub mod event;
 pub mod feeds;
 pub mod follow;
+pub mod gemini;
 pub mod ics;
 pub mod invites;
 pub mod meet;

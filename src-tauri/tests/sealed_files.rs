@@ -3,7 +3,7 @@ use std::fs;
 use std::path::Path;
 
 /// Sealed with their own key or not with the vault key at all, so a password change has nothing to re-seal.
-const EXEMPT: &[&str] = &["VAULT_AAD", "biometric.rs", "crypto.rs"];
+const EXEMPT: &[&str] = &["VAULT_AAD", "biometric", "crypto"];
 
 /// (module path as `password.rs` writes it, AAD constant) for every sealed file declared under `src`.
 fn aad_consts(dir: &Path, root: &Path, found: &mut Vec<(String, String)>) {
@@ -14,11 +14,14 @@ fn aad_consts(dir: &Path, root: &Path, found: &mut Vec<(String, String)>) {
             continue;
         }
         let file = path.file_name().unwrap().to_string_lossy().into_owned();
-        if path.extension().is_none_or(|e| e != "rs") || file.ends_with("tests.rs") || EXEMPT.contains(&file.as_str()) {
+        if path.extension().is_none_or(|e| e != "rs") || file.ends_with("tests.rs") {
             continue;
         }
         let relative = path.strip_prefix(root).unwrap().to_string_lossy().replace('\\', "/");
         let module = relative.trim_end_matches(".rs").trim_end_matches("/mod").replace('/', "::");
+        if EXEMPT.contains(&module.as_str()) {
+            continue;
+        }
         for line in fs::read_to_string(&path).unwrap().lines() {
             let line = line.trim_start().trim_start_matches("pub ");
             if let Some(rest) =

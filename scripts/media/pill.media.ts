@@ -1,4 +1,5 @@
 import { test, type Page } from "@playwright/test";
+import { agentsAt, asking } from "../../e2e/agentsFixture";
 import { mockTauri } from "../../e2e/mock";
 import { BASE, settle } from "./stage";
 
@@ -21,6 +22,8 @@ const CFG = {
 const FOCUS = { title: "Revisar o PR do filtro de relatórios", estimateMin: 45, savedSecs: 21 * 60, flushedAt: NOW.getTime() };
 const SOON = [{ title: "Planejamento da sprint", start_ms: at(10, 11), place: "Sala Orion", meet: true }];
 
+const AGENTS = agentsAt(NOW);
+
 const SHOTS = [
   { name: "calma" },
   { name: "foco", focus: true },
@@ -29,6 +32,9 @@ const SHOTS = [
   { name: "codigo", snap: { code: { value: "482913", from: "Loja Aurora", at: NOW.getTime() } } },
   { name: "captura", snap: { shot: { id: "ab12", width: 1600, height: 900 } } },
   { name: "musica", snap: { music: { title: "Manhã de feira", artist: "Trio Exemplo", playing: true, next: true } } },
+  { name: "agentes", snap: { agents: AGENTS } },
+  { name: "agente-espera", snap: { agents: asking(AGENTS) } },
+  { name: "agentes-dia", snap: { agents: AGENTS, agenda: [] }, open: true },
 ];
 
 /** A made-up screenshot: a window with a chart, drawn here so no real screen is ever in the repository. */
@@ -46,7 +52,7 @@ const drawing = (page: Page) =>
 
 for (const { name, focus, snap, open } of SHOTS) {
   test(`pill ${name}`, async ({ browser }) => {
-    const page = await browser.newPage({ viewport: { width: 420, height: 420 }, deviceScaleFactor: 2 });
+    const page = await browser.newPage({ viewport: { width: 420, height: 520 }, deviceScaleFactor: 2 });
     const clip_thumb = await drawing(page);
     await mockTauri(page, { fixed: { clip_thumb, "plugin:window|is_visible": true, strip_config_get: CFG, strip_snapshot: { ...SNAPSHOT, ...snap } } });
     await page.clock.setFixedTime(NOW);

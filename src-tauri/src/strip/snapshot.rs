@@ -52,6 +52,8 @@ pub struct Snapshot {
     pub shot: Option<crate::clipboard::fresh::Fresh>,
     /// Track playing in another program, under the same condition.
     pub music: Option<crate::strip::music::Track>,
+    /// Coding agents whose switch is on, under the same condition; `None` without any.
+    pub agents: Option<crate::agents::view::View>,
     pub reviews: u32,
     /// Used % of the system disk.
     pub disk: Option<f32>,
@@ -128,6 +130,7 @@ pub fn build(app: &AppHandle, cfg: &StripConfig) -> Snapshot {
     if cfg.mode == Mode::One {
         snap.code = app.state::<crate::gmail::code_watch::GmailCodes>().current(crate::model::now_ms());
         snap.shot = app.state::<crate::clipboard::fresh::FreshPicture>().current(crate::model::now_ms());
+        snap.agents = crate::agents::view::pill(app);
         if cfg.music {
             snap.music = app.state::<crate::strip::music::Music>().current(crate::model::now_ms());
         }

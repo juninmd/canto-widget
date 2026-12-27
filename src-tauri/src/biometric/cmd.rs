@@ -15,10 +15,10 @@ pub struct BiometricStatus {
 }
 
 #[cfg(windows)]
-use crate::hello::{available, create, delete, NAME, VAULT};
+use crate::biometric::hello::{available, create, delete, NAME, VAULT};
 
 #[cfg(target_os = "macos")]
-use crate::hello_mac::{available, delete, NAME};
+use crate::biometric::hello_mac::{available, delete, NAME};
 
 #[cfg(not(any(windows, target_os = "macos")))]
 mod platform {
@@ -88,7 +88,7 @@ pub fn biometric_enable(app: tauri::AppHandle, state: State<'_, AppState>) -> Re
 #[tauri::command(async)]
 pub fn biometric_enable(app: tauri::AppHandle, state: State<'_, AppState>) -> Result<()> {
     let password = state.session_password()?;
-    without_always_on_top(&app, || crate::hello_mac::enable_verified(&password))?;
+    without_always_on_top(&app, || crate::biometric::hello_mac::enable_verified(&password))?;
     biometric::mark(&state.dir)
 }
 
@@ -96,13 +96,13 @@ pub fn biometric_enable(app: tauri::AppHandle, state: State<'_, AppState>) -> Re
 #[tauri::command(async)]
 pub fn biometric_unlock(app: tauri::AppHandle, state: State<'_, AppState>) -> Result<()> {
     let password = without_always_on_top(&app, || biometric::open(&state.dir, &VAULT)).inspect_err(|e| {
-        if crate::unlock_log::is_refused_verification(e) {
-            crate::unlock_log::record_failure(&state.dir, "windows_hello", now_ms());
+        if crate::unlock::log::is_refused_verification(e) {
+            crate::unlock::log::record_failure(&state.dir, "windows_hello", now_ms());
         }
     })?;
     match state.unlock(&password) {
         Ok(()) => {
-            crate::unlock_log::record(&state.dir, "windows_hello", now_ms());
+            crate::unlock::log::record(&state.dir, "windows_hello", now_ms());
             Ok(())
         }
         // Vault recreated with another password: the stored copy is now useless.
@@ -121,7 +121,7 @@ pub fn biometric_unlock(app: tauri::AppHandle, state: State<'_, AppState>) -> Re
 #[cfg(target_os = "macos")]
 #[tauri::command(async)]
 pub fn biometric_unlock(app: tauri::AppHandle, state: State<'_, AppState>) -> Result<()> {
-    let password = match without_always_on_top(&app, crate::hello_mac::open) {
+    let password = match without_always_on_top(&app, crate::biometric::hello_mac::open) {
         Ok(p) => p,
         // Without the Keychain entitlement the stored item can never open: drop the Touch ID marker so the
         // lock screen stops offering it and falls back to the master password.
@@ -133,7 +133,7 @@ pub fn biometric_unlock(app: tauri::AppHandle, state: State<'_, AppState>) -> Re
     };
     match state.unlock(&password) {
         Ok(()) => {
-            crate::unlock_log::record(&state.dir, "touch_id", now_ms());
+            crate::unlock::log::record(&state.dir, "touch_id", now_ms());
             Ok(())
         }
         // Vault recreated with another password: the stored copy is now useless.

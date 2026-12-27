@@ -1,7 +1,7 @@
 //! Touch ID via a Keychain item gated by biometry. Needs the `keychain-access-groups` entitlement (Apple signing); without it `available()` is false and the app keeps the master password.
 //!
 //! This differs from `hello.rs` (Windows Hello) on purpose. Windows Hello's API is a
-//! challenge-signing primitive (`NCryptSignHash`), which is why `biometric.rs` derives an AES key
+//! challenge-signing primitive (`NCryptSignHash`), which is why `biometric` derives an AES key
 //! from a deterministic signature. The Secure Enclave only issues EC keys, whose ECDSA signatures
 //! are not deterministic across calls, so that same scheme cannot work here. The Keychain offers a
 //! simpler, better-suited primitive instead: store the password directly as a Generic Password item

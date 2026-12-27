@@ -45,6 +45,9 @@ When you choose **Sign in with Google**, Canto asks for the permissions below. E
   at most, is never written to disk and never enters the clipboard history.
 - **Other calendars (optional):** an `.ics` address you add is fetched by the app straight from the server it points to,
   over HTTPS. The address is stored encrypted on your disk; the events stay in memory.
+- **AI agents (optional):** for each account you add, the app receives from that tool the event, the name of the project
+  folder and the share of the limit used, and keeps them only on your computer. Prompts, answers and commands are never
+  stored. A LiteLLM key is stored encrypted on your disk and sent only to the address you typed.
 - Gmail actions are performed only when you click them. Canto never sends email and never permanently deletes messages.
 
 ## Your control
@@ -77,6 +80,9 @@ O Canto é um widget de desktop de código aberto. **Não há servidor nem analy
   minutos, e nunca vai para o disco nem para o histórico de copiados.
 - **Outros calendários (opcional):** o endereço `.ics` que você adicionar é lido pelo app direto do servidor dele, por
   HTTPS. O endereço fica cifrado no disco e os eventos ficam só na memória.
+- **Agentes de IA (opcional):** para cada conta que você adicionar, o app recebe da ferramenta o evento, o nome da pasta do
+  projeto e a porcentagem de uso, e guarda isso só no seu computador. Pedidos, respostas e comandos não são guardados.
+  A chave do LiteLLM fica cifrada no disco e vai só para o endereço que você informou.
 - **O que não faz:** não vende, não compartilha, não usa para publicidade nem para treinar IA, e ninguém lê os dados.
   O uso segue a [Política de Dados de Usuário dos Serviços de API do Google](https://developers.google.com/terms/api-services-user-data-policy),
   incluindo os requisitos de Uso Limitado. O Canto nunca envia e-mail nem apaga mensagens de forma permanente.

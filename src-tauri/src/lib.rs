@@ -1,5 +1,6 @@
 pub mod account;
 pub mod activity;
+pub mod agents;
 pub mod alert_auto_close;
 pub mod alert_log;
 pub mod autolock;
@@ -21,9 +22,7 @@ pub mod checks_cache;
 pub mod clipboard;
 pub mod cmd_alerts;
 pub mod cmd_backup;
-pub mod cmd_biometric;
 pub mod cmd_extras;
-pub mod cmd_gemini;
 pub mod cmd_keep;
 pub mod cmd_notes;
 pub mod cmd_reads;
@@ -42,7 +41,6 @@ pub mod focus;
 pub mod focus_mode;
 pub mod forge;
 pub mod fullscreen_guard;
-pub mod gemini_docs;
 pub mod github;
 pub mod gitlab;
 #[cfg(desktop)]
@@ -54,10 +52,6 @@ pub mod guest_photos;
 pub mod gui_path;
 pub mod harness;
 pub mod health;
-#[cfg(windows)]
-pub mod hello;
-#[cfg(target_os = "macos")]
-pub mod hello_mac;
 pub mod keep_import;
 pub mod lang;
 pub mod leave;
@@ -106,11 +100,9 @@ pub mod trash;
 pub mod tray;
 pub mod tray_agenda;
 pub mod tray_live;
-pub mod unlock_log;
-pub mod unlock_throttle;
+pub mod unlock;
 #[cfg(desktop)]
 pub mod updater;
-pub mod updater_failure;
 pub mod vault;
 pub mod wallpaper;
 pub mod weather;
@@ -121,6 +113,7 @@ pub mod work_events;
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
+    let Some(context) = boot::context() else { return };
     gui_path::init();
     boot::plugins(tauri::Builder::default())
         .setup(boot::setup)
@@ -195,7 +188,7 @@ pub fn run() {
             cmd_extras::transcripts_list,
             cmd_extras::transcript_read,
             cmd_extras::agenda_today,
-            cmd_gemini::gemini_docs,
+            calendar::gemini::cmd::gemini_docs,
             cmd_alerts::alert_open,
             cmd_alerts::alert_payload,
             cmd_alerts::alert_close,
@@ -229,10 +222,10 @@ pub fn run() {
             cmd_sync::sync_now,
             cmd_sync::sync_status,
             trash::trash_undo,
-            cmd_biometric::biometric_status,
-            cmd_biometric::biometric_enable,
-            cmd_biometric::biometric_unlock,
-            cmd_biometric::biometric_disable,
+            biometric::cmd::biometric_status,
+            biometric::cmd::biometric_enable,
+            biometric::cmd::biometric_unlock,
+            biometric::cmd::biometric_disable,
             #[cfg(desktop)]
             window::state::window_config,
             #[cfg(desktop)]
@@ -316,6 +309,11 @@ pub fn run() {
             cmd_report::report_vault,
             status::cmd::api_status,
             harness::cmd::harness_list,
+            agents::cmd::agents_list,
+            agents::cmd::agents_add,
+            agents::cmd::agents_show,
+            agents::cmd::agents_remove,
+            agents::cmd::agents_seen,
             market::cmd::market_get,
             wifi_os::wifi_current,
             market::wallet::wallet_get,
@@ -476,6 +474,6 @@ pub fn run() {
             wallpaper::wallpaper_stamp,
             wallpaper::wallpaper_read,
         ])
-        .run(tauri::generate_context!())
+        .run(context)
         .expect("erro ao iniciar o Canto");
 }

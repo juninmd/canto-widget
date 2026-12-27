@@ -19,6 +19,7 @@ mock.module("@tauri-apps/api/core", () => ({
     return Promise.resolve(null);
   },
 }));
+mock.module("@tauri-apps/api/event", () => ({ listen: () => Promise.resolve(() => {}), emit: () => Promise.resolve() }));
 
 const { default: AgentsTab } = await import("./AgentsTab");
 

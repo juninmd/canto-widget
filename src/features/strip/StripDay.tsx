@@ -3,6 +3,7 @@ import { api, type StripCode, type StripItem, type StripSnapshot } from "../../l
 import { t } from "../../i18n";
 import { clock as timer } from "../tasks/focus";
 import FocusRing from "./FocusRing";
+import { AgentsDay } from "./StripAgents";
 import { CodeValue, CopyCode } from "./StripCode";
 import { MusicControls, MusicTitle } from "./StripMusic";
 import { OpenShot, ShotThumb } from "./StripShot";
@@ -21,6 +22,7 @@ type Props = {
   code: { code: StripCode; privacy: boolean; copied: boolean; onCopy: () => void } | null;
   privacy: boolean;
   onOpen: (item: StripItem) => void;
+  onAgents: () => void;
   onCustomize: () => void;
   onHide: () => void;
 };
@@ -44,7 +46,7 @@ function Row({ lead, title, sub, end, onOpen, action }: { lead: ReactNode; title
 }
 
 /** What the pill grows into: the task in focus, what is left of the agenda, the next task and the reviews waiting. */
-export default function StripDay({ items, snap, focus, now, code, privacy, onOpen, onCustomize, onHide }: Props) {
+export default function StripDay({ items, snap, focus, now, code, privacy, onOpen, onAgents, onCustomize, onHide }: Props) {
   const { next, completing, complete } = useCompleteNext(snap);
   const agenda = snap.agenda ?? [];
   const events = restOfDay(agenda, new Date(now));
@@ -119,6 +121,7 @@ export default function StripDay({ items, snap, focus, now, code, privacy, onOpe
           </li>
         )}
       </ul>
+      {snap.agents && <AgentsDay view={snap.agents} privacy={privacy} onOpen={onAgents} />}
       {extras.length > 0 && (
         <div className="flex flex-wrap gap-x-1 border-t border-edge pt-1">
           {extras.map((i) => (

@@ -4,6 +4,12 @@ use tauri::Manager;
 use crate::vault::AppState;
 use crate::*;
 
+/// `None` when a coding agent's hook started this process: the note is already left and no window opens.
+pub fn context() -> Option<tauri::Context> {
+    let context = tauri::generate_context!();
+    (!agents::note::left(&context.config().identifier)).then_some(context)
+}
+
 pub fn plugins(builder: tauri::Builder<tauri::Wry>) -> tauri::Builder<tauri::Wry> {
     // Must be first: with autostart, reopening the app would create another tray and clipboard.json watcher.
     #[cfg(desktop)]
@@ -43,6 +49,8 @@ pub fn setup(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
     app.manage(health::watch::HealthState::default());
     app.manage(calendar::feeds::Feeds::default());
     app.manage(harness::cache::HarnessCache::default());
+    app.manage(agents::Accounts::default());
+    app.manage(agents::live::Live::default());
     app.manage(weather::state::WeatherState::load(&dir));
     app.manage(weather::alert::WeatherAlerts::load(&dir));
     app.manage(market::cmd::MarketState::default());
@@ -108,6 +116,7 @@ pub fn setup(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
     gmail::alert::watch(app.handle().clone());
     health::watch::watch(app.handle().clone());
     calendar::follow::watch(app.handle().clone());
+    agents::watch::watch(app.handle().clone());
     models::alert::watch(app.handle().clone());
     weather::alert::watch(app.handle().clone());
     do_not_disturb::watch(app.handle().clone());

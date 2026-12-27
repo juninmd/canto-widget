@@ -1,4 +1,6 @@
 //! Notes and transcripts Gemini attaches to Calendar events after a Meet.
+pub mod cmd;
+
 use serde::Serialize;
 use std::collections::HashSet;
 

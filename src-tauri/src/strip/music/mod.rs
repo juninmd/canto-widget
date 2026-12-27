@@ -42,15 +42,7 @@ pub enum Act {
 impl Track {
     /// Any program can publish these texts, so they are cut to what a line could use; without a title there is no track.
     fn new(title: &str, artist: &str, playing: bool, next: bool) -> Option<Self> {
-        let clean = |s: &str| {
-            s.split(|c: char| c.is_whitespace() || c.is_control())
-                .filter(|w| !w.is_empty())
-                .collect::<Vec<_>>()
-                .join(" ")
-                .chars()
-                .take(TEXT_MAX)
-                .collect::<String>()
-        };
+        let clean = |s: &str| crate::plain_text::one_line(s, TEXT_MAX);
         let title = clean(title);
         (!title.is_empty()).then(|| Self { title, artist: clean(artist), playing, next })
     }

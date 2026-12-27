@@ -57,6 +57,7 @@ impl AppState {
             (store::activity_path(&self.dir), ACTIVITY_AAD, true),
             (store::health_path(&self.dir), crate::health::AAD, false),
             (crate::calendar::feeds::path(&self.dir), crate::calendar::feeds::AAD, false),
+            (crate::agents::path(&self.dir), crate::agents::AAD, false),
             (store::mentions_path(&self.dir), crate::mentions::state::AAD, false),
             (store::repos_path(&self.dir), crate::repos::persist::AAD, true),
         ] {
@@ -120,6 +121,7 @@ pub(crate) fn finish_interrupted(dir: &Path, vault_salt: &[u8]) -> Result<()> {
         store::activity_path(dir),
         store::health_path(dir),
         crate::calendar::feeds::path(dir),
+        crate::agents::path(dir),
         store::mentions_path(dir),
         store::repos_path(dir),
     ];
@@ -188,7 +190,7 @@ pub fn vault_change_password(
     let (current_password, new_password) = (Zeroizing::new(current_password), Zeroizing::new(new_password));
     let changed = state.change_password(&current_password, &new_password)?;
     if changed.biometric_disabled {
-        crate::cmd_biometric::delete_credential();
+        crate::biometric::cmd::delete_credential();
     }
     Ok(changed)
 }
