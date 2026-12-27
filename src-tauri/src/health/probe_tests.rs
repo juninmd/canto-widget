@@ -20,8 +20,8 @@ fn tcp_up_when_something_listens_and_down_when_nothing_does() {
     let port = listener.local_addr().unwrap().port();
     let up = probe(&ep(Target::Tcp { host: "127.0.0.1".into(), port }), 1_000);
     assert!(up.ms.is_some() && up.err.is_none(), "{up:?}");
-    drop(listener);
-    let down = probe(&ep(Target::Tcp { host: "127.0.0.1".into(), port }), 2_000);
+    // Not the port just closed: another test, or a process it starts, may still hold it or take it.
+    let down = probe(&ep(Target::Tcp { host: "127.0.0.1".into(), port: 1 }), 2_000);
     assert!(down.ms.is_none());
     assert_eq!(down.err.as_deref(), Some("conexão recusada"));
 }
