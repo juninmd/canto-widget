@@ -1,4 +1,6 @@
 //! Updates from signed GitHub releases. The webview gets these two commands, never the updater plugin itself.
+pub mod failure;
+
 use crate::resilient::LockExt;
 use std::sync::{Arc, Mutex};
 
@@ -6,8 +8,8 @@ use serde::Serialize;
 use tauri::{Emitter, Manager, State};
 use tauri_plugin_updater::{Update, UpdaterExt};
 
-use crate::updater_failure::{from_reqwest, FailureKind, UpdateFailure};
 use crate::vault::AppState;
+use failure::{from_reqwest, FailureKind, UpdateFailure};
 
 type Result<T> = std::result::Result<T, UpdateFailure>;
 

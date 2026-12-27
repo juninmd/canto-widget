@@ -4,6 +4,7 @@ import { LOCALE, t } from "../../i18n";
 import { clock as timer } from "../tasks/focus";
 import { useSharedPrivacy } from "../../lib/privacy";
 import FocusRing from "./FocusRing";
+import { AgentsCalm, AgentsNotice } from "./StripAgents";
 import { CodeValue, CopyCode, useCode } from "./StripCode";
 import { MusicControls, MusicTitle } from "./StripMusic";
 import { OpenShot, ShotThumb } from "./StripShot";
@@ -24,6 +25,8 @@ type Props = {
   drag: PillDrag;
   onToggle: () => void;
   onOpen: (item: StripItem) => void;
+  /** The Agentes tab, which takes what the pill was saying as read. */
+  onAgents: () => void;
   onCustomize: () => void;
   onHide: () => void;
 };
@@ -80,6 +83,8 @@ export default function StripGlance({ cfg, snap: read, open, content, drag, onTo
                 <span className="font-semibold text-fg">{shortTitle(view.event.title, 30)}</span>
                 <span className="tnum text-muted">{inLabel(minutes)}</span>
               </>
+            ) : view.kind === "agent" ? (
+              <AgentsNotice notice={view.notice} privacy={privacy} />
             ) : view.kind === "focus" ? (
               <>
                 <FocusRing focus={view.focus} secs={focusSecs(view.focus, now)} />
@@ -89,12 +94,20 @@ export default function StripGlance({ cfg, snap: read, open, content, drag, onTo
             ) : view.kind === "music" ? (
               <MusicTitle track={view.track} privacy={privacy} />
             ) : (
-              <PillItems items={calmItems(cfg.items, snap)} snap={snap} look={cfg} />
+              <>
+                <PillItems items={calmItems(cfg.items, snap)} snap={snap} look={cfg} />
+                <AgentsCalm view={snap?.agents} />
+              </>
             )}
           </button>
           {!open && view.kind === "code" && <CopyCode code={view.code} copied={copied} onCopy={copy} className={ACTION} />}
           {!open && view.kind === "shot" && <OpenShot className={ACTION} />}
           {!open && view.kind === "music" && <MusicControls track={view.track} className="mr-1" />}
+          {!open && view.kind === "agent" && (
+            <button type="button" data-nav onClick={actions.onAgents} className={ACTION}>
+              {t("strip.agents.see")}
+            </button>
+          )}
           {!open && view.kind === "meeting" && view.joinable && (
             <button type="button" data-nav onClick={() => void api.stripJoin()} className={ACTION}>
               {t("strip.join")}

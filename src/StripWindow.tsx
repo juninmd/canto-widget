@@ -101,6 +101,12 @@ export default function StripWindow() {
     void api.mainShow();
   };
 
+  const openAgents = () => {
+    void api.agentsSeen().catch(() => {});
+    void emit(OPEN_TAB_EVENT, "agents");
+    void api.mainShow();
+  };
+
   const customize = () => {
     void emit(OPEN_TAB_EVENT, "settings");
     void api.mainShow();
@@ -115,7 +121,7 @@ export default function StripWindow() {
   // Nothing to show yet: an empty pill would only flash and then grow.
   if (!cfg || !snap) return null;
   const bottom = cfg.edge === "bottom";
-  const actions = { onOpen: openItem, onCustomize: customize, onHide: hide };
+  const actions = { onOpen: openItem, onAgents: openAgents, onCustomize: customize, onHide: hide };
   // The window keeps the side it is anchored to, so the room for the growth must open away from it.
   const side = cfg.pos == null ? SIDE[cfg.align ?? "center"] : SIDE.center;
   return (

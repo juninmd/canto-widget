@@ -26,7 +26,7 @@ visíveis. Todas as telas abaixo usam dados fictícios.
 | [GitHub](#github-e-gitlab) | visível | token ou login pelo navegador | |
 | [GitLab](#github-e-gitlab) | oculta | token `read_api` | |
 | [Status API](#status-api) | oculta | nada | |
-| [Agentes](#agentes) | oculta | nada | ✔ |
+| [Agentes](#agentes) | oculta | nada (contas opcionais) | ✔ |
 | [Modelos IA](#modelos-ia) | visível | nada | |
 | [Atividade](#atividade) | oculta | nada | ✔ |
 | [Clima](#clima) | oculta | nada | |
@@ -234,6 +234,26 @@ expansíveis e sanitizadas, comando de instalação copiável e erro por agente.
 Não instalados, Com release), a busca e o botão **Atualizar releases** estreitam a lista. Um cartão compacto mostra
 o status do servidor MCP local, o endpoint mascarado e as últimas chamadas, com atalho para Ajustes → MCP.
 
+No topo ficam as **suas contas**: Claude Code, Codex, OpenCode, LiteLLM e Antigravity, quantas de cada quiser (até 12), cada
+uma com nome e pasta de configuração. Cada conta mostra quanto do limite já foi e quando ele volta, e a lista mostra
+os agentes que esperam você, trabalham ou terminaram na última meia hora. O mesmo aparece na [pílula](#além-das-abas).
+
+| Ferramenta | Uso | Avisos |
+|---|---|---|
+| Claude Code | janelas de 5 h e semanal, nos planos por assinatura, depois da primeira resposta | espera você, terminou |
+| Codex | limites do plano, lidos do próprio `codex` | espera você, terminou |
+| OpenCode | não informa | espera você, terminou |
+| LiteLLM | gasto e orçamento da chave | não tem; se usa com o OpenCode, adicione também a conta dele |
+| Antigravity | limites da conta, lidos do próprio `agy` | só terminou |
+
+Para avisar, o Canto acrescenta uma entrada na configuração da ferramenta, dentro da pasta da conta, e deixa o resto do
+arquivo como está. Desligar ou remover a conta tira só o que ele pôs. Se você já tem uma linha de status no Claude Code,
+ela fica, e o uso daquela conta não aparece. Antes de desinstalar
+o Canto ou voltar a uma versão antiga, remova as contas aqui, para não sobrar chamada a ele nas ferramentas. O **Codex só roda os avisos depois que você confia neles**: abra o Codex e
+use `/hooks` uma vez. O interruptor da conta controla os avisos e a presença na pílula; o uso continua nesta aba.
+
+![Contas de agentes]({{ p }}190-agentes-contas.png) ![Adicionar uma conta]({{ p }}191-agentes-adicionar.png)
+
 ![Agentes]({{ p }}agents.png) ![Agentes no tema claro]({{ p }}agents-claro.png)
 
 ## Modelos IA
@@ -354,6 +374,8 @@ Aparência, notificações, privacidade, dados e app, com busca. Veja [Ajustes](
   itens" mostra em linha até 15 itens (relógio, CPU, memória, bateria, tarefas, clima, próximo evento, revisões,
   avisos, mercado...), com um cartão para cada. A cor só aparece quando algo está errado. Lê o que o app já tem em
   memória (só a CPU é medida, a cada 2 s, com a pílula na tela), não acessa a rede e some com um app em tela cheia.
+  Com contas na aba [Agentes](#agentes), avisa também quando um **agente de IA** espera a sua aprovação ou termina, e um
+  anel mostra o limite mais gasto; no resumo do dia aparecem todas as contas.
   Em "uma coisa por vez", quando não há nada mais urgente, mostra a **música** que toca em outro programa, com pausar e
   próxima (Windows 10 1809 ou mais novo e Linux; no macOS, não). Vale para tudo que aparece nos controles de mídia do
   sistema, vídeos do navegador incluídos. Desligue em Ajustes → Mini-dashboard → Itens.
@@ -370,4 +392,4 @@ Aparência, notificações, privacidade, dados e app, com busca. Veja [Ajustes](
   abas numa grade).
 - **Skins**: padrão, Hueco Mundo, Drácula, Glass, Aurora, Claro, Grafite e Sistema.
 
-![Música na pílula]({{ p }}176-pilula-musica.png) ![Pílula em foco]({{ p }}176-pilula-foco.png) ![Resumo do dia na pílula]({{ p }}176-pilula-dia.png) ![Mini-dashboard em linha]({{ p }}150-mini-dashboard.png) ![Modos]({{ p }}62-modos-menu.png)
+![Agente esperando você]({{ p }}176-pilula-agente-espera.png) ![Agentes no resumo do dia]({{ p }}176-pilula-agentes-dia.png) ![Música na pílula]({{ p }}176-pilula-musica.png) ![Pílula em foco]({{ p }}176-pilula-foco.png) ![Resumo do dia na pílula]({{ p }}176-pilula-dia.png) ![Mini-dashboard em linha]({{ p }}150-mini-dashboard.png) ![Modos]({{ p }}62-modos-menu.png)

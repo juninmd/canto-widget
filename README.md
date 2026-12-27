@@ -156,7 +156,7 @@ Turn each one on in **Settings → Visible tabs**.
 | 📈 | **Market** | 24 quotes of currencies, indexes and crypto, plus a private wallet |
 | 🖥️ | **System** | CPU, GPU, memory, disk, network and battery, with optional alerts |
 | 🧑‍💻 | **Dev** | who holds each port, Docker containers, Git worktrees, crontab, and JSON, JWT and regex tools |
-| 🧩 | **Agents** | which coding-agent CLIs are installed, with their latest releases |
+| 🧩 | **Agents** | which coding-agent CLIs are installed, with their latest releases, plus the usage and notices of your accounts |
 | 📡 | **Status API** | public services by severity, and your own endpoints with latency and certificate days |
 | 🎮 | **Steam** | your library with a Play button, patch notes, and wishlist sales and target prices |
 | 📰 | **Reads**, **GitLab**, **Activity** | an RSS/Atom reader, merge requests, and time per app (kept on this machine) |
@@ -189,6 +189,13 @@ What each tab needs and does is in [the tab guide](docs/abas.md).
   And with nothing more urgent, the track playing in another program (Windows and Linux), to pause or skip from there.
 
   <img src="docs/prints/app/176-pilula-musica.png" alt="Mini dashboard pill with the track playing and the pause and next buttons" width="280">
+
+- **Coding agents on the pill.** Add your Claude Code, Codex, OpenCode, LiteLLM and Antigravity accounts, as many of each
+  as you have. The pill says when one is waiting for you or has finished, and shows how much of the limit is gone.
+
+  <img src="docs/prints/app/176-pilula-agente-espera.png" alt="Mini dashboard pill saying that an agent is waiting for an approval in a project" width="280">
+
+  <img src="docs/prints/app/190-agentes-contas.png" alt="Agents tab with five accounts, the usage of each and the agents at work" width="280">
 
 - **Other calendars.** Paste an `.ics` address (a shift roster, holidays, Outlook, iCloud) and its events join the Agenda
   and its alerts, read only, with or without a Google account.

@@ -240,9 +240,9 @@ fn a_successful_unlock_resets_the_count_and_failures_are_logged() {
     for i in 0..3 {
         let _ = st.unlock_attempt("errada", "password", i);
     }
-    assert_eq!(crate::unlock_log::failed_since_last_success(&st.dir), 3);
+    assert_eq!(crate::unlock::log::failed_since_last_success(&st.dir), 3);
     st.unlock_attempt("senha-correta", "password", 10).unwrap();
-    assert_eq!(crate::unlock_log::failed_since_last_success(&st.dir), 0);
+    assert_eq!(crate::unlock::log::failed_since_last_success(&st.dir), 0);
     st.lock();
     let _ = st.unlock_attempt("errada", "password", 20);
     assert_eq!(st.throttle.lock_safe().remaining_secs(20), 0, "the count restarted after the success");

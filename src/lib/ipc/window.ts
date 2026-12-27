@@ -1,3 +1,4 @@
+import type { AgentsView } from "./agents";
 import { invoke } from "@tauri-apps/api/core";
 import type { WeatherCondition } from "./weather";
 
@@ -72,6 +73,8 @@ export type StripSnapshot = {
   shot?: StripShot | null;
   /** Track playing in another program; under the same condition. */
   music?: StripTrack | null;
+  /** Coding agents linked with the pill on; under the same condition. */
+  agents?: AgentsView | null;
   reviews: number;
   battery: [number, boolean] | null;
   tasks: number;

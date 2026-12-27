@@ -501,6 +501,7 @@ dependencies = [
  "base64 0.23.1",
  "calcard",
  "chrono",
+ "dirs 7.0.0",
  "drag",
  "feed-rs",
  "image",

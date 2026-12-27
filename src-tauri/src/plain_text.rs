@@ -35,6 +35,12 @@ pub fn plain_text(html: &str, max: usize) -> String {
     }
 }
 
+/// A text any program can set, made fit for one line: no control characters, no line breaks, cut at `max` characters.
+pub fn one_line(s: &str, max: usize) -> String {
+    let words = s.split(|c: char| c.is_whitespace() || c.is_control()).filter(|w| !w.is_empty());
+    words.collect::<Vec<_>>().join(" ").chars().take(max).collect()
+}
+
 fn replace_ci(s: &str, pat: &str, to: &str) -> String {
     let lower = s.to_ascii_lowercase();
     let mut out = String::with_capacity(s.len());

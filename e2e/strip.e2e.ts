@@ -1,3 +1,4 @@
+import { agentsAt, asking } from "./agentsFixture";
 import { expect, test } from "@playwright/test";
 import { calls, goTab, mockTauri } from "./mock";
 
@@ -75,6 +76,24 @@ test("one thing at a time: with nothing urgent the pill shows the track and paus
   await page.getByRole("button", { name: "Pausar" }).click();
   await expect.poll(async () => (await calls(page)).find((c) => c.cmd === "strip_music")?.args).toEqual({ act: "toggle" });
   await expect(page.locator("[data-pill-view=music]")).toBeVisible();
+});
+
+test("an agent waiting for the person takes the pill, and Ver opens the Agentes tab", async ({ page }) => {
+  await mockTauri(page, {
+    fixed: {
+      "plugin:window|is_visible": true,
+      strip_config_get: { ...LOOK, mode: "one", hover: false, enabled: true, edge: "top", items: ["weather"] },
+      strip_snapshot: { ...SNAPSHOT, event: null, agenda: [], agents: asking(agentsAt(new Date())) },
+    },
+  });
+  await page.goto("/?strip");
+  const pill = page.getByRole("button", { name: "Mini-dashboard do Canto" });
+  await expect(pill).toContainText("loja-web espera você");
+  await expect(pill).toContainText("Claude trabalho");
+  await page.getByRole("button", { name: "Ver", exact: true }).click();
+  await expect.poll(async () => (await calls(page)).map((c) => c.cmd)).toEqual(expect.arrayContaining(["agents_seen", "main_show"]));
+  await pill.click();
+  await expect(page.getByRole("region", { name: "Agentes de IA" })).toContainText("79% · Semana");
 });
 
 test("Ocultar switches the pill off from the details", async ({ page }) => {

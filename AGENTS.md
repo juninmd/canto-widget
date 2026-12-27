@@ -43,6 +43,7 @@ React (src/)  ->  src/lib/ipc/<domain>.ts  ->  #[tauri::command] (src-tauri/src/
 | GitHub / GitLab | `github/`, `gitlab/`, shared `forge/`; UI `features/forge/` for both |
 | Google (agenda, Gmail, Drive, contacts, tasks) | `google/token.rs` and `google/api.rs`, then one module per product; the UI reads a missing login with `googleGate` (`features/google/google.ts`) |
 | Other feeds (weather, market, steam, status, models, health, traffic, reads) | a folder or file with the feature's name in both trees |
+| Accounts of coding agents (usage, "waiting for you") | `agents/`: `connect/` writes in each tool's settings, `note.rs` is what the tool runs (`--agent-note`), `limits/` asks for the usage; UI `features/agents/` |
 | CPU, memory, battery / focused app | `sysmon/` / `activity/` (desktop only) |
 | Window position, mini modes, tray, shortcuts | `window/`, `tray*.rs`, `global_shortcuts.rs` |
 | README prints | `scripts/media/*.media.ts` and `e2e/`, output in `docs/prints/` |

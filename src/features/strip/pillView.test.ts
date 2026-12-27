@@ -32,6 +32,16 @@ test("a screenshot, gone in seconds, comes before a meeting but after a code", (
   expect(pickView({ ...base, shot, code }, focus, NOW).kind).toBe("code");
 });
 
+test("an agent that waits for the person comes after a meeting and before the focus", () => {
+  const account = { id: "a", tool: "claude" as const, tool_name: "Claude Code", name: "trabalho", place: "", on: true, meters: [], error: "", own_status_line: false };
+  const agents = (state: "waiting" | "working", news: boolean) => ({ accounts: [account], sessions: [{ account: "a", project: "loja-web", state, at: NOW, news }] });
+  const view = pickView({ ...base, agents: agents("waiting", true) }, focus, NOW);
+  expect(view).toEqual({ kind: "agent", notice: { state: "waiting", project: "loja-web", who: "Claude trabalho", count: 1 } });
+  expect(pickView({ ...base, agenda: [at(1)], agents: agents("waiting", true) }, focus, NOW).kind).toBe("meeting");
+  expect(pickView({ ...base, agents: agents("waiting", false) }, focus, NOW).kind).toBe("focus");
+  expect(pickView({ ...base, agents: agents("working", false) }, null, NOW).kind).toBe("calm");
+});
+
 test("music only takes the place of the calm line", () => {
   const music = { title: "Faixa", artist: "Banda", playing: true, next: true };
   expect(pickView({ ...base, music }, null, NOW)).toEqual({ kind: "music", track: music });

@@ -32,6 +32,7 @@ rustls = { version = "0.23", default-features = false, features = ["ring"] }
 # RSS/Atom parsing for the API-status tab: MIT, actively maintained, no transitive HTTP client of its own.
 feed-rs = "3"
 url = "2"
+dirs = "7"
 # `.ics` calendars: parser, recurrence rules and Outlook zone names (Apache-2.0/MIT, Stalwart Labs).
 calcard = { version = "0.3", default-features = false }
 # Local wall-clock time for task reminders; already in the tree via feed-rs.
@@ -57,6 +58,7 @@ windows = { version = "0.62", features = [
   "Security_Cryptography",
   "Storage_Streams",
   "Win32_Foundation",
+  "Win32_Storage_FileSystem",
   "Win32_Graphics_Gdi",
   "Win32_System_LibraryLoader",
   "Win32_System_Registry",

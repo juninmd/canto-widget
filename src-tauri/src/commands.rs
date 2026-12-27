@@ -43,10 +43,10 @@ pub fn vault_unlock(state: State<'_, AppState>, password: String) -> Result<()> 
 
 /// Read here, not through `state` at rest: the log survives across sessions without needing the vault open.
 #[tauri::command(async)]
-pub async fn unlock_history(app: tauri::AppHandle) -> Vec<crate::unlock_log::UnlockEntry> {
+pub async fn unlock_history(app: tauri::AppHandle) -> Vec<crate::unlock::log::UnlockEntry> {
     crate::blocking::run(move || {
         let state = app.state::<AppState>();
-        Ok(crate::unlock_log::history(&state.dir))
+        Ok(crate::unlock::log::history(&state.dir))
     })
     .await
     .unwrap_or_default()
@@ -57,7 +57,7 @@ pub async fn unlock_history(app: tauri::AppHandle) -> Vec<crate::unlock_log::Unl
 pub async fn unlock_failed_count(app: tauri::AppHandle) -> usize {
     crate::blocking::run(move || {
         let state = app.state::<AppState>();
-        Ok(crate::unlock_log::failed_since_last_success(&state.dir))
+        Ok(crate::unlock::log::failed_since_last_success(&state.dir))
     })
     .await
     .unwrap_or(0)

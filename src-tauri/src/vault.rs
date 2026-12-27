@@ -80,7 +80,7 @@ pub struct AppState {
     /// Auto-lock baseline; background polls (clipboard, agenda) deliberately don't touch this.
     last_active: Mutex<i64>,
     /// Pause after wrong passwords; lives in memory, so a restart clears it.
-    throttle: Mutex<crate::unlock_throttle::Throttle>,
+    throttle: Mutex<crate::unlock::throttle::Throttle>,
 }
 
 impl AppState {
@@ -196,12 +196,12 @@ impl AppState {
         match self.unlock(password) {
             Ok(()) => {
                 self.throttle.lock_safe().succeeded();
-                crate::unlock_log::record(&self.dir, method, now);
+                crate::unlock::log::record(&self.dir, method, now);
                 Ok(())
             }
             Err(AppError::WrongPassword) => {
                 self.throttle.lock_safe().failed(now);
-                crate::unlock_log::record_failure(&self.dir, method, now);
+                crate::unlock::log::record_failure(&self.dir, method, now);
                 Err(AppError::WrongPassword)
             }
             Err(e) => Err(e),
