@@ -128,23 +128,7 @@ pub mod work_events;
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     gui_path::init();
-    let builder = tauri::Builder::default();
-    // Must be first: with autostart, reopening the app would create another tray and clipboard.json watcher.
-    #[cfg(desktop)]
-    let builder = builder
-        .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {
-            let _ = window::show(app);
-        }))
-        .plugin(tauri_plugin_updater::Builder::new().build())
-        .plugin(tauri_plugin_autostart::Builder::new().args([autostart::ARG_AUTOSTART]).build())
-        .on_window_event(tray::on_window_event);
-    #[cfg(mobile)]
-    let builder = builder.plugin(tauri_plugin_fs::init());
-    builder
-        .plugin(tauri_plugin_opener::init())
-        .plugin(tauri_plugin_notification::init())
-        .plugin(tauri_plugin_dialog::init())
-        .plugin(tauri_plugin_clipboard_manager::init())
+    boot::plugins(tauri::Builder::default())
         .setup(boot::setup)
         .invoke_handler(tauri::generate_handler![
             commands::vault_status,
@@ -208,6 +192,10 @@ pub fn run() {
             cmd_extras::clip_clear,
             cmd_extras::clip_prefs_set,
             clipboard::picture::clip_thumb,
+            #[cfg(desktop)]
+            clipboard::fresh::clip_fresh_open,
+            #[cfg(desktop)]
+            clipboard::drag_out::clip_drag,
             cmd_extras::transcripts_dir,
             cmd_extras::transcripts_set_dir,
             cmd_extras::transcripts_list,

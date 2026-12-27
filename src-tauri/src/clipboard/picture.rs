@@ -21,7 +21,7 @@ const MAX_KEPT: usize = 20;
 pub const MAX_PINNED: usize = 20;
 const MAX_TOTAL_BYTES: usize = 100 * 1024 * 1024;
 pub const MAX_BYTES: usize = 20 * 1024 * 1024;
-const THUMB: &str = ".thumb";
+pub(super) const THUMB: &str = ".thumb";
 
 /// What the history keeps about an image; the picture itself is in the item's two files.
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -126,22 +126,25 @@ pub(super) fn unavailable() -> AppError {
 }
 
 impl AppState {
-    pub fn clip_push_picture(&self, copied: &Copied) -> Result<()> {
+    /// The id of an image that was not in the history yet; `None` when nothing new came in.
+    pub fn clip_push_picture(&self, copied: &Copied) -> Result<Option<String>> {
         self.clip_update(|hist| {
             if !hist.images {
-                return Ok(((), false));
+                return Ok((None, false));
             }
             if let Some(moved) = hist.raise(&copied.meta.digest) {
-                return Ok(((), moved));
+                return Ok((None, moved));
             }
             let id = new_id();
             self.picture_seal(&path(&self.dir, &id, "")?, &copied.png)?;
             self.picture_seal(&path(&self.dir, &id, THUMB)?, &copied.thumb)?;
             let image = Some(copied.meta.clone());
-            hist.items
-                .insert(0, ClipItem { id, text: String::new(), copied_at: now_ms(), pinned: false, chars: 0, image });
+            hist.items.insert(
+                0,
+                ClipItem { id: id.clone(), text: String::new(), copied_at: now_ms(), pinned: false, chars: 0, image },
+            );
             hist.prune();
-            Ok(((), true))
+            Ok((Some(id), true))
         })
     }
 

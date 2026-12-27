@@ -4,6 +4,7 @@ import { t } from "../../i18n";
 import { clock as timer } from "../tasks/focus";
 import FocusRing from "./FocusRing";
 import { CodeValue, CopyCode } from "./StripCode";
+import { OpenShot, ShotThumb } from "./StripShot";
 import StripFooter from "./StripFooter";
 import { ICONS } from "./stripIcons";
 import { clock, levelOf, pillText } from "./stripModel";
@@ -17,6 +18,7 @@ type Props = {
   focus: SharedFocus | null;
   now: number;
   code: { code: StripCode; privacy: boolean; copied: boolean; onCopy: () => void } | null;
+  privacy: boolean;
   onOpen: (item: StripItem) => void;
   onCustomize: () => void;
   onHide: () => void;
@@ -41,13 +43,13 @@ function Row({ lead, title, sub, end, onOpen, action }: { lead: ReactNode; title
 }
 
 /** What the pill grows into: the task in focus, what is left of the agenda, the next task and the reviews waiting. */
-export default function StripDay({ items, snap, focus, now, code, onOpen, onCustomize, onHide }: Props) {
+export default function StripDay({ items, snap, focus, now, code, privacy, onOpen, onCustomize, onHide }: Props) {
   const { next, completing, complete } = useCompleteNext(snap);
   const agenda = snap.agenda ?? [];
   const events = restOfDay(agenda, new Date(now));
   const task = next && next.title !== focus?.title ? next : null;
   const extras = items.filter((i) => !SAID.has(i) && pillText(i, snap) !== null);
-  const empty = !code && !focus && events.length === 0 && !task && snap.tasks <= 1 && snap.reviews === 0;
+  const empty = !code && !snap.shot && !focus && events.length === 0 && !task && snap.tasks <= 1 && snap.reviews === 0;
   return (
     <div className="flex w-[340px] flex-col gap-1 p-1.5">
       {empty && <p className="px-2 py-1.5 text-xs text-muted">{t("strip.freeDay")}</p>}
@@ -60,6 +62,13 @@ export default function StripDay({ items, snap, focus, now, code, onOpen, onCust
             <CodeValue code={code.code} privacy={code.privacy} />
             <span className="min-w-0 flex-1 truncate text-muted">{code.code.from}</span>
             <CopyCode code={code.code} copied={code.copied} onCopy={code.onCopy} className={`${ACTION} bg-accent text-on-accent`} />
+          </li>
+        )}
+        {snap.shot && (
+          <li className="flex items-center gap-2 rounded-lg px-2 py-1 text-xs">
+            <ShotThumb shot={snap.shot} privacy={privacy} />
+            <span className="min-w-0 flex-1 truncate text-fg">{t("strip.shot")}</span>
+            <OpenShot className={`${ACTION} bg-accent text-on-accent`} />
           </li>
         )}
         {focus && (

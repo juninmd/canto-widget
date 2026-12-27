@@ -112,7 +112,11 @@ Imagens e capturas de tela entram com miniatura: as 20 mais recentes e até 20 f
 (dá para desligar em Ajustes → Dados e contas). Nunca é sincronizado. `Ctrl+Alt+V` tira a formatação do clipboard atual. `Ctrl+Alt+H` abre os copiados numa janela
 rápida, sem mostrar o widget: setas escolhem, a prévia fica ao lado e `Enter` copia.
 
-![Clipboard]({{ p }}03-clipboard.png) ![Copiados com prévia]({{ p }}177-copiados.png) ![Imagem na aba]({{ p }}179-copiados-imagem.png) ![Imagem na janela rápida]({{ p }}180-copiados-imagem-janela.png)
+Com o mini-dashboard ligado, uma imagem recém-copiada aparece na **pílula** por 15 segundos: arraste a miniatura para um chat, um
+e-mail ou uma pasta, ou clique para abri-la na janela rápida. Para o outro programa receber a imagem, ela vira um PNG sem cifra
+numa pasta do Canto, apagado em até 2 minutos, ao trancar o cofre ou ao sair.
+
+![Imagem copiada na pílula]({{ p }}176-pilula-captura.png) ![Clipboard]({{ p }}03-clipboard.png) ![Copiados com prévia]({{ p }}177-copiados.png) ![Imagem na aba]({{ p }}179-copiados-imagem.png) ![Imagem na janela rápida]({{ p }}180-copiados-imagem-janela.png)
 
 ## Agenda
 

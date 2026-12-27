@@ -17,21 +17,14 @@ pub const MAX_PASSWORD_LEN: usize = 128;
 /// Length rule for choosing a master password (create and change), counted in characters.
 pub fn check_new_password(password: &str) -> Result<()> {
     let len = password.chars().count();
-    if len < MIN_PASSWORD_LEN {
-        return Err(AppError::Config(format!(
-            "{} {MIN_PASSWORD_LEN} {}",
-            crate::lang::tr("a senha mestra precisa de ao menos", "the master password needs at least"),
-            crate::lang::tr("caracteres", "characters")
-        )));
-    }
-    if len > MAX_PASSWORD_LEN {
-        return Err(AppError::Config(format!(
-            "{} {MAX_PASSWORD_LEN} {}",
-            crate::lang::tr("a senha mestra pode ter no máximo", "the master password can be at most"),
-            crate::lang::tr("caracteres", "characters")
-        )));
-    }
-    Ok(())
+    let (limit, rule) = if len < MIN_PASSWORD_LEN {
+        (MIN_PASSWORD_LEN, crate::lang::tr("a senha mestra precisa de ao menos", "the master password needs at least"))
+    } else if len > MAX_PASSWORD_LEN {
+        (MAX_PASSWORD_LEN, crate::lang::tr("a senha mestra pode ter no máximo", "the master password can be at most"))
+    } else {
+        return Ok(());
+    };
+    Err(AppError::Config(format!("{rule} {limit} {}", crate::lang::tr("caracteres", "characters"))))
 }
 
 pub struct Session {
@@ -225,6 +218,8 @@ impl AppState {
     pub fn lock(&self) {
         *self.session.lock_safe() = None;
         crate::resilient::wake_watchers();
+        #[cfg(desktop)]
+        crate::clipboard::drag_out::wipe(&self.dir);
         self.trash.clear();
         self.forges.clear();
         self.guest_photos.clear();

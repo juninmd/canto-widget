@@ -1,3 +1,7 @@
+#[cfg(desktop)]
+pub mod drag_out;
+#[cfg(desktop)]
+pub mod fresh;
 pub mod os;
 pub mod paste_plain;
 pub mod picture;

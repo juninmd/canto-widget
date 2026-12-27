@@ -30,6 +30,9 @@ const HOVER_REPEAT: u32 = 6;
 pub const HOVER_EVENT: &str = "strip-hover";
 /// Every window hears a saved config, so Ajustes follows "Ocultar" and the tray switch.
 pub const CONFIG_EVENT: &str = "strip-config";
+/// Something the pill shows for seconds just came in: it reads again now instead of at its next turn.
+pub const NEWS_EVENT: &str = "strip-news";
+
 pub struct StripState {
     path: PathBuf,
     cfg: Mutex<StripConfig>,

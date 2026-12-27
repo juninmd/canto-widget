@@ -48,6 +48,8 @@ pub struct Snapshot {
     pub agenda: Vec<DayEvent>,
     /// Sign-in code that just arrived by e-mail, under the same condition.
     pub code: Option<crate::gmail::code_watch::Code>,
+    /// Image copied seconds ago, under the same condition.
+    pub shot: Option<crate::clipboard::fresh::Fresh>,
     pub reviews: u32,
     /// Used % of the system disk.
     pub disk: Option<f32>,
@@ -123,6 +125,7 @@ pub fn build(app: &AppHandle, cfg: &StripConfig) -> Snapshot {
     let mut snap = Snapshot::default();
     if cfg.mode == Mode::One {
         snap.code = app.state::<crate::gmail::code_watch::GmailCodes>().current(crate::model::now_ms());
+        snap.shot = app.state::<crate::clipboard::fresh::FreshPicture>().current(crate::model::now_ms());
     }
     if SYSTEM.iter().any(|k| on(k)) {
         let s = app.state::<crate::sysmon::SystemMonitor>().read();

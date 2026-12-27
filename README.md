@@ -182,6 +182,10 @@ What each tab needs and does is in [the tab guide](docs/abas.md).
 
   <img src="docs/prints/app/176-pilula-codigo.png" alt="Mini dashboard pill with a sign-in code, who sent it and a copy button" width="237">
 
+  An image you just copied shows there too: drag the thumbnail into a chat or an e-mail.
+
+  <img src="docs/prints/app/176-pilula-captura.png" alt="Mini dashboard pill with the thumbnail of a copied screenshot and an open button" width="237">
+
 - **MCP server for coding agents.** Off by default, on `127.0.0.1` only and behind a token. Claude Code, Codex, Cursor and
   others can read your tasks, agenda and PRs. Notes, running your routines and every write have their own switches.
 - **Profiles.** Save tabs, skin and do-not-disturb as *Work* or *Home* and switch when you join a Wi-Fi network.

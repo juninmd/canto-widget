@@ -20,7 +20,9 @@ export default function StripWindow() {
   const [pinned, setPinned] = useState(false);
   const content = useRef<HTMLDivElement>(null);
   const closing = useRef<ReturnType<typeof setTimeout>>(undefined);
-  const open = (hover && cfg?.hover !== false) || pinned;
+  // Growing under the cursor would take the copied image away from the hand reaching for it; a click still grows.
+  const still = cfg?.mode !== "all" && !!snap?.shot && !snap.code;
+  const open = (hover && cfg?.hover !== false && !still) || pinned;
 
   // Dragging the pill along the edge keeps it off whatever it covers; the app moves the window with the real cursor.
   const dragger = useRef(createPillDrag((grab, commit) => api.stripDrag(grab, commit)));
