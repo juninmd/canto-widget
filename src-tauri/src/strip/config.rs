@@ -119,6 +119,9 @@ pub struct StripConfig {
     /// Columns of cards in the details: 1 or 2.
     #[serde(default = "two")]
     pub columns: u8,
+    /// The track playing in another program, when nothing more urgent is there.
+    #[serde(default = "yes")]
+    pub music: bool,
 }
 
 fn default_items() -> Vec<String> {
@@ -148,6 +151,7 @@ impl Default for StripConfig {
             hover: true,
             hide_fullscreen: true,
             columns: 2,
+            music: true,
         }
     }
 }

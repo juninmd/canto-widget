@@ -113,7 +113,7 @@ pub fn rows(items: &[AgendaItem], now_ms: i64) -> Vec<Row> {
 /// Opens the clicked row: its Meet when it has one, otherwise the event in Calendar.
 pub fn open(app: &AppHandle, item_id: &str) {
     let Some(event_id) = item_id.strip_prefix(ITEM_PREFIX) else { return };
-    let items = app.state::<crate::meeting_cache::Upcoming>().items();
+    let items = app.state::<crate::calendar::meeting_cache::Upcoming>().items();
     let Some(event) = items.iter().find(|e| e.id == event_id) else { return };
     let target = if event.meet.is_empty() { &event.link } else { &event.meet };
     if let Ok(url) = crate::web_url::parse_web_url(target) {
@@ -127,7 +127,7 @@ pub fn refresh(app: &AppHandle, locked: bool) {
     let wanted = if locked {
         Vec::new()
     } else {
-        rows(&app.state::<crate::meeting_cache::Upcoming>().items(), crate::model::now_ms())
+        rows(&app.state::<crate::calendar::meeting_cache::Upcoming>().items(), crate::model::now_ms())
     };
     let mut state = shown.state.lock_safe();
     if state.rows == wanted {

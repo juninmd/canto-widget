@@ -166,7 +166,7 @@ impl FocusMode {
 /// True when the schedule or a running meeting asks for silence right now.
 pub fn rule_active(app: &tauri::AppHandle) -> bool {
     let Some(focus) = app.try_state::<FocusMode>() else { return false };
-    let items = app.try_state::<crate::meeting_cache::Upcoming>().map(|u| u.items()).unwrap_or_default();
+    let items = app.try_state::<crate::calendar::meeting_cache::Upcoming>().map(|u| u.items()).unwrap_or_default();
     focus.rule_active(&items, now_ms())
 }
 

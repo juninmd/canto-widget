@@ -4,6 +4,8 @@ pub mod feeds;
 pub mod follow;
 pub mod ics;
 pub mod invites;
+pub mod meet;
+pub mod meeting_cache;
 pub mod next_meeting;
 pub mod rsvp;
 

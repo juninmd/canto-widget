@@ -85,7 +85,7 @@ pub fn refresh(app: &AppHandle, force: bool) {
     let cfg = state.cfg();
     let unlocked = app.state::<crate::vault::AppState>().is_unlocked();
     let lines = if cfg.enabled && unlocked {
-        let items = app.state::<crate::meeting_cache::Upcoming>().items();
+        let items = app.state::<crate::calendar::meeting_cache::Upcoming>().items();
         text::upcoming(&items, crate::model::now_ms(), cfg.count as usize)
     } else {
         Vec::new()

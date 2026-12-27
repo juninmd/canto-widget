@@ -52,6 +52,7 @@ libc = "0.2"
 # Same version tauri already pulls in: features only, no new crate in the lockfile.
 windows = { version = "0.62", features = [
   "Foundation",
+  "Media_Control",
   "Security_Credentials",
   "Security_Cryptography",
   "Storage_Streams",
@@ -90,6 +91,10 @@ starship-battery = "0.12"
 # The pickers hand back content URIs and security-scoped URLs, which only this plugin can open (picked.rs); the
 # dialog plugin already pulls the same version into the tree.
 tauri-plugin-fs = "2"
+
+[target.'cfg(target_os = "linux")'.dependencies]
+# What is playing (strip/music): already in the tree through the plugins.
+zbus = "5"
 
 [target.'cfg(target_os = "macos")'.dependencies]
 # Keychain access for Touch ID (hello_mac.rs): MIT/Apache-2.0, maintained by kornelski.

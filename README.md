@@ -186,6 +186,10 @@ What each tab needs and does is in [the tab guide](docs/abas.md).
 
   <img src="docs/prints/app/176-pilula-captura.png" alt="Mini dashboard pill with the thumbnail of a copied screenshot and an open button" width="237">
 
+  And with nothing more urgent, the track playing in another program (Windows and Linux), to pause or skip from there.
+
+  <img src="docs/prints/app/176-pilula-musica.png" alt="Mini dashboard pill with the track playing and the pause and next buttons" width="280">
+
 - **Other calendars.** Paste an `.ics` address (a shift roster, holidays, Outlook, iCloud) and its events join the Agenda
   and its alerts, read only, with or without a Google account.
 

@@ -4,6 +4,7 @@ import { t } from "../../i18n";
 import { clock as timer } from "../tasks/focus";
 import FocusRing from "./FocusRing";
 import { CodeValue, CopyCode } from "./StripCode";
+import { MusicControls, MusicTitle } from "./StripMusic";
 import { OpenShot, ShotThumb } from "./StripShot";
 import StripFooter from "./StripFooter";
 import { ICONS } from "./stripIcons";
@@ -111,6 +112,12 @@ export default function StripDay({ items, snap, focus, now, code, privacy, onOpe
         {/* The first open task is the one in focus, already above: only how many there are is left to say. */}
         {!task && snap.tasks > 1 && <Row lead={ICONS.tasks} title={t("strip.item.tasks")} end={<span className="tnum shrink-0 font-semibold text-fg">{snap.tasks}</span>} onOpen={() => onOpen("tasks")} />}
         {snap.reviews > 0 && <Row lead={ICONS.reviews} title={t("strip.item.reviews")} end={<span className="tnum shrink-0 font-semibold text-warn">{snap.reviews}</span>} onOpen={() => onOpen("reviews")} />}
+        {snap.music && (
+          <li className="flex items-center gap-2 rounded-lg px-2 py-0.5 text-xs">
+            <MusicTitle track={snap.music} privacy={privacy} wide />
+            <MusicControls track={snap.music} />
+          </li>
+        )}
       </ul>
       {extras.length > 0 && (
         <div className="flex flex-wrap gap-x-1 border-t border-edge pt-1">
