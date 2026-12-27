@@ -33,7 +33,7 @@ fn only_https_and_webcal_addresses_are_followed() {
     for bad in [
         "http://exemplo.com/a.ics",
         "file:///etc/passwd",
-        "https://ana:senha@exemplo.com/a.ics",
+        "https://ana@exemplo.com/a.ics",
         "a.ics",
         "",
         "webcal://",
