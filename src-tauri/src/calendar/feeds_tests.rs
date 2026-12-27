@@ -30,14 +30,9 @@ fn only_https_and_webcal_addresses_are_followed() {
     assert_eq!(address(" webcal://exemplo.com/a.ics ").unwrap(), "https://exemplo.com/a.ics");
     assert_eq!(address("WEBCALS://exemplo.com/a.ics").unwrap(), "https://exemplo.com/a.ics");
     assert_eq!(address("https://exemplo.com/a.ics?k=1").unwrap(), "https://exemplo.com/a.ics?k=1");
-    for bad in [
-        "http://exemplo.com/a.ics",
-        "file:///etc/passwd",
-        "https://ana@exemplo.com/a.ics",
-        "a.ics",
-        "",
-        "webcal://",
-    ] {
+    for bad in
+        ["http://exemplo.com/a.ics", "file:///etc/passwd", "https://ana@exemplo.com/a.ics", "a.ics", "", "webcal://"]
+    {
         assert!(address(bad).is_err(), "{bad}");
     }
 }
