@@ -41,6 +41,7 @@ pub fn setup(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
     app.manage(status::alert::StatusAlerts::load(&dir));
     app.manage(gmail::alert::GmailAlerts::load(&dir));
     app.manage(health::watch::HealthState::default());
+    app.manage(calendar::feeds::Feeds::default());
     app.manage(harness::cache::HarnessCache::default());
     app.manage(weather::state::WeatherState::load(&dir));
     app.manage(weather::alert::WeatherAlerts::load(&dir));
@@ -97,7 +98,7 @@ pub fn setup(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
     mcp::start_if_enabled(app.handle());
     meeting_alert::watch(app.handle().clone());
     leave::watch::watch(app.handle().clone());
-    invites::watch(app.handle().clone());
+    calendar::invites::watch(app.handle().clone());
     task::reminder::watch(app.handle().clone());
     routine::watch::watch(app.handle().clone());
     context_reminder::watch(app.handle().clone());
@@ -105,6 +106,7 @@ pub fn setup(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
     status::alert::watch(app.handle().clone());
     gmail::alert::watch(app.handle().clone());
     health::watch::watch(app.handle().clone());
+    calendar::follow::watch(app.handle().clone());
     models::alert::watch(app.handle().clone());
     weather::alert::watch(app.handle().clone());
     do_not_disturb::watch(app.handle().clone());

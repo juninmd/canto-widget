@@ -51,6 +51,7 @@ O Touch ID no macOS só aparece quando o app tem o entitlement necessário; a ve
 | **Google** | conectar/desconectar a conta (Agenda, Gmail, Drive, Tarefas, Contatos). |
 | **Clipboard** | tamanho do histórico, máximo de fixados (100 por padrão, até 1.000). |
 | **Backup** | exportar e importar o arquivo `.canto` cifrado; mostra há quanto tempo foi o último export e avisa com 30+ dias. Cópias diárias automáticas ficam na pasta do app. |
+| **Outros calendários** | endereços `.ics` que entram na [Agenda](abas.html#agenda), só leitura; ligue, desligue ou remova cada um. |
 | **Sincronização** | pasta sincronizada (Dropbox, OneDrive, Syncthing...) com merge automático; mostra a última sincronização ou o erro atual. |
 
 ![Backup]({{ p }}app/130-backup-lembrete.png)

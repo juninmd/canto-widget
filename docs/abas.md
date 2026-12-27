@@ -17,7 +17,7 @@ visíveis. Todas as telas abaixo usam dados fictícios.
 | [Planejador](#planejador) | oculta | nada | |
 | [Notas](#notas) | visível | nada | |
 | [Clipboard](#clipboard) | visível | nada | |
-| [Agenda](#agenda) | visível | conta Google | |
+| [Agenda](#agenda) | visível | conta Google ou um endereço `.ics` | |
 | [Home](#home) | sempre | nada | |
 | [Google Tarefas](#google-tarefas) | oculta | conta Google | |
 | [Gmail](#gmail) | oculta | conta Google | |
@@ -120,7 +120,7 @@ numa pasta do Canto, apagado em até 2 minutos, ao trancar o cofre ou ao sair.
 
 ## Agenda
 
-Eventos do dia do Google Calendar em três visões: **Hoje** (reunião em andamento ou a próxima, o dia em uma linha
+Eventos do dia do Google Calendar e de outros calendários em três visões: **Hoje** (reunião em andamento ou a próxima, o dia em uma linha
 e a linha do tempo com reuniões, tarefas e janelas livres), **Lista** e **Reuniões**. Um minuto antes, o widget salta
 na tela com **entrar no Meet**, som e notificação, em qualquer aba. Cada evento mostra sua resposta; convite sem
 resposta traz **Aceitar**, **Talvez** e **Recusar** direto no card, e convite novo também avisa por pop-up. Mostra o
@@ -132,6 +132,13 @@ convidados com avatar e resposta, anexos e as notas do Gemini. A sub-aba **Reuni
 
 Na linha do tempo, cada janela livre oferece encaixar uma tarefa sem horário, e o que já passou fica recolhido. O
 aviso da reunião também traz as **notas anteriores** com o mesmo título e o botão para criar a nota de hoje.
+
+**Outros calendários.** Em Ajustes > Outros calendários, cole o endereço `.ics` (`https://` ou `webcal://`) de uma
+escala, de feriados ou de outra agenda, como Outlook, iCloud e Proton; cabem até 10. Os eventos aparecem com o nome do
+calendário e também tocam o aviso. É só leitura: o Canto relê a cada 15 minutos, então uma mudança pode demorar isso
+para chegar (e o serviço de origem pode atrasar mais). O botão de entrar reconhece só links do Google Meet.
+
+![Agenda com outros calendários]({{ p }}189-agenda-outros-calendarios.png) ![Outros calendários em Ajustes]({{ p }}188-ajustes-outros-calendarios.png)
 
 **Hora de sair.** Com endereço no evento e a sua chave da TomTom, a Agenda mostra *"saia às 12:00 · 28 min de carro"* e
 avisa na hora. Ligue em **Mapa → Avisar a hora de sair** (desligado por padrão, folga de até 20 min). O endereço só vai

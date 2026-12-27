@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { api, errText, type AgendaItem } from "../../lib/api";
 import { dayWindow, shouldAlert } from "./agenda";
+import { useCalendarsChanged } from "./useCalendarsChanged";
 import { useRefocus } from "./useRefocus";
 
 const RELOAD_MS = 5 * 60_000;
@@ -65,6 +66,8 @@ export function useAgenda(active: boolean): Agenda {
     const t = setInterval(() => void reload(), RELOAD_MS);
     return () => clearInterval(t);
   }, [active, reload]);
+
+  useCalendarsChanged(() => void reload(), active);
 
   useRefocus(() => {
     if (Date.now() - (fetchedAt ?? 0) >= REFOCUS_MIN_MS) void reload();

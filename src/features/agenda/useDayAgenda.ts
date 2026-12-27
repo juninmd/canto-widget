@@ -3,6 +3,7 @@ import { api, errText, type AgendaItem } from "../../lib/api";
 import { useLatestRequest } from "../../lib/useLatestRequest";
 import { windowOf } from "./agendaDay";
 import { REFOCUS_MIN_MS, type Agenda } from "./useAgenda";
+import { useCalendarsChanged } from "./useCalendarsChanged";
 import { useRefocus } from "./useRefocus";
 
 /** Today comes from App's shared poll (it also rings the meeting alerts); any other day is fetched on demand. */
@@ -43,6 +44,8 @@ export function useDayAgenda(day: string, today: string, live: Agenda): Agenda {
     setError("");
     void load();
   }, [other, load, bump]);
+
+  useCalendarsChanged(() => void load(), other);
 
   useRefocus(() => {
     if (Date.now() - (fetchedAt ?? 0) >= REFOCUS_MIN_MS) void load();
