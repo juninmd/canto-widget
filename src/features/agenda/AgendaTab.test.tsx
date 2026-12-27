@@ -10,6 +10,7 @@ let dayItems: unknown[] = [];
 const dayResponses: Array<Promise<unknown[]>> = [];
 const photoCalls: string[][] = [];
 let photos: unknown = null;
+mock.module("@tauri-apps/api/event", () => ({ listen: () => Promise.resolve(() => {}) }));
 mock.module("@tauri-apps/api/core", () => ({
   invoke: (cmd: string, a?: { url?: string; emails?: string[]; timeMin?: string }) => {
     if (cmd === "agenda_today") {

@@ -6,6 +6,7 @@ import type { Agenda } from "./useAgenda";
 
 const sent: Record<string, unknown>[] = [];
 let failWith = "";
+mock.module("@tauri-apps/api/event", () => ({ listen: () => Promise.resolve(() => {}) }));
 mock.module("@tauri-apps/api/core", () => ({
   invoke: (cmd: string, a?: Record<string, unknown>) => {
     if (cmd === "agenda_respond") {

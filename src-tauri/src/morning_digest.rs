@@ -13,7 +13,7 @@ use crate::calendar::AgendaItem;
 use crate::error::Result;
 use crate::notification::DIGEST_PREFIX;
 use crate::vault::AppState;
-use crate::{cmd_extras, forge, mentions::state::MentionsUnread, routine, window};
+use crate::{forge, mentions::state::MentionsUnread, routine, window};
 
 /// Frozen event name: `src/features/brief/useDayBriefOpen.ts` opens the morning screen on it.
 pub const BRIEF_EVENT: &str = "canto://day-brief";
@@ -224,7 +224,7 @@ pub(crate) fn day_bounds_in<Tz: chrono::TimeZone>(tz: &Tz, day: NaiveDate) -> Op
 fn gather(app: &AppHandle, state: &AppState, day: NaiveDate, now_ms: i64) -> Counts {
     let key = day_key(day);
     let (meetings, first_meeting) = day_bounds(day)
-        .and_then(|(from, to)| cmd_extras::agenda(state, &from, &to, 50).ok())
+        .and_then(|(from, to)| crate::calendar::follow::agenda(app, &from, &to, 50).ok())
         .map_or((0, None), |items| meetings(&items, now_ms));
     Counts {
         meetings,

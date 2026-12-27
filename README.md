@@ -186,6 +186,11 @@ What each tab needs and does is in [the tab guide](docs/abas.md).
 
   <img src="docs/prints/app/176-pilula-captura.png" alt="Mini dashboard pill with the thumbnail of a copied screenshot and an open button" width="237">
 
+- **Other calendars.** Paste an `.ics` address (a shift roster, holidays, Outlook, iCloud) and its events join the Agenda
+  and its alerts, read only, with or without a Google account.
+
+  <img src="docs/prints/app/188-ajustes-outros-calendarios.png" alt="Settings with two other calendars, a switch for each and the field for a new address" width="280">
+
 - **MCP server for coding agents.** Off by default, on `127.0.0.1` only and behind a token. Claude Code, Codex, Cursor and
   others can read your tasks, agenda and PRs. Notes, running your routines and every write have their own switches.
 - **Profiles.** Save tabs, skin and do-not-disturb as *Work* or *Home* and switch when you join a Wi-Fi network.

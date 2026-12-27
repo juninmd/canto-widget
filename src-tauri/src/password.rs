@@ -56,6 +56,7 @@ impl AppState {
             (store::clip_path(&self.dir), CLIP_AAD, true),
             (store::activity_path(&self.dir), ACTIVITY_AAD, true),
             (store::health_path(&self.dir), crate::health::AAD, false),
+            (crate::calendar::feeds::path(&self.dir), crate::calendar::feeds::AAD, false),
             (store::mentions_path(&self.dir), crate::mentions::state::AAD, false),
             (store::repos_path(&self.dir), crate::repos::persist::AAD, true),
         ] {
@@ -118,6 +119,7 @@ pub(crate) fn finish_interrupted(dir: &Path, vault_salt: &[u8]) -> Result<()> {
         store::clip_path(dir),
         store::activity_path(dir),
         store::health_path(dir),
+        crate::calendar::feeds::path(dir),
         store::mentions_path(dir),
         store::repos_path(dir),
     ];

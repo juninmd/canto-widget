@@ -1836,5 +1836,17 @@
   "strip.shot": "Image copied",
   "strip.shotOpen": "Open",
   "strip.shotOpenLabel": "open the copied image",
-  "strip.shotDrag": "Drag it into another program or click to open"
+  "strip.shotDrag": "Drag it into another program or click to open",
+  "agenda.orCalendars": "No Google account? Follow a calendar by its .ics address in Settings → Other calendars.",
+  "calendars.heading": "Other calendars",
+  "calendars.intro": "Paste a calendar's .ics address (Outlook, on-call schedule, holidays) and its events join the Agenda, read only, with or without a Google account. The address stays encrypted on this computer.",
+  "calendars.url": "Calendar address",
+  "calendars.name": "Name (optional)",
+  "calendars.add": "Add",
+  "calendars.reading": "Reading…",
+  "calendars.remove": "remove",
+  "calendars.removeLabel": "Remove the calendar {name}",
+  "calendars.showLabel": "Show {name} in the Agenda",
+  "calendars.readAt": "{host} · read {time}",
+  "calendars.failed": "Could not read it now: {error}"
 }

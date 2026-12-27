@@ -14,8 +14,6 @@ pub mod biometric;
 pub mod blocking;
 pub mod boot;
 pub mod calendar;
-pub mod calendar_event;
-pub mod calendar_rsvp;
 pub mod capped;
 #[cfg(desktop)]
 pub mod capture;
@@ -60,7 +58,6 @@ pub mod health;
 pub mod hello;
 #[cfg(target_os = "macos")]
 pub mod hello_mac;
-pub mod invites;
 pub mod keep_import;
 pub mod lang;
 pub mod leave;
@@ -76,7 +73,6 @@ pub mod morning_digest;
 pub mod my_pr_alerts;
 pub mod my_pr_events;
 pub mod net;
-pub mod next_meeting;
 pub mod note_images;
 pub mod notification;
 pub mod oauth;
@@ -470,7 +466,11 @@ pub fn run() {
             focus_mode::focus_offset,
             focus_mode::focus_summary,
             guest_photos::guest_photos,
-            calendar_rsvp::agenda_respond,
+            calendar::rsvp::agenda_respond,
+            calendar::cmd::calendars_list,
+            calendar::cmd::calendars_add,
+            calendar::cmd::calendars_show,
+            calendar::cmd::calendars_remove,
             contacts::photos::contact_photos,
             tray_live::badge_set_tasks,
             wallpaper::wallpaper_stamp,

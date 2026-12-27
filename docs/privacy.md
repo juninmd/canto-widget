@@ -5,7 +5,7 @@ permalink: /privacy/
 
 # Canto privacy policy
 
-_Last updated: 2026-12-25_ · [Português (Brasil)](#política-de-privacidade-do-canto)
+_Last updated: 2026-12-27_ · [Português (Brasil)](#política-de-privacidade-do-canto)
 
 Canto is an open-source desktop widget (Windows, macOS, Linux). Source: https://github.com/juninmd/canto-widget
 
@@ -43,6 +43,8 @@ When you choose **Sign in with Google**, Canto asks for the permissions below. E
 - **Sign-in codes (optional, off by default):** when you turn it on, Canto reads the sender, subject and snippet of mail
   from the last five minutes to find a code and show it on the mini dashboard. The code stays in memory for five minutes
   at most, is never written to disk and never enters the clipboard history.
+- **Other calendars (optional):** an `.ics` address you add is fetched by the app straight from the server it points to,
+  over HTTPS. The address is stored encrypted on your disk; the events stay in memory.
 - Gmail actions are performed only when you click them. Canto never sends email and never permanently deletes messages.
 
 ## Your control
@@ -60,7 +62,7 @@ https://github.com/juninmd/canto-widget/issues
 
 # Política de privacidade do Canto
 
-_Última atualização: 2026-12-25_
+_Última atualização: 2026-12-27_
 
 O Canto é um widget de desktop de código aberto. **Não há servidor nem analytics**: o que o app lê da sua conta Google
 é buscado no seu próprio computador e fica nele. O desenvolvedor nunca recebe, guarda nem vê os seus dados.
@@ -73,6 +75,8 @@ O Canto é um widget de desktop de código aberto. **Não há servidor nem analy
 - **Códigos de acesso (opcional, desligado por padrão):** ao ligar, o Canto lê remetente, assunto e trecho dos e-mails dos
   últimos cinco minutos para achar um código e mostrar no mini-dashboard. O código fica só na memória, por no máximo cinco
   minutos, e nunca vai para o disco nem para o histórico de copiados.
+- **Outros calendários (opcional):** o endereço `.ics` que você adicionar é lido pelo app direto do servidor dele, por
+  HTTPS. O endereço fica cifrado no disco e os eventos ficam só na memória.
 - **O que não faz:** não vende, não compartilha, não usa para publicidade nem para treinar IA, e ninguém lê os dados.
   O uso segue a [Política de Dados de Usuário dos Serviços de API do Google](https://developers.google.com/terms/api-services-user-data-policy),
   incluindo os requisitos de Uso Limitado. O Canto nunca envia e-mail nem apaga mensagens de forma permanente.

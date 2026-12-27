@@ -86,6 +86,7 @@ Los eventos de hoy vienen de Google Calendar (solo lectura). Un minuto antes, el
 **unirse a Meet**, reproduce un sonido y envía una notificación del sistema, estés en la pestaña que estés o
 incluso si está oculto. Haz clic en el evento para ver quién lo organizó, la agenda, los invitados y los
 adjuntos, como las notas de Gemini.
+Otros calendarios entran por su dirección `.ics`, sin necesidad de cuenta de Google.
 
 </td>
 <td width="36%"><img src="docs/prints/app/22-agenda-detalhes-evento.png" alt="Detalles del evento con organizador, invitados y notas de Gemini"></td>

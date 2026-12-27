@@ -1,5 +1,5 @@
 //! The week/month report. Its bounds come from the UI, which knows the local calendar (see AGENTS.md).
-use tauri::{Manager, State};
+use tauri::State;
 
 use crate::blocking::run;
 use crate::calendar::{self, AgendaItem};
@@ -39,8 +39,9 @@ pub async fn report_agenda(app: tauri::AppHandle, from_ms: i64, to_ms: i64) -> R
     check_period(from_ms, to_ms, now_ms())?;
     let (min, max) = (rfc3339(from_ms)?, rfc3339(to_ms)?);
     run(move || {
-        let token = crate::cmd_extras::google_token(&app.state::<AppState>())?;
-        calendar::events_all(&token, &min, &max, MAX_EVENTS)
+        calendar::follow::with_others(&app, &min, &max, |state| {
+            calendar::events_all(&crate::cmd_extras::google_token(state)?, &min, &max, MAX_EVENTS)
+        })
     })
     .await
 }

@@ -1,7 +1,16 @@
+pub mod cmd;
+pub mod event;
+pub mod feeds;
+pub mod follow;
+pub mod ics;
+pub mod invites;
+pub mod next_meeting;
+pub mod rsvp;
+
 use serde::{Deserialize, Serialize};
 
-use crate::calendar_event::{EventList, RawEvent};
 use crate::error::{AppError, Result};
+use event::{EventList, RawEvent};
 
 const API: &str = "https://www.googleapis.com/calendar/v3/calendars/primary/events";
 
@@ -38,6 +47,9 @@ pub struct AgendaItem {
     /// Who triggered the alert (a mention on GitHub or GitLab); `None` when the forge did not say.
     #[serde(default)]
     pub sender: Option<Sender>,
+    /// Name of the `.ics` calendar it came from; empty for the Google account.
+    #[serde(default)]
+    pub calendar: String,
 }
 
 /// The person behind a mention alert; `avatar` is a `data:` URL because the CSP allows no remote image.

@@ -12,7 +12,7 @@ use crate::calendar::AgendaItem;
 use crate::model::now_ms;
 use crate::notification::TASK_PREFIX;
 use crate::vault::AppState;
-use crate::{cmd_extras, window};
+use crate::window;
 
 const TICK: Duration = Duration::from_secs(20);
 const REFRESH: Duration = Duration::from_secs(3 * 60);
@@ -140,7 +140,7 @@ fn fetch(app: &AppHandle) -> Option<Vec<AgendaItem>> {
     let fmt = |ms: i64| time::OffsetDateTime::from_unix_timestamp(ms.div_euclid(1000)).ok()?.format(&Rfc3339).ok();
     // Starts a little in the past so an event that began a minute ago is still caught.
     let (min, max) = (fmt(now - LATE_MS)?, fmt(now + LOOKAHEAD_MS)?);
-    cmd_extras::agenda(&app.state::<AppState>(), &min, &max, MAX_EVENTS).ok()
+    crate::calendar::follow::agenda(app, &min, &max, MAX_EVENTS).ok()
 }
 
 #[cfg(test)]

@@ -12,6 +12,7 @@ export default function AgendaEmpty({ notConnected, isToday, onOpenSettings }: P
       <EmptyState
         icon={<ClockIcon />}
         title={notConnected ? t("agenda.notConnected") : t(isToday ? "agenda.empty" : "agenda.emptyDay")}
+        description={notConnected ? t("agenda.orCalendars") : undefined}
         action={
           notConnected && onOpenSettings ? (
             <Button size="sm" onClick={onOpenSettings}>

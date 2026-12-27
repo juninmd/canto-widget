@@ -45,9 +45,10 @@ export default function AgendaCard({ event: e, conflicts = [], open, onToggle, o
             {hour(e)} <span aria-hidden="true">{open ? "▴" : "▾"}</span>
           </span>
         </span>
-        {(label || e.response || conflicts.length > 0) && (
+        {(label || e.response || e.calendar || conflicts.length > 0) && (
           <span className="flex flex-wrap items-center gap-1.5">
             {label && <span className={`text-[11px] font-semibold ${now ? "text-fg" : "text-muted"}`}>{label}</span>}
+            {e.calendar && <span className="max-w-full truncate rounded bg-edge px-1.5 text-[11px] text-muted">{e.calendar}</span>}
             {e.response && <RsvpBadge response={e.response} />}
             {conflicts.length > 0 && <ConflictBadge titles={conflicts} />}
           </span>

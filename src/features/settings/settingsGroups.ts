@@ -7,7 +7,7 @@ export type SectionId =
   | "skin" | "density" | "language" | "tabs" | "profiles"
   | "reminders" | "digest" | "dnd" | "focusRules" | "fullscreen" | "reviewAlerts" | "myPrAlerts" | "alertDisplay" | "alertPlace"
   | "activity" | "focus" | "security"
-  | "google" | "clipboard" | "backup" | "sync"
+  | "google" | "calendars" | "clipboard" | "backup" | "sync"
   | "mcp" | "window" | "sidebar" | "strip" | "barAgenda" | "autostart" | "shortcuts" | "update";
 
 type Group = { id: GroupId; sections: SectionId[]; sensitive: SectionId[] };
@@ -27,7 +27,7 @@ const DESKTOP_GROUPS: Group[] = [
   { id: "appearance", sections: ["profiles", "skin", "density", "language", "tabs"], sensitive: [] },
   { id: "notifications", sections: ["reminders", "digest", "dnd", "focusRules", "fullscreen", "reviewAlerts", "myPrAlerts", "alertDisplay", "alertPlace"], sensitive: [] },
   { id: "privacy", sections: ["activity", "focus"], sensitive: ["security"] },
-  { id: "data", sections: ["google", "clipboard"], sensitive: ["backup", "sync"] },
+  { id: "data", sections: ["google", "calendars", "clipboard"], sensitive: ["backup", "sync"] },
   { id: "app", sections: ["mcp", "window", "sidebar", "strip", "barAgenda", "autostart", "shortcuts", "update"], sensitive: [] },
 ];
 
@@ -53,6 +53,7 @@ const KEYWORDS: Record<SectionId, string> = {
   focus: "foco estimativa tempo cronômetro pomodoro pausa pausas ciclo ciclos bloco focus estimate timer break cycle",
   security: "segurança senha mestra bloqueio automático biometria hello touch id security password lock biometric",
   google: "google agenda calendário conta calendar account",
+  calendars: "outros calendários calendário ics ical webcal outlook feriados plantão assinar endereço link other calendars subscribe address holidays on-call",
   clipboard: "clipboard área de transferência histórico copiado fixados fixar limite máximo pinned limit history copied",
   backup: "backup exportar importar cópia export import",
   sync: "sincronizar sincronização pasta nuvem sync folder cloud",
@@ -94,6 +95,7 @@ const SECTION_PREFIXES: Record<SectionId, readonly string[]> = {
   focus: ["focus.settings"],
   security: ["settings.security.", "settings.password."],
   google: ["google."],
+  calendars: ["calendars."],
   clipboard: ["clipui."],
   backup: ["settings.backup."],
   sync: ["settings.sync."],

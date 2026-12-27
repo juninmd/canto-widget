@@ -165,9 +165,10 @@ pub fn transcript_read(state: State<'_, AppState>, name: String) -> Result<Strin
 
 #[tauri::command]
 pub async fn agenda_today(app: tauri::AppHandle, time_min: String, time_max: String) -> Result<Vec<AgendaItem>> {
-    crate::blocking::run(move || agenda(&app.state::<AppState>(), &time_min, &time_max, 50)).await
+    crate::blocking::run(move || calendar::follow::agenda(&app, &time_min, &time_max, 50)).await
 }
 
+/// The Google account alone; `calendar::follow::agenda` adds the other calendars.
 pub(crate) fn agenda(state: &AppState, time_min: &str, time_max: &str, max_results: u32) -> Result<Vec<AgendaItem>> {
     calendar::events(&google_token(state)?, time_min, time_max, max_results)
 }

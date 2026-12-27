@@ -192,5 +192,5 @@ fn attachment(a: RawAttachment) -> Option<Attachment> {
 }
 
 #[cfg(test)]
-#[path = "calendar_event_tests.rs"]
+#[path = "event_tests.rs"]
 mod tests;

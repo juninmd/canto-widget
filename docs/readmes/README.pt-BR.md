@@ -77,6 +77,7 @@ lembrete já sai marcado. **Resumo do dia** pronto para colar e **puxar pendênc
 Os eventos do dia vêm do Google Calendar (somente leitura). Um minuto antes, o widget salta na tela com **entrar
 no Meet**, toca um som e manda notificação do sistema, esteja você em qualquer aba ou com ele escondido.
 Clique no evento para ver quem organizou, a pauta, os convidados e os anexos, como as anotações do Gemini.
+Outros calendários entram pelo endereço `.ics`, sem precisar de conta Google.
 
 </td>
 <td width="36%"><img src="docs/prints/app/22-agenda-detalhes-evento.png" alt="Detalhes do evento com organizador, convidados e anotações do Gemini"></td>

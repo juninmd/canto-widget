@@ -3,6 +3,7 @@ import { GROUPS, loadOpenGroups, saveOpenGroups, sectionMatches, type GroupId, t
 import BackupSection from "./BackupSection";
 import SyncSection from "./SyncSection";
 import ClipSection from "../clipboard/ClipSection";
+import CalendarsSection from "../agenda/CalendarsSection";
 import GoogleSection from "../google/GoogleSection";
 import McpSection from "./McpSection";
 import WindowSection from "./WindowSection";
@@ -86,6 +87,7 @@ export default function SettingsTab({ onError, hiddenTabs, onHiddenTabs, tabOrde
     focus: <FocusSection />,
     security: <SecuritySection onError={onError} />,
     google: <GoogleSection onError={onError} />,
+    calendars: <CalendarsSection onError={onError} />,
     backup: <BackupSection onError={onError} />,
     sync: <SyncSection onError={onError} />,
     clipboard: <ClipSection onError={onError} />,

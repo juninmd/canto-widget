@@ -23,7 +23,11 @@ export type AgendaItem = {
   tag?: string;
   /** Who mentioned the user (GitHub/GitLab); `avatar` is a `data:` URL or empty. */
   sender?: Sender | null;
+  /** Name of the `.ics` calendar it came from; empty for the Google account. */
+  calendar?: string;
 };
+/** An `.ics` calendar the user follows; its address stays in Rust. `read_at` is 0 until the first reading. */
+export type CalendarFeed = { id: string; name: string; host: string; on: boolean; read_at: number; error: string };
 export type Rsvp = "accepted" | "declined" | "tentative" | "needsAction";
 /** What the user can answer an invite with; "needsAction" is only Google's name for not having answered. */
 export type RsvpAnswer = Exclude<Rsvp, "needsAction">;
@@ -41,5 +45,9 @@ export const agendaApi = {
     invoke<AgendaItem[]>("agenda_today", { timeMin, timeMax }),
   geminiDocs: (timeMin: string, timeMax: string) => invoke<GeminiDoc[]>("gemini_docs", { timeMin, timeMax }),
   guestPhotos: (emails: string[]) => invoke<GuestPhotos>("guest_photos", { emails }),
+  calendarsList: () => invoke<CalendarFeed[]>("calendars_list"),
+  calendarsAdd: (url: string, name: string) => invoke<CalendarFeed[]>("calendars_add", { url, name }),
+  calendarsShow: (id: string, on: boolean) => invoke<CalendarFeed[]>("calendars_show", { id, on }),
+  calendarsRemove: (id: string) => invoke<CalendarFeed[]>("calendars_remove", { id }),
   agendaRespond: (eventId: string, answer: RsvpAnswer) => invoke<void>("agenda_respond", { eventId, answer }),
 };

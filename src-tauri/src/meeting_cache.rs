@@ -3,8 +3,8 @@
 use crate::resilient::LockExt;
 use std::sync::Mutex;
 
+use crate::calendar::next_meeting;
 use crate::calendar::AgendaItem;
-use crate::next_meeting;
 
 #[derive(Default)]
 pub struct Upcoming(Mutex<Vec<AgendaItem>>);
