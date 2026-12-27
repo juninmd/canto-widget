@@ -5,6 +5,7 @@ import { clock as timer } from "../tasks/focus";
 import { useSharedPrivacy } from "../../lib/privacy";
 import FocusRing from "./FocusRing";
 import { CodeValue, CopyCode, useCode } from "./StripCode";
+import { OpenShot, ShotThumb } from "./StripShot";
 import StripDay from "./StripDay";
 import { PillItems, pillSize, SURFACE, type PillDrag } from "./StripPill";
 import { calmItems, pickView } from "./pillView";
@@ -46,6 +47,11 @@ export default function StripGlance({ cfg, snap: read, open, content, drag, onTo
     >
       <div ref={inner} className={`flex w-max shrink-0 flex-col ${bottom ? "flex-col-reverse" : ""}`}>
         <div className="flex items-center">
+          {!open && view.kind === "shot" && (
+            <span className="ml-2.5 -mr-1.5 flex">
+              <ShotThumb shot={view.shot} privacy={privacy} />
+            </span>
+          )}
           <button
             type="button"
             onClick={onToggle}
@@ -65,6 +71,8 @@ export default function StripGlance({ cfg, snap: read, open, content, drag, onTo
                 <CodeValue code={view.code} privacy={privacy} />
                 <span className="text-muted">{shortTitle(view.code.from, 24)}</span>
               </>
+            ) : view.kind === "shot" ? (
+              <span className="font-semibold text-fg">{t("strip.shot")}</span>
             ) : view.kind === "meeting" ? (
               <>
                 <span aria-hidden className={`h-2 w-2 shrink-0 rounded-full ${minutes <= 5 ? "bg-danger" : "bg-warn"}`} />
@@ -82,13 +90,14 @@ export default function StripGlance({ cfg, snap: read, open, content, drag, onTo
             )}
           </button>
           {!open && view.kind === "code" && <CopyCode code={view.code} copied={copied} onCopy={copy} className={ACTION} />}
+          {!open && view.kind === "shot" && <OpenShot className={ACTION} />}
           {!open && view.kind === "meeting" && view.joinable && (
             <button type="button" data-nav onClick={() => void api.stripJoin()} className={ACTION}>
               {t("strip.join")}
             </button>
           )}
         </div>
-        {open && snap && <StripDay items={cfg.items} snap={snap} focus={focus} now={now} code={view.kind === "code" ? { code: view.code, privacy, copied, onCopy: copy } : null} {...actions} />}
+        {open && snap && <StripDay items={cfg.items} snap={snap} focus={focus} now={now} code={view.kind === "code" ? { code: view.code, privacy, copied, onCopy: copy } : null} privacy={privacy} {...actions} />}
       </div>
     </div>
   );

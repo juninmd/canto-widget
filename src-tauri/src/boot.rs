@@ -4,6 +4,25 @@ use tauri::Manager;
 use crate::vault::AppState;
 use crate::*;
 
+pub fn plugins(builder: tauri::Builder<tauri::Wry>) -> tauri::Builder<tauri::Wry> {
+    // Must be first: with autostart, reopening the app would create another tray and clipboard.json watcher.
+    #[cfg(desktop)]
+    let builder = builder
+        .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {
+            let _ = window::show(app);
+        }))
+        .plugin(tauri_plugin_updater::Builder::new().build())
+        .plugin(tauri_plugin_autostart::Builder::new().args([autostart::ARG_AUTOSTART]).build())
+        .on_window_event(tray::on_window_event);
+    #[cfg(mobile)]
+    let builder = builder.plugin(tauri_plugin_fs::init());
+    builder
+        .plugin(tauri_plugin_opener::init())
+        .plugin(tauri_plugin_notification::init())
+        .plugin(tauri_plugin_dialog::init())
+        .plugin(tauri_plugin_clipboard_manager::init())
+}
+
 pub fn setup(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
     // A tray widget: no Dock icon or Cmd+Tab entry (`skipTaskbar` is a no-op on macOS). The bundle's
     // Info.plist (LSUIElement) covers launch; this covers `tauri dev` and any later policy reset.
@@ -53,6 +72,8 @@ pub fn setup(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
         app.manage(sysmon::SystemMonitor::default());
         app.manage(strip::StripState::load(&dir));
         app.manage(gmail::code_watch::GmailCodes::default());
+        clipboard::drag_out::wipe(&dir);
+        app.manage(clipboard::fresh::FreshPicture::default());
         app.manage(bar_agenda::BarAgenda::load(&dir));
         app.manage(sysmon::alert::SystemAlerts::load(&dir));
         app.manage(global_shortcuts::ToggleShortcut::load(&dir));

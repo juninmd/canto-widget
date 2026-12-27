@@ -46,6 +46,7 @@ export type NextTask = { id: string; title: string };
 /** `at` is when its e-mail arrived, in ms. */
 export type StripCode = { value: string; from: string; at: number };
 export type StripDayEvent = { title: string; start_ms: number; place: string; meet: boolean };
+export type StripShot = { id: string; width: number; height: number };
 export type StripSnapshot = {
   cpu: number;
   memory: number;
@@ -63,6 +64,8 @@ export type StripSnapshot = {
   agenda?: StripDayEvent[];
   /** Sign-in code that just arrived by e-mail; under the same condition. */
   code?: StripCode | null;
+  /** Image copied seconds ago; under the same condition. */
+  shot?: StripShot | null;
   reviews: number;
   battery: [number, boolean] | null;
   tasks: number;

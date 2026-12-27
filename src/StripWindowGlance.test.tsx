@@ -129,3 +129,25 @@ test("a code stays blurred until the widget says privacy mode is off", async () 
   await act(async () => heard.get("canto://privacy")?.({ payload: false }));
   expect(screen.getByText("482913").className).not.toContain("blur");
 });
+
+test("a copied image shows as soon as the app tells the pill and leaves with it", async () => {
+  const el = await pill();
+  const before = snapshot;
+  snapshot = { ...before, shot: { id: "ab12", width: 1600, height: 900 } };
+  await act(async () => heard.get("strip-news")!({ payload: null }));
+  expect(el.textContent).toBe("Imagem copiada");
+  fireEvent.click(screen.getByRole("button", { name: "Abrir" }));
+  expect(calls).toContain("clip_fresh_open");
+  snapshot = before;
+  await act(async () => heard.get("strip-news")!({ payload: null }));
+  expect(el.textContent).toMatch(/\d{2}:\d{2}/);
+});
+
+test("hovering does not grow the pill while the copied image waits to be dragged, a click does", async () => {
+  snapshot.shot = { id: "ab12", width: 1600, height: 900 };
+  const el = await pill();
+  fireEvent.mouseEnter(el.closest("[data-pill-view]")!.parentElement!);
+  expect(el.getAttribute("aria-expanded")).toBe("false");
+  fireEvent.click(el);
+  expect(screen.getByRole("button", { name: "Mini-dashboard do Canto" }).getAttribute("aria-expanded")).toBe("true");
+});

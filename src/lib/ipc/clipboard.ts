@@ -22,6 +22,10 @@ export const clipboardApi = {
   clipClear: () => invoke<string | null>("clip_clear"),
   /** A small PNG as a `data:` URL; the full image stays in Rust. */
   clipThumb: (id: string) => invoke<string>("clip_thumb", { id }),
+  /** The image on the pill, seen whole in the quick clips. */
+  clipFreshOpen: () => invoke<void>("clip_fresh_open"),
+  /** Hands the drag under way to the system, with the image as a file. */
+  clipDrag: (id: string) => invoke<void>("clip_drag", { id }),
   /** Only what is passed changes. */
   clipPrefsSet: (prefs: { maxPinned?: number; images?: boolean }) => invoke<void>("clip_prefs_set", prefs),
 };

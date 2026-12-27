@@ -1,4 +1,4 @@
-import { test } from "@playwright/test";
+import { test, type Page } from "@playwright/test";
 import { mockTauri } from "../../e2e/mock";
 import { BASE, settle } from "./stage";
 
@@ -27,12 +27,27 @@ const SHOTS = [
   { name: "reuniao", snap: { agenda: SOON } },
   { name: "dia", focus: true, open: true },
   { name: "codigo", snap: { code: { value: "482913", from: "Loja Aurora", at: NOW.getTime() } } },
+  { name: "captura", snap: { shot: { id: "ab12", width: 1600, height: 900 } } },
 ];
+
+/** A made-up screenshot: a window with a chart, drawn here so no real screen is ever in the repository. */
+const drawing = (page: Page) =>
+  page.evaluate(() => {
+    const c = Object.assign(document.createElement("canvas"), { width: 480, height: 270 });
+    const g = c.getContext("2d")!;
+    const box = (color: string, x: number, y: number, w: number, h: number) => ((g.fillStyle = color), g.fillRect(x, y, w, h));
+    box("#f4f6fb", 0, 0, 480, 270);
+    box("#2f3b57", 0, 0, 480, 40);
+    box("#dfe5f2", 0, 40, 110, 230);
+    [70, 120, 95, 165, 140].forEach((h, i) => box(i === 3 ? "#f08a4b" : "#5b8def", 150 + i * 60, 245 - h, 38, h));
+    return c.toDataURL("image/png");
+  });
 
 for (const { name, focus, snap, open } of SHOTS) {
   test(`pill ${name}`, async ({ browser }) => {
     const page = await browser.newPage({ viewport: { width: 420, height: 420 }, deviceScaleFactor: 2 });
-    await mockTauri(page, { fixed: { "plugin:window|is_visible": true, strip_config_get: CFG, strip_snapshot: { ...SNAPSHOT, ...snap } } });
+    const clip_thumb = await drawing(page);
+    await mockTauri(page, { fixed: { clip_thumb, "plugin:window|is_visible": true, strip_config_get: CFG, strip_snapshot: { ...SNAPSHOT, ...snap } } });
     await page.clock.setFixedTime(NOW);
     await page.goto(new URL("/?strip", BASE).href);
     const pill = page.getByRole("button", { name: "Mini-dashboard do Canto" });

@@ -40,8 +40,10 @@ export function useStripData(): { cfg: StripConfig | null; snap: StripSnapshot |
       );
     load();
     const timer = setInterval(load, pollMs);
+    const news = listen("strip-news", load);
     return () => {
       alive = false;
+      void news.then((fn) => fn(), () => {});
       clearInterval(timer);
     };
     // A new mode reads other things, so it asks again at once.

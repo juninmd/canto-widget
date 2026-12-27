@@ -85,6 +85,7 @@ pub fn watch(app: tauri::AppHandle) {
             if !state.is_unlocked() {
                 // Forget what was seen so the first copy after unlocking isn't mistaken for a repeat; sleep until unlock.
                 content = ClipWatch::default();
+                app.state::<super::fresh::FreshPicture>().clear();
                 swept = false;
                 seen = crate::resilient::wait_watchers(seen, None);
                 continue;
@@ -107,7 +108,12 @@ pub fn watch(app: tauri::AppHandle) {
                 Some(Found::Text(text)) if !app.state::<crate::gmail::code_watch::GmailCodes>().is_code(&text) => {
                     state.clip_update(|hist| Ok(((), hist.push(&text, crate::commands::new_id()))))
                 }
-                Some(Found::Image(img)) => Copied::new(&img).map_or(Ok(()), |copied| state.clip_push_picture(&copied)),
+                Some(Found::Image(img)) => Copied::new(&img).map_or(Ok(()), |copied| {
+                    if let Some(id) = state.clip_push_picture(&copied)? {
+                        super::fresh::announce(&app, id, (copied.meta.width, copied.meta.height));
+                    }
+                    Ok(())
+                }),
                 _ => Ok(()),
             };
             if let Err(e) = saved {

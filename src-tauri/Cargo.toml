@@ -77,6 +77,8 @@ tauri-plugin-single-instance = "2.4.4"
 tauri-plugin-updater = { version = "2", default-features = false, features = ["rustls-tls", "system-proxy"] }
 # Copied images: PNG for the sealed history and its thumbnails; the clipboard plugin already pulls this crate in.
 image = { version = "0.25", default-features = false, features = ["png"] }
+# Dragging a copied image into another program (MIT/Apache-2.0, by the maintainers of Tauri's own drag plugin).
+drag = "2.2"
 # Sistema tab: CPU, GPU, memory, disks, network and processes (MIT, no rayon) and the laptop battery (ISC, no
 # Android backend).
 sysinfo = { version = "0.40", default-features = false, features = ["component", "disk", "gpu", "network", "system"] }

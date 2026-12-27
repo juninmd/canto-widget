@@ -17,11 +17,12 @@ const CFG = {
   enabled: true, edge: "top", mode: "one", items: ["tasks", "weather", "cpu", "memory"], density: "comfortable", icons: true, labels: false,
   opacity: 100, charts: true, align: "center", gap: 0, scale: 100, surface: "solid", dividers: true, refresh: 2, hover: false, hide_fullscreen: true, columns: 2,
 };
+const THUMB = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==";
 
 test.use({ viewport: { width: 420, height: 420 } });
 
 async function open(page: Page, cfg: object = {}, snap: object = {}) {
-  await mockTauri(page, { fixed: { "plugin:window|is_visible": true, strip_config_get: { ...CFG, ...cfg }, strip_snapshot: { ...SNAPSHOT, ...snap } } });
+  await mockTauri(page, { fixed: { clip_thumb: THUMB, "plugin:window|is_visible": true, strip_config_get: { ...CFG, ...cfg }, strip_snapshot: { ...SNAPSHOT, ...snap } } });
   await page.clock.setFixedTime(NOW);
   await page.goto("/?strip");
   return page.getByRole("button", { name: "Mini-dashboard do Canto" });
@@ -92,4 +93,29 @@ test("a code from an e-mail can be copied before and after the pill grows, witho
   await copy.click();
   expect((await calls(page)).filter((c) => c.cmd === "gmail_code_copy")).toHaveLength(1);
   await expect(page.getByText("482913")).toBeHidden();
+});
+
+test("a copied image is dragged out of the pill without moving it, and a plain click opens it", async ({ page }) => {
+  const pill = await open(page, {}, { shot: { id: "ab12", width: 1600, height: 900 } });
+  await expect(pill).toContainText("Imagem copiada");
+  const thumb = page.getByRole("button", { name: "abrir a imagem copiada" });
+  const count = async (cmd: string) => (await calls(page)).filter((c) => c.cmd === cmd).length;
+  await thumb.click();
+  await expect.poll(() => count("clip_fresh_open")).toBe(1);
+  expect(await count("clip_drag")).toBe(0);
+  const box = (await thumb.boundingBox())!;
+  await page.mouse.move(box.x + 8, box.y + 8);
+  await page.mouse.down();
+  // One jump out of the thumbnail: a quick pull never moves inside it.
+  await page.mouse.move(box.x + 90, box.y + 160);
+  await expect.poll(() => count("clip_drag")).toBe(1);
+  await page.mouse.up();
+  expect((await calls(page)).find((c) => c.cmd === "clip_drag")!.args).toEqual({ id: "ab12" });
+  expect(await count("strip_drag")).toBe(0);
+  expect(await count("clip_fresh_open")).toBe(1);
+  await page.mouse.move(400, 400);
+  await pill.click();
+  await expect(shell(page)).toHaveAttribute("data-pill-view", "day");
+  await expect(thumb).toBeVisible();
+  await expect(page.getByRole("button", { name: "Abrir", exact: true })).toBeVisible();
 });

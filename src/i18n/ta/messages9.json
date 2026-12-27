@@ -1832,5 +1832,9 @@
   "gmail.codesHint": "When mail with a code arrives, the mini dashboard pill shows it ready to copy for 5 minutes. Canto reads the subject and the first lines of new mail, and the code stays out of the clipboard history. Needs the mini dashboard on, showing one thing at a time.",
   "clipboard.kind.image": "image",
   "clipui.settingsImages": "Keep copied images",
-  "clipui.settingsImagesHint": "Screenshots and images up to 20 MB go into the history, encrypted in the vault. The 20 most recent stay, plus up to 20 pinned."
+  "clipui.settingsImagesHint": "Screenshots and images up to 20 MB go into the history, encrypted in the vault. The 20 most recent stay, plus up to 20 pinned.",
+  "strip.shot": "Image copied",
+  "strip.shotOpen": "Open",
+  "strip.shotOpenLabel": "open the copied image",
+  "strip.shotDrag": "Drag it into another program or click to open"
 }

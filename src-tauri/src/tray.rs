@@ -63,6 +63,7 @@ pub fn build(app: &tauri::AppHandle) -> tauri::Result<()> {
             "quit" => {
                 if let Ok(dir) = app.path().app_data_dir() {
                     let _ = app.state::<window::state::WindowState>().save_if_dirty(&dir);
+                    crate::clipboard::drag_out::wipe(&dir);
                 }
                 app.exit(0)
             }
