@@ -27,10 +27,10 @@ export default function CalendarsSection({ onError }: { onError: (m: string) => 
     let alive = true;
     const load = () => void api.calendarsList().then((l) => alive && setList(l ?? []), (e) => alive && fail(e));
     load();
-    const off = listen(CALENDARS_EVENT, load);
+    const off = listen(CALENDARS_EVENT, load).catch(() => () => {});
     return () => {
       alive = false;
-      void off.then((fn) => fn(), () => {});
+      void off.then((fn) => fn());
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);

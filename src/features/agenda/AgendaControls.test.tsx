@@ -5,6 +5,7 @@ import type { AgendaItem } from "../../lib/api";
 import type { Agenda } from "./useAgenda";
 
 const calls: { cmd: string; args?: Record<string, unknown> }[] = [];
+mock.module("@tauri-apps/api/event", () => ({ listen: () => Promise.resolve(() => {}) }));
 mock.module("@tauri-apps/api/core", () => ({
   invoke: (cmd: string, args?: Record<string, unknown>) => {
     calls.push({ cmd, args });

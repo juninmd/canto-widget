@@ -9,7 +9,8 @@ export function useCalendarsChanged(reload: () => void, active: boolean) {
   latest.current = reload;
   useEffect(() => {
     if (!active) return;
-    const off = listen(CALENDARS_EVENT, () => latest.current());
-    return () => void off.then((fn) => fn(), () => {});
+    // Refused (a browser preview): the agenda still reloads on its own pace.
+    const off = listen(CALENDARS_EVENT, () => latest.current()).catch(() => () => {});
+    return () => void off.then((fn) => fn());
   }, [active]);
 }
