@@ -51,6 +51,18 @@ test("the digest only offers to close, and closing logs it", async ({ page }) =>
   expect((await callsOf(page, "alert_close")).at(-1)?.args).toMatchObject({ id: KINDS.digest.id });
 });
 
+test("a birthday greets on WhatsApp on the day, and only announces on the eve", async ({ page }) => {
+  await ringWith(page, [KINDS.birthdayToday, KINDS.birthdayEve]);
+  const dialog = page.getByRole("alertdialog");
+  await dialog.getByRole("button", { name: "dar parabéns a Marina Lopes no WhatsApp" }).click();
+  expect((await callsOf(page, "open_link")).at(-1)?.args.url).toContain("https://wa.me/5511955550004?text=");
+  await dialog.getByRole("group", { name: "avisos pendentes" }).getByRole("button", { name: /Sofia/ }).click();
+  await expect(dialog.getByText("faz 41 anos")).toBeVisible();
+  await expect(dialog.getByRole("button", { name: /dar parabéns/ })).toHaveCount(0);
+  await dialog.getByRole("button", { name: "abrir Contatos" }).click();
+  await expect.poll(async () => (await callsOf(page, "alert_close")).at(-1)?.args).toMatchObject({ id: KINDS.birthdayEve.id, outcome: "done" });
+});
+
 test("silenciar removes only that service, weather kind or system kind from the watched list", async ({ page }) => {
   await ringWith(page, [KINDS.statusMinor, KINDS.weatherWatch, KINDS.systemWatch], {
     fixed: { status_alerts_get: ["exemplo", "outro"], weather_alerts_get: ["rain", "heat"], system_alerts_get: ["disk", "cpu"] },

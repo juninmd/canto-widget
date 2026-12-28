@@ -187,7 +187,10 @@ Sua agenda do Google (somente leitura): busca sem acento, filtros com contagem, 
 com saudação em um clique pelo WhatsApp e os próximos do mês. A ficha mostra tudo que o Google guarda e permite copiar,
 escrever no Gmail e abrir o telefone no WhatsApp. Exige a API People habilitada no seu projeto Google Cloud.
 
-![Contatos]({{ p }}115-contatos.png)
+O Canto também avisa quem faz aniversário hoje e, no fim do dia, quem faz amanhã. Os horários ficam em Ajustes >
+Avisos > Lembretes.
+
+![Contatos]({{ p }}115-contatos.png) ![Aviso de aniversário]({{ p }}192-aviso-aniversario.png) ![Aviso da véspera]({{ p }}193-aviso-aniversario-vespera.png) ![Ajustes de aniversários]({{ p }}194-ajustes-aniversarios.png)
 
 ## GitHub e GitLab
 

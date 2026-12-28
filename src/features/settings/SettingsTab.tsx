@@ -27,6 +27,7 @@ import DoNotDisturbSection from "../alerts/DoNotDisturbSection";
 import AlertDisplaySection from "../alerts/AlertDisplaySection";
 import FocusRulesSection from "../alerts/FocusRulesSection";
 import DigestSection from "./DigestSection";
+import BirthdaySection from "./BirthdaySection";
 import MyPrAlertsSection from "../forge/MyPrAlertsSection";
 import ReviewAlertsSection from "../forge/ReviewAlertsSection";
 import BarAgendaSection from "./BarAgendaSection";
@@ -82,6 +83,7 @@ export default function SettingsTab({ onError, hiddenTabs, onHiddenTabs, tabOrde
       </SettingsSection>
     ),
     reminders: <RemindersSection lead={reminderLead} onChange={onReminderLead} />,
+    birthday: <BirthdaySection onError={onError} />,
     digest: <DigestSection onError={onError} />,
     dnd: <DoNotDisturbSection onError={onError} />,
     alertDisplay: <AlertDisplaySection />,

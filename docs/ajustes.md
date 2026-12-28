@@ -39,6 +39,7 @@ Partes: **Visíveis**, **Ordem** e **Layout e perfis**.
 | Ajuste | O que controla |
 |---|---|
 | **Lembretes** | antecedência do aviso de reunião (na hora, 5, 10, 15 ou 30 min antes). |
+| **Aniversários** | aviso dos aniversariantes do dia (a partir das 9 h) e, na véspera, de quem faz aniversário amanhã (a partir das 18 h), cada um com interruptor e horário. Usa os contatos do Google. |
 | **Resumo do dia** | um aviso pela manhã com reuniões, tarefas abertas, revisões pedidas e menções não lidas. Itens zerados ficam de fora. |
 
 ### Foco

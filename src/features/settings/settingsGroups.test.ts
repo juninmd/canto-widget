@@ -5,7 +5,7 @@ import { CATALOGS } from "../../i18n/catalogs";
 test("every section lives in exactly one group", () => {
   const all = GROUPS.flatMap((g) => g.pages.flatMap(sectionsOf));
   expect(new Set(all).size).toBe(all.length);
-  expect(all.length).toBe(32);
+  expect(all.length).toBe(33);
 });
 
 test("search ignores accents and case and needs every word", () => {

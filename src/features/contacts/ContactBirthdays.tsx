@@ -1,6 +1,6 @@
 import type { CSSProperties } from "react";
 import type { Contact } from "../../lib/api";
-import { ageToday, whatsappLink } from "./contactExtras";
+import { ageText, ageToday, greetingLink } from "./contactExtras";
 import { t } from "../../i18n";
 import ContactAvatar from "./ContactAvatar";
 import { MINI } from "./ContactDetails";
@@ -19,15 +19,14 @@ export default function ContactBirthdays({ people, photos, today, onOpen, onShow
       <ul className="flex flex-col gap-1.5">
         {people.map((contact, i) => {
           const age = ageToday(contact, today);
-          const first = contact.nickname || contact.name.split(/\s+/)[0];
-          const wa = contact.phones.map((p) => whatsappLink(p, t("contacts.birthdays.greet", { name: first }))).find(Boolean);
+          const wa = greetingLink(contact);
           return (
             <li key={contact.id} className="canto-pop flex items-center gap-2.5" style={{ "--i": i } as CSSProperties}>
               <button type="button" onClick={() => onShow(contact.id)} className="canto-hit flex min-w-0 flex-1 items-center gap-2.5 text-left">
                 <ContactAvatar contact={contact} photos={photos} className="canto-glow size-8 ring-2 ring-warn/60" />
                 <span className="flex min-w-0 flex-col">
                   <span className="truncate text-xs font-semibold text-fg">{contact.name}</span>
-                  {age !== null && <span className="text-[11px] text-muted">{age === 1 ? t("contacts.birthdays.age.one", { age }) : t("contacts.birthdays.age", { age })}</span>}
+                  {age !== null && <span className="text-[11px] text-muted">{ageText(age)}</span>}
                 </span>
               </button>
               {wa && (

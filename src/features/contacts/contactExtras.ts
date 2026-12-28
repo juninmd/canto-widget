@@ -1,4 +1,4 @@
-import { LOCALE } from "../../i18n";
+import { LOCALE, t } from "../../i18n";
 import type { Contact } from "../../lib/api";
 
 const leap = (year: number) => (year % 4 === 0 && year % 100 !== 0) || year % 400 === 0;
@@ -42,6 +42,14 @@ export function whatsappLink(phone: string, text = ""): string | null {
   if (!number) return null;
   return `https://wa.me/${number}${text ? `?text=${encodeURIComponent(text)}` : ""}`;
 }
+
+/** WhatsApp with the birthday greeting already typed, by the nickname or first name; null without a number it can dial. */
+export function greetingLink(person: Pick<Contact, "name" | "nickname" | "phones">): string | null {
+  const text = t("contacts.birthdays.greet", { name: person.nickname || person.name.split(/\s+/)[0] });
+  return person.phones.map((p) => whatsappLink(p, text)).find((link) => link !== null) ?? null;
+}
+
+export const ageText = (age: number): string => t(age === 1 ? "contacts.birthdays.age.one" : "contacts.birthdays.age", { age });
 
 /** "23/10" or "23/10/1990", in the locale's order. */
 export function birthdayLabel(contact: Contact): string {

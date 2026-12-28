@@ -6,9 +6,14 @@
 # which that path cannot receive. No tauri-plugin-updater release accepts zip 9 yet (2.13.3, 2.14.0
 # and 3.0.0-alpha.3 all require zip ^4), so there is no upgrade to take; any other advisory still
 # fails the build.
+#
+# zbus 5.19.1 backports the fix for RUSTSEC-2026-0724 (see its changelog), but the advisory only
+# lists >= 6.9.0 as patched, and the Tauri plugins require zbus ^5. Remove this entry once the
+# advisory lists 5.19.1; `scripts/audit-exceptions.test.ts` keeps vulnerable versions out meanwhile.
 [advisories]
 ignore = [
     "RUSTSEC-2026-0367",
     "RUSTSEC-2026-0368",
     "RUSTSEC-2026-0369",
+    "RUSTSEC-2026-0724",
 ]

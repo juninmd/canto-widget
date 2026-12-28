@@ -53,6 +53,9 @@ pub struct AgendaItem {
     /// Name of the `.ics` calendar it came from; empty for the Google account.
     #[serde(default)]
     pub calendar: String,
+    /// Who a birthday alert is about; empty for everything else.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub people: Vec<crate::contacts::birthday::BirthdayPerson>,
 }
 
 /// The person behind a mention alert; `avatar` is a `data:` URL because the CSP allows no remote image.

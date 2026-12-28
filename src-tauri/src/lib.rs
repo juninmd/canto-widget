@@ -114,9 +114,7 @@ pub mod work_events;
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     let Some(context) = boot::context() else { return };
-    gui_path::init();
-    boot::plugins(tauri::Builder::default())
-        .setup(boot::setup)
+    boot::builder()
         .invoke_handler(tauri::generate_handler![
             commands::vault_status,
             #[cfg(desktop)]
@@ -470,6 +468,8 @@ pub fn run() {
             calendar::cmd::calendars_show,
             calendar::cmd::calendars_remove,
             contacts::photos::contact_photos,
+            contacts::birthday_alert::birthday_alerts_get,
+            contacts::birthday_alert::birthday_alerts_set,
             tray_live::badge_set_tasks,
             wallpaper::wallpaper_stamp,
             wallpaper::wallpaper_read,

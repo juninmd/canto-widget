@@ -12,7 +12,7 @@ export type PageId =
 
 export type SectionId =
   | "skin" | "density" | "language" | "tabs" | "tabOrder" | "tabLayout" | "profiles"
-  | "reminders" | "digest" | "dnd" | "focusRules" | "fullscreen" | "reviewAlerts" | "myPrAlerts" | "alertDisplay" | "alertPlace"
+  | "reminders" | "birthday" | "digest" | "dnd" | "focusRules" | "fullscreen" | "reviewAlerts" | "myPrAlerts" | "alertDisplay" | "alertPlace"
   | "activity" | "focus" | "security"
   | "google" | "calendars" | "clipboard" | "backup" | "sync"
   | "mcp" | "window" | "sidebar" | "strip" | "barAgenda" | "autostart" | "shortcuts" | "update";
@@ -43,7 +43,7 @@ const DESKTOP_GROUPS: Group[] = [
   {
     id: "notifications",
     pages: [
-      page("reminders", ["reminders", "digest"]),
+      page("reminders", ["reminders", "birthday", "digest"]),
       page("focus", ["dnd", "focusRules", "fullscreen", "focus"]),
       page("forge", ["reviewAlerts", "myPrAlerts"]),
       page("popup", ["alertDisplay", "alertPlace"]),
@@ -66,6 +66,7 @@ const KEYWORDS: Record<SectionId, string> = {
   tabLayout: "abas layout vertical horizontal lateral barra dock fixar tabs pin",
   profiles: "perfil perfis trabalho casa foco wi-fi wifi rede trocar profile profiles work home network switch",
   reminders: "lembrete lembretes antecedência reminders lead",
+  birthday: "aniversário aniversários aniversariante véspera parabéns contatos avisos birthday birthdays eve contacts alerts",
   digest: "resumo do dia manhã bom dia reuniões tarefas revisões menções digest summary morning",
   dnd: "não perturbe silêncio silenciar foco do not disturb silence mute",
   focusRules: "modo foco horário agenda reunião silenciar automático resumo focus mode schedule meeting silence automatic summary",
@@ -111,6 +112,7 @@ const SECTION_PREFIXES: Record<SectionId, readonly string[]> = {
   tabLayout: ["settings.tabs.layout", "settings.tabs.horizontal", "settings.tabs.vertical", "settings.tabs.dock", "settings.tabs.pin"],
   profiles: ["profiles."],
   reminders: ["settings.reminders."],
+  birthday: ["settings.birthday."],
   digest: ["settings.digest."],
   dnd: ["settings.dnd."],
   focusRules: ["settings.focusRules."],
