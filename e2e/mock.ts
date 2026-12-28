@@ -190,3 +190,9 @@ export async function goTab(page: Page, name: string) {
 export async function calls(page: Page): Promise<Call[]> {
   return page.evaluate(() => (window as unknown as { __E2E_CALLS__: Call[] }).__E2E_CALLS__);
 }
+
+/** With Ajustes open, picks one of its tabs and, on a long one, the page. */
+export async function goSettings(page: Page, tab: string, part?: string) {
+  await page.getByRole("tablist", { name: "Seções dos ajustes" }).getByRole("tab", { name: tab, exact: true }).click();
+  if (part) await page.getByRole("tablist", { name: `Partes de ${tab}` }).getByRole("tab", { name: part, exact: true }).click();
+}

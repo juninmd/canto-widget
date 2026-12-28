@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { goSettings } from "../../e2e/mock";
 import { ALERTS_AT, MEETING } from "./data-alerts";
 import { shoot } from "./out";
 import { fullScene, openTab } from "./scene";
@@ -36,6 +37,8 @@ test("updates: a new version is waiting", async ({ browser }) => {
   await settle(page, 7000);
   await shoot(page, "update-toast");
   await openTab(page, "Ajustes");
+  await goSettings(page, "App", "Geral");
+  await settle(page, 600);
   await page.locator("#updates-title").evaluate((el) => (el.closest("section, fieldset") ?? el).scrollIntoView({ block: "start" }));
   await settle(page, 600);
   await shoot(page, "settings-updates");

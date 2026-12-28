@@ -34,10 +34,8 @@ test("the sheet reaches the other tabs and Ajustes drops the desktop-only settin
   await sheet.getByRole("button", { name: "Ajustes" }).click();
   await expect(sheet).toHaveCount(0);
   await expect(page.getByRole("tabpanel")).toBeVisible();
-  for (const group of ["Aparência", "Notificações", "Privacidade", "Dados"]) {
-    await expect(page.getByRole("button", { name: new RegExp(group) }).first()).toBeVisible();
-  }
-  await expect(page.getByRole("button", { name: /^Aplicativo/ })).toHaveCount(0);
+  const groups = page.getByRole("tablist", { name: "Seções dos ajustes" }).getByRole("tab");
+  await expect(groups).toHaveText(["Visual", "Abas", "Avisos", "Contas", "Cofre"]);
   const asked = (await calls(page)).map((c) => c.cmd);
   for (const desktopOnly of ["window_config", "update_check", "autostart_status", "window_mini_set"]) {
     expect(asked).not.toContain(desktopOnly);

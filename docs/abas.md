@@ -109,7 +109,7 @@ Histórico cifrado, com busca, fixar e filtro por tipo (link, cor, JSON, e-mail,
 mouse num item para **copiá-lo reescrito**: JSON formatado ou compacto, texto numa linha, MAIÚSCULAS ou minúsculas.
 Cópias gigantes guardam só o começo e avisam. No Windows, ignora o que gerenciadores de senha marcam como sensível.
 Imagens e capturas de tela entram com miniatura: as 20 mais recentes e até 20 fixadas, de até 20 MB cada
-(dá para desligar em Ajustes → Dados e contas). Nunca é sincronizado. `Ctrl+Alt+V` tira a formatação do clipboard atual. `Ctrl+Alt+H` abre os copiados numa janela
+(dá para desligar em Ajustes → Cofre → Históricos). Nunca é sincronizado. `Ctrl+Alt+V` tira a formatação do clipboard atual. `Ctrl+Alt+H` abre os copiados numa janela
 rápida, sem mostrar o widget: setas escolhem, a prévia fica ao lado e `Enter` copia.
 
 Com o mini-dashboard ligado, uma imagem recém-copiada aparece na **pílula** por 15 segundos: arraste a miniatura para um chat, um
@@ -188,7 +188,7 @@ com saudação em um clique pelo WhatsApp e os próximos do mês. A ficha mostra
 escrever no Gmail e abrir o telefone no WhatsApp. Exige a API People habilitada no seu projeto Google Cloud.
 
 O Canto também avisa quem faz aniversário hoje e, no fim do dia, quem faz amanhã. Os horários ficam em Ajustes >
-Aniversários.
+Avisos > Lembretes.
 
 ![Contatos]({{ p }}115-contatos.png) ![Aviso de aniversário]({{ p }}192-aviso-aniversario.png) ![Aviso da véspera]({{ p }}193-aviso-aniversario-vespera.png) ![Ajustes de aniversários]({{ p }}194-ajustes-aniversarios.png)
 
@@ -367,7 +367,7 @@ cifra, porque são só endereços públicos. **Marcar todas como lidas** limpa a
 
 ## Ajustes
 
-Aparência, notificações, privacidade, dados e app, com busca. Veja [Ajustes](ajustes.html).
+Seis abas (Visual, Abas, Avisos, App, Contas e Cofre), com busca em todas. Veja [Ajustes](ajustes.html).
 
 ## Além das abas
 

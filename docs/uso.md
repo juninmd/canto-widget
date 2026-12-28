@@ -128,7 +128,7 @@ nunca mostra de novo.
   recolhe. A seta ao lado de **fechar** fecha a fila inteira.
 - **Ações rápidas**: aceitar, talvez ou recusar um convite; aprovar, pedir mudanças, fazer merge, virar rascunho,
   fechar, comentar ou reagir num PR, sem sair do aviso.
-- **Aparência**: em **Ajustes → Notificações → Aparência dos avisos**, troque para a pilha com limite (até 3 cartões,
+- **Aparência**: em **Ajustes → Avisos → Pop-up → Aparência dos avisos**, troque para a pilha com limite (até 3 cartões,
   informativos na bandeja, resolvidos somem sozinhos), escolha a disposição e ligue o fechamento automático.
 - **Texto**: o conteúdo do aviso sai em markdown, e os links abrem no navegador.
 
@@ -138,7 +138,7 @@ nunca mostra de novo.
 
 ## Aparência e atalho
 
-- Skins, escolhidas em **ajustes → Aparência**: **padrão**, **Hueco Mundo** (Bleach), **Drácula**, **Glass** (mostra o papel de parede borrado, usa a cor dele e segue o claro/escuro do sistema), **Aurora** (violeta e rosa, pensada para o layout Dock), **Claro**, **Grafite** e **Sistema**, que segue o tema
+- Skins, escolhidas em **Ajustes → Visual**: **padrão**, **Hueco Mundo** (Bleach), **Drácula**, **Glass** (mostra o papel de parede borrado, usa a cor dele e segue o claro/escuro do sistema), **Aurora** (violeta e rosa, pensada para o layout Dock), **Claro**, **Grafite** e **Sistema**, que segue o tema
   claro/escuro do sistema operacional e troca sozinha quando ele muda. Todas passam AA em todo texto.
 - **Tamanho da interface**, em **Ajustes → Tamanho da interface**: **compacta**, **padrão** ou **confortável** —
   escala texto e espaçamento juntos, como um zoom do widget inteiro. A janela pode ser redimensionada pelas

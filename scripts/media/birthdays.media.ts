@@ -1,5 +1,6 @@
 import { test } from "@playwright/test";
 import { KINDS } from "../../e2e/alertfixtures";
+import { goSettings } from "../../e2e/mock";
 import { ALERTS_AT } from "./data-alerts";
 import { fullScene, openTab } from "./scene";
 import { openScene, settle } from "./stage";
@@ -22,7 +23,7 @@ for (const [kind, file] of [["birthdayToday", "192-aviso-aniversario"], ["birthd
 test("aniversários em Ajustes", async ({ browser }) => {
   const page = await fullScene(browser, { fixed: { birthday_alerts_get: { today: true, today_hour: 9, eve: true, eve_hour: 18 } } });
   await openTab(page, "Ajustes", 1800);
-  await page.getByRole("searchbox", { name: "buscar ajuste" }).fill("véspera");
+  await goSettings(page, "Avisos", "Lembretes");
   await page.getByRole("heading", { name: "Aniversários" }).evaluate((el) => el.scrollIntoView({ block: "center" }));
   await page.waitForTimeout(1500);
   await settle(page, 1200);

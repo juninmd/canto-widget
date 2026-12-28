@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { goTab, mockTauri } from "./mock";
+import { goSettings, goTab, mockTauri } from "./mock";
 
 const CFG = {
   enabled: true, edge: "top", items: ["clock", "cpu", "memory", "tasks", "event", "weather"],
@@ -17,9 +17,8 @@ test("the mini dashboard settings have four pages and a preview that follows the
   });
   await page.goto("/");
   await goTab(page, "Ajustes");
-  await expect(page.getByRole("button", { name: "Aparência" })).toBeVisible();
-  await page.screenshot({ path: "docs/prints/app/152-ajustes-grupos.png" });
-  await page.getByRole("button", { name: "Aplicativo" }).click();
+  await expect(page.getByRole("group", { name: "Tema" })).toBeVisible();
+  await goSettings(page, "App", "Mini-dashboard");
   const section = page.locator('[data-settings-section="strip"]');
   await section.scrollIntoViewIfNeeded();
   await expect(section.locator("[data-strip-preview]")).toBeVisible();

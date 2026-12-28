@@ -73,8 +73,6 @@
   "settings.shortcuts.reset": "restore the default",
   "settings.group.appearance": "Aspetto",
   "settings.group.notifications": "Notifications",
-  "settings.group.privacy": "Privacy and security",
-  "settings.group.data": "Data and accounts",
   "settings.group.app": "App",
   "settings.sensitive": "Sensitive zone",
   "settings.search.label": "search settings",

@@ -2,6 +2,7 @@ import { afterEach, expect, test } from "bun:test";
 import { useState } from "react";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { hideNewTabs, parseHidden, visibleTabs } from "./tabs";
+import TabOrderSection from "../features/settings/TabOrderSection";
 import TabsSection from "../features/settings/TabsSection";
 import type { Tab } from "./TabBar";
 
@@ -44,16 +45,10 @@ function Harness({ start, startOrder = [] }: { start: Tab[]; startOrder?: Tab[] 
   const [hidden, setHidden] = useState<Tab[]>(start);
   const [order, setOrder] = useState<Tab[]>(startOrder);
   return (
-    <TabsSection
-      hidden={hidden}
-      onChange={setHidden}
-      order={order}
-      onOrder={setOrder}
-      layout="horizontal"
-      onLayout={() => {}}
-      pinned={false}
-      onPinned={() => {}}
-    />
+    <>
+      <TabsSection hidden={hidden} onChange={setHidden} />
+      <TabOrderSection hidden={hidden} order={order} onOrder={setOrder} />
+    </>
   );
 }
 

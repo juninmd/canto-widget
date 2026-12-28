@@ -51,16 +51,16 @@ async function mount() {
 
 beforeEach(() => {
   calls.length = 0;
-  localStorage.removeItem("canto.settingsGroups");
+  localStorage.removeItem("canto.settingsPlace");
 });
 afterEach(() => {
   cleanup();
-  localStorage.removeItem("canto.settingsGroups");
+  localStorage.removeItem("canto.settingsPlace");
 });
 
-const toggle = (name: string) => screen.getByRole("button", { name }) as HTMLButtonElement;
+const tab = (name: string) => screen.getByRole("tab", { name }) as HTMLButtonElement;
 
-test("closed accordion groups stay unmounted: no IPC runs for their sections on open", async () => {
+test("tabs not visited stay unmounted: no IPC runs for their sections on open", async () => {
   await mount();
   for (const cmd of ["update_check", "drive_status", "backup_list", "sync_get", "mcp_get", "autostart_status"]) {
     expect(calls, cmd).not.toContain(cmd);
@@ -68,18 +68,19 @@ test("closed accordion groups stay unmounted: no IPC runs for their sections on 
   expect(screen.queryByRole("group", { name: "Tema" })).toBeTruthy();
 });
 
-test("opening a group mounts it once and keeps it mounted after closing", async () => {
+test("opening a tab mounts only its page, once, and keeps it mounted after leaving", async () => {
   await mount();
-  fireEvent.click(toggle("Aplicativo"));
+  fireEvent.click(tab("App"));
   await act(async () => {});
   expect(calls).toContain("update_check");
-  expect(calls).toContain("mcp_get");
-  expect(screen.getByRole("group", { name: "Servidor MCP" })).toBeTruthy();
+  expect(calls).toContain("autostart_status");
+  expect(calls).not.toContain("strip_config_get");
+  expect(screen.getByRole("group", { name: "Início automático" })).toBeTruthy();
 
   const before = calls.filter((c) => c === "update_check").length;
-  fireEvent.click(toggle("Aplicativo"));
+  fireEvent.click(tab("Visual"));
   await act(async () => {});
-  fireEvent.click(toggle("Aplicativo"));
+  fireEvent.click(tab("App"));
   await act(async () => {});
   expect(calls.filter((c) => c === "update_check")).toHaveLength(before);
 });
@@ -96,10 +97,11 @@ test("searching mounts and reveals only matching sections, then keeps them mount
 
   fireEvent.change(box, { target: { value: "" } });
   await act(async () => {});
-  expect(toggle("Dados e contas").getAttribute("aria-expanded")).toBe("false");
+  expect(screen.queryByRole("group", { name: "Backup" })).toBeNull();
 
   const before = calls.filter((c) => c === "backup_list").length;
-  fireEvent.click(toggle("Dados e contas"));
+  fireEvent.click(tab("Cofre"));
+  fireEvent.click(tab("Backup e pasta"));
   await act(async () => {});
   expect(screen.getByRole("group", { name: "Backup" })).toBeTruthy();
   expect(calls.filter((c) => c === "backup_list")).toHaveLength(before);

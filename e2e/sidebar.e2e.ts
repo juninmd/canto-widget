@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { goTab, mockTauri } from "./mock";
+import { goSettings, goTab, mockTauri } from "./mock";
 
 test.use({ viewport: { width: 440, height: 900 } });
 
@@ -14,7 +14,7 @@ test("the sidebar has its own block with the screen side and the monitor", async
   });
   await page.goto("/");
   await goTab(page, "Ajustes");
-  await page.getByRole("button", { name: "Aplicativo" }).click();
+  await goSettings(page, "App", "Janela");
   const section = page.locator('[data-settings-section="sidebar"]');
   await section.scrollIntoViewIfNeeded();
   await expect(section.getByLabel("esquerda")).toBeChecked();

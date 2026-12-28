@@ -14,7 +14,7 @@ async function scene(browser: Parameters<typeof openScene>[0], view: object) {
   const page = await openScene(browser, {
     width: 420,
     height: 2400,
-    storage: { "canto.settingsGroups": JSON.stringify(["app"]) },
+    storage: { "canto.settingsPlace": "accounts/all" },
     fixed: { ...FIXED, mcp_get: view, mcp_token_get: TOKEN },
   });
   await openTab(page, "Ajustes");

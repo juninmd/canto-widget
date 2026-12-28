@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { goTab, mockTauri } from "./mock";
+import { goSettings, goTab, mockTauri } from "./mock";
 
 /** Every tab drawn on the bar shows its whole name, and the bar itself never scrolls sideways. */
 async function clipped(page: Page): Promise<string[]> {
@@ -133,10 +133,11 @@ test.describe("vertical layout", () => {
   test("the choice is made in Ajustes and flips the bar back", async ({ page }) => {
     await goTab(page, "Ajustes");
     await page.mouse.move(300, 300);
+    await goSettings(page, "Abas", "Layout e perfis");
     await page.getByRole("radio", { name: /Horizontal/ }).click();
-    await expect(page.getByRole("tablist")).toHaveAttribute("aria-orientation", "horizontal");
+    await expect(page.getByRole("tablist", { name: "seções do widget" })).toHaveAttribute("aria-orientation", "horizontal");
     await page.reload();
-    await expect(page.getByRole("tablist")).toHaveAttribute("aria-orientation", "horizontal");
+    await expect(page.getByRole("tablist", { name: "seções do widget" })).toHaveAttribute("aria-orientation", "horizontal");
   });
 });
 
@@ -145,10 +146,11 @@ test("tabs reordered in Ajustes move on the bar, Alt+1 follows, and the order su
   await mockTauri(page);
   await page.goto("/");
   await goTab(page, "Ajustes");
+  await goSettings(page, "Abas", "Ordem");
   const order = page.getByRole("list", { name: "Ordem das abas" });
   await order.scrollIntoViewIfNeeded();
   for (let i = 0; i < 3; i++) await page.getByRole("button", { name: "mover Agenda para cima" }).click();
-  const names = () => page.getByRole("tab").evaluateAll((tabs) => tabs.map((t) => t.textContent?.trim()));
+  const names = () => page.getByRole("tablist").first().getByRole("tab").evaluateAll((tabs) => tabs.map((t) => t.textContent?.trim()));
   expect((await names()).slice(0, 2)).toEqual(["Agenda", "Tarefas"]);
   await page.keyboard.press("Alt+1");
   await expect(page.getByRole("tab", { name: "Agenda", exact: true })).toHaveAttribute("aria-selected", "true");
@@ -162,6 +164,7 @@ test("dragging a tab by its handle in Ajustes reorders it", async ({ page }) => 
   await mockTauri(page);
   await page.goto("/");
   await goTab(page, "Ajustes");
+  await goSettings(page, "Abas", "Ordem");
   const order = page.getByRole("list", { name: "Ordem das abas" });
   await order.scrollIntoViewIfNeeded();
   const handle = order.getByRole("listitem").filter({ hasText: "Clipboard" }).locator('[aria-hidden="true"]').first();
