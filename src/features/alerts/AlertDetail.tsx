@@ -13,8 +13,7 @@ import AlertPrep from "./AlertPrep";
 import Avatar from "../agenda/Avatar";
 import { useGuestPhotos } from "../agenda/useGuestPhotos";
 import AlertTranscript from "./AlertTranscript";
-import { CakeIcon } from "../../components/CakeIcon";
-import { CalendarIcon, CheckIcon, ClockIcon, PullIcon, PulseIcon } from "../../components/Icons";
+import { KIND_ICON } from "./kindIcon";
 import { TONE } from "./AlertStrip";
 import WeatherIcon from "../weather/WeatherIcon";
 import { weatherAlertCondition } from "../weather/weather";
@@ -35,19 +34,6 @@ function Box({ label, aside, children }: { label: string; aside?: ReactNode; chi
 function Chip({ children, tone }: { children: ReactNode; tone?: string }) {
   return <span className={`rounded-full bg-edge px-2 py-0.5 text-[11px] ${tone ?? "text-fg"}`}>{children}</span>;
 }
-
-const KIND_ICON: Record<string, ReactNode> = {
-  pr: <PullIcon />,
-  meeting: <CalendarIcon />,
-  invite: <CalendarIcon />,
-  task: <CheckIcon />,
-  status: <PulseIcon size={18} />,
-  digest: <ClockIcon />,
-  birthday: <CakeIcon />,
-  model: <PulseIcon size={18} />,
-  system: <PulseIcon size={18} />,
-  mention: <span className="text-base font-semibold leading-none">@</span>,
-};
 
 /** Opens the sender's profile in the browser; plain content when the profile address is unknown. */
 function ProfileLink({ event, children }: { event: AgendaItem; children: ReactNode }) {

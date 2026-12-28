@@ -124,15 +124,35 @@ nunca mostra de novo.
 
 ## Avisos
 
+- **Discretos por padrão**: cada aviso é uma linha no canto da tela. Passe o mouse e os detalhes abrem ao lado, com todos
+  os botões; um clique fixa, `Esc` solta. Com vários, ficam 3 linhas (as mais graves primeiro), **mais N** e **fechar
+  todos**. Pelo teclado, `Tab` abre os detalhes e `Enter` leva aos botões.
+- **Quatro formas**, em **Ajustes → Avisos → Pop-up → Aparência dos avisos**: **Linha**, **Ícone na borda** (o título fica 4
+  segundos e encolhe para um ícone), **No mini-dashboard** (nada no canto; a pílula mostra o título, depois um contador) e
+  **Cartão completo** (o formato antigo). Com o mini-dashboard desligado, os avisos dele voltam para a linha.
+- **Já chega aberto**: escolha **nenhum**, **só reunião** (o padrão) ou **reunião e falha grave**. O que chega aberto
+  recolhe depois que o mouse passa por ele e sai.
 - **Um cartão por PR**: CI que falhou, mudanças pedidas, CI que passou e revisão pedida do mesmo PR dividem um cartão com
   linha do tempo; o que um evento mais novo resolve aparece riscado. O cartão mostra autor, descrição e checks.
 - **Fila por origem**: com vários avisos, as abas do pop-up se agrupam por origem (GitHub, GitLab, agenda) e cada grupo
   recolhe. A seta ao lado de **fechar** fecha a fila inteira.
 - **Ações rápidas**: aceitar, talvez ou recusar um convite; aprovar, pedir mudanças, fazer merge, virar rascunho,
   fechar, comentar ou reagir num PR, sem sair do aviso.
-- **Aparência**: em **Ajustes → Avisos → Pop-up → Aparência dos avisos**, troque para a pilha com limite (até 3 cartões,
+- **Pilha**: no **Cartão completo**, troque para a pilha com limite (até 3 cartões,
   informativos na bandeja, resolvidos somem sozinhos), escolha a disposição e ligue o fechamento automático.
 - **Texto**: o conteúdo do aviso sai em markdown, e os links abrem no navegador.
+
+| Linha, com os detalhes ao passar o mouse | Reunião já aberta |
+|---|---|
+| ![Três avisos em linha com os detalhes de um deles ao lado](prints/app/203-avisos-linha-detalhes.png) | ![Aviso de reunião aberto com pauta e convidados](prints/app/204-avisos-reuniao-aberta.png) |
+
+| Ícone na borda | No mini-dashboard |
+|---|---|
+| ![Avisos como ícones na borda da tela](prints/app/205-avisos-borda.png) | ![Mini-dashboard aberto na lista de avisos](prints/app/206-avisos-pilula.png) |
+
+| Onde escolher |
+|---|
+| ![Ajustes com as quatro formas de aviso e o que já chega aberto](prints/app/207-ajustes-avisos-discretos.png) |
 
 | Um cartão por PR | Ações rápidas |
 |---|---|

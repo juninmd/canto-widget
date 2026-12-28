@@ -7,6 +7,7 @@ versões em [SemVer](https://semver.org/lang/pt-BR/).
 
 ### Adicionado
 
+- **Avisos discretos, com detalhes ao passar o mouse**: em vez do cartão grande, cada aviso chega como **uma linha** no canto; o mouse em cima abre os detalhes ao lado, com todos os botões, e um clique fixa. Com vários, ficam 3 linhas com as mais graves primeiro, "mais N" e "fechar todos". Em Ajustes > Avisos > Pop-up dá para trocar por **ícone na borda** (o título fica 4 segundos e encolhe), **no mini-dashboard** (nada no canto; a pílula mostra o título, depois um contador, e abre a lista) ou o **cartão completo** de antes, com os dois modos dele. Também dá para escolher o que **já chega aberto**: nenhum, só reunião (o padrão) ou reunião e falha grave. **Quem já usa o Canto passa a ver a linha**; para voltar, escolha "Cartão completo". A linha não pisca nem rouba o teclado, e funciona só com o teclado (`Tab` abre, `Enter` vai aos botões, `Esc` recolhe).
 - **Busca global com Enter e destaques**: no `Ctrl+K`, `Enter` abre o primeiro resultado já levando o texto buscado para a aba de origem, sem precisar descer com as setas; os trechos que combinam aparecem destacados em todas as fontes, ignorando acentos e maiúsculas, e `#tag` continua sem destaque. A dica `↑↓ escolhe, Enter abre o primeiro resultado, Esc fecha` fica sempre visível e "nada encontrado" é anunciado para leitores de tela. Setas, `Esc`, modo privacidade e a busca local sem rede continuam iguais.
 - **Sem horário na Agenda**: as tarefas sem hora na bandeja "Sem horário" mostram o horário exato (`HH:MM`) que um toque vai agendar — antes a hora só ficava no tooltip, invisível no toque e no teclado. Com duas ou mais tarefas, o botão **agendar todas (N)** agenda uma após a outra nos primeiros horários livres e confirma num aviso só; um toque numa tarefa continua agendando só ela, e sem horário livre o chip fica desabilitado como antes.
 - **Fila da pílula**: quando mais de uma coisa disputa o mini-dashboard em "uma coisa por vez" — um código de acesso junto de uma reunião em 1 min e uma tarefa em foco, por exemplo — um chip `1/3 ›` aparece ao lado e um clique mostra a próxima com a ação dela (**Copiar**, **Entrar**, **Pausar** ou **Ver**), sem abrir o resumo. Antes a pílula mostrava só a de maior prioridade e escondia as outras. A ordem é a de sempre (código, imagem, reunião, agente, foco, música e calma), o contador volta ao início quando chega algo novo e o chip some quando só há uma coisa; nada é gravado nem sai do cofre, e o modo privacidade continua borrando o conteúdo.
@@ -995,3 +996,7 @@ versões em [SemVer](https://semver.org/lang/pt-BR/).
   campo fixo de busca de Ajustes.
 - **Falhas TCP no Windows**: conexão recusada e tempo esgotado usam o tipo do erro, mantendo a mensagem pt-BR
   esperada independentemente do idioma do sistema operacional.
+### Corrigido
+
+- **Pop-up de avisos no Linux**: a janela não diminuía até o tamanho do aviso e parte dele ficava abaixo da tela.
+

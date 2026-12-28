@@ -125,6 +125,9 @@ pub struct StripConfig {
     /// The bird that shows how the CI, the services and the PRs are doing.
     #[serde(default = "yes")]
     pub canary: bool,
+    /// The pill counts and lists the pending alerts, and the pop-up in the corner stays away.
+    #[serde(default)]
+    pub alerts: bool,
 }
 
 fn default_items() -> Vec<String> {
@@ -156,6 +159,7 @@ impl Default for StripConfig {
             columns: 2,
             music: true,
             canary: true,
+            alerts: false,
         }
     }
 }

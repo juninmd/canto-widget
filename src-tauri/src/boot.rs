@@ -132,6 +132,8 @@ fn setup(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
     #[cfg(desktop)]
     strip::watch(app.handle().clone());
     #[cfg(desktop)]
+    window::cursor::watch(app.handle().clone());
+    #[cfg(desktop)]
     strip::music::watch(app.handle().clone());
     #[cfg(desktop)]
     strip::nest::watch::watch(app.handle().clone());

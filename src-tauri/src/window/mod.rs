@@ -1,4 +1,7 @@
 pub mod alert_place;
+pub mod alert_size;
+#[cfg(desktop)]
+pub mod cursor;
 #[cfg(desktop)]
 pub mod mode;
 #[cfg(desktop)]
@@ -7,7 +10,7 @@ pub mod sidebar;
 pub mod state;
 
 use crate::resilient::LockExt;
-use tauri::{Emitter, LogicalSize, Manager, WebviewWindow};
+use tauri::{Emitter, Manager, WebviewWindow};
 
 use crate::calendar::AgendaItem;
 use state::Side;
@@ -44,7 +47,7 @@ pub fn anchor_bottom_right_sized(win: &WebviewWindow, size: Option<(f64, f64)>) 
             f64::from(area.size.height),
         );
         let side = alert_place::prefs(win).0;
-        let (x, y) = anchored_physical(rect, scale, (size.width, size.height), side);
+        let (x, y) = anchored_physical(rect, scale, (size.width, size.height), side, alert_size::side_gap(win));
         win.set_position(tauri::PhysicalPosition::new(x, y))?;
         Ok(())
     }
@@ -58,8 +61,14 @@ pub fn anchor_bottom_right_sized(win: &WebviewWindow, size: Option<(f64, f64)>) 
 }
 
 /// Physical top-left corner anchored to a bottom corner of a monitor's work area.
-pub fn anchored_physical(area: (f64, f64, f64, f64), scale: f64, logical_size: (f64, f64), side: Side) -> (i32, i32) {
-    let x = alert_place::x_in(side, area.0, area.2, logical_size.0 * scale, MARGIN * scale);
+pub fn anchored_physical(
+    area: (f64, f64, f64, f64),
+    scale: f64,
+    logical_size: (f64, f64),
+    side: Side,
+    gap: f64,
+) -> (i32, i32) {
+    let x = alert_place::x_in(side, area.0, area.2, logical_size.0 * scale, gap * scale);
     let y = area.1 + area.3 - (logical_size.1 + MARGIN) * scale;
     (x.round() as i32, y.round() as i32)
 }
@@ -101,35 +110,6 @@ fn alert_monitor(win: &WebviewWindow) -> tauri::Result<Option<tauri::Monitor>> {
     Ok(main.or(win.current_monitor()?).or(win.primary_monitor()?))
 }
 
-/// The tallest the pop-up can be and still end above the Dock: the work area minus the corner margin and the gap.
-pub fn fit_height(height: f64, work_height: f64, gap: f64) -> f64 {
-    let room = work_height - MARGIN - gap;
-    // Never below the minimum card nor from a bad measurement (NaN, negative): then the height stays as asked.
-    if room.is_finite() && room >= ALERT_HEIGHT.0 {
-        height.min(room)
-    } else {
-        height
-    }
-}
-
-/// Logical work-area height of the monitor the pop-up will use, with the bottom gap that goes with it.
-fn alert_room(win: &WebviewWindow) -> tauri::Result<Option<(f64, f64)>> {
-    let Some(monitor) = alert_monitor(win)? else { return Ok(None) };
-    let scale = monitor.scale_factor();
-    if !(scale.is_finite() && scale > 0.0) {
-        return Ok(None);
-    }
-    let area = monitor.work_area();
-    let (origin, bounds) = (area.position.to_logical::<f64>(scale), area.size.to_logical::<f64>(scale));
-    let (fp, fs) = (monitor.position().to_logical::<f64>(scale), monitor.size().to_logical::<f64>(scale));
-    let gap = bottom_gap(
-        (origin.x, origin.y, bounds.width, bounds.height),
-        (fp.x, fp.y, fs.width, fs.height),
-        cfg!(target_os = "macos"),
-    );
-    Ok(Some((bounds.height, gap)))
-}
-
 /// Where the window sits when anchored to the chosen monitor's corner, in logical pixels.
 pub fn anchored_position(win: &WebviewWindow) -> tauri::Result<Option<(f64, f64)>> {
     anchored_position_sized(win, None)
@@ -155,7 +135,7 @@ pub fn anchored_position_sized(win: &WebviewWindow, size: Option<(f64, f64)>) ->
         cfg!(target_os = "macos"),
     );
 
-    let x = alert_place::x_in(alert_place::prefs(win).0, origin.x, bounds.width, size.width, MARGIN);
+    let x = alert_place::x_in(alert_place::prefs(win).0, origin.x, bounds.width, size.width, alert_size::side_gap(win));
     let y = (origin.y + bounds.height - size.height - gap).max(origin.y);
     Ok(Some((x, y)))
 }
@@ -237,6 +217,12 @@ pub fn present_pending(app: &tauri::AppHandle) -> tauri::Result<()> {
     if crate::window::mode::mini_active(app) {
         return app.emit(ALERT_EVENT, ());
     }
+    // The pill lists them on its own window; the corner stays empty.
+    #[cfg(desktop)]
+    if crate::strip::shows_alerts(app) {
+        hide_alert_window(app);
+        return app.emit(ALERT_EVENT, ());
+    }
     // Also for an alert that waits: the overlay lists every pending one and needs to learn about it.
     present_alert(app)
 }
@@ -246,6 +232,14 @@ pub fn alert_list(app: &tauri::AppHandle) -> Vec<AgendaItem> {
     let Some(state) = app.try_state::<crate::vault::AppState>() else { return Vec::new() };
     let current = state.alert.lock_safe();
     alert_queue::all(&current, &queue(app).0.lock_safe())
+}
+
+/// The pill was turned on or off, or took the alerts over: whatever still waits moves to where it now belongs.
+#[cfg(desktop)]
+pub fn move_pending(app: &tauri::AppHandle) {
+    if !alert_list(app).is_empty() && !crate::fullscreen_guard::holding(app) {
+        let _ = present_pending(app);
+    }
 }
 
 /// Dismissing, snoozing or completing an alert drops just that one; the others stay on the overlay.
@@ -296,34 +290,6 @@ pub fn settle_alert(app: &tauri::AppHandle) -> Vec<AgendaItem> {
     list
 }
 
-/// The pop-up's width in `tauri.conf.json`; only its height follows the card.
-const ALERT_WIDTH: f64 = 520.0;
-/// A one-line alert still fits; a meeting with its agenda and guests can grow until here, then its boxes scroll.
-pub const ALERT_HEIGHT: (f64, f64) = (96.0, 640.0);
-
-/// The webview measures its card; a bad value must not leave a giant or invisible window over the corner.
-pub fn clamp_alert_height(height: f64) -> f64 {
-    if height.is_finite() {
-        height.clamp(ALERT_HEIGHT.0, ALERT_HEIGHT.1)
-    } else {
-        ALERT_HEIGHT.1
-    }
-}
-
-/// The window hugs the card so the rest of the corner stays clickable; it grows upward from the same corner.
-pub fn resize_alert(app: &tauri::AppHandle, height: f64) -> tauri::Result<()> {
-    if let Some(win) = app.get_webview_window(ALERT_WINDOW) {
-        let mut height = clamp_alert_height(height);
-        // A tall card grows upward from the bottom of the work area and stops below its top edge, never under the Dock.
-        if let Ok(Some((work_height, gap))) = alert_room(&win) {
-            height = fit_height(height, work_height, gap);
-        }
-        win.set_size(LogicalSize::new(ALERT_WIDTH, height))?;
-        anchor_bottom_right_sized(&win, Some((ALERT_WIDTH, height)))?;
-    }
-    Ok(())
-}
-
 fn hide_alert_window(app: &tauri::AppHandle) {
     if let Some(win) = app.get_webview_window(ALERT_WINDOW) {
         let _ = win.hide();
@@ -345,6 +311,7 @@ fn present_alert(app: &tauri::AppHandle) -> tauri::Result<()> {
             win.show()?;
         }
         let _ = win.emit_to(win.label(), SHOWN_EVENT, true);
+        crate::resilient::wake_watchers();
     }
     app.emit(ALERT_EVENT, ())?;
     Ok(())
@@ -362,28 +329,6 @@ mod tests {
         assert_eq!(super::bottom_gap(dock_bottom, full, true), super::MARGIN);
         let dock_right = (0.0, 25.0, 1380.0, 875.0);
         assert_eq!(super::bottom_gap(dock_right, full, true), super::MARGIN);
-    }
-
-    #[test]
-    fn resizing_the_alert_anchors_with_the_new_height_not_the_stale_outer_size() {
-        let src = include_str!("mod.rs");
-        let body = &src[src.find("pub fn resize_alert(").unwrap()..src.find("fn hide_alert_window(").unwrap()];
-        assert!(
-            body.contains("anchor_bottom_right_sized(&win, Some("),
-            "macOS applies set_size late: outer_size is stale"
-        );
-    }
-
-    #[test]
-    fn a_tall_alert_is_capped_to_the_room_above_the_dock() {
-        assert_eq!(super::fit_height(640.0, 875.0, super::MARGIN), 640.0);
-        assert_eq!(super::fit_height(640.0, 500.0, super::MARGIN), 468.0);
-        // `gap` already holds the bottom margin; the top margin is the other one. An autohidden Dock shrinks the room too.
-        assert_eq!(super::fit_height(640.0, 500.0, super::MARGIN + 80.0), 388.0);
-        // A screen too small for the minimum leaves the height alone rather than collapsing the card.
-        assert_eq!(super::fit_height(300.0, 100.0, super::MARGIN), 300.0);
-        assert_eq!(super::fit_height(300.0, -50.0, super::MARGIN), 300.0);
-        assert_eq!(super::fit_height(300.0, f64::NAN, super::MARGIN), 300.0);
     }
 
     #[test]
@@ -440,18 +385,6 @@ mod tests {
     }
 
     #[test]
-    fn the_alert_window_height_stays_within_bounds() {
-        use super::{clamp_alert_height, ALERT_HEIGHT};
-        assert_eq!(clamp_alert_height(148.0), 148.0);
-        assert_eq!(clamp_alert_height(0.0), ALERT_HEIGHT.0);
-        assert_eq!(clamp_alert_height(5000.0), ALERT_HEIGHT.1);
-        assert_eq!(clamp_alert_height(f64::NAN), ALERT_HEIGHT.1);
-        let conf: serde_json::Value = serde_json::from_str(include_str!("../../tauri.conf.json")).unwrap();
-        let alert = conf["app"]["windows"].as_array().unwrap().iter().find(|w| w["label"] == super::ALERT_WINDOW);
-        assert_eq!(alert.unwrap()["width"], super::ALERT_WIDTH);
-    }
-
-    #[test]
     fn every_rust_hide_of_the_widget_tells_the_webview_so_its_polls_sleep() {
         let src = include_str!("mod.rs");
         let toggle = &src[src.find("pub fn toggle(").unwrap()..src.find("pub const SHOWN_EVENT").unwrap()];
@@ -483,23 +416,5 @@ mod tests {
         assert!(hidden.contains("SHOWN_EVENT"), "a hidden pop-up must be told to stop its animation");
         let shown = &src[src.find("fn present_alert(").unwrap()..src.find("#[cfg(test)]").unwrap()];
         assert!(shown.contains("SHOWN_EVENT, true"), "a shown pop-up must resume its animation");
-    }
-
-    #[test]
-    fn physical_corner_anchor_scales_margin_and_logical_size() {
-        // 4K monitor at 2.0x scale: 420x580 logical + 16px margin -> (872, 1192) physical inset.
-        assert_eq!(
-            super::anchored_physical((0.0, 0.0, 3840.0, 2080.0), 2.0, (420.0, 580.0), super::Side::Right),
-            (2968, 888)
-        );
-        assert_eq!(
-            super::anchored_physical((0.0, 0.0, 3840.0, 2080.0), 2.0, (420.0, 580.0), super::Side::Left),
-            (32, 888)
-        );
-        // Secondary monitor offset to the right at 1.5x scale.
-        assert_eq!(
-            super::anchored_physical((3840.0, 0.0, 2560.0, 1400.0), 1.5, (420.0, 580.0), super::Side::Right),
-            (5746, 506)
-        );
     }
 }
