@@ -152,6 +152,8 @@ nunca mostra de novo.
   precisar descer com as setas, os trechos que combinam aparecem destacados em todas as fontes (ignorando acentos e
   maiúsculas) e a dica `↑↓ escolhe, Enter abre o primeiro resultado, Esc fecha` fica sempre visível. Tarefas de outros
   dias ficam de fora: hoje o app não tem como navegar até outro dia, então um resultado assim não teria para onde ir.
+  Na aba Tarefas, o campo de busca destaca o trecho que combinou e mostra abaixo de cada tarefa qual subtarefa
+  (`↳ subtarefa:`) ou contexto (`↳ contexto:`) explicou o resultado.
 - **Paleta de comandos** (`Ctrl+Shift+P`, `Cmd+Shift+P` no macOS) lista as ações do app pelo nome: ir para cada aba
   visível, nova tarefa, nova nota, busca global, buscar na aba atual, entrar na próxima reunião, copiar o resumo do dia,
   abrir ajustes, trocar de tema, modo privacidade, tela cheia, esconder o widget e trancar o cofre. A busca é
