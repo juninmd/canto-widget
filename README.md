@@ -202,6 +202,10 @@ What each tab needs and does is in [the tab guide](docs/abas.md).
 
   <img src="docs/prints/app/188-ajustes-outros-calendarios.png" alt="Settings with two other calendars, a switch for each and the field for a new address" width="280">
 
+- **Settings in six tabs.** Look, tabs, alerts, app, accounts and vault, with one search across all of them.
+
+  <img src="docs/prints/app/195-ajustes-abas.png" alt="Settings on the first of its six tabs, with the skins and the interface size" width="280"> <img src="docs/prints/app/196-ajustes-avisos-foco.png" alt="Alerts tab of the Settings, on the Focus page, with do not disturb and focus mode" width="280">
+
 - **MCP server for coding agents.** Off by default, on `127.0.0.1` only and behind a token. Claude Code, Codex, Cursor and
   others can read your tasks, agenda and PRs. Notes, running your routines and every write have their own switches.
 - **Profiles.** Save tabs, skin and do-not-disturb as *Work* or *Home* and switch when you join a Wi-Fi network.

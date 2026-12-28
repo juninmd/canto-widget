@@ -1,34 +1,57 @@
 import { IS_MOBILE } from "../../lib/platform";
 import { catalogMessages } from "../../i18n";
 
-export type GroupId = "appearance" | "notifications" | "privacy" | "data" | "app";
+export type GroupId = "appearance" | "tabs" | "notifications" | "app" | "accounts" | "vault";
+
+/** "all" is the only page of a short group, which shows no second row. */
+export type PageId =
+  | "all" | "visible" | "order" | "layout"
+  | "reminders" | "focus" | "forge" | "popup"
+  | "general" | "window" | "strip"
+  | "security" | "backup" | "history";
 
 export type SectionId =
-  | "skin" | "density" | "language" | "tabs" | "profiles"
+  | "skin" | "density" | "language" | "tabs" | "tabOrder" | "tabLayout" | "profiles"
   | "reminders" | "digest" | "dnd" | "focusRules" | "fullscreen" | "reviewAlerts" | "myPrAlerts" | "alertDisplay" | "alertPlace"
   | "activity" | "focus" | "security"
   | "google" | "calendars" | "clipboard" | "backup" | "sync"
   | "mcp" | "window" | "sidebar" | "strip" | "barAgenda" | "autostart" | "shortcuts" | "update";
 
-type Group = { id: GroupId; sections: SectionId[]; sensitive: SectionId[] };
+type Page = { id: PageId; sections: SectionId[]; sensitive: SectionId[] };
+export type Group = { id: GroupId; pages: Page[] };
 
 /** Window, tray, global shortcut, focused-app and updater settings; the phone has no such thing (the store updates the app). */
 export const DESKTOP_ONLY_SECTIONS: readonly SectionId[] = ["fullscreen", "alertPlace", "activity", "mcp", "window", "sidebar", "strip", "barAgenda", "autostart", "shortcuts", "update", "sync"];
 
-/** What a phone keeps of each group; a group left with nothing goes away. */
+const page = (id: PageId, sections: SectionId[], sensitive: SectionId[] = []): Page => ({ id, sections, sensitive });
+
+export const sectionsOf = (p: Page): SectionId[] => [...p.sections, ...p.sensitive];
+
+/** What a phone keeps; a page or a group left with nothing goes away. */
 export function forPlatform(groups: Group[], mobile: boolean): Group[] {
   if (!mobile) return groups;
   const keep = (list: SectionId[]) => list.filter((s) => !DESKTOP_ONLY_SECTIONS.includes(s));
-  return groups.map((g) => ({ ...g, sections: keep(g.sections), sensitive: keep(g.sensitive) })).filter((g) => g.sections.length + g.sensitive.length > 0);
+  return groups
+    .map((g) => ({ ...g, pages: g.pages.map((p) => page(p.id, keep(p.sections), keep(p.sensitive))).filter((p) => sectionsOf(p).length > 0) }))
+    .filter((g) => g.pages.length > 0);
 }
 
-/** Password, backup and sync sit apart in each group, under "Zona sensível". */
+/** One tab per group; a long group is cut in pages of about one window. Password, backup and sync sit under "Zona sensível". */
 const DESKTOP_GROUPS: Group[] = [
-  { id: "appearance", sections: ["profiles", "skin", "density", "language", "tabs"], sensitive: [] },
-  { id: "notifications", sections: ["reminders", "digest", "dnd", "focusRules", "fullscreen", "reviewAlerts", "myPrAlerts", "alertDisplay", "alertPlace"], sensitive: [] },
-  { id: "privacy", sections: ["activity", "focus"], sensitive: ["security"] },
-  { id: "data", sections: ["google", "calendars", "clipboard"], sensitive: ["backup", "sync"] },
-  { id: "app", sections: ["mcp", "window", "sidebar", "strip", "barAgenda", "autostart", "shortcuts", "update"], sensitive: [] },
+  { id: "appearance", pages: [page("all", ["skin", "density", "language"])] },
+  { id: "tabs", pages: [page("visible", ["tabs"]), page("order", ["tabOrder"]), page("layout", ["tabLayout", "profiles"])] },
+  {
+    id: "notifications",
+    pages: [
+      page("reminders", ["reminders", "digest"]),
+      page("focus", ["dnd", "focusRules", "fullscreen", "focus"]),
+      page("forge", ["reviewAlerts", "myPrAlerts"]),
+      page("popup", ["alertDisplay", "alertPlace"]),
+    ],
+  },
+  { id: "app", pages: [page("general", ["autostart", "shortcuts", "update"]), page("window", ["window", "sidebar", "barAgenda"]), page("strip", ["strip"])] },
+  { id: "accounts", pages: [page("all", ["google", "calendars", "mcp"])] },
+  { id: "vault", pages: [page("security", [], ["security"]), page("backup", [], ["backup", "sync"]), page("history", ["clipboard", "activity"])] },
 ];
 
 export const GROUPS = forPlatform(DESKTOP_GROUPS, IS_MOBILE);
@@ -38,7 +61,9 @@ const KEYWORDS: Record<SectionId, string> = {
   skin: "tema skin cor cores aparência escuro claro grafite dracula glass aurora theme color appearance dark light",
   density: "densidade compacto espaçamento tamanho density compact spacing size",
   language: "idioma língua português inglês language english",
-  tabs: "abas esconder ocultar tabs hide layout vertical horizontal lateral barra dock fixar pin",
+  tabs: "abas esconder ocultar tabs hide",
+  tabOrder: "abas ordem reordenar arrastar tabs order reorder drag",
+  tabLayout: "abas layout vertical horizontal lateral barra dock fixar tabs pin",
   profiles: "perfil perfis trabalho casa foco wi-fi wifi rede trocar profile profiles work home network switch",
   reminders: "lembrete lembretes antecedência reminders lead",
   digest: "resumo do dia manhã bom dia reuniões tarefas revisões menções digest summary morning",
@@ -68,11 +93,12 @@ const KEYWORDS: Record<SectionId, string> = {
 };
 
 const GROUP_KEYWORDS: Record<GroupId, string> = {
-  appearance: "aparência appearance",
+  appearance: "aparência visual appearance",
+  tabs: "abas tabs",
   notifications: "notificações avisos notifications alerts",
-  privacy: "privacidade segurança privacy security",
-  data: "dados contas data accounts",
   app: "aplicativo app",
+  accounts: "contas dados accounts data",
+  vault: "cofre privacidade dados vault privacy data",
 };
 
 /** Catalog families whose translated labels describe each section, so search follows the active language. */
@@ -80,7 +106,9 @@ const SECTION_PREFIXES: Record<SectionId, readonly string[]> = {
   skin: ["theme."],
   density: ["settings.density."],
   language: ["settings.language."],
-  tabs: ["settings.tabs."],
+  tabs: ["settings.tabs.title", "settings.tabs.hint", "settings.tabs.gtasksHint"],
+  tabOrder: ["settings.tabs.order", "settings.tabs.move", "settings.tabs.drag"],
+  tabLayout: ["settings.tabs.layout", "settings.tabs.horizontal", "settings.tabs.vertical", "settings.tabs.dock", "settings.tabs.pin"],
   profiles: ["profiles."],
   reminders: ["settings.reminders."],
   digest: ["settings.digest."],
@@ -140,39 +168,14 @@ function groupIndex(group: GroupId, messages: Messages): string {
   return fold(`${GROUP_KEYWORDS[group]} ${messages[`settings.group.${group}`] ?? ""}`);
 }
 
-/** Every word typed must show up in the section's terms (or its group's), accents and case aside. */
+function pageIndex(section: SectionId, messages: Messages): string {
+  const home = GROUPS.flatMap((g) => g.pages).find((p) => sectionsOf(p).includes(section));
+  return fold(messages[`settings.page.${home?.id}`] ?? "");
+}
+
+/** Every word typed must show up in the terms of the section, its page or its group, accents and case aside. */
 export function sectionMatches(section: SectionId, group: GroupId, query: string, messages: Messages = catalogMessages()): boolean {
   const words = fold(query).split(/\s+/).filter(Boolean);
-  const haystack = `${sectionIndex(messages).get(section) ?? fold(KEYWORDS[section])} ${groupIndex(group, messages)}`;
+  const haystack = `${sectionIndex(messages).get(section) ?? fold(KEYWORDS[section])} ${pageIndex(section, messages)} ${groupIndex(group, messages)}`;
   return words.every((w) => haystack.includes(w));
-}
-
-const KEY = "canto.settingsGroups";
-const FIRST_OPEN: GroupId[] = ["appearance"];
-
-/** Nothing saved (or corrupt) means only the first group open; unknown ids are dropped. */
-export function parseOpenGroups(raw: string | null): GroupId[] {
-  if (raw === null) return FIRST_OPEN;
-  try {
-    const list: unknown = JSON.parse(raw);
-    return Array.isArray(list) ? GROUPS.map((g) => g.id).filter((id) => list.includes(id)) : FIRST_OPEN;
-  } catch {
-    return FIRST_OPEN;
-  }
-}
-
-export function loadOpenGroups(): GroupId[] {
-  try {
-    return parseOpenGroups(localStorage.getItem(KEY));
-  } catch {
-    return FIRST_OPEN;
-  }
-}
-
-export function saveOpenGroups(open: GroupId[]): void {
-  try {
-    localStorage.setItem(KEY, JSON.stringify(open));
-  } catch {
-    /* private window or blocked storage: the groups just reset next time */
-  }
 }

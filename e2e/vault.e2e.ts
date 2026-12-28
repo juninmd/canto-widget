@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { calls, goTab, mockTauri } from "./mock";
+import { calls, goSettings, goTab, mockTauri } from "./mock";
 
 test.beforeEach(({ page }) => {
   page.on("pageerror", (e) => {
@@ -7,16 +7,11 @@ test.beforeEach(({ page }) => {
   });
 });
 
-async function openGroup(page: Page, name: string) {
-  const group = page.getByRole("button", { name: new RegExp(`^${name}`) });
-  if ((await group.getAttribute("aria-expanded")) !== "true") await group.click();
-}
-
 async function openSettings(page: Page) {
   await mockTauri(page, { fixed: { vault_change_password: { biometric_disabled: false, pending: false } } });
   await page.goto("/");
   await goTab(page, "Ajustes");
-  await openGroup(page, "Privacidade e segurança");
+  await goSettings(page, "Cofre", "Segurança");
 }
 
 test("lock screen: the master password reaches vault_unlock", async ({ page }) => {
@@ -56,7 +51,7 @@ test("backup reminder: asks for a first export, then counts the days", async ({ 
   await mockTauri(page, { fixed: { backup_export: "/home/ana/cofre.canto" } });
   await page.goto("/");
   await goTab(page, "Ajustes");
-  await openGroup(page, "Dados e contas");
+  await goSettings(page, "Cofre", "Backup e pasta");
   await expect(page.getByText(/Nenhum backup exportado ainda/)).toBeVisible();
   await page.getByRole("button", { name: "exportar" }).click();
   await expect(page.getByText(/exportado há 0 dia/)).toBeVisible();

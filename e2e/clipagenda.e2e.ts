@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { calls, goTab, mockTauri } from "./mock";
+import { calls, goSettings, goTab, mockTauri } from "./mock";
 
 const now = Date.now();
 const clips = [
@@ -55,11 +55,11 @@ test("clipboard: hovering or tabbing to a card shows its actions, and the page d
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
 });
 
-test("settings: the pinned limit lives under Dados e contas and saves through clip_prefs_set", async ({ page }) => {
+test("settings: the pinned limit lives in Cofre and saves through clip_prefs_set", async ({ page }) => {
   await mockTauri(page, { fixed: { clip_list: { items: [], max_pinned: 60 } } });
   await page.goto("/");
   await goTab(page, "Ajustes");
-  await page.getByRole("button", { name: "Dados e contas" }).click();
+  await goSettings(page, "Cofre", "Históricos");
   const field = page.getByLabel("máximo de itens fixados");
   await expect(field).toHaveValue("60");
   await field.fill("25");

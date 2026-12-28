@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { calls, goTab, mockTauri } from "./mock";
+import { calls, goSettings, goTab, mockTauri } from "./mock";
 
 // Docs screenshots are taken at 2x so the README shows crisp text; the assertions don't care.
 test.use({ deviceScaleFactor: 2, viewport: { width: 520, height: 720 } });
@@ -361,7 +361,7 @@ test("Settings choose how piled-up alerts look and the choice reaches the pop-up
   await page.setViewportSize({ width: 440, height: 900 });
   await page.goto("/");
   await goTab(page, "Ajustes");
-  await page.getByRole("button", { name: "Notificações" }).click();
+  await goSettings(page, "Avisos", "Pop-up");
   const section = page.locator('[data-settings-section="alertDisplay"]');
   await section.scrollIntoViewIfNeeded();
   await expect(section.getByRole("radio", { name: /Um cartão por PR/ })).toHaveAttribute("aria-checked", "true");

@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { calls, goTab, mockTauri } from "./mock";
+import { calls, goSettings, goTab, mockTauri } from "./mock";
 
 const ALL_TABS = [
   "tasks", "notes", "clipboard", "agenda", "planner", "github", "gitlab", "steam", "status", "models", "agents",
@@ -68,6 +68,7 @@ test("showing the Google Tarefas tab in Ajustes takes the list out of Tarefas, a
   const task = page.getByText("Renovar seguro do carro");
   await expect(task).toBeVisible();
   await goTab(page, "Ajustes");
+  await goSettings(page, "Abas");
   await page.getByRole("checkbox", { name: "Google Tarefas" }).check();
   await goTab(page, "Tarefas");
   await expect(page.getByPlaceholder(/tarefa/i).first()).toBeVisible();
@@ -75,6 +76,7 @@ test("showing the Google Tarefas tab in Ajustes takes the list out of Tarefas, a
   await goTab(page, "Google Tarefas");
   await expect(task).toBeVisible();
   await goTab(page, "Ajustes");
+  await goSettings(page, "Abas");
   await page.getByRole("checkbox", { name: "Google Tarefas" }).uncheck();
   await goTab(page, "Tarefas");
   await expect(task).toBeVisible();
