@@ -122,6 +122,9 @@ pub struct StripConfig {
     /// The track playing in another program, when nothing more urgent is there.
     #[serde(default = "yes")]
     pub music: bool,
+    /// The bird that shows how the CI, the services and the PRs are doing.
+    #[serde(default = "yes")]
+    pub canary: bool,
 }
 
 fn default_items() -> Vec<String> {
@@ -152,6 +155,7 @@ impl Default for StripConfig {
             hide_fullscreen: true,
             columns: 2,
             music: true,
+            canary: true,
         }
     }
 }

@@ -7,6 +7,7 @@ import { AgentsDay } from "./StripAgents";
 import { CodeValue, CopyCode } from "./StripCode";
 import { MusicControls, MusicTitle } from "./StripMusic";
 import { OpenShot, ShotThumb } from "./StripShot";
+import { BirdNews, type Bird } from "./StripNews";
 import StripFooter from "./StripFooter";
 import { ICONS } from "./stripIcons";
 import { clock, levelOf, pillText } from "./stripModel";
@@ -18,6 +19,7 @@ type Props = {
   items: StripItem[];
   snap: StripSnapshot;
   focus: SharedFocus | null;
+  bird: Bird | null;
   now: number;
   code: { code: StripCode; privacy: boolean; copied: boolean; onCopy: () => void } | null;
   privacy: boolean;
@@ -46,7 +48,7 @@ function Row({ lead, title, sub, end, onOpen, action }: { lead: ReactNode; title
 }
 
 /** What the pill grows into: the task in focus, what is left of the agenda, the next task and the reviews waiting. */
-export default function StripDay({ items, snap, focus, now, code, privacy, onOpen, onAgents, onCustomize, onHide }: Props) {
+export default function StripDay({ items, snap, focus, bird, now, code, privacy, onOpen, onAgents, onCustomize, onHide }: Props) {
   const { next, completing, complete } = useCompleteNext(snap);
   const agenda = snap.agenda ?? [];
   const events = restOfDay(agenda, new Date(now));
@@ -74,6 +76,7 @@ export default function StripDay({ items, snap, focus, now, code, privacy, onOpe
             <OpenShot className={`${ACTION} bg-accent text-on-accent`} />
           </li>
         )}
+        {bird && <BirdNews bird={bird} privacy={privacy} onOpen={onOpen} />}
         {focus && (
           <Row
             lead={<FocusRing focus={focus} secs={focusSecs(focus, now)} />}

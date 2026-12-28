@@ -47,6 +47,9 @@ pub struct Run {
 
 #[derive(Deserialize)]
 struct Combined {
+    #[cfg(desktop)]
+    #[serde(default)]
+    sha: String,
     #[serde(default)]
     statuses: Vec<Status>,
 }
@@ -75,7 +78,7 @@ pub struct Step {
     pub conclusion: Option<String>,
 }
 
-fn safe(url: &str) -> String {
+pub(crate) fn safe(url: &str) -> String {
     if url.starts_with(PREFIX) {
         url.into()
     } else {
@@ -122,6 +125,34 @@ fn all_runs(mut page: impl FnMut(u32) -> Result<Vec<Run>>) -> Result<Vec<Run>> {
         }
     }
     Ok(all)
+}
+
+/// The first page of what GitHub says about one commit, for whoever only needs to know if it is broken.
+#[cfg(desktop)]
+pub(crate) struct CommitSignals {
+    pub sha: String,
+    pub runs: Vec<Run>,
+    pub statuses: Vec<Status>,
+}
+
+#[cfg(desktop)]
+impl CommitSignals {
+    /// A full page may have left a failure out.
+    pub fn whole(&self) -> bool {
+        self.runs.len() < PER_PAGE && self.statuses.len() < PER_PAGE
+    }
+}
+
+#[cfg(desktop)]
+pub(crate) fn commit_signals(token: &str, repo: &str, rev: &str) -> Result<CommitSignals> {
+    let http = client()?;
+    let get = |what: &str| {
+        let url = format!("{API}/repos/{repo}/commits/{rev}/{what}?per_page={PER_PAGE}");
+        http.get(url).bearer_auth(token).send().map_err(network)
+    };
+    let runs: Runs = response(get("check-runs")?)?;
+    let combined: Combined = response(get("status")?)?;
+    Ok(CommitSignals { sha: combined.sha, runs: runs.check_runs, statuses: combined.statuses })
 }
 
 /// Best effort: a PR whose details can't be read still gets its alert, just without the job names.

@@ -3,6 +3,7 @@
 pub mod cmd;
 pub mod config;
 pub mod music;
+pub mod nest;
 pub mod place;
 pub mod readings;
 pub mod snapshot;

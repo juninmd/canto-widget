@@ -54,6 +54,8 @@ pub struct Snapshot {
     pub music: Option<crate::strip::music::Track>,
     /// Coding agents whose switch is on, under the same condition; `None` without any.
     pub agents: Option<crate::agents::view::View>,
+    /// What the canary feels; `None` with it switched off.
+    pub canary: Option<crate::strip::nest::Canary>,
     pub reviews: u32,
     /// Used % of the system disk.
     pub disk: Option<f32>,
@@ -76,7 +78,7 @@ pub struct Snapshot {
     pub notices: u32,
 }
 
-fn ms(iso: &str) -> Option<i64> {
+pub(crate) fn ms(iso: &str) -> Option<i64> {
     time::OffsetDateTime::parse(iso, &Rfc3339).ok().map(|t| t.unix_timestamp() * 1000)
 }
 
@@ -127,6 +129,12 @@ const SYSTEM: [&str; 7] = ["cpu", "memory", "gpu", "temp", "disk", "network", "b
 pub fn build(app: &AppHandle, cfg: &StripConfig) -> Snapshot {
     let on = |k: &str| reads(cfg, k);
     let mut snap = Snapshot::default();
+    let health = (cfg.canary || on("health")).then(|| {
+        let views = app.state::<crate::health::watch::HealthState>().views();
+        readings::endpoints(views.into_iter().map(|v| v.health))
+    });
+    let health = health.unwrap_or_default();
+    snap.canary = cfg.canary.then(|| crate::strip::nest::bird(app, health.down));
     if cfg.mode == Mode::One {
         snap.code = app.state::<crate::gmail::code_watch::GmailCodes>().current(crate::model::now_ms());
         snap.shot = app.state::<crate::clipboard::fresh::FreshPicture>().current(crate::model::now_ms());
@@ -153,8 +161,7 @@ pub fn build(app: &AppHandle, cfg: &StripConfig) -> Snapshot {
         snap.market = readings::ticker(&app.state::<crate::market::cmd::MarketState>().last_quotes());
     }
     if on("health") {
-        let views = app.state::<crate::health::watch::HealthState>().views();
-        snap.health = readings::endpoints(views.into_iter().map(|v| v.health));
+        snap.health = health;
     }
     if on("tasks") {
         let state = app.state::<crate::vault::AppState>();

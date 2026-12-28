@@ -195,6 +195,12 @@ What each tab needs and does is in [the tab guide](docs/abas.md).
 
   <img src="docs/prints/app/176-pilula-musica.png" alt="Mini dashboard pill with the track playing and the pause and next buttons" width="280">
 
+  And a canary lives on it: it sings when the CI passes, faints when a main branch breaks, puts a helmet on when a service is down, pecks at your PRs nobody reviews and sleeps while you focus.
+
+  <img src="docs/prints/app/176-pilula-canario-main.png" alt="Mini dashboard pill with a pixel art canary fainted because a main branch broke" width="237">
+
+  <img src="docs/prints/app/176-canario-humores.gif" alt="The six moods of the canary, animated: all calm, CI passed, main broke, service down, PR unreviewed and focus time" width="382">
+
 - **Coding agents on the pill.** Add your Claude Code, Codex, OpenCode, LiteLLM and Antigravity accounts, as many of each
   as you have. The pill says when one is waiting for you or has finished, and shows how much of the limit is gone.
 

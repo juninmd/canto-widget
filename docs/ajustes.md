@@ -87,6 +87,7 @@ Partes: **Visíveis**, **Ordem** e **Layout e perfis**.
 | Ajuste | O que controla |
 |---|---|
 | **Mini-dashboard** | a pílula na borda da tela: itens, ordem, posição, monitor, tamanho, fundo e opacidade, com prévia ao vivo. |
+| **Canário** | o passarinho da pílula: canta quando a CI passa, desmaia quando a main quebra, põe capacete com um serviço fora do ar, bica quando um PR seu está sem revisão e dorme na hora de foco. Ligado por padrão. |
 
 ![Mini-dashboard]({{ p }}app/151-mini-dashboard-ajustes.png)
 ![Atualizações]({{ p }}app/18-atualizacoes.png)
