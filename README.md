@@ -71,7 +71,7 @@ curl -fsSL https://raw.githubusercontent.com/juninmd/canto-widget/main/scripts/i
 ### First five minutes
 
 1. Create the **master password**. There is no recovery: lose the password, lose the data.
-2. Type `Daily at 9:30am !high` in **Tasks**. The reminder and the priority are already set.
+2. Type `Daily at 9:30am !high` in **Tasks**. The reminder and the priority are already set; a line right below the field previews the day, time and priority Canto understood before you press Enter.
 3. Press `Ctrl+Alt+C` (`Ctrl+Cmd+C` on macOS) to hide the widget, and again to bring it back.
 4. Open **Settings** to connect Google, GitHub or GitLab (all optional) and to turn on more tabs.
 
@@ -79,7 +79,7 @@ curl -fsSL https://raw.githubusercontent.com/juninmd/canto-widget/main/scripts/i
 
 <table>
 <tr>
-<td width="36%"><img src="docs/prints/readme/tasks.webp" alt="Tasks tab: the next task with its focus timer, the day's progress and a pending task with priority, time and PR link"><br><img src="docs/prints/app/198-tarefas-busca-global.png" alt="Tasks tab with the query carried from the global search in the search field, filtering the day's tasks"></td>
+<td width="36%"><img src="docs/prints/readme/tasks.webp" alt="Tasks tab: the next task with its focus timer, the day's progress and a pending task with priority, time and PR link"><br><img src="docs/prints/app/198-tarefas-busca-global.png" alt="Tasks tab with the query carried from the global search in the search field, filtering the day's tasks"><br><img src="docs/prints/app/200-captura-previa.png" alt="Tasks quick-add showing will create: sáb., 10/10 · 14:30 · alta" width="280"></td>
 <td>
 
 ### ✅ Tasks that remind you

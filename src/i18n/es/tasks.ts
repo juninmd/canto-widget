@@ -2,6 +2,7 @@ import type { tasks as source } from "../pt-BR/tasks";
 
 export const tasks: Record<keyof typeof source, string> = {
   "tasks.addPlaceholder": "nueva tarea (ej.: Revisar correo 9:30 !alta)",
+  "tasks.addPreview": "se creará:",
   "tasks.add": "agregar tarea",
   "tasks.addedOn": "{n|Tarea creada|Tareas creadas} para {day}",
   "tasks.deleted": 'tarea "{title}" eliminada',

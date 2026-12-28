@@ -1,5 +1,6 @@
 export const tasks = {
   "tasks.addPlaceholder": "nova tarefa (ex.: Daily às 9h30 !alta)",
+  "tasks.addPreview": "será criada:",
   "tasks.add": "adicionar tarefa",
   "tasks.addedOn": "{n|Tarefa criada|Tarefas criadas} para {day}",
   "tasks.deleted": 'tarefa "{title}" excluída',
