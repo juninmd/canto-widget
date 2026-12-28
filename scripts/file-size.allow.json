@@ -98,5 +98,5 @@
   "src/features/weather/sky.ts": 293,
   "src/features/weather/WeatherAlertFx.tsx": 251,
   "src/features/weather/WeatherCity.tsx": 235,
-  "src/shell/GlobalSearch.tsx": 222
+  "src/shell/GlobalSearch.tsx": 215
 }

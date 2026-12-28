@@ -114,7 +114,7 @@ test("cached repositories match by name or description and a click opens their f
   };
   const { jumps, errors } = await search("canto");
   expect(screen.getByText("repositórios →")).toBeTruthy();
-  fireEvent.click(screen.getByText("juninmd/canto-widget"));
+  fireEvent.click(screen.getByRole("button", { name: "juninmd/canto-widget" }));
   expect(jumps).toEqual([["github", "canto"]]);
   expect(errors).toEqual([]);
 });

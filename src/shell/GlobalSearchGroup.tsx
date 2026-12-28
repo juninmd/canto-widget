@@ -1,4 +1,5 @@
 import { t } from "../i18n";
+import { highlight } from "../lib/highlight";
 
 type GroupProps = { title: string; more?: number; onOpen: () => void; children: React.ReactNode };
 
@@ -20,16 +21,17 @@ export function Group({ title, more, onOpen, children }: GroupProps) {
   );
 }
 
-export function Row({ text, mask, onOpen }: { text: string; mask: string; onOpen: () => void }) {
+export function Row({ text, query, mask, onOpen }: { text: string; query: string; mask: string; onOpen: () => void }) {
   return (
     <li>
       <button
         type="button"
         data-row
         onClick={onOpen}
+        aria-label={text}
         className={`block w-full truncate px-2.5 py-1.5 text-left text-xs text-fg hover:bg-hover focus-visible:bg-hover ${mask}`}
       >
-        {text}
+        {highlight(text, query)}
       </button>
     </li>
   );

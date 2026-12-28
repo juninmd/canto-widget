@@ -1949,5 +1949,6 @@
   "strip.queueNext": "next in the queue",
   "strip.queueLabel": "{i} of {n} in the queue; click to see the next",
   "plan.scheduleAll": "schedule all ({n})",
-  "plan.scheduledAll": "{n} {n|task scheduled|tasks scheduled} in the first free slot"
+  "plan.scheduledAll": "{n} {n|task scheduled|tasks scheduled} in the first free slot",
+  "search.hintKeys": "↑↓ chooses, Enter opens the first result, Esc closes"
 }
