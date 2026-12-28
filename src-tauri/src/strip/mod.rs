@@ -2,6 +2,8 @@
 //! in its own window. Only preferences live on disk; the numbers come from caches the app already keeps.
 pub mod cmd;
 pub mod config;
+pub mod drag;
+pub mod frame;
 pub mod music;
 pub mod nest;
 pub mod place;

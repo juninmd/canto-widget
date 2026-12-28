@@ -28,6 +28,10 @@ export type StripConfig = {
   align: "start" | "center" | "end";
   /** Where the user dragged the pill: its center as 0 to 1 of the screen width; wins over `align`. */
   pos?: number | null;
+  /** Where it was dragged away from the edge, as 0 to 1 of the screen height; empty keeps it on the edge. */
+  pos_y?: number | null;
+  /** Above the other windows; off keeps it behind them. Absent in older backends. */
+  top?: boolean;
   /** Pixels between the pill and the edge, 0 to 64. */
   gap: number;
   /** Zoom in %, 80 to 140. */
@@ -47,6 +51,8 @@ export type StripConfig = {
   /** The bird that tells how the CI, the services and the PRs are; absent in older backends. */
   canary?: boolean;
 };
+/** Where the pill is held, in px: from its center and from its top. */
+export type StripGrab = { x: number; y: number; height: number };
 /** The job that keeps a main branch red; `url` is empty when its link isn't on github.com. */
 export type StripBroken = { repo: string; job: string; url: string; sha: string };
 export type StripCanary = {
@@ -124,7 +130,7 @@ export const windowApi = {
   stripMusic: (act: "toggle" | "next") => invoke<void>("strip_music", { act }),
   stripJoin: () => invoke<void>("strip_join"),
   /** `grab`: where the pill was held, in px from its center. The drop (`commit`) saves the place. */
-  stripDrag: (grab: number, commit: boolean) => invoke<void>("strip_drag", { grab, commit }),
+  stripDrag: (grab: StripGrab, commit: boolean) => invoke<void>("strip_drag", { ...grab, commit }),
   stripFocus: (on: boolean) => invoke<void>("strip_focus", { on }),
   stripMonitors: () => invoke<string[]>("strip_monitors"),
   toggleShortcutGet: () => invoke<ToggleShortcutInfo>("toggle_shortcut_get"),

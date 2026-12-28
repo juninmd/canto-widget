@@ -95,6 +95,8 @@ starship-battery = "0.12"
 tauri-plugin-fs = "2"
 
 [target.'cfg(target_os = "linux")'.dependencies]
+# The one Tauri already links: only to size windows that can't be resized.
+gtk = "0.19"
 # What is playing (strip/music): already in the tree through the plugins.
 zbus = "5"
 

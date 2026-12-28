@@ -2,6 +2,7 @@
 //! app (a game, a video) is in front or the option is off.
 use tauri::{Emitter, LogicalSize, Manager, WebviewWindow};
 
+use crate::strip::frame::{layer, put};
 use crate::strip::{Align, Edge, StripConfig, StripState, WINDOW};
 use crate::window::state::Area;
 
@@ -59,22 +60,20 @@ pub fn wanted(enabled: bool, fullscreen_app: bool) -> bool {
     enabled && !fullscreen_app
 }
 
-#[cfg(target_os = "macos")]
-fn area_of(win: &WebviewWindow, scale_to_logical: bool) -> tauri::Result<Option<(Area, f64)>> {
-    let Some(monitor) = target_monitor(win)? else { return Ok(None) };
-    let scale = monitor.scale_factor();
-    let a = monitor.work_area();
-    let (p, s) = (a.position.to_logical::<f64>(scale), a.size.to_logical::<f64>(scale));
-    let _ = scale_to_logical;
-    Ok(Some(((p.x, p.y, s.width, s.height), 1.0)))
+/// The work area and the factor from logical px to its unit: logical points on macOS (factor 1), physical px elsewhere.
+pub fn unit_area(monitor: &tauri::Monitor) -> (Area, f64) {
+    let (scale, a) = (monitor.scale_factor(), monitor.work_area());
+    if cfg!(target_os = "macos") {
+        let (p, s) = (a.position.to_logical::<f64>(scale), a.size.to_logical::<f64>(scale));
+        return ((p.x, p.y, s.width, s.height), 1.0);
+    }
+    let (p, s) = (a.position, a.size);
+    ((f64::from(p.x), f64::from(p.y), f64::from(s.width), f64::from(s.height)), scale)
 }
 
-#[cfg(not(target_os = "macos"))]
-fn area_of(win: &WebviewWindow, _logical: bool) -> tauri::Result<Option<(Area, f64)>> {
-    let Some(monitor) = target_monitor(win)? else { return Ok(None) };
-    let a = monitor.work_area();
-    let area = (f64::from(a.position.x), f64::from(a.position.y), f64::from(a.size.width), f64::from(a.size.height));
-    Ok(Some((area, monitor.scale_factor())))
+pub(super) fn area_of(win: &WebviewWindow) -> tauri::Result<Option<(Area, f64)>> {
+    let wanted = win.app_handle().try_state::<StripState>().and_then(|s| s.cfg().monitor);
+    Ok(target_monitor(win, wanted.as_deref())?.map(|m| unit_area(&m)))
 }
 
 /// Monitors are told apart by name; an unnamed one gets its position in the list.
@@ -93,13 +92,19 @@ pub fn monitor_names(app: &tauri::AppHandle) -> Vec<String> {
     list.iter().enumerate().map(|(i, m)| monitor_label(i, m.name().map(String::as_str))).collect()
 }
 
-/// The chosen monitor, else the one the widget lives on, else the primary one.
-fn target_monitor(win: &WebviewWindow) -> tauri::Result<Option<tauri::Monitor>> {
-    let wanted = win.app_handle().try_state::<StripState>().and_then(|s| s.cfg().monitor);
+/// Name of the monitor the main window is on.
+pub fn home_monitor(app: &tauri::AppHandle) -> Option<String> {
+    let at = *app.get_webview_window("main")?.current_monitor().ok()??.position();
+    let index = app.available_monitors().ok()?.iter().position(|m| *m.position() == at)?;
+    monitor_names(app).into_iter().nth(index)
+}
+
+/// The chosen monitor, else the one the main window lives on, else the primary one.
+pub fn target_monitor(win: &WebviewWindow, wanted: Option<&str>) -> tauri::Result<Option<tauri::Monitor>> {
     let list = win.available_monitors()?;
     let labels: Vec<String> =
         list.iter().enumerate().map(|(i, m)| monitor_label(i, m.name().map(String::as_str))).collect();
-    if let Some(m) = pick(&labels, wanted.as_deref()).and_then(|i| list.into_iter().nth(i)) {
+    if let Some(m) = pick(&labels, wanted).and_then(|i| list.into_iter().nth(i)) {
         return Ok(Some(m));
     }
     let from_main = win.app_handle().get_webview_window("main").and_then(|m| m.current_monitor().ok().flatten());
@@ -108,7 +113,7 @@ fn target_monitor(win: &WebviewWindow) -> tauri::Result<Option<tauri::Monitor>> 
 
 pub fn place(win: &WebviewWindow, size: (f64, f64), cfg: &StripConfig) -> tauri::Result<()> {
     let size = clamp(size);
-    let Some((area, scale)) = area_of(win, true)? else {
+    let Some((area, scale)) = area_of(win)? else {
         return win.set_size(LogicalSize::new(size.0, size.1));
     };
     let scaled = ((size.0 * scale).round(), (size.1 * scale).round());
@@ -117,16 +122,8 @@ pub fn place(win: &WebviewWindow, size: (f64, f64), cfg: &StripConfig) -> tauri:
         Some(pos) => origin_dragged(area, scaled, cfg.edge, pos, gap),
         None => origin_at(area, scaled, cfg.edge, cfg.align, gap),
     };
-    #[cfg(target_os = "macos")]
-    {
-        win.set_size(LogicalSize::new(size.0, size.1))?;
-        win.set_position(tauri::LogicalPosition::new(x, y))
-    }
-    #[cfg(not(target_os = "macos"))]
-    {
-        win.set_size(tauri::PhysicalSize::new(scaled.0 as u32, scaled.1 as u32))?;
-        win.set_position(tauri::PhysicalPosition::new(x.round() as i32, y.round() as i32))
-    }
+    let y = cfg.pos_y.map_or(y, |pos| crate::strip::drag::free_top(area, scaled.1, cfg.edge, pos));
+    put(win, size, scale, (x, y))
 }
 
 /// Whether the cursor is over the visible pill window; the webview cannot tell while another app is active.
@@ -154,6 +151,10 @@ pub fn sync(app: &tauri::AppHandle) {
     let cfg = state.cfg();
     let show = wanted(cfg.enabled, cfg.hide_fullscreen && crate::fullscreen_guard::holding(app));
     let visible = win.is_visible().unwrap_or(false);
+    let front = cfg.top || crate::widgets::peeking(app);
+    if win.is_always_on_top().is_ok_and(|on| on != front) {
+        let _ = layer(&win, front);
+    }
     if show && !visible {
         let _ = place(&win, DEFAULT, &cfg);
         if win.show().is_ok() {
@@ -166,25 +167,4 @@ pub fn sync(app: &tauri::AppHandle) {
         let _ = win.emit_to(win.label(), crate::window::SHOWN_EVENT, false);
         crate::resilient::wake_watchers();
     }
-}
-
-/// Follows the cursor along the edge while the pill is dragged. `grab` is where the pill was held, in logical px from
-/// its center; the new position is kept in memory and only written to disk when `commit` is set (the drop).
-pub fn drag(app: &tauri::AppHandle, grab: f64, commit: bool) -> crate::error::Result<()> {
-    use crate::error::AppError;
-    let (Some(win), Some(state)) = (app.get_webview_window(WINDOW), app.try_state::<StripState>()) else {
-        return Ok(());
-    };
-    let io = |e: tauri::Error| AppError::Io(e.to_string());
-    let Some((area, scale)) = area_of(&win, true).map_err(io)? else { return Ok(()) };
-    let cursor = app.cursor_position().map_err(io)?;
-    // The area is logical on macOS and physical elsewhere; the cursor is always physical.
-    let monitor_scale = win.scale_factor().map_err(io)?;
-    let cursor_x = if cfg!(target_os = "macos") { cursor.x / monitor_scale } else { cursor.x };
-    let center = cursor_x - grab * if cfg!(target_os = "macos") { 1.0 } else { scale };
-    let mut cfg = state.cfg();
-    cfg.pos = Some(pos_of(area, center));
-    let cfg = state.set_live(cfg, commit)?;
-    let size = win.inner_size().map_err(io)?;
-    place(&win, (f64::from(size.width) / monitor_scale, f64::from(size.height) / monitor_scale), &cfg).map_err(io)
 }

@@ -71,6 +71,7 @@ pub mod oauth;
 pub mod own_work;
 pub mod password;
 pub mod picked;
+pub mod pill_commands;
 pub mod plain_text;
 pub mod planner;
 pub mod pr_state;
@@ -107,6 +108,8 @@ pub mod vault;
 pub mod wallpaper;
 pub mod weather;
 pub mod web_url;
+#[cfg(desktop)]
+pub mod widgets;
 pub mod wifi_os;
 pub mod window;
 pub mod work_events;
@@ -115,7 +118,7 @@ pub mod work_events;
 pub fn run() {
     let Some(context) = boot::context() else { return };
     boot::builder()
-        .invoke_handler(tauri::generate_handler![
+        .invoke_handler(pill_commands::route(tauri::generate_handler![
             commands::vault_status,
             #[cfg(desktop)]
             capture::capture_close,
@@ -390,24 +393,6 @@ pub fn run() {
             #[cfg(desktop)]
             bar_agenda::bar_agenda_set,
             #[cfg(desktop)]
-            strip::cmd::strip_config_get,
-            #[cfg(desktop)]
-            strip::cmd::strip_config_set,
-            #[cfg(desktop)]
-            strip::cmd::strip_snapshot,
-            #[cfg(desktop)]
-            strip::cmd::strip_resize,
-            #[cfg(desktop)]
-            strip::cmd::strip_join,
-            #[cfg(desktop)]
-            strip::cmd::strip_monitors,
-            #[cfg(desktop)]
-            strip::cmd::strip_focus,
-            #[cfg(desktop)]
-            strip::cmd::strip_drag,
-            #[cfg(desktop)]
-            strip::music::strip_music,
-            #[cfg(desktop)]
             sysmon::system_get,
             #[cfg(desktop)]
             sysmon::alert::system_alerts_get,
@@ -473,7 +458,7 @@ pub fn run() {
             tray_live::badge_set_tasks,
             wallpaper::wallpaper_stamp,
             wallpaper::wallpaper_read,
-        ])
+        ]))
         .run(context)
         .expect("erro ao iniciar o Canto");
 }

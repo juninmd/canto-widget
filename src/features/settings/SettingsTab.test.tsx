@@ -90,10 +90,10 @@ test("the arrows move along the pages, wrapping, with one Tab stop", async () =>
   fireEvent.click(tab("App"));
   tab("Geral").focus();
   fireEvent.keyDown(tab("Geral"), { key: "ArrowLeft" });
-  expect(selected()).toEqual(["App", "Mini-dashboard"]);
-  expect(document.activeElement === tab("Mini-dashboard")).toBe(true);
+  expect(selected()).toEqual(["App", "Widgets"]);
+  expect(document.activeElement === tab("Widgets")).toBe(true);
   expect(tab("Geral").tabIndex).toBe(-1);
-  fireEvent.keyDown(tab("Mini-dashboard"), { key: "ArrowRight" });
+  fireEvent.keyDown(tab("Widgets"), { key: "ArrowRight" });
   expect(selected()).toEqual(["App", "Geral"]);
 });
 

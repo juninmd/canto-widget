@@ -11,6 +11,8 @@ import WindowSection from "./WindowSection";
 import SidebarSection from "./SidebarSection";
 import AlertPlaceSection from "./AlertPlaceSection";
 import StripSection from "./StripSection";
+import WidgetsSection from "./WidgetsSection";
+import { useWidgetPage } from "./widgetTarget";
 import SecuritySection from "./SecuritySection";
 import SkinPicker from "./SkinPicker";
 import DensityPicker from "./DensityPicker";
@@ -18,7 +20,7 @@ import LanguagePicker from "./LanguagePicker";
 import UpdateSection from "./UpdateSection";
 import TabsSection from "./TabsSection";
 import TabOrderSection from "./TabOrderSection";
-import TabLayoutPicker from "./TabLayoutPicker";
+import TabLayoutSection from "./TabLayoutSection";
 import RemindersSection from "../alerts/RemindersSection";
 import FocusSection from "../tasks/FocusSection";
 import ProfilesSection from "../profiles/ProfilesSection";
@@ -36,7 +38,7 @@ import AutostartSection from "./AutostartSection";
 import ShortcutsSection from "./ShortcutsSection";
 import PageHeading from "./PageHeading";
 import PageTabs from "./PageTabs";
-import { SensitiveZone, SettingsSection } from "./SettingsSection";
+import { SensitiveZone } from "./SettingsSection";
 import SubTabs from "../../components/SubTabs";
 import SearchField from "../../components/SearchField";
 import type { Tab } from "../../shell/TabBar";
@@ -77,11 +79,7 @@ export default function SettingsTab({ onError, hiddenTabs, onHiddenTabs, tabOrde
     language: <LanguagePicker />,
     tabs: <TabsSection hidden={hiddenTabs} onChange={onHiddenTabs} />,
     tabOrder: <TabOrderSection hidden={hiddenTabs} order={tabOrder} onOrder={onTabOrder} />,
-    tabLayout: (
-      <SettingsSection title={t("settings.tabs.layout")}>
-        <TabLayoutPicker layout={layout} onLayout={onLayout} pinned={pinned} onPinned={onPinned} />
-      </SettingsSection>
-    ),
+    tabLayout: <TabLayoutSection layout={layout} onLayout={onLayout} pinned={pinned} onPinned={onPinned} />,
     reminders: <RemindersSection lead={reminderLead} onChange={onReminderLead} />,
     birthday: <BirthdaySection onError={onError} />,
     digest: <DigestSection onError={onError} />,
@@ -104,6 +102,7 @@ export default function SettingsTab({ onError, hiddenTabs, onHiddenTabs, tabOrde
     window: <WindowSection onError={onError} />,
     sidebar: <SidebarSection onError={onError} />,
     strip: <StripSection onError={onError} />,
+    widgets: <WidgetsSection onError={onError} />,
     barAgenda: <BarAgendaSection onError={onError} />,
     autostart: <AutostartSection onError={onError} />,
     shortcuts: <ShortcutsSection onOpen={onShowShortcuts} onError={onError} />,
@@ -119,6 +118,7 @@ export default function SettingsTab({ onError, hiddenTabs, onHiddenTabs, tabOrde
     requestAnimationFrame(() => document.querySelector(`[data-settings-section="${focus}"]`)?.scrollIntoView?.({ block: "start" }));
   }, [focus]);
 
+  useWidgetPage(go);
   function go(next: Place) {
     setPlace(next);
     setLeft((prev) => ({ ...prev, [next.group]: next.page }));

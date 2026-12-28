@@ -22,6 +22,7 @@ import { trafficApi } from "./ipc/traffic";
 import { updateApi } from "./ipc/update";
 import { vaultApi } from "./ipc/vault";
 import { weatherApi } from "./ipc/weather";
+import { widgetsApi } from "./ipc/widgets";
 import { windowApi } from "./ipc/window";
 
 // IPC surface, split by domain in ./ipc/<domain>.ts; every consumer still imports from here.
@@ -49,6 +50,7 @@ export * from "./ipc/traffic";
 export * from "./ipc/update";
 export * from "./ipc/vault";
 export * from "./ipc/weather";
+export * from "./ipc/widgets";
 export * from "./ipc/window";
 export type * from "../features/forge/forgeTypes";
 export type * from "../features/health/healthTypes";
@@ -80,6 +82,7 @@ export const api = {
   ...updateApi,
   ...vaultApi,
   ...weatherApi,
+  ...widgetsApi,
   ...windowApi,
 };
 

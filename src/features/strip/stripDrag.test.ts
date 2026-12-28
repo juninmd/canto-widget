@@ -3,7 +3,7 @@ import { createPillDrag, DRAG_SLOP } from "./stripDrag";
 
 function setup() {
   const calls: [number, boolean][] = [];
-  const drag = createPillDrag((grab, commit) => {
+  const drag = createPillDrag((grab: number, commit) => {
     calls.push([grab, commit]);
     return Promise.resolve();
   });
@@ -12,8 +12,8 @@ function setup() {
 
 test("a press that barely moves stays a click", () => {
   const { drag, calls } = setup();
-  drag.down(100, 90);
-  expect(drag.move(100 + DRAG_SLOP - 1)).toBe(false);
+  drag.down(100, 20, 10);
+  expect(drag.move(100 + DRAG_SLOP - 1, 20)).toBe(false);
   drag.up();
   expect(calls).toEqual([]);
   expect(drag.moved()).toBe(false);
@@ -21,8 +21,8 @@ test("a press that barely moves stays a click", () => {
 
 test("a drag follows with the grab point and saves on the drop, then swallows one click", async () => {
   const { drag, calls } = setup();
-  drag.down(100, 90);
-  expect(drag.move(140)).toBe(true);
+  drag.down(100, 20, 10);
+  expect(drag.move(100, 60)).toBe(true);
   await Promise.resolve();
   drag.up();
   expect(calls).toEqual([[10, false], [10, true]]);
@@ -32,7 +32,7 @@ test("a drag follows with the grab point and saves on the drop, then swallows on
 
 test("moves without a press do nothing", () => {
   const { drag, calls } = setup();
-  expect(drag.move(500)).toBe(false);
+  expect(drag.move(500, 0)).toBe(false);
   drag.up();
   expect(calls).toEqual([]);
 });

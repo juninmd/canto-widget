@@ -129,7 +129,7 @@ export default function StripSection({ onError }: { onError: (m: string) => void
                   name="strip-edge"
                   label={t("settings.strip.edge")}
                   value={cfg.edge}
-                  onChange={(edge) => set({ edge })}
+                  onChange={(edge) => set({ edge, pos_y: null })}
                   options={[
                     { value: "top", label: t("settings.strip.top") },
                     { value: "bottom", label: t("settings.strip.bottom") },
@@ -149,6 +149,7 @@ export default function StripSection({ onError }: { onError: (m: string) => void
                   ]}
                 />
               </Row>
+              <SwitchRow checked={cfg.top !== false} onChange={(top) => set({ top })} label={t("settings.strip.onTop")} hint={t("settings.strip.onTopHint")} />
               <SliderRow label={t("settings.strip.gap")} hint={t("settings.strip.gapHint")} value={cfg.gap} min={0} max={64} step={4} unit=" px" onChange={(gap) => set({ gap })} />
               {monitors.length > 1 && (
                 <Row label={t("settings.strip.monitor")}>

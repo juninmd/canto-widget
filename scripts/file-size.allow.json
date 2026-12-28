@@ -30,7 +30,7 @@
   "src-tauri/src/global_shortcuts.rs": 282,
   "src-tauri/src/health/mod.rs": 227,
   "src-tauri/src/health/watch.rs": 248,
-  "src-tauri/src/lib.rs": 479,
+  "src-tauri/src/lib.rs": 464,
   "src-tauri/src/mcp/agents.rs": 286,
   "src-tauri/src/mcp/http.rs": 412,
   "src-tauri/src/mcp/mod.rs": 310,

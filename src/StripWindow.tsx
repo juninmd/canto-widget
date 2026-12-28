@@ -24,16 +24,18 @@ export default function StripWindow() {
   const still = cfg?.mode !== "all" && !!snap?.shot && !snap.code;
   const open = (hover && cfg?.hover !== false && !still) || pinned;
 
-  // Dragging the pill along the edge keeps it off whatever it covers; the app moves the window with the real cursor.
-  const dragger = useRef(createPillDrag((grab, commit) => api.stripDrag(grab, commit)));
+  // The pill goes wherever it covers nothing; the app moves the window with the real cursor.
+  const dragger = useRef(createPillDrag(api.stripDrag));
   const dragProps = {
     onPointerDown: (e: React.PointerEvent<HTMLButtonElement>) => {
       if (e.button !== 0) return;
       const box = content.current?.getBoundingClientRect();
-      dragger.current.down(e.clientX, box ? box.left + box.width / 2 : e.clientX);
+      const pill = e.currentTarget.getBoundingClientRect();
+      const x = box ? e.clientX - box.left - box.width / 2 : 0;
+      dragger.current.down(e.clientX, e.clientY, { x, y: e.clientY - pill.top, height: pill.height });
     },
     onPointerMove: (e: React.PointerEvent<HTMLButtonElement>) => {
-      if (dragger.current.move(e.clientX) && !e.currentTarget.hasPointerCapture(e.pointerId)) {
+      if (dragger.current.move(e.clientX, e.clientY) && !e.currentTarget.hasPointerCapture(e.pointerId)) {
         e.currentTarget.setPointerCapture(e.pointerId);
       }
     },

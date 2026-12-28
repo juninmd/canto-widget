@@ -19,6 +19,8 @@ pub fn changed(app: &AppHandle) {
     let _ = app.emit(CHANGED_EVENT, ());
     #[cfg(desktop)]
     let _ = app.emit_to(crate::strip::WINDOW, crate::strip::NEWS_EVENT, ());
+    #[cfg(desktop)]
+    crate::widgets::news(app);
 }
 
 pub fn watch(app: AppHandle) {

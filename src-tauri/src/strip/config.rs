@@ -96,6 +96,13 @@ pub struct StripConfig {
     /// Where the user dragged the pill: its center as a fraction (0 to 1) of the work area's width. Wins over `align`.
     #[serde(default)]
     pub pos: Option<f64>,
+    /// Where it was dragged away from the edge: its outer side (the top one on `Top`, the bottom one on `Bottom`) as a
+    /// fraction of the work area's height. `None` keeps it on the edge.
+    #[serde(default)]
+    pub pos_y: Option<f64>,
+    /// Above the other windows; off keeps it on the desktop, behind them.
+    #[serde(default = "yes")]
+    pub top: bool,
     /// Space between the pill and the screen edge (and the corner, when not centered), in px: 0 to 64.
     #[serde(default)]
     pub gap: u8,
@@ -146,6 +153,8 @@ impl Default for StripConfig {
             charts: true,
             align: Align::Center,
             pos: None,
+            pos_y: None,
+            top: true,
             gap: 0,
             scale: 100,
             surface: Surface::Solid,
@@ -177,7 +186,8 @@ impl StripConfig {
         self.items = known(&self.items);
         self.opacity = self.opacity.clamp(40, 100);
         self.gap = self.gap.min(64);
-        self.pos = self.pos.filter(|p| p.is_finite()).map(|p| p.clamp(0.0, 1.0));
+        let share = |p: Option<f64>| p.filter(|p| p.is_finite()).map(|p| p.clamp(0.0, 1.0));
+        (self.pos, self.pos_y) = (share(self.pos), share(self.pos_y));
         self.scale = self.scale.clamp(80, 140);
         self.refresh = self.refresh.clamp(1, 30);
         self.columns = self.columns.clamp(1, 2);

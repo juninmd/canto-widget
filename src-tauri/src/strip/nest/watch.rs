@@ -147,10 +147,11 @@ pub fn watch(app: AppHandle) {
         let mut not_before = 0;
         let mut seen = crate::resilient::wake_revision();
         loop {
-            let on = app.try_state::<StripState>().is_some_and(|s| {
-                let cfg = s.cfg();
-                cfg.enabled && cfg.canary
-            });
+            let on = crate::widgets::shows(&app, "main")
+                || app.try_state::<StripState>().is_some_and(|s| {
+                    let cfg = s.cfg();
+                    cfg.enabled && cfg.canary
+                });
             let nest = app.state::<Nest>();
             let state = app.state::<AppState>();
             let account = if on { login(&state) } else { None };

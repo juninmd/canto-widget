@@ -9,9 +9,11 @@ const root = new URL("..", import.meta.url).pathname;
  * only fails in the installed app (`prefs_set_many` did: no preference reached the disk).
  */
 test("every command the UI invokes is registered in Rust", () => {
-  const lib = readFileSync(`${root}src-tauri/src/lib.rs`, "utf8");
-  const handler = /generate_handler!\[([\s\S]*?)\n\s*\]/.exec(lib)?.[1] ?? "";
-  const registered = new Set([...handler.matchAll(/^\s*(?:\w+::)*(\w+),?\s*$/gm)].map((m) => m[1]));
+  const lists = ["lib.rs", "pill_commands.rs"].map((file) => {
+    const source = readFileSync(`${root}src-tauri/src/${file}`, "utf8");
+    return /generate_handler!\[([\s\S]*?)\n\s*\]/.exec(source)?.[1] ?? "";
+  });
+  const registered = new Set([...lists.join("\n").matchAll(/^\s*(?:\w+::)*(\w+),?\s*$/gm)].map((m) => m[1]));
   const invoked = new Set<string>();
   for (const file of new Glob("src/lib/ipc/*.ts").scanSync(root)) {
     if (file.endsWith(".test.ts")) continue;
