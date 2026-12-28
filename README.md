@@ -79,7 +79,7 @@ curl -fsSL https://raw.githubusercontent.com/juninmd/canto-widget/main/scripts/i
 
 <table>
 <tr>
-<td width="36%"><img src="docs/prints/readme/tasks.webp" alt="Tasks tab: the next task with its focus timer, the day's progress and a pending task with priority, time and PR link"><br><img src="docs/prints/app/198-tarefas-busca-global.png" alt="Tasks tab with the query carried from the global search in the search field, filtering the day's tasks"></td>
+<td width="36%"><img src="docs/prints/readme/tasks.webp" alt="Tasks tab: the next task with its focus timer, the day's progress and a pending task with priority, time and PR link"><br><img src="docs/prints/app/198-tarefas-busca-global.png" alt="Tasks tab with the query carried from the global search in the search field, filtering the day's tasks"><br><img src="docs/prints/app/203-tarefas-por-que-combinou.png" alt="Tasks search with relat highlighted and subtarefa:/contexto: reason lines explaining which subtask or context matched"></td>
 <td>
 
 ### ✅ Tasks that remind you
@@ -182,6 +182,12 @@ What each tab needs and does is in [the tab guide](docs/abas.md).
 </table>
 
 ### Around the tabs
+
+- **Home summary.** The numbers at the top of the day's summary jump to their block and open it first if it was folded;
+  meetings count unanswered invites and code counts failing CI too. Clicking a number never lands on an empty header,
+  and folded blocks keep their remembered state between sessions.
+
+  <img src="docs/prints/app/202-resumo-atalhos-blocos.png" alt="Home summary with the tasks stat opened, revealing the task list, and the agenda and code counts including the invite and failing CI" width="280">
 
 - **One queue for alerts.** Meetings, reminders, CI, reviews and mentions share one pop-up, with one card per PR. **Do not
   disturb** silences everything for a while.

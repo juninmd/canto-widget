@@ -92,6 +92,10 @@ nunca mostra de novo.
   tempo de foco por tarefa, pronto para copiar. Se uma das contas
   não responder, o resumo diz qual e traz o resto. Uma reunião com anotações do Gemini leva o link delas na
   mesma linha.
+- **Aba Home** — no topo do resumo do dia, os quatro números (reuniões, tarefas, revisões, e-mails) abrem o bloco
+  correspondente mesmo que esteja recolhido e rolam até ele; o que você recolheu continua lembrado entre sessões.
+  Reuniões contam também os convites sem resposta e revisões contam também as CI falhando, então o atalho não fica
+  desabilitado enquanto o bloco está na tela e o resumo do bloco recolhido mostra a mesma contagem.
 - **Relatório da semana e do mês** — no topo do resumo, escolha **hoje**, **semana** (de segunda até hoje) ou
   **mês** (do dia 1º até hoje). O relatório, em markdown, traz um panorama com os totais, as tarefas concluídas,
   as notas criadas ou editadas, as reuniões agrupadas por título com o tempo total (sobreposições contam uma vez;
@@ -172,6 +176,8 @@ nunca mostra de novo.
   precisar descer com as setas, os trechos que combinam aparecem destacados em todas as fontes (ignorando acentos e
   maiúsculas) e a dica `↑↓ escolhe, Enter abre o primeiro resultado, Esc fecha` fica sempre visível. Tarefas de outros
   dias ficam de fora: hoje o app não tem como navegar até outro dia, então um resultado assim não teria para onde ir.
+  Na aba Tarefas, o campo de busca destaca o trecho que combinou e mostra abaixo de cada tarefa qual subtarefa
+  (`↳ subtarefa:`) ou contexto (`↳ contexto:`) explicou o resultado.
 - **Paleta de comandos** (`Ctrl+Shift+P`, `Cmd+Shift+P` no macOS) lista as ações do app pelo nome: ir para cada aba
   visível, nova tarefa, nova nota, busca global, buscar na aba atual, entrar na próxima reunião, copiar o resumo do dia,
   abrir ajustes, trocar de tema, modo privacidade, tela cheia, esconder o widget e trancar o cofre. A busca é

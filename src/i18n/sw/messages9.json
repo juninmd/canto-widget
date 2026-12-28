@@ -1951,6 +1951,8 @@
   "plan.scheduleAll": "schedule all ({n})",
   "plan.scheduledAll": "{n} {n|task scheduled|tasks scheduled} in the first free slot",
   "search.hintKeys": "↑↓ chooses, Enter opens the first result, Esc closes",
+  "tasks.match.subtask": "subtask:",
+  "tasks.match.context": "context:",
   "alert.closeOne": "close: {title}",
   "alert.fewer": "show fewer",
   "alert.moreRows": "{n} more",
