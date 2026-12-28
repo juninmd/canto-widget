@@ -1947,5 +1947,7 @@
   "settings.pages": "Parts of {tab}",
   "settings.search.found": "{n} {n|setting found|settings found}",
   "strip.queueNext": "next in the queue",
-  "strip.queueLabel": "{i} of {n} in the queue; click to see the next"
+  "strip.queueLabel": "{i} of {n} in the queue; click to see the next",
+  "plan.scheduleAll": "schedule all ({n})",
+  "plan.scheduledAll": "{n} {n|task scheduled|tasks scheduled} in the first free slot"
 }

@@ -28,6 +28,8 @@ export const focus: Record<keyof typeof source, string> = {
   "plan.unscheduled": "Sin hora",
   "plan.schedule": "programar {title} a las {time}",
   "plan.noSlot": "no hay hueco libre hoy",
+  "plan.scheduleAll": "programar todas ({n})",
+  "plan.scheduledAll": "{n} {n|tarea programada|tareas programadas} en el primer hueco libre",
   "plan.nowLine": "ahora",
   "tabs.activity": "Actividad",
   "activity.privacy": "100% local",

@@ -90,6 +90,11 @@ into subtasks, or paste a list and get one task per line. A **focus timer** coun
 joined. `Ctrl+Alt+N` captures one from anywhere. Starting from `Ctrl+K` global search, the query carries into the Tasks
 search field.
 
+Tasks with no time wait in the Agenda's **no time** tray showing the exact `HH:MM` one tap will book, and **schedule all**
+books every one into the next free slots.
+
+<img src="docs/prints/app/199-agenda-sem-horario.png" alt="Agenda tray with two unscheduled tasks showing 11:15 and 11:45 and a schedule all button" width="280">
+
 </td>
 </tr>
 <tr>

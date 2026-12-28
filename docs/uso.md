@@ -36,6 +36,8 @@ nunca mostra de novo.
   a descrição em texto puro, os anexos e **abrir no Calendar**. O overlay do aviso traz as mesmas informações.
   As **anotações do Gemini** ("Take notes for me" no Meet) viram um Google Doc anexado ao evento depois da
   chamada e aparecem ali como anexo; clicar abre o documento no navegador.
+  Tarefas sem horário ficam na bandeja **Sem horário**, cada chip mostrando o `HH:MM` exato que um toque vai agendar;
+  com duas ou mais, **agendar todas (N)** agenda todas de uma vez nos primeiros horários livres e confirma num aviso só.
 
 | Agenda do dia | Alerta de reunião |
 |---|---|
