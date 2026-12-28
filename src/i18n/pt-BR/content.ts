@@ -148,6 +148,7 @@ export const content = {
   "search.label": "busca global",
   "search.placeholder": "buscar em tarefas de hoje, agenda, notas, transcrições e clipboard",
   "search.hint": "digite para buscar em todas as fontes ao mesmo tempo",
+  "search.hintKeys": "↑↓ escolhe, Enter abre o primeiro resultado, Esc fecha",
   "search.empty": "nada encontrado",
   "search.groupTasks": "tarefas de hoje",
   "search.groupAgenda": "agenda de hoje",

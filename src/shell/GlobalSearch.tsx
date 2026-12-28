@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { api, errText, type AgendaItem, type ClipItem, type Note, type RepoInfo, type Task, type TranscriptMeta } from "../lib/api";
+import { api, errText, type AgendaItem, type ClipItem, type Note, type Task, type TranscriptMeta } from "../lib/api";
 import useModalFocus from "../components/useModalFocus";
 import { useLatestRequest } from "../lib/useLatestRequest";
 import { fold, foldIncludes } from "../lib/fold";
@@ -7,23 +7,9 @@ import { t } from "../i18n";
 import type { Tab } from "./TabBar";
 import { Group, Row } from "./GlobalSearchGroup";
 import { addDays, mondayOf } from "../features/planner/plannerView";
+import { cachedRepos, type RepoHit } from "./globalSearchRepos";
 
 const CAP = 5;
-
-type RepoHit = { repo: RepoInfo; forge: "github" | "gitlab" };
-
-/** Repositories already held by the Repos tab (RAM or sealed disk copy): no request goes out for a search. */
-async function cachedRepos(low: string): Promise<RepoHit[]> {
-  const hits: RepoHit[] = [];
-  for (const forge of ["github", "gitlab"] as const) {
-    // A forge that is not connected rejects: it simply has no repository to offer.
-    const pages = await api.reposCached(forge).catch(() => []);
-    for (const page of pages)
-      for (const repo of page.repos)
-        if (foldIncludes(repo.full_name, low) || foldIncludes(repo.description, low)) hits.push({ repo, forge });
-  }
-  return hits;
-}
 
 /** Meeting transcripts live inside the Agenda tab; the jump tells App which of its two views to open. */
 export type SearchTarget = Tab | "transcripts";
@@ -124,6 +110,8 @@ export default function GlobalSearch({ today, privacy, agenda = [], onNavigate, 
   const go = (target: SearchTarget) => onNavigate(target, query.trim());
   const low = fold(query.trim());
   const events = low ? agenda.filter((e) => foldIncludes(e.title, low)) : [];
+  const hasResults = !!(tasks.length || otherTasks.length || notes.length || clips.length || transcripts.length || events.length || repos.length);
+  const empty = !!query.trim() && !hasResults && settled === query.trim();
 
   /** Arrows walk the input and then every result, so a result is never a mouse-only target. */
   function walk(e: React.KeyboardEvent) {
@@ -149,6 +137,11 @@ export default function GlobalSearch({ today, privacy, agenda = [], onNavigate, 
         type="search"
         value={query}
         onChange={(e) => setQuery(e.target.value)}
+        onKeyDown={(e) => {
+          if (e.key !== "Enter") return;
+          e.preventDefault();
+          dialog.current?.querySelector<HTMLElement>("[data-row]")?.click();
+        }}
         placeholder={t("search.placeholder")}
         aria-label={t("search.label")}
         className="canto-field px-3 py-1.5 text-sm"
@@ -157,35 +150,33 @@ export default function GlobalSearch({ today, privacy, agenda = [], onNavigate, 
       <div className="-mx-1 min-h-0 flex-1 overflow-y-auto px-1">
         {!query.trim() ? (
           <p className="px-1 text-xs text-muted">{t("search.hint")}</p>
-        ) : !(tasks.length || otherTasks.length || notes.length || clips.length || transcripts.length || events.length || repos.length) ? (
-          settled === query.trim() && <p className="px-1 text-xs text-muted">{t("search.empty")}</p>
         ) : (
           <>
             {tasks.length > 0 && (
               <Group title={t("search.groupTasks")} onOpen={() => go("tasks")}>
                 {tasks.slice(0, CAP).map((x) => (
-                  <Row key={x.id} text={x.title} mask={mask} onOpen={() => go("tasks")} />
+                  <Row key={x.id} text={x.title} query={query.trim()} mask={mask} onOpen={() => go("tasks")} />
                 ))}
               </Group>
             )}
             {otherTasks.length > 0 && (
               <Group title={t("search.groupPlanner")} more={Math.max(otherTasks.length - CAP, 0)} onOpen={() => go("planner")}>
                 {otherTasks.slice(0, CAP).map((x) => (
-                  <Row key={x.id} text={x.title} mask={mask} onOpen={() => go("planner")} />
+                  <Row key={x.id} text={x.title} query={query.trim()} mask={mask} onOpen={() => go("planner")} />
                 ))}
               </Group>
             )}
             {events.length > 0 && (
               <Group title={t("search.groupAgenda")} more={Math.max(events.length - CAP, 0)} onOpen={() => go("agenda")}>
                 {events.slice(0, CAP).map((e) => (
-                  <Row key={e.id} text={e.title} mask={mask} onOpen={() => go("agenda")} />
+                  <Row key={e.id} text={e.title} query={query.trim()} mask={mask} onOpen={() => go("agenda")} />
                 ))}
               </Group>
             )}
             {notes.length > 0 && (
               <Group title={t("search.groupNotes")} more={Math.max(notesTotal - CAP, 0)} onOpen={() => go("notes")}>
                 {notes.map((n) => (
-                  <Row key={n.id} text={n.title || t("search.untitled")} mask={mask} onOpen={() => go("notes")} />
+                  <Row key={n.id} text={n.title || t("search.untitled")} query={query.trim()} mask={mask} onOpen={() => go("notes")} />
                 ))}
               </Group>
             )}
@@ -196,27 +187,29 @@ export default function GlobalSearch({ today, privacy, agenda = [], onNavigate, 
                 onOpen={() => go("transcripts")}
               >
                 {transcripts.slice(0, CAP).map((x) => (
-                  <Row key={x.name} text={x.name} mask={mask} onOpen={() => go("transcripts")} />
+                  <Row key={x.name} text={x.name} query={query.trim()} mask={mask} onOpen={() => go("transcripts")} />
                 ))}
               </Group>
             )}
             {repos.length > 0 && (
               <Group title={t("search.groupRepos")} more={Math.max(repos.length - CAP, 0)} onOpen={() => go(repos[0].forge)}>
                 {repos.slice(0, CAP).map((r) => (
-                  <Row key={`${r.forge}:${r.repo.full_name}`} text={r.repo.full_name} mask={mask} onOpen={() => go(r.forge)} />
+                  <Row key={`${r.forge}:${r.repo.full_name}`} text={r.repo.full_name} query={query.trim()} mask={mask} onOpen={() => go(r.forge)} />
                 ))}
               </Group>
             )}
             {clips.length > 0 && (
               <Group title={t("search.groupClipboard")} onOpen={() => go("clipboard")}>
                 {clips.slice(0, CAP).map((c) => (
-                  <Row key={c.id} text={c.preview} mask={mask} onOpen={() => go("clipboard")} />
+                  <Row key={c.id} text={c.preview} query={query.trim()} mask={mask} onOpen={() => go("clipboard")} />
                 ))}
               </Group>
             )}
           </>
         )}
+        <p role="status" className={empty ? "px-1 text-xs text-muted" : "sr-only"}>{empty ? t("search.empty") : ""}</p>
       </div>
+      <p className="text-[11px] text-faint">{t("search.hintKeys")}</p>
     </div>
   );
 }

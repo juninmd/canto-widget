@@ -148,8 +148,10 @@ nunca mostra de novo.
 - **Atalhos** — `Alt+1`…`Alt+9` trocam de aba, `F11` entra e sai da tela cheia, `N` cria tarefa ou card, `/` busca na aba
   atual, `Ctrl+K` abre a busca global, `Ctrl+Shift+P` abre a paleta de comandos, `Alt+L` tranca e `?` mostra a lista. Teclas soltas não valem dentro de campos de texto.
 - **Busca global** (`Ctrl+K`) busca ao mesmo tempo nas tarefas de hoje, nas notas e no clipboard; escolher um resultado
-  troca de aba e já leva o texto buscado para o campo de busca daquela aba. Tarefas de outros dias ficam de fora: hoje
-  o app não tem como navegar até outro dia, então um resultado assim não teria para onde ir.
+  troca de aba e já leva o texto buscado para o campo de busca daquela aba. `Enter` abre o primeiro resultado sem
+  precisar descer com as setas, os trechos que combinam aparecem destacados em todas as fontes (ignorando acentos e
+  maiúsculas) e a dica `↑↓ escolhe, Enter abre o primeiro resultado, Esc fecha` fica sempre visível. Tarefas de outros
+  dias ficam de fora: hoje o app não tem como navegar até outro dia, então um resultado assim não teria para onde ir.
 - **Paleta de comandos** (`Ctrl+Shift+P`, `Cmd+Shift+P` no macOS) lista as ações do app pelo nome: ir para cada aba
   visível, nova tarefa, nova nota, busca global, buscar na aba atual, entrar na próxima reunião, copiar o resumo do dia,
   abrir ajustes, trocar de tema, modo privacidade, tela cheia, esconder o widget e trancar o cofre. A busca é

@@ -88,7 +88,9 @@ Write the time in the title and the reminder is set. Repeat a task every day, on
 into subtasks, or paste a list and get one task per line. A **focus timer** counts against your estimate under every tab.
 **Defer** one task, or the whole day, with undo. A task can also wait for an app to open or a Wi-Fi network to be
 joined. `Ctrl+Alt+N` captures one from anywhere. Starting from `Ctrl+K` global search, the query carries into the Tasks
-search field.
+search field. Inside `Ctrl+K`, matches are highlighted and `Enter` opens the first result.
+
+<img src="docs/prints/app/201-busca-global-enter.png" alt="Global search with relat highlighted in every result and a keyboard hint at the bottom" width="280">
 
 Tasks with no time wait in the Agenda's **no time** tray showing the exact `HH:MM` one tap will book, and **schedule all**
 books every one into the next free slots.

@@ -65,7 +65,7 @@ test("a stale search response never overwrites a newer query's results", async (
     });
   });
 
-  expect(screen.getByText("nota da segunda busca")).toBeTruthy();
+  expect(screen.getByRole("button", { name: "nota da segunda busca" })).toBeTruthy();
   expect(screen.queryByText("nota da primeira busca")).toBeNull();
 });
 
