@@ -252,6 +252,8 @@ export const app = {
   "settings.strip.top": "topo",
   "settings.strip.bottom": "base",
   "strip.aria": "Mini-dashboard do Canto",
+  "strip.queueNext": "próximo na fila",
+  "strip.queueLabel": "{i} de {n} na fila; clique para ver o próximo",
   "strip.item.cpu": "CPU",
   "strip.item.memory": "Memória",
   "strip.item.weather": "Clima",

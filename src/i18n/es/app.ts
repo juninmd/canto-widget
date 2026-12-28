@@ -257,6 +257,8 @@ export const app: Record<keyof typeof source, string> = {
   "settings.strip.top": "arriba",
   "settings.strip.bottom": "abajo",
   "strip.aria": "Mini panel de Canto",
+  "strip.queueNext": "siguiente en la fila",
+  "strip.queueLabel": "{i} de {n} en la fila; haz clic para ver el siguiente",
   "strip.item.cpu": "CPU",
   "strip.item.memory": "Memoria",
   "strip.item.weather": "Clima",

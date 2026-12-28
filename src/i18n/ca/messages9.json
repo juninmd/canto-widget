@@ -1945,5 +1945,7 @@
   "settings.page.history": "History",
   "settings.groups": "Settings sections",
   "settings.pages": "Parts of {tab}",
-  "settings.search.found": "{n} {n|setting found|settings found}"
+  "settings.search.found": "{n} {n|setting found|settings found}",
+  "strip.queueNext": "next in the queue",
+  "strip.queueLabel": "{i} of {n} in the queue; click to see the next"
 }

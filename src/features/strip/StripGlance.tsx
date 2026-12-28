@@ -12,7 +12,8 @@ import { OpenShot, ShotThumb } from "./StripShot";
 import StripDay from "./StripDay";
 import { useBird } from "./StripNews";
 import { PillItems, pillSize, SURFACE, type PillDrag } from "./StripPill";
-import { calmItems, pickView } from "./pillView";
+import { calmItems } from "./pillView";
+import { PillQueueChip, usePillQueue } from "./PillQueue";
 import { focusSecs, useSeconds, useSharedFocus } from "./sharedFocus";
 import { clock, inLabel, shortTitle } from "./stripModel";
 import { useGrow } from "./useGrow";
@@ -42,7 +43,7 @@ export default function StripGlance({ cfg, snap: read, open, content, drag, onTo
   const privacy = useSharedPrivacy();
   const { snap, copied, copy } = useCode(read);
   const now = useSeconds(open || focus !== null);
-  const view = pickView(snap, focus, now);
+  const { view, index, total, next, reset } = usePillQueue(snap, focus, now);
   const bird = useBird(snap, focus !== null);
   const bottom = cfg.edge === "bottom";
   const minutes = view.kind === "meeting" ? Math.ceil((view.event.start_ms - now) / 60_000) : 0;
@@ -61,7 +62,10 @@ export default function StripGlance({ cfg, snap: read, open, content, drag, onTo
           )}
           <button
             type="button"
-            onClick={onToggle}
+            onClick={() => {
+              reset();
+              onToggle();
+            }}
             {...drag}
             aria-expanded={open}
             aria-label={t("strip.aria")}
@@ -117,6 +121,7 @@ export default function StripGlance({ cfg, snap: read, open, content, drag, onTo
               {t("strip.join")}
             </button>
           )}
+          {!open && <PillQueueChip index={index} total={total} onNext={next} />}
         </div>
         {open && snap && <StripDay items={cfg.items} snap={snap} focus={focus} bird={bird} now={now} code={view.kind === "code" ? { code: view.code, privacy, copied, onCopy: copy } : null} privacy={privacy} {...actions} />}
       </div>

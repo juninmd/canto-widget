@@ -182,10 +182,11 @@ What each tab needs and does is in [the tab guide](docs/abas.md).
 
   <img src="docs/prints/app/192-aviso-aniversario.png" alt="Birthday alert: two people with a birthday today, one of them with a button that opens WhatsApp with the greeting" width="280">
 
-- **Mini dashboard.** An optional pill on the screen edge that shows one thing at a time (the meeting about to start, the task in focus, or the clock) and grows into a summary of the day. Or keep up to 15 items in a row.
+- **Mini dashboard.** An optional pill on the screen edge that shows one thing at a time (the meeting about to start, the task in focus, or the clock) and grows into a summary of the day. Or keep up to 15 items in a row. When more than one thing is waiting, a `1/3 ›` chip steps through them (code, image, meeting, agent, focus, music) with each one's action, without opening the summary.
   Optionally, a sign-in code that just arrived in Gmail shows there, ready to copy.
 
   <img src="docs/prints/app/176-pilula-codigo.png" alt="Mini dashboard pill with a sign-in code, who sent it and a copy button" width="237">
+  <img src="docs/prints/app/197-pilula-fila.png" alt="Mini dashboard pill with a sign-in code, a copy button and a 1/3 queue chip" width="280">
 
   An image you just copied shows there too: drag the thumbnail into a chat or an e-mail.
 
