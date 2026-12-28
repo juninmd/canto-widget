@@ -2,7 +2,7 @@ import { test, type Page } from "@playwright/test";
 import type { AgendaItem } from "../../src/lib/api";
 import { ALERTS_AT } from "./data-alerts";
 import { fullScene, openTab } from "./scene";
-import { openScene, settle } from "./stage";
+import { FULL_CARD, openScene, settle } from "./stage";
 
 const SUBS: [string, string][] = [
   ["Geral", "123-sistema-geral"],
@@ -44,7 +44,7 @@ async function fit(page: Page) {
 }
 
 test("o pop-up de aviso do sistema", async ({ browser }) => {
-  const page = await openScene(browser, { path: "/?alert", now: ALERTS_AT, width: 420, height: 640, fixed: { alert_payload: [DISK] } });
+  const page = await openScene(browser, { path: "/?alert", now: ALERTS_AT, width: 420, height: 640, storage: FULL_CARD, fixed: { alert_payload: [DISK] } });
   await page.waitForTimeout(1800);
   await fit(page);
   await page.screenshot({ path: "docs/prints/app/129-aviso-sistema.png", omitBackground: true });

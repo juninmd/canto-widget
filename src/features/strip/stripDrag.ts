@@ -1,34 +1,35 @@
 /** Pixels the pointer must travel before a press on the pill becomes a drag (below that it is still a click). */
 export const DRAG_SLOP = 4;
 
-export type DragSend = (grab: number, commit: boolean) => Promise<unknown>;
+/** Where the window is held, in the terms its own command wants. */
+export type DragSend<G> = (grab: G, commit: boolean) => Promise<unknown>;
 
 /**
- * Dragging the pill along the screen edge. The app reads the real cursor (the window moves under it), so the page
- * only says "still dragging" and where the pill was held; the drop saves the place. `moved()` tells the click that
+ * Dragging a small window (the pill, a widget) around the screen. The app reads the real cursor (the window moves under it), so the page
+ * only says "still dragging" and where it was held; the drop saves the place. `moved()` tells the click that
  * follows a drop to stand down.
  */
-export function createPillDrag(send: DragSend) {
-  let press: { x: number; grab: number } | null = null;
+export function createPillDrag<G>(send: DragSend<G>) {
+  let press: { x: number; y: number; grab: G } | null = null;
   let dragging = false;
-  let busy = false;
+  /** The move on its way: one at a time, and the drop goes after it, or an older place would win. */
+  let busy: Promise<unknown> | null = null;
   let swallow = false;
-  const tell = (grab: number, commit: boolean) => send(grab, commit).catch(() => {});
+  const tell = (grab: G, commit: boolean) => send(grab, commit).catch(() => {});
   return {
-    down(x: number, center: number) {
-      press = { x, grab: x - center };
+    down(x: number, y: number, grab: G) {
+      press = { x, y, grab };
       dragging = false;
       swallow = false;
     },
     /** True once the press has become a drag (the caller captures the pointer then). */
-    move(x: number): boolean {
+    move(x: number, y: number): boolean {
       if (!press) return false;
-      if (!dragging && Math.abs(x - press.x) < DRAG_SLOP) return false;
+      if (!dragging && Math.hypot(x - press.x, y - press.y) < DRAG_SLOP) return false;
       dragging = true;
       if (!busy) {
-        busy = true;
-        void tell(press.grab, false).then(() => {
-          busy = false;
+        busy = tell(press.grab, false).then(() => {
+          busy = null;
         });
       }
       return true;
@@ -36,7 +37,9 @@ export function createPillDrag(send: DragSend) {
     up() {
       if (press && dragging) {
         swallow = true;
-        void tell(press.grab, true);
+        const { grab } = press;
+        if (busy) void busy.then(() => tell(grab, true));
+        else void tell(grab, true);
       }
       press = null;
       dragging = false;

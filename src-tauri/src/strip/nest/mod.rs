@@ -28,6 +28,13 @@ pub struct Broken {
     pub sha: String,
 }
 
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub struct Branch {
+    pub repo: String,
+    pub running: bool,
+    pub broken: Option<Broken>,
+}
+
 /// What the webview draws; the mood itself is picked there, where the task in focus is known.
 #[derive(Debug, Clone, Default, PartialEq, Serialize)]
 pub struct Canary {
@@ -143,6 +150,18 @@ impl Nest {
         let g = self.0.lock_safe();
         g.mains.values().any(|m| m.running)
             || g.prs.iter().flat_map(|p| p.values()).any(|s| *s == ChecksStatus::Running)
+    }
+
+    /// Every main branch followed, by name.
+    pub fn mains(&self) -> Vec<Branch> {
+        let g = self.0.lock_safe();
+        let mut all: Vec<Branch> = g
+            .mains
+            .iter()
+            .map(|(repo, m)| Branch { repo: repo.clone(), running: m.running, broken: m.broken.clone() })
+            .collect();
+        all.sort_by(|a, b| (a.broken.is_none(), &a.repo).cmp(&(b.broken.is_none(), &b.repo)));
+        all
     }
 
     pub fn view(&self, now: i64, quiet: bool, down: u32) -> Canary {

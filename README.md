@@ -79,7 +79,7 @@ curl -fsSL https://raw.githubusercontent.com/juninmd/canto-widget/main/scripts/i
 
 <table>
 <tr>
-<td width="36%"><img src="docs/prints/readme/tasks.webp" alt="Tasks tab: the next task with its focus timer, the day's progress and a pending task with priority, time and PR link"><br><img src="docs/prints/app/198-tarefas-busca-global.png" alt="Tasks tab with the query carried from the global search in the search field, filtering the day's tasks"><br><img src="docs/prints/app/200-captura-previa.png" alt="Tasks quick-add showing will create: sáb., 10/10 · 14:30 · alta" width="280"></td>
+<td width="36%"><img src="docs/prints/readme/tasks.webp" alt="Tasks tab: the next task with its focus timer, the day's progress and a pending task with priority, time and PR link"><br><img src="docs/prints/app/198-tarefas-busca-global.png" alt="Tasks tab with the query carried from the global search in the search field, filtering the day's tasks"><br><img src="docs/prints/app/200-captura-previa.png" alt="Tasks quick-add showing will create: sáb., 10/10 · 14:30 · alta" width="280"><br><img src="docs/prints/app/203-tarefas-por-que-combinou.png" alt="Tasks search with relat highlighted and subtarefa:/contexto: reason lines explaining which subtask or context matched"></td>
 <td>
 
 ### ✅ Tasks that remind you
@@ -88,7 +88,14 @@ Write the time in the title and the reminder is set. Repeat a task every day, on
 into subtasks, or paste a list and get one task per line. A **focus timer** counts against your estimate under every tab.
 **Defer** one task, or the whole day, with undo. A task can also wait for an app to open or a Wi-Fi network to be
 joined. `Ctrl+Alt+N` captures one from anywhere. Starting from `Ctrl+K` global search, the query carries into the Tasks
-search field.
+search field. Inside `Ctrl+K`, matches are highlighted and `Enter` opens the first result.
+
+<img src="docs/prints/app/201-busca-global-enter.png" alt="Global search with relat highlighted in every result and a keyboard hint at the bottom" width="280">
+
+Tasks with no time wait in the Agenda's **no time** tray showing the exact `HH:MM` one tap will book, and **schedule all**
+books every one into the next free slots.
+
+<img src="docs/prints/app/199-agenda-sem-horario.png" alt="Agenda tray with two unscheduled tasks showing 11:15 and 11:45 and a schedule all button" width="280">
 
 </td>
 </tr>
@@ -176,14 +183,28 @@ What each tab needs and does is in [the tab guide](docs/abas.md).
 
 ### Around the tabs
 
+- **Home summary.** The numbers at the top of the day's summary jump to their block and open it first if it was folded;
+  meetings count unanswered invites and code counts failing CI too. Clicking a number never lands on an empty header,
+  and folded blocks keep their remembered state between sessions.
+
+  <img src="docs/prints/app/202-resumo-atalhos-blocos.png" alt="Home summary with the tasks stat opened, revealing the task list, and the agenda and code counts including the invite and failing CI" width="280">
+
 - **One queue for alerts.** Meetings, reminders, CI, reviews and mentions share one pop-up, with one card per PR. **Do not
   disturb** silences everything for a while.
+- **Quiet by default.** An alert is one small line in the corner; hover it and the details open beside it, with every
+  button. In Settings it can also shrink to an icon on the screen edge, live in the mini dashboard or stay the full card,
+  and you choose what arrives already open: nothing, meetings only (the default) or meetings and severe failures.
+
+  <img src="docs/prints/app/203-avisos-linha-detalhes.png" alt="Three alerts as lines in the corner, with the details of the one under the mouse open beside them" width="560">
+
+  <img src="docs/prints/app/205-avisos-borda.png" alt="Alerts as icons on the screen edge, one of them with its details open" width="330"> <img src="docs/prints/app/206-avisos-pilula.png" alt="Mini dashboard open on the list of alerts, with the details of one of them" width="500">
+
 - **Birthdays.** Whoever in your Google Contacts has a birthday today rings in the morning, with a WhatsApp greeting ready
   to send, and tomorrow's ring at the end of the day.
 
   <img src="docs/prints/app/192-aviso-aniversario.png" alt="Birthday alert: two people with a birthday today, one of them with a button that opens WhatsApp with the greeting" width="280">
 
-- **Mini dashboard.** An optional pill on the screen edge that shows one thing at a time (the meeting about to start, the task in focus, or the clock) and grows into a summary of the day. Or keep up to 15 items in a row. When more than one thing is waiting, a `1/3 ›` chip steps through them (code, image, meeting, agent, focus, music) with each one's action, without opening the summary.
+- **Mini dashboard.** An optional pill, on a screen edge or wherever you drop it, that shows one thing at a time (the meeting about to start, the task in focus, or the clock) and grows into a summary of the day. Or keep up to 15 items in a row. When more than one thing is waiting, a `1/3 ›` chip steps through them (code, image, meeting, agent, focus, music) with each one's action, without opening the summary.
   Optionally, a sign-in code that just arrived in Gmail shows there, ready to copy.
 
   <img src="docs/prints/app/176-pilula-codigo.png" alt="Mini dashboard pill with a sign-in code, who sent it and a copy button" width="237">
@@ -202,6 +223,12 @@ What each tab needs and does is in [the tab guide](docs/abas.md).
   <img src="docs/prints/app/176-pilula-canario-main.png" alt="Mini dashboard pill with a pixel art canary fainted because a main branch broke" width="237">
 
   <img src="docs/prints/app/176-canario-humores.gif" alt="The six moods of the canary, animated: all calm, CI passed, main broke, service down, PR unreviewed and focus time" width="382">
+
+- **Widgets by context.** Loose windows, one per subject (your day, code, agents, computer, local dev, messages, weather and
+  market, music, quick notes, or a blank one), as many as you like. Put each one anywhere on any monitor, above the other
+  windows or behind them, as a card or as a pill that opens on hover. Named arrangements swap the whole set at once.
+
+  <img src="docs/prints/app/202-widgets-area-de-trabalho.png" alt="Seven Canto widgets spread over a desktop: day, code, computer, agents, quick notes, music and weather" width="640">
 
 - **Coding agents on the pill.** Add your Claude Code, Codex, OpenCode, LiteLLM and Antigravity accounts, as many of each
   as you have. The pill says when one is waiting for you or has finished, and shows how much of the limit is gone.

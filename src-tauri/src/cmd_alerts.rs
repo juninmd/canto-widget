@@ -24,10 +24,11 @@ pub fn alert_settle(app: AppHandle) -> Vec<AgendaItem> {
     window::settle_alert(&app)
 }
 
-/// The card's measured height: the pop-up window takes it, so no empty, click-eating space stays on screen.
+/// The measured content: the pop-up window takes its size, so no empty, click-eating space stays on screen. Without a
+/// `width` it is the card, always as wide as declared; `flush` glues it to the side of the screen.
 #[tauri::command]
-pub fn alert_resize(app: AppHandle, height: f64) -> Result<()> {
-    window::resize_alert(&app, height).map_err(|e| AppError::Io(e.to_string()))
+pub fn alert_resize(app: AppHandle, height: f64, width: Option<f64>, flush: Option<bool>) -> Result<()> {
+    window::alert_size::resize(&app, height, width, flush.unwrap_or(false)).map_err(|e| AppError::Io(e.to_string()))
 }
 
 /// The alert window's way to bring the widget up (e.g. "abrir aba Modelos"); an alert alone never does.

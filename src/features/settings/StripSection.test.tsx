@@ -43,7 +43,7 @@ afterEach(cleanup);
 
 test("it is off by default and the options only appear once it is on", async () => {
   render(<StripSection onError={() => {}} />);
-  const box = await screen.findByLabelText("mostrar o mini-dashboard na borda da tela");
+  const box = await screen.findByLabelText("mostrar o mini-dashboard na tela");
   expect((box as HTMLInputElement).checked).toBe(false);
   expect(screen.queryByLabelText("Memória")).toBeNull();
   await act(async () => fireEvent.click(box));
@@ -142,7 +142,7 @@ test("two switches flipped before the first save replies both reach the next sav
 test("the switch follows a config saved elsewhere, like Ocultar on the pill", async () => {
   stored = { enabled: true, edge: "top", items: ["cpu"] };
   render(<StripSection onError={() => {}} />);
-  const box = (await screen.findByLabelText("mostrar o mini-dashboard na borda da tela")) as HTMLInputElement;
+  const box = (await screen.findByLabelText("mostrar o mini-dashboard na tela")) as HTMLInputElement;
   expect(box.checked).toBe(true);
   await act(async () => pushed?.({ payload: { enabled: false, edge: "top", items: ["cpu"] } }));
   expect(box.checked).toBe(false);

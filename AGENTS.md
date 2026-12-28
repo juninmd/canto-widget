@@ -19,7 +19,7 @@ React (src/)  ->  src/lib/ipc/<domain>.ts  ->  #[tauri::command] (src-tauri/src/
   webviews sleep, so anything that has to ring on time is a Rust thread, never a `setInterval`.
 - **React only draws and asks.** No token, vault key or remote request ever reaches the webview.
 - **Five webviews, one bundle**: `main`, `alert`, `strip`, `capture` and `clips`, told apart by the query string in
-  `shell/windowRoot.ts`. They share `localStorage` and hear each other through the `storage` event only
+  `shell/windowRoot.ts`, plus one `widget-<id>` for each widget the person put on the screen. They share `localStorage` and hear each other through the `storage` event only
   (`lib/followChoices.ts`).
 - **Three places keep state**: the vault (`vault.json`, sealed and synced, through `state.mutate`), other sealed or plain files next
   to it (this machine only) and `localStorage` keys `canto.*`, mirrored to `prefs` on disk by `lib/prefsMirror.ts`.
@@ -31,7 +31,7 @@ React (src/)  ->  src/lib/ipc/<domain>.ts  ->  #[tauri::command] (src-tauri/src/
 | A tab or panel | `src/features/<name>/` (components, logic, hooks, tests and CSS side by side) |
 | New tab | `TABS` in `shell/TabBar.tsx`, `shell/lazyTabs.ts`, `shell/TabContent.tsx`, `shell/TabIcon.tsx`; hidden by default: `DEFAULT_HIDDEN` and `ADDED_LATER` in `shell/tabs.ts` |
 | Tab bar, rail, dock, lock, palette, global search | `src/shell/` |
-| New IPC command | the Rust function, **its line in `generate_handler!` (`src-tauri/src/lib.rs`)**, then `src/lib/ipc/<domain>.ts` (`scripts/ipc.test.ts` pins the pair) |
+| New IPC command | the Rust function, **its line in `generate_handler!` (`src-tauri/src/lib.rs`; pill and widgets in `pill_commands.rs`)**, then `src/lib/ipc/<domain>.ts` (`scripts/ipc.test.ts` pins the pair) |
 | UI text | `src/i18n/pt-BR/<area>.ts`, `en`, `es` and `messages9.json` of the other languages |
 | Theme, density | `lib/theme.ts`, `lib/density.ts`, `styles.css`, `sonido.css` |
 | "⋯" menu, dialog focus, toast, fold, undo | `lib/useMenu.ts`, `components/useModalFocus.ts`, `lib/toast.tsx`, `components/FoldBlock.tsx`, `lib/useUndo.ts` |
@@ -46,6 +46,7 @@ React (src/)  ->  src/lib/ipc/<domain>.ts  ->  #[tauri::command] (src-tauri/src/
 | Accounts of coding agents (usage, "waiting for you") | `agents/`: `connect/` writes in each tool's settings, `note.rs` is what the tool runs (`--agent-note`), `limits/` asks for the usage; UI `features/agents/` |
 | CPU, memory, battery / focused app | `sysmon/` / `activity/` (desktop only) |
 | Window position, mini modes, tray, shortcuts | `window/`, `tray*.rs`, `global_shortcuts.rs` |
+| Mini dashboard / loose widgets | `strip/`, `StripWindow.tsx`, `features/strip/` / `widgets/`, `WidgetWindow.tsx`, `features/widgets/` (a new item needs `config.rs`, `catalog.ts` and `widgetRows.ts`) |
 | README prints | `scripts/media/*.media.ts` and `e2e/`, output in `docs/prints/` |
 
 `src/lib` and `src/components` are shared and never import a feature. Rust folders keep their API in `mod.rs` and their

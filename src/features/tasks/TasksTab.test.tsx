@@ -685,7 +685,7 @@ test("initialQuery seeds the search field and querySeq applies a new jump", asyn
   });
   const box = screen.getByLabelText("buscar tarefas") as HTMLInputElement;
   expect(box.value).toBe("relat");
-  expect(rowText("Enviar relatório semanal")).toBeDefined();
+  expect(screen.getByRole("checkbox", { name: "Enviar relatório semanal" })).toBeDefined();
   expect(screen.queryByText("Daily")).toBeNull();
 
   rerender(ui("", 2));

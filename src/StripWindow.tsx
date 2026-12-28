@@ -4,6 +4,8 @@ import { api, type StripItem } from "./lib/api";
 import { OPEN_TAB_EVENT } from "./features/alerts/alertEvents";
 import StripGlance from "./features/strip/StripGlance";
 import StripRow from "./features/strip/StripRow";
+import { usePillAlerts } from "./features/strip/usePillAlerts";
+import { takesAlerts } from "./features/strip/useStripConfig";
 import { useStripData } from "./features/strip/useStripData";
 import { ITEM_TAB } from "./features/strip/stripModel";
 import { nextFocus } from "./features/strip/stripKeys";
@@ -22,18 +24,22 @@ export default function StripWindow() {
   const closing = useRef<ReturnType<typeof setTimeout>>(undefined);
   // Growing under the cursor would take the copied image away from the hand reaching for it; a click still grows.
   const still = cfg?.mode !== "all" && !!snap?.shot && !snap.code;
-  const open = (hover && cfg?.hover !== false && !still) || pinned;
+  const alerts = usePillAlerts(takesAlerts(cfg), pinned, cfg?.edge === "bottom");
+  const open = (hover && cfg?.hover !== false && !still) || pinned || alerts.arrived;
+  const { settle, enter: visit, leave: left } = alerts;
 
-  // Dragging the pill along the edge keeps it off whatever it covers; the app moves the window with the real cursor.
-  const dragger = useRef(createPillDrag((grab, commit) => api.stripDrag(grab, commit)));
+  // The pill goes wherever it covers nothing; the app moves the window with the real cursor.
+  const dragger = useRef(createPillDrag(api.stripDrag));
   const dragProps = {
     onPointerDown: (e: React.PointerEvent<HTMLButtonElement>) => {
       if (e.button !== 0) return;
       const box = content.current?.getBoundingClientRect();
-      dragger.current.down(e.clientX, box ? box.left + box.width / 2 : e.clientX);
+      const pill = e.currentTarget.getBoundingClientRect();
+      const x = box ? e.clientX - box.left - box.width / 2 : 0;
+      dragger.current.down(e.clientX, e.clientY, { x, y: e.clientY - pill.top, height: pill.height });
     },
     onPointerMove: (e: React.PointerEvent<HTMLButtonElement>) => {
-      if (dragger.current.move(e.clientX) && !e.currentTarget.hasPointerCapture(e.pointerId)) {
+      if (dragger.current.move(e.clientX, e.clientY) && !e.currentTarget.hasPointerCapture(e.pointerId)) {
         e.currentTarget.setPointerCapture(e.pointerId);
       }
     },
@@ -41,17 +47,23 @@ export default function StripWindow() {
     onPointerCancel: () => dragger.current.up(),
   };
   const toggle = () => {
-    if (!dragger.current.moved()) setPinned((p) => !p);
+    if (dragger.current.moved()) return;
+    settle();
+    setPinned((p) => !p);
   };
 
   const enter = useCallback(() => {
     clearTimeout(closing.current);
+    visit();
     setHover(true);
-  }, []);
+  }, [visit]);
   const leave = useCallback(() => {
     clearTimeout(closing.current);
-    closing.current = setTimeout(() => setHover(false), CLOSE_MS);
-  }, []);
+    closing.current = setTimeout(() => {
+      setHover(false);
+      left();
+    }, CLOSE_MS);
+  }, [left]);
   useEffect(() => () => clearTimeout(closing.current), []);
 
   // On macOS the app answers where the cursor is (an inactive window never gets mouseenter/leave, and a stale
@@ -83,6 +95,7 @@ export default function StripWindow() {
       if (e.key === "Escape") {
         setPinned(false);
         setHover(false);
+        settle();
         return;
       }
       const navs = Array.from(content.current?.querySelectorAll<HTMLElement>("[data-nav]") ?? []);
@@ -94,7 +107,7 @@ export default function StripWindow() {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, []);
+  }, [settle]);
 
   const openItem = (item: StripItem) => {
     void emit(OPEN_TAB_EVENT, ITEM_TAB[item]);
@@ -122,6 +135,7 @@ export default function StripWindow() {
   if (!cfg || !snap) return null;
   const bottom = cfg.edge === "bottom";
   const actions = { onOpen: openItem, onAgents: openAgents, onCustomize: customize, onHide: hide };
+  const shared = { cfg, snap, open, content, drag: dragProps, alerts: alerts.parts(open, toggle), onToggle: toggle, ...actions };
   // The window keeps the side it is anchored to, so the room for the growth must open away from it.
   const side = cfg.pos == null ? SIDE[cfg.align ?? "center"] : SIDE.center;
   return (
@@ -131,14 +145,10 @@ export default function StripWindow() {
         onMouseEnter={() => native.current || enter()}
         onMouseLeave={() => native.current || leave()}
         // Faded while nobody looks; a hover or a pin brings it to full strength.
-        style={{ opacity: open ? 1 : (cfg.opacity ?? 100) / 100, zoom: (cfg.scale ?? 100) / 100 }}
+        style={{ opacity: open || alerts.fresh ? 1 : (cfg.opacity ?? 100) / 100, zoom: (cfg.scale ?? 100) / 100 }}
         className={`flex w-max flex-col items-center gap-1.5 p-0.5 transition-opacity duration-200 ${bottom ? "flex-col-reverse" : ""}`}
       >
-        {cfg.mode === "all" ? (
-          <StripRow cfg={cfg} snap={snap} open={open} content={content} drag={dragProps} onToggle={toggle} {...actions} />
-        ) : (
-          <StripGlance cfg={cfg} snap={snap} open={open} content={content} drag={dragProps} onToggle={toggle} {...actions} />
-        )}
+        {cfg.mode === "all" ? <StripRow {...shared} /> : <StripGlance {...shared} />}
       </div>
     </div>
   );

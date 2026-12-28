@@ -7,7 +7,7 @@ export type GroupId = "appearance" | "tabs" | "notifications" | "app" | "account
 export type PageId =
   | "all" | "visible" | "order" | "layout"
   | "reminders" | "focus" | "forge" | "popup"
-  | "general" | "window" | "strip"
+  | "general" | "window" | "strip" | "widgets"
   | "security" | "backup" | "history";
 
 export type SectionId =
@@ -15,13 +15,13 @@ export type SectionId =
   | "reminders" | "birthday" | "digest" | "dnd" | "focusRules" | "fullscreen" | "reviewAlerts" | "myPrAlerts" | "alertDisplay" | "alertPlace"
   | "activity" | "focus" | "security"
   | "google" | "calendars" | "clipboard" | "backup" | "sync"
-  | "mcp" | "window" | "sidebar" | "strip" | "barAgenda" | "autostart" | "shortcuts" | "update";
+  | "mcp" | "window" | "sidebar" | "strip" | "widgets" | "barAgenda" | "autostart" | "shortcuts" | "update";
 
 type Page = { id: PageId; sections: SectionId[]; sensitive: SectionId[] };
 export type Group = { id: GroupId; pages: Page[] };
 
 /** Window, tray, global shortcut, focused-app and updater settings; the phone has no such thing (the store updates the app). */
-export const DESKTOP_ONLY_SECTIONS: readonly SectionId[] = ["fullscreen", "alertPlace", "activity", "mcp", "window", "sidebar", "strip", "barAgenda", "autostart", "shortcuts", "update", "sync"];
+export const DESKTOP_ONLY_SECTIONS: readonly SectionId[] = ["fullscreen", "alertPlace", "activity", "mcp", "window", "sidebar", "strip", "widgets", "barAgenda", "autostart", "shortcuts", "update", "sync"];
 
 const page = (id: PageId, sections: SectionId[], sensitive: SectionId[] = []): Page => ({ id, sections, sensitive });
 
@@ -49,7 +49,7 @@ const DESKTOP_GROUPS: Group[] = [
       page("popup", ["alertDisplay", "alertPlace"]),
     ],
   },
-  { id: "app", pages: [page("general", ["autostart", "shortcuts", "update"]), page("window", ["window", "sidebar", "barAgenda"]), page("strip", ["strip"])] },
+  { id: "app", pages: [page("general", ["autostart", "shortcuts", "update"]), page("window", ["window", "sidebar", "barAgenda"]), page("strip", ["strip"]), page("widgets", ["widgets"])] },
   { id: "accounts", pages: [page("all", ["google", "calendars", "mcp"])] },
   { id: "vault", pages: [page("security", [], ["security"]), page("backup", [], ["backup", "sync"]), page("history", ["clipboard", "activity"])] },
 ];
@@ -73,7 +73,7 @@ const KEYWORDS: Record<SectionId, string> = {
   fullscreen: "tela cheia jogo jogos segurar avisos fullscreen game hold",
   reviewAlerts: "revisão review pull request pr github avisos alertas alerts",
   myPrAlerts: "meus prs pr mr ci falha parado menção github gitlab avisos alertas alerts mentions stalled aprovado aprovação merge conflito comentário atribuído resposta time times approved conflict assigned replies team",
-  alertDisplay: "aparência avisos pop-up cartão por pr pilha limite bandeja horizontal vertical fechar sozinho automático tempo auto close alert appearance card stack tray layout timer",
+  alertDisplay: "aparência avisos linha ícone borda discreto passar o mouse mini-dashboard pílula já chega aberto line icon edge quiet hover pill arrives open pop-up cartão por pr pilha limite bandeja horizontal vertical fechar sozinho automático tempo auto close alert appearance card stack tray layout timer",
   alertPlace: "lado posição monitor tela esquerda direita onde aparece aviso pop-up canto side position monitor screen left right where alert corner",
   activity: "atividade apps aplicativos histórico limpar activity history clear",
   focus: "foco estimativa tempo cronômetro pomodoro pausa pausas ciclo ciclos bloco focus estimate timer break cycle",
@@ -86,6 +86,7 @@ const KEYWORDS: Record<SectionId, string> = {
   mcp: "mcp servidor agente agentes claude code codex opencode cursor gemini copilot windsurf token ia ai integração integration server",
   window: "janela sempre no topo posição window top position",
   strip: "mini-dashboard mini painel pílula barra borda cpu clima evento próximo topo base mini dashboard pill edge weather event top bottom gpu disco rede bateria tarefas mercado relógio endpoints opacidade ordem disk network battery tasks market clock opacity order",
+  widgets: "widgets widget janelas soltas contexto cartão pílula posição qualquer lugar monitor topo atrás das janelas arranjo arranjos desktop card pill position anywhere on top behind arrangement layout",
   sidebar: "barra lateral esconde sozinha auto-hide esquerda direita lado monitor tela sidebar left right edge screen",
   barAgenda: "próxima agenda reunião evento barra de tarefas menu bar bandeja tray taskbar next event meeting calendar linux mac windows",
   autostart: "iniciar início automático ligar computador bandeja startup autostart tray",
@@ -133,6 +134,7 @@ const SECTION_PREFIXES: Record<SectionId, readonly string[]> = {
   window: ["settings.window."],
   sidebar: ["settings.sidebar."],
   strip: ["settings.strip."],
+  widgets: ["settings.widgets.", "widgets."],
   barAgenda: ["settings.barAgenda."],
   autostart: ["settings.autostart."],
   shortcuts: ["settings.shortcuts."],

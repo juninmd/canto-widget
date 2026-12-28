@@ -6,6 +6,9 @@ export const NOW = new Date(2026, 9, 9, 10, 6, 0);
 /** The dev server of `scripts/media/playwright.config.ts`, in the same port it was told to open. */
 export const BASE = `http://localhost:${Number(process.env.CANTO_MEDIA_PORT ?? 1420)}`;
 
+/** The big card is a choice in Settings since the quiet styles; the prints that show it ask for it. */
+export const FULL_CARD = { "canto.alerts.display": JSON.stringify({ style: "card" }) };
+
 export type SceneOptions = MockOptions & {
   width?: number;
   height?: number;

@@ -24,7 +24,8 @@ import { ChecklistIcon } from "../../components/Icons";
 import TaskDoneHeader from "./TaskDoneHeader";
 import SearchField from "../../components/SearchField";
 import ResultsMeta from "../../components/ResultsMeta";
-import { fold, foldIncludes } from "../../lib/fold";
+import { fold } from "../../lib/fold";
+import { taskSearchMatches } from "./taskSearchMatch";
 import { useQuerySeed } from "../../lib/useQuerySeed";
 import { useCompact } from "../../lib/useCompact";
 import FoldBlock from "../../components/FoldBlock";
@@ -115,12 +116,11 @@ export default function TasksTab({ today, version, agenda = [], googleTasks = tr
 
   const runningId = useRunningId();
   const now = pickNow(tasks, runningId);
-  const doneIds = tasks.filter((task) => task.done).map((task) => task.id);
-  const done = doneIds.length;
+  const doneIds = tasks.filter((task) => task.done).map((task) => task.id); const done = doneIds.length;
   const bulk = useTaskBulk(today, doneIds, reload, onError);
   const defer = useTaskDefer(today, reload, onError);
   const needle = fold(query.trim());
-  const matchesQuery = (task: Task) => !needle || foldIncludes(task.title, needle) || (task.subtasks ?? []).some((sub) => foldIncludes(sub.title, needle)) || (task.context ? foldIncludes(task.context.name, needle) : false);
+  const matchesQuery = (task: Task) => !needle || taskSearchMatches(task, query).length > 0;
   const visible = tasks.filter((task) => (!priorityFilter || task.priority === priorityFilter) && matchesQuery(task));
   const filtering = priorityFilter !== "" || needle !== "";
   const openRows = visible.filter((task) => !task.done), doneRows = visible.filter((task) => task.done);
@@ -144,7 +144,7 @@ export default function TasksTab({ today, version, agenda = [], googleTasks = tr
 
   const renderRow = (task: Task) => (
     <TaskRow
-      key={task.id}
+      key={task.id} matchQuery={needle ? query.trim() : ""}
       task={task}
       isNew={isNew(task.id)}
       isLeaving={leaving.has(task.id)}

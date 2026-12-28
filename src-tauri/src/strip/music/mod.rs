@@ -86,6 +86,7 @@ pub fn wanted(cfg: &StripConfig) -> bool {
 fn refresh(app: &AppHandle, track: Option<Track>) {
     if app.state::<Music>().heard(track, now_ms()) {
         let _ = app.emit_to(WINDOW, NEWS_EVENT, ());
+        crate::widgets::news(app);
     }
 }
 
@@ -97,7 +98,7 @@ pub fn watch(app: AppHandle) {
     crate::resilient::supervise("strip-music", move || {
         let mut seen = crate::resilient::wake_revision();
         loop {
-            let on = wanted(&app.state::<StripState>().cfg());
+            let on = wanted(&app.state::<StripState>().cfg()) || crate::widgets::shows(&app, "music");
             refresh(&app, if on { os::read() } else { None });
             seen = crate::resilient::wait_watchers(seen, on.then_some(TICK));
         }

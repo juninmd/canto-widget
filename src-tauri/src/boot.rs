@@ -87,6 +87,9 @@ fn setup(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
         app.manage(strip::StripState::load(&dir));
         app.manage(strip::music::Music::default());
         app.manage(strip::nest::Nest::default());
+        app.manage(widgets::WidgetsState::load(&dir));
+        app.manage(widgets::sources::Sources::default());
+        app.manage(widgets::feed::Shared::default());
         app.manage(gmail::code_watch::GmailCodes::default());
         clipboard::drag_out::wipe(&dir);
         app.manage(clipboard::fresh::FreshPicture::default());
@@ -132,7 +135,11 @@ fn setup(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
     #[cfg(desktop)]
     strip::watch(app.handle().clone());
     #[cfg(desktop)]
+    window::cursor::watch(app.handle().clone());
+    #[cfg(desktop)]
     strip::music::watch(app.handle().clone());
+    #[cfg(desktop)]
+    widgets::watch(app.handle().clone());
     #[cfg(desktop)]
     strip::nest::watch::watch(app.handle().clone());
     #[cfg(desktop)]

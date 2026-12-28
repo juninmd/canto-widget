@@ -3,7 +3,7 @@ import { goSettings } from "../../e2e/mock";
 import { ALERTS_AT, MEETING } from "./data-alerts";
 import { shoot } from "./out";
 import { fullScene, openTab } from "./scene";
-import { openScene, settle } from "./stage";
+import { FULL_CARD, openScene, settle } from "./stage";
 
 const DAY = 86_400_000;
 const AVAILABLE = { current: "0.25.0", latest: "0.25.1", available: true, notes: "", date: "2026-10-09" };
@@ -65,7 +65,7 @@ test("shortcuts help", async ({ browser }) => {
 });
 
 test("alert: the snooze menu", async ({ browser }) => {
-  const page = await openScene(browser, { path: "/?alert", now: ALERTS_AT, width: 420, height: 380, fixed: { alert_payload: [MEETING] } });
+  const page = await openScene(browser, { path: "/?alert", now: ALERTS_AT, width: 420, height: 380, storage: FULL_CARD, fixed: { alert_payload: [MEETING] } });
   await settle(page, 900);
   await page.getByRole("button", { name: "escolher quanto tempo adiar" }).click();
   await settle(page, 700);

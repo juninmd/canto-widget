@@ -36,6 +36,8 @@ nunca mostra de novo.
   a descrição em texto puro, os anexos e **abrir no Calendar**. O overlay do aviso traz as mesmas informações.
   As **anotações do Gemini** ("Take notes for me" no Meet) viram um Google Doc anexado ao evento depois da
   chamada e aparecem ali como anexo; clicar abre o documento no navegador.
+  Tarefas sem horário ficam na bandeja **Sem horário**, cada chip mostrando o `HH:MM` exato que um toque vai agendar;
+  com duas ou mais, **agendar todas (N)** agenda todas de uma vez nos primeiros horários livres e confirma num aviso só.
 
 | Agenda do dia | Alerta de reunião |
 |---|---|
@@ -90,6 +92,10 @@ nunca mostra de novo.
   tempo de foco por tarefa, pronto para copiar. Se uma das contas
   não responder, o resumo diz qual e traz o resto. Uma reunião com anotações do Gemini leva o link delas na
   mesma linha.
+- **Aba Home** — no topo do resumo do dia, os quatro números (reuniões, tarefas, revisões, e-mails) abrem o bloco
+  correspondente mesmo que esteja recolhido e rolam até ele; o que você recolheu continua lembrado entre sessões.
+  Reuniões contam também os convites sem resposta e revisões contam também as CI falhando, então o atalho não fica
+  desabilitado enquanto o bloco está na tela e o resumo do bloco recolhido mostra a mesma contagem.
 - **Relatório da semana e do mês** — no topo do resumo, escolha **hoje**, **semana** (de segunda até hoje) ou
   **mês** (do dia 1º até hoje). O relatório, em markdown, traz um panorama com os totais, as tarefas concluídas,
   as notas criadas ou editadas, as reuniões agrupadas por título com o tempo total (sobreposições contam uma vez;
@@ -122,15 +128,35 @@ nunca mostra de novo.
 
 ## Avisos
 
+- **Discretos por padrão**: cada aviso é uma linha no canto da tela. Passe o mouse e os detalhes abrem ao lado, com todos
+  os botões; um clique fixa, `Esc` solta. Com vários, ficam 3 linhas (as mais graves primeiro), **mais N** e **fechar
+  todos**. Pelo teclado, `Tab` abre os detalhes e `Enter` leva aos botões.
+- **Quatro formas**, em **Ajustes → Avisos → Pop-up → Aparência dos avisos**: **Linha**, **Ícone na borda** (o título fica 4
+  segundos e encolhe para um ícone), **No mini-dashboard** (nada no canto; a pílula mostra o título, depois um contador) e
+  **Cartão completo** (o formato antigo). Com o mini-dashboard desligado, os avisos dele voltam para a linha.
+- **Já chega aberto**: escolha **nenhum**, **só reunião** (o padrão) ou **reunião e falha grave**. O que chega aberto
+  recolhe depois que o mouse passa por ele e sai.
 - **Um cartão por PR**: CI que falhou, mudanças pedidas, CI que passou e revisão pedida do mesmo PR dividem um cartão com
   linha do tempo; o que um evento mais novo resolve aparece riscado. O cartão mostra autor, descrição e checks.
 - **Fila por origem**: com vários avisos, as abas do pop-up se agrupam por origem (GitHub, GitLab, agenda) e cada grupo
   recolhe. A seta ao lado de **fechar** fecha a fila inteira.
 - **Ações rápidas**: aceitar, talvez ou recusar um convite; aprovar, pedir mudanças, fazer merge, virar rascunho,
   fechar, comentar ou reagir num PR, sem sair do aviso.
-- **Aparência**: em **Ajustes → Avisos → Pop-up → Aparência dos avisos**, troque para a pilha com limite (até 3 cartões,
+- **Pilha**: no **Cartão completo**, troque para a pilha com limite (até 3 cartões,
   informativos na bandeja, resolvidos somem sozinhos), escolha a disposição e ligue o fechamento automático.
 - **Texto**: o conteúdo do aviso sai em markdown, e os links abrem no navegador.
+
+| Linha, com os detalhes ao passar o mouse | Reunião já aberta |
+|---|---|
+| ![Três avisos em linha com os detalhes de um deles ao lado](prints/app/203-avisos-linha-detalhes.png) | ![Aviso de reunião aberto com pauta e convidados](prints/app/204-avisos-reuniao-aberta.png) |
+
+| Ícone na borda | No mini-dashboard |
+|---|---|
+| ![Avisos como ícones na borda da tela](prints/app/205-avisos-borda.png) | ![Mini-dashboard aberto na lista de avisos](prints/app/206-avisos-pilula.png) |
+
+| Onde escolher |
+|---|
+| ![Ajustes com as quatro formas de aviso e o que já chega aberto](prints/app/207-ajustes-avisos-discretos.png) |
 
 | Um cartão por PR | Ações rápidas |
 |---|---|
@@ -146,8 +172,12 @@ nunca mostra de novo.
 - **Atalhos** — `Alt+1`…`Alt+9` trocam de aba, `F11` entra e sai da tela cheia, `N` cria tarefa ou card, `/` busca na aba
   atual, `Ctrl+K` abre a busca global, `Ctrl+Shift+P` abre a paleta de comandos, `Alt+L` tranca e `?` mostra a lista. Teclas soltas não valem dentro de campos de texto.
 - **Busca global** (`Ctrl+K`) busca ao mesmo tempo nas tarefas de hoje, nas notas e no clipboard; escolher um resultado
-  troca de aba e já leva o texto buscado para o campo de busca daquela aba. Tarefas de outros dias ficam de fora: hoje
-  o app não tem como navegar até outro dia, então um resultado assim não teria para onde ir.
+  troca de aba e já leva o texto buscado para o campo de busca daquela aba. `Enter` abre o primeiro resultado sem
+  precisar descer com as setas, os trechos que combinam aparecem destacados em todas as fontes (ignorando acentos e
+  maiúsculas) e a dica `↑↓ escolhe, Enter abre o primeiro resultado, Esc fecha` fica sempre visível. Tarefas de outros
+  dias ficam de fora: hoje o app não tem como navegar até outro dia, então um resultado assim não teria para onde ir.
+  Na aba Tarefas, o campo de busca destaca o trecho que combinou e mostra abaixo de cada tarefa qual subtarefa
+  (`↳ subtarefa:`) ou contexto (`↳ contexto:`) explicou o resultado.
 - **Paleta de comandos** (`Ctrl+Shift+P`, `Cmd+Shift+P` no macOS) lista as ações do app pelo nome: ir para cada aba
   visível, nova tarefa, nova nota, busca global, buscar na aba atual, entrar na próxima reunião, copiar o resumo do dia,
   abrir ajustes, trocar de tema, modo privacidade, tela cheia, esconder o widget e trancar o cofre. A busca é

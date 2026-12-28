@@ -2,10 +2,10 @@ import { test, type Page } from "@playwright/test";
 import { alertsBefore, ALERTS_AT, MEETING, OUTAGE, TASK_REMINDER } from "./data-alerts";
 import { Reel } from "./out";
 import { fullScene } from "./scene";
-import { openScene, settle } from "./stage";
+import { FULL_CARD, openScene, settle } from "./stage";
 
 /** Dock layout + Aurora skin: what the README shows first. Not part of the e2e suite (see playwright.config.ts). */
-const STORAGE = { "canto.tabLayout": "dock", "canto.skin": "aurora" };
+const STORAGE = { "canto.tabLayout": "dock", "canto.skin": "aurora", ...FULL_CARD };
 
 async function go(page: Page, label: string) {
   await page.getByRole("button", { name: "todas as abas" }).click();

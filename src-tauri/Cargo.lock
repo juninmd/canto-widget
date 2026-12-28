@@ -504,6 +504,7 @@ dependencies = [
  "dirs 7.0.0",
  "drag",
  "feed-rs",
+ "gtk",
  "image",
  "libc",
  "objc2",

@@ -150,6 +150,7 @@ export const content: Record<keyof typeof source, string> = {
   "search.label": "búsqueda global",
   "search.placeholder": "busca en las tareas de hoy, agenda, notas, transcripciones y portapapeles",
   "search.hint": "escribe para buscar en todas las fuentes a la vez",
+  "search.hintKeys": "↑↓ elige, Enter abre el primer resultado, Esc cierra",
   "search.empty": "no se encontró nada",
   "search.groupTasks": "tareas de hoy",
   "search.groupAgenda": "agenda de hoy",

@@ -52,12 +52,19 @@ export function watchErrors(page: Page): string[] {
   return errors;
 }
 
+/** These specs follow the full card, kept in Settings; the default quiet styles have `alertquiet.e2e.ts`. */
+export const fullCard = (page: Page) =>
+  page.addInitScript(() => {
+    if (localStorage.getItem("canto.alerts.display") === null) localStorage.setItem("canto.alerts.display", JSON.stringify({ style: "card" }));
+  });
+
 type Display = { mode?: "card" | "stack"; layout?: "h" | "v"; autoClose?: boolean; seconds?: number };
 export async function ringWith(page: Page, alerts: unknown[], opts: { display?: Display; fixed?: Record<string, unknown> } = {}) {
   if (opts.display) {
-    const d = { mode: "card", layout: "h", autoClose: false, seconds: 15, ...opts.display };
+    const d = { style: "card", mode: "card", layout: "h", autoClose: false, seconds: 15, ...opts.display };
     await page.addInitScript((v) => localStorage.setItem("canto.alerts.display", JSON.stringify(v)), d);
   }
+  await fullCard(page);
   await mockTauri(page, { fixed: { alert_payload: alerts, ...opts.fixed } });
   await page.goto("/?alert");
   await expect(page.getByRole("alertdialog")).toBeVisible();

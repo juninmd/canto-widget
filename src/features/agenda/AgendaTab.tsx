@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useRef, useState } from "react";
-import { api, errText, todayLocal, type RsvpAnswer, type Task } from "../../lib/api";
+import { useEffect, useMemo, useState } from "react";
+import { api, errText, todayLocal, type RsvpAnswer } from "../../lib/api";
 import { t } from "../../i18n";
 import AgendaDayBar from "./AgendaDayBar";
 import AgendaHero from "./AgendaHero";
@@ -13,6 +13,7 @@ import ErrorBanner from "../../components/ErrorBanner";
 import { conflicts, freeLabel, nextFree } from "./agendaFree";
 import { meetToJoin, minuteOf } from "./railEntries";
 import { dayBlocks, unscheduled } from "../tasks/dayPlan";
+import { useAgendaBooking } from "./useAgendaBooking";
 import Skeleton from "../../components/Skeleton";
 import type { Agenda } from "./useAgenda";
 import TranscriptsTab from "../transcripts/TranscriptsTab";
@@ -78,6 +79,11 @@ export default function AgendaTab({
   useQuerySeed(initialQuery, querySeq, () => setView(readView()));
   const [reloadTasks, setReloadTasks] = useState(0);
   const { tasks, error: tasksError } = useDayTasks(day, view === "today", version, reloadTasks);
+  const { schedule, scheduleAll, schedulingAllBusy } = useAgendaBooking({
+    onError,
+    onBooked,
+    onScheduled: () => setReloadTasks((n) => n + 1),
+  });
   const hasDay = items.length > 0 || tasks.some((k) => !k.done && k.hora);
   const pick = (v: AgendaView) => {
     setView(v);
@@ -90,20 +96,6 @@ export default function AgendaTab({
     if (meet) void api.openLink(meet).catch((e) => onError(errText(e)));
   });
 
-  // A double click on "+ task" would book it twice and toast twice before the list reloads.
-  const booking = useRef(new Set<string>());
-  function schedule(task: Task, time: string) {
-    if (booking.current.has(task.id)) return;
-    booking.current.add(task.id);
-    api
-      .taskSetSchedule(task.id, time, task.repetir ?? null)
-      .then(() => {
-        setReloadTasks((n) => n + 1);
-        onBooked?.(t("agenda.booked", { title: task.title, time }));
-      })
-      .catch((e) => onError(errText(e)))
-      .finally(() => booking.current.delete(task.id));
-  }
   const [answering, setAnswering] = useState<string | null>(null);
   function respond(id: string, answer: RsvpAnswer) {
     if (answering) return;
@@ -191,7 +183,7 @@ export default function AgendaTab({
           )}
           {!hasDay && loading && !error && <Skeleton label={t("agenda.loading")} />}
           {!hasDay && !loading && (!error || disconnected) && <AgendaEmpty notConnected={disconnected} isToday={isToday} onOpenSettings={onOpenSettings} />}
-          <AgendaTray tasks={unscheduled(tasks)} blocks={dayBlocks(items, tasks, at)} nowMin={minuteOf(at)} onSchedule={schedule} />
+          <AgendaTray tasks={unscheduled(tasks)} blocks={dayBlocks(items, tasks, at)} nowMin={minuteOf(at)} onSchedule={schedule} onScheduleAll={scheduleAll} busy={schedulingAllBusy} />
         </div>
       )}
     </div>

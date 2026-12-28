@@ -15,7 +15,7 @@ export function manyAlerts(now = Date.now()): Record<string, unknown>[] {
 
 async function ring(page: Page, pick?: string) {
   await mockTauri(page, { fixed: { alert_payload: manyAlerts() } });
-  await page.addInitScript(() => localStorage.setItem("canto.alerts.display", JSON.stringify({ mode: "card", layout: "v" })));
+  await page.addInitScript(() => localStorage.setItem("canto.alerts.display", JSON.stringify({ style: "card", mode: "card", layout: "v" })));
   await page.goto("/?alert");
   const dialog = page.getByRole("alertdialog");
   await expect(dialog).toBeVisible();

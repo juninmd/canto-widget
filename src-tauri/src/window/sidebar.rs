@@ -23,7 +23,7 @@ pub fn wayland_session(xdg: Option<&str>, wayland: Option<&str>, gdk: Option<&st
     xdg.is_some_and(|v| v.eq_ignore_ascii_case("wayland")) || wayland.is_some_and(|v| !v.is_empty())
 }
 
-fn is_wayland() -> bool {
+pub(crate) fn is_wayland() -> bool {
     #[cfg(all(unix, not(target_os = "macos")))]
     {
         wayland_session(
