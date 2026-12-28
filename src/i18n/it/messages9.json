@@ -1948,6 +1948,7 @@
   "settings.search.found": "{n} {n|setting found|settings found}",
   "strip.queueNext": "next in the queue",
   "strip.queueLabel": "{i} of {n} in the queue; click to see the next",
+  "tasks.addPreview": "will create:",
   "plan.scheduleAll": "schedule all ({n})",
   "plan.scheduledAll": "{n} {n|task scheduled|tasks scheduled} in the first free slot",
   "search.hintKeys": "↑↓ chooses, Enter opens the first result, Esc closes",
@@ -2096,5 +2097,4 @@
   "widgets.copied": "Copied",
   "widgets.saved": "Task saved",
   "widgets.newTask": "New task",
-  "widgets.newTaskHint": "New task, Enter saves"
-}
+  "widgets.newTaskHint": "New task, Enter saves"}

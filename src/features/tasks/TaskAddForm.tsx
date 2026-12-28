@@ -1,17 +1,16 @@
 import { useEffect, useRef, useState } from "react";
-import { LOCALE, t } from "../../i18n";
+import { t } from "../../i18n";
 import { api, errText } from "../../lib/api";
 import { parseQuickTask } from "./quickAdd";
+import { dayLabel, quickAddPreview } from "./quickAddPreview";
 import { splitPastedTasks } from "./pasteTasks";
 import { useToast } from "../../lib/toast";
 import type { TokenEdit } from "./quickAddTokens";
 import { PlusIcon } from "../../components/Icons";
+import TaskAddPreview from "./TaskAddPreview";
 import TaskQuickChips from "./TaskQuickChips";
 
 type Props = { today: string; reload: () => Promise<void>; onError: (m: string) => void };
-
-/** "sex., 25/12": the day a task went to when it is not the one on screen. */
-const dayLabel = (day: string) => new Date(`${day}T12:00:00`).toLocaleDateString(LOCALE, { weekday: "short", day: "2-digit", month: "2-digit" });
 
 /** The quick-add line: "Daily às 9h30 !alta" creates the task, its time and its priority in one go. */
 export default function TaskAddForm({ today, reload, onError }: Props) {
@@ -135,6 +134,7 @@ export default function TaskAddForm({ today, reload, onError }: Props) {
           <PlusIcon />
         </button>
       </form>
+      <TaskAddPreview preview={quickAddPreview(title, today)} />
       <TaskQuickChips value={title} onEdit={applyToken} />
     </div>
   );
