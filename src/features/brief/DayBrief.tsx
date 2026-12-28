@@ -2,15 +2,23 @@ import { useMemo, useState } from "react";
 import { LOCALE, t } from "../../i18n";
 import { api, errText, type AgendaItem, type Task } from "../../lib/api";
 import FoldBlock from "../../components/FoldBlock";
+import { openFold } from "../../lib/useFold";
 import { duration, meetingMinutes } from "../tasks/summary";
 import { whenLabel } from "../agenda/agenda";
 import { clock, greetingFor, pendingInvites, rainRuns } from "./briefModel";
+import { briefStats, type BriefStatId } from "./briefStats";
 import { CodeBlock, MailBlock, MarketBlock, Stat, TaskList, WeatherBlock, YesterdayBlock } from "./BriefBlocks";
 import BriefNowNext from "./BriefNowNext";
 import { useBrief } from "./useBrief";
 
 const TAB = "brief";
 const PLURAL = (n: number, one: Parameters<typeof t>[0], many: Parameters<typeof t>[0]) => t(n === 1 ? one : many, { n });
+const STAT_LABEL: Record<BriefStatId, Parameters<typeof t>[0]> = {
+  agenda: "brief.n.meetings",
+  tasks: "brief.n.tasks",
+  code: "brief.n.reviews",
+  mail: "brief.n.mail",
+};
 
 /** The morning screen: a sentence for the day, four numbers, then one block per source that has something to say. */
 export default function DayBrief({
@@ -58,13 +66,22 @@ export default function DayBrief({
     data.ciFailing.length > 0 && t("brief.lead.ci"),
   ].filter(Boolean);
 
-  const jump = (id: string) => document.getElementById(`fold-${TAB}-${id}`)?.scrollIntoView({ block: "start", behavior: "smooth" });
-  const stats: [string, number, string, boolean?][] = [
-    ["agenda", meetings, t("brief.n.meetings")],
-    ["tasks", open.length, t("brief.n.tasks")],
-    ["code", data.reviews.length, t("brief.n.reviews"), data.ciFailing.length > 0],
-    ["mail", unread, t("brief.n.mail")],
-  ];
+  const jump = (id: string) => {
+    openFold(TAB, id);
+    requestAnimationFrame(() => document.getElementById(`fold-${TAB}-${id}`)?.scrollIntoView({ block: "start", behavior: "smooth" }));
+  };
+  const stats = briefStats({
+    meetings,
+    invites: invites.length,
+    openTasks: open.length,
+    reviews: data.reviews.length,
+    ciFailing: data.ciFailing.length,
+    mine: data.mine.length,
+    mentions: data.mentions,
+    unread,
+  });
+  const agendaN = stats.find((s) => s.id === "agenda")?.n ?? 0;
+  const codeN = stats.find((s) => s.id === "code")?.n ?? 0;
   const quiet = !hasAgenda && open.length === 0 && !forecast && data.reviews.length === 0 && unread === 0 && data.mine.length === 0;
 
   return (
@@ -87,15 +104,15 @@ export default function DayBrief({
         <h2 className="mb-1 mt-1 text-[26px] font-bold leading-tight tracking-tight">{t(`brief.greeting.${greetingFor(now)}`)}</h2>
         <p className="mb-4 max-w-[44ch] text-[13.5px] text-muted">{lead.length > 0 ? lead.join(" · ") : ready ? t("brief.lead.empty") : t("brief.loading")}</p>
         <div className="mb-5 grid grid-cols-4" role="group" aria-label={t("brief.shortcuts")}>
-          {stats.map(([id, n, label, danger]) => (
-            <button key={id} type="button" onClick={() => jump(id)} className="text-left hover:[&>div]:border-accent" disabled={n === 0}>
-              <Stat n={n} label={label} danger={danger} />
+          {stats.map((stat) => (
+            <button key={stat.id} type="button" onClick={() => jump(stat.id)} className="text-left hover:[&>div]:border-accent" disabled={!stat.shown}>
+              <Stat n={stat.n} label={t(STAT_LABEL[stat.id])} danger={stat.danger} />
             </button>
           ))}
         </div>
 
         {hasAgenda && (
-          <FoldBlock tab={TAB} id="agenda" title={t("brief.agenda")} summary={String(meetings)} className="mb-3">
+          <FoldBlock tab={TAB} id="agenda" title={t("brief.agenda")} summary={String(agendaN)} className="mb-3">
             <BriefNowNext agenda={attended} now={now} onJoin={(url) => void api.openLink(url).catch((e) => onError(errText(e)))} />
             {invites.map((e) => (
               <p key={e.id} className="mt-2 flex items-baseline gap-2 border-t border-edge pt-2 text-[12.5px]">
@@ -117,7 +134,7 @@ export default function DayBrief({
           </FoldBlock>
         )}
         {(data.reviews.length > 0 || data.ciFailing.length > 0 || data.mine.length > 0 || data.mentions > 0) && (
-          <FoldBlock tab={TAB} id="code" title={t("brief.code")} summary={String(data.reviews.length)} className="mb-3">
+          <FoldBlock tab={TAB} id="code" title={t("brief.code")} summary={String(codeN)} className="mb-3">
             <CodeBlock reviews={data.reviews} mine={data.mine.length} mentions={data.mentions} failing={data.ciFailing} />
           </FoldBlock>
         )}
