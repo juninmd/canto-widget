@@ -96,8 +96,7 @@ pub struct StripConfig {
     /// Where the user dragged the pill: its center as a fraction (0 to 1) of the work area's width. Wins over `align`.
     #[serde(default)]
     pub pos: Option<f64>,
-    /// Where it was dragged away from the edge: its outer side (the top one on `Top`, the bottom one on `Bottom`) as a
-    /// fraction of the work area's height. `None` keeps it on the edge.
+    /// Away from the edge: its outer side as a fraction of the work area's height. `None` keeps it on the edge.
     #[serde(default)]
     pub pos_y: Option<f64>,
     /// Above the other windows; off keeps it on the desktop, behind them.
@@ -132,6 +131,9 @@ pub struct StripConfig {
     /// The bird that shows how the CI, the services and the PRs are doing.
     #[serde(default = "yes")]
     pub canary: bool,
+    /// The pill counts and lists the pending alerts, and the pop-up in the corner stays away.
+    #[serde(default)]
+    pub alerts: bool,
 }
 
 fn default_items() -> Vec<String> {
@@ -165,6 +167,7 @@ impl Default for StripConfig {
             columns: 2,
             music: true,
             canary: true,
+            alerts: false,
         }
     }
 }

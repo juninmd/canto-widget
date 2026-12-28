@@ -1,11 +1,11 @@
 import { test, type Page } from "@playwright/test";
 import { ALERTS_AT, CI_FAILED, MEETING, NEW_MODEL, OUTAGE, TASK_REMINDER } from "./data-alerts";
 import { shoot } from "./out";
-import { openScene, settle } from "./stage";
+import { FULL_CARD, openScene, settle } from "./stage";
 
 /** The pop-up is its own 420-wide window (`?alert`); it needs no vault. */
 const popup = (browser: Parameters<typeof openScene>[0], alerts: unknown[]) =>
-  openScene(browser, { path: "/?alert", now: ALERTS_AT, width: 420, height: 640, fixed: { alert_payload: alerts } });
+  openScene(browser, { path: "/?alert", now: ALERTS_AT, width: 420, height: 640, storage: FULL_CARD, fixed: { alert_payload: alerts } });
 
 /** Rust sizes the real window to the card; the print does the same so no empty space shows above it. */
 async function fit(page: Page) {

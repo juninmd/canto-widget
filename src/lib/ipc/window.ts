@@ -50,6 +50,8 @@ export type StripConfig = {
   music?: boolean;
   /** The bird that tells how the CI, the services and the PRs are; absent in older backends. */
   canary?: boolean;
+  /** The pill lists the pending alerts in the pop-up's place; absent in older backends. */
+  alerts?: boolean;
 };
 /** Where the pill is held, in px: from its center and from its top. */
 export type StripGrab = { x: number; y: number; height: number };

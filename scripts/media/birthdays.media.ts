@@ -3,13 +3,13 @@ import { KINDS } from "../../e2e/alertfixtures";
 import { goSettings } from "../../e2e/mock";
 import { ALERTS_AT } from "./data-alerts";
 import { fullScene, openTab } from "./scene";
-import { openScene, settle } from "./stage";
+import { FULL_CARD, openScene, settle } from "./stage";
 
 const APP = "docs/prints/app";
 
 for (const [kind, file] of [["birthdayToday", "192-aviso-aniversario"], ["birthdayEve", "193-aviso-aniversario-vespera"]] as const) {
   test(`alert: ${kind}`, async ({ browser }) => {
-    const page = await openScene(browser, { path: "/?alert", now: ALERTS_AT, width: 420, height: 640, fixed: { alert_payload: [KINDS[kind]] } });
+    const page = await openScene(browser, { path: "/?alert", now: ALERTS_AT, width: 420, height: 640, storage: FULL_CARD, fixed: { alert_payload: [KINDS[kind]] } });
     // Real wait: the page clock is frozen, and the CSS entrance animations run on the real one.
     await page.waitForTimeout(1500);
     // The entrance scales the card, so its box on screen is smaller than its layout.

@@ -49,3 +49,13 @@ fn the_row_of_items_can_be_kept() {
     assert_eq!(cfg.mode, Mode::All);
     assert!(serde_json::to_string(&cfg).unwrap().contains(r#""mode":"all""#));
 }
+
+#[test]
+fn only_a_pill_that_is_on_takes_the_alerts_from_the_pop_up() {
+    let cfg = |enabled, alerts| StripConfig { enabled, alerts, ..StripConfig::default() };
+    assert!(takes_alerts(&cfg(true, true)));
+    assert!(!takes_alerts(&cfg(false, true)), "with the pill off the alert would ring nowhere");
+    assert!(!takes_alerts(&cfg(true, false)));
+    let old: StripConfig = serde_json::from_str("{\"enabled\":true}").unwrap();
+    assert!(!old.alerts, "a file from an older version keeps the pop-up");
+}

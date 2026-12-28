@@ -1,9 +1,9 @@
-use tauri::{AppHandle, Emitter, Manager, State};
+use tauri::{AppHandle, Emitter, Manager, State, WebviewWindow};
 
 use crate::error::{AppError, Result};
 use crate::strip::drag::Grab;
 use crate::strip::snapshot::{self, Snapshot};
-use crate::strip::{place, StripConfig, StripState, WINDOW};
+use crate::strip::{place, takes_alerts, StripConfig, StripState, WINDOW};
 
 #[tauri::command]
 pub fn strip_config_get(state: State<'_, StripState>) -> StripConfig {
@@ -14,6 +14,7 @@ pub fn strip_config_get(state: State<'_, StripState>) -> StripConfig {
 pub async fn strip_config_set(app: AppHandle, config: StripConfig) -> Result<StripConfig> {
     crate::blocking::run(move || {
         let state = app.state::<StripState>();
+        let before = state.cfg();
         let saved = state.set(config)?;
         place::sync(&app);
         let _ = app.emit(crate::strip::CONFIG_EVENT, &saved);
@@ -22,6 +23,9 @@ pub async fn strip_config_set(app: AppHandle, config: StripConfig) -> Result<Str
             let size = win.inner_size().ok().zip(win.scale_factor().ok());
             let size = size.map_or(place::DEFAULT, |(s, f)| (f64::from(s.width) / f, f64::from(s.height) / f));
             place::place(&win, size, &saved).map_err(|e| AppError::Io(e.to_string()))?;
+        }
+        if takes_alerts(&before) != takes_alerts(&saved) {
+            crate::window::move_pending(&app);
         }
         Ok(saved)
     })
@@ -52,16 +56,22 @@ pub fn strip_monitors(app: AppHandle) -> Vec<String> {
     place::monitor_names(&app)
 }
 
-/// The window never takes focus on its own; a click that pins it asks for it, so the arrow keys have somewhere to land.
+/// The pill and the alert pop-up never take focus on their own; a click that pins one asks for it, so the arrow keys
+/// and `Esc` have somewhere to land. Only the window that asks is touched.
 #[tauri::command]
-pub fn strip_focus(app: AppHandle, on: bool) {
-    let Some(win) = app.get_webview_window(WINDOW) else { return };
-    let _ = win.set_focusable(on);
+pub fn strip_focus(window: WebviewWindow, on: bool) {
+    if ![WINDOW, crate::window::ALERT_WINDOW].contains(&window.label()) {
+        return;
+    }
+    let _ = window.set_focusable(on);
     if on {
-        let _ = win.set_focus();
-    } else if !app.state::<StripState>().cfg().top && !crate::widgets::peeking(&app) {
+        let _ = window.set_focus();
+    } else if window.label() == WINDOW
+        && !window.state::<StripState>().cfg().top
+        && !crate::widgets::peeking(window.app_handle())
+    {
         // The click that pinned it raised it over the windows it belongs behind.
-        let _ = crate::strip::frame::layer(&win, false);
+        let _ = crate::strip::frame::layer(&window, false);
     }
 }
 

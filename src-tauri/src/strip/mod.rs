@@ -87,6 +87,15 @@ pub fn sync_active(cfg: &StripConfig) -> bool {
     cfg.enabled
 }
 
+/// Whether the pill, on and told to, stands in for the alert pop-up.
+pub fn shows_alerts(app: &AppHandle) -> bool {
+    app.try_state::<StripState>().is_some_and(|s| takes_alerts(&s.cfg()))
+}
+
+pub fn takes_alerts(cfg: &StripConfig) -> bool {
+    cfg.enabled && cfg.alerts
+}
+
 /// The macOS cursor/hover watcher only samples while the pill is enabled and actually visible.
 pub fn hover_active(cfg: &StripConfig, visible: bool) -> bool {
     cfg.enabled && visible
@@ -107,6 +116,7 @@ pub fn toggle(app: &AppHandle) {
     if let Ok(saved) = state.set(cfg) {
         place::sync(app);
         let _ = app.emit(CONFIG_EVENT, saved);
+        crate::window::move_pending(app);
     }
 }
 

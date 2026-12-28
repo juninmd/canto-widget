@@ -49,7 +49,7 @@ test("saving the auto-close setting broadcasts it to the pop-up window too", asy
 test("the pop-up follows the Tauri event when macOS never delivers the storage event", async () => {
   render(<Probe />);
   await act(async () => {});
-  const next: AlertDisplay = { mode: "stack", layout: "v", autoClose: true, seconds: 60 };
+  const next: AlertDisplay = { style: "card", arrive: "none", mode: "stack", layout: "v", autoClose: true, seconds: 60 };
   await act(async () => {
     for (const cb of listeners.get("canto://alert-display") ?? []) cb({ payload: next });
   });
