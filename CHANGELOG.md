@@ -67,6 +67,7 @@ versões em [SemVer](https://semver.org/lang/pt-BR/).
 
 ### Alterado
 
+- **Busca global leva o texto para Tarefas**: ao escolher uma tarefa de hoje no `Ctrl+K`, a aba Tarefas abre já com o termo digitado no campo de busca e só as tarefas correspondentes à vista. Antes, o texto se perdia e a lista inteira do dia aparecia, obrigando a digitar de novo. Notas, Clipboard e Agenda já faziam isso; Tarefas era a única exceção.
 - **Ajustes em abas**: os ajustes agora ficam em seis abas (Visual, Abas, Avisos, App, Contas e Cofre), como na aba Dev, e as longas mostram uma parte por vez. A busca procura em todas as abas, diz quantos ajustes achou, e o caminho acima de cada resultado leva até ele. O Canto lembra a última aba aberta.
 - **Movimento de mola nos menus e painéis**: menus, janelas internas, blocos que abrem, avisos de copiado e a barra encolhida na borda passam um pouco do ponto e assentam, com a mesma curva da pílula. O menu abre a partir do botão que o chamou. Fechar e sumir continuam sem mola, e nada disso se mexe quando o sistema pede menos movimento.
 - **Aba GitHub/GitLab redesenhada no padrão plano**: "Comece por aqui" e o resumo viram um único bloco "Quem precisa de mim", com barra de progresso, a próxima coisa a abrir e cinco blocos de resumo clicáveis. A barra de busca, ordem, filtros e lista/grade/fila fica numa linha só, com ícones desenhados no lugar dos símbolos de texto. A tela do PR abre como painel sobre a lista. O menu "⋯" de ações rápidas continua em cada PR; no modo grade ele fica no canto de baixo do cartão.

@@ -5,6 +5,7 @@ import { cleanup, fireEvent, render, screen, within } from "@testing-library/rea
 type Call = { cmd: string; args?: Record<string, unknown> };
 const calls: Call[] = [];
 let agendaItems: unknown[] = [];
+let dayTasks: unknown[] = [];
 let vaultStatus = { exists: true, unlocked: true };
 let miniOn = false;
 let statusFailures = 0;
@@ -54,7 +55,7 @@ mock.module("@tauri-apps/api/core", () => ({
             : { total: 0, items: [] },
         );
       case "tasks_for_day":
-        return Promise.resolve([]);
+        return Promise.resolve(dayTasks);
       case "transcripts_list":
         return Promise.resolve(
           args?.query === "retro" ? [{ name: "retro-da-sprint.md", modified_at: 1, size: 10, preview: "" }] : [],
@@ -137,6 +138,7 @@ async function waitFor<T>(read: () => T | null, timeoutMs = 3_000): Promise<T> {
 beforeEach(() => {
   calls.length = 0;
   agendaItems = [];
+  dayTasks = [];
   vaultStatus = { exists: true, unlocked: true };
   miniOn = false;
   statusFailures = 0;
@@ -318,6 +320,31 @@ test("Ctrl+K opens the global search; picking a note result jumps to Notes with 
   expect(dialog.isConnected, "the overlay should have closed").toBe(false);
   expect(screen.getByRole("tab", { name: "Notas" }).getAttribute("aria-selected")).toBe("true");
   expect((screen.getByLabelText("buscar notas") as HTMLInputElement).value).toBe("reuniao");
+});
+
+test("picking a today task result jumps to Tasks with the query seeded", async () => {
+  dayTasks = [{ id: "t1", title: "Enviar relatório semanal", done: false, day: "2026-09-09", created_at: 1, updated_at: 1 }];
+  render(<App />);
+  await settle();
+
+  await act(async () => {
+    fireEvent.keyDown(document.body, { key: "k", code: "KeyK", ctrlKey: true });
+  });
+
+  await act(async () => {
+    fireEvent.change(screen.getByRole("searchbox", { name: "busca global" }), {
+      target: { value: "relat" },
+    });
+    jest.advanceTimersByTime(150);
+    await Promise.resolve();
+  });
+  await settle();
+
+  fireEvent.click(screen.getByRole("button", { name: "Enviar relatório semanal" }));
+  await settle();
+
+  expect(screen.getByRole("tab", { name: "Tarefas" }).getAttribute("aria-selected")).toBe("true");
+  expect((screen.getByLabelText("buscar tarefas") as HTMLInputElement).value).toBe("relat");
 });
 
 test("a transcript result jumps to the Agenda tab, on the meetings view, with the query seeded", async () => {

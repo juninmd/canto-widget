@@ -60,7 +60,15 @@ export default function TabContent(p: TabContentProps) {
     <Suspense fallback={<Skeleton label={TABS.find((item) => item.id === tab)?.label ?? tab} />}>
       {tab === "home" && <HomeTab today={today} agenda={agenda.items} onError={onError} onTasksChanged={p.onTasksChanged} />}
       {tab === "tasks" && (
-        <TasksTab today={today} version={p.tasksVersion} agenda={agenda.items} googleTasks={p.settings.hiddenTabs.includes("gtasks")} onError={onError} />
+        <TasksTab
+          today={today}
+          version={p.tasksVersion}
+          agenda={agenda.items}
+          googleTasks={p.settings.hiddenTabs.includes("gtasks")}
+          initialQuery={p.jumpQuery}
+          querySeq={p.jumpSeq}
+          onError={onError}
+        />
       )}
       {tab === "gtasks" && <GoogleTasksTab today={today} onError={onError} />}
       {tab === "routines" && <RoutinesTab today={today} version={p.tasksVersion} onError={onError} />}
