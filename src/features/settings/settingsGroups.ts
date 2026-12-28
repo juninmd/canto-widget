@@ -12,7 +12,7 @@ export type PageId =
 
 export type SectionId =
   | "skin" | "density" | "language" | "tabs" | "tabOrder" | "tabLayout" | "profiles"
-  | "reminders" | "birthday" | "digest" | "dnd" | "focusRules" | "fullscreen" | "reviewAlerts" | "myPrAlerts" | "alertDisplay" | "alertPlace"
+  | "reminders" | "birthday" | "digest" | "dnd" | "focusRules" | "fullscreen" | "reviewAlerts" | "myPrAlerts" | "alertDisplay" | "alertSound" | "alertPlace"
   | "activity" | "focus" | "security"
   | "google" | "calendars" | "clipboard" | "backup" | "sync"
   | "mcp" | "window" | "sidebar" | "strip" | "widgets" | "barAgenda" | "autostart" | "shortcuts" | "update";
@@ -21,7 +21,7 @@ type Page = { id: PageId; sections: SectionId[]; sensitive: SectionId[] };
 export type Group = { id: GroupId; pages: Page[] };
 
 /** Window, tray, global shortcut, focused-app and updater settings; the phone has no such thing (the store updates the app). */
-export const DESKTOP_ONLY_SECTIONS: readonly SectionId[] = ["fullscreen", "alertPlace", "activity", "mcp", "window", "sidebar", "strip", "widgets", "barAgenda", "autostart", "shortcuts", "update", "sync"];
+export const DESKTOP_ONLY_SECTIONS: readonly SectionId[] = ["fullscreen", "alertSound", "alertPlace", "activity", "mcp", "window", "sidebar", "strip", "widgets", "barAgenda", "autostart", "shortcuts", "update", "sync"];
 
 const page = (id: PageId, sections: SectionId[], sensitive: SectionId[] = []): Page => ({ id, sections, sensitive });
 
@@ -46,7 +46,7 @@ const DESKTOP_GROUPS: Group[] = [
       page("reminders", ["reminders", "birthday", "digest"]),
       page("focus", ["dnd", "focusRules", "fullscreen", "focus"]),
       page("forge", ["reviewAlerts", "myPrAlerts"]),
-      page("popup", ["alertDisplay", "alertPlace"]),
+      page("popup", ["alertDisplay", "alertSound", "alertPlace"]),
     ],
   },
   { id: "app", pages: [page("general", ["autostart", "shortcuts", "update"]), page("window", ["window", "sidebar", "barAgenda"]), page("strip", ["strip"]), page("widgets", ["widgets"])] },
@@ -74,6 +74,7 @@ const KEYWORDS: Record<SectionId, string> = {
   reviewAlerts: "revisão review pull request pr github avisos alertas alerts",
   myPrAlerts: "meus prs pr mr ci falha parado menção github gitlab avisos alertas alerts mentions stalled aprovado aprovação merge conflito comentário atribuído resposta time times approved conflict assigned replies team",
   alertDisplay: "aparência avisos linha ícone borda discreto passar o mouse mini-dashboard pílula já chega aberto line icon edge quiet hover pill arrives open pop-up cartão por pr pilha limite bandeja horizontal vertical fechar sozinho automático tempo auto close alert appearance card stack tray layout timer",
+  alertSound: "som sons toque áudio volume suave sino gota marimba harpa bipe silenciar mudo arquivo mp3 wav próprio personalizado avisos sound sounds ringtone audio soft bell chime mute custom file alerts",
   alertPlace: "lado posição monitor tela esquerda direita onde aparece aviso pop-up canto side position monitor screen left right where alert corner",
   activity: "atividade apps aplicativos histórico limpar activity history clear",
   focus: "foco estimativa tempo cronômetro pomodoro pausa pausas ciclo ciclos bloco focus estimate timer break cycle",
@@ -121,6 +122,7 @@ const SECTION_PREFIXES: Record<SectionId, readonly string[]> = {
   reviewAlerts: ["settings.reviewAlerts."],
   myPrAlerts: ["settings.myPrAlerts."],
   alertDisplay: ["settings.alertDisplay."],
+  alertSound: ["settings.alertSound."],
   alertPlace: ["settings.alertPlace."],
   activity: ["activity.settings"],
   focus: ["focus.settings"],

@@ -41,7 +41,7 @@ fn outcomes_travel_as_lowercase_words() {
 
 #[test]
 fn closing_and_snoozing_both_leave_a_trace() {
-    let close = include_str!("cmd_alerts.rs");
+    let close = include_str!("alerts/cmd.rs");
     // "\n}" and not "\n}\n": a Windows checkout has CRLF line endings.
     let body = &close[close.find("pub fn alert_close(").unwrap()..];
     assert!(

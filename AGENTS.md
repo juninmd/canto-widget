@@ -31,7 +31,7 @@ React (src/)  ->  src/lib/ipc/<domain>.ts  ->  #[tauri::command] (src-tauri/src/
 | A tab or panel | `src/features/<name>/` (components, logic, hooks, tests and CSS side by side) |
 | New tab | `TABS` in `shell/TabBar.tsx`, `shell/lazyTabs.ts`, `shell/TabContent.tsx`, `shell/TabIcon.tsx`; hidden by default: `DEFAULT_HIDDEN` and `ADDED_LATER` in `shell/tabs.ts` |
 | Tab bar, rail, dock, lock, palette, global search | `src/shell/` |
-| New IPC command | the Rust function, **its line in `generate_handler!` (`src-tauri/src/lib.rs`; pill and widgets in `pill_commands.rs`)**, then `src/lib/ipc/<domain>.ts` (`scripts/ipc.test.ts` pins the pair) |
+| New IPC command | the Rust function, **its line in `generate_handler!` (`src-tauri/src/lib.rs`; pill, widgets and alert sounds in `pill_commands.rs`)**, then `src/lib/ipc/<domain>.ts` (`scripts/ipc.test.ts` pins the pair) |
 | UI text | `src/i18n/pt-BR/<area>.ts`, `en`, `es` and `messages9.json` of the other languages |
 | Theme, density | `lib/theme.ts`, `lib/density.ts`, `styles.css`, `sonido.css` |
 | "⋯" menu, dialog focus, toast, fold, undo | `lib/useMenu.ts`, `components/useModalFocus.ts`, `lib/toast.tsx`, `components/FoldBlock.tsx`, `lib/useUndo.ts` |
@@ -39,7 +39,7 @@ React (src/)  ->  src/lib/ipc/<domain>.ts  ->  #[tauri::command] (src-tauri/src/
 | Vault format, merge, sync, backup | `vault.rs`, `store.rs`, `crypto.rs`, `model.rs`, `sync.rs`, `backup.rs`, `password.rs` |
 | Tasks, notes | `commands.rs`, `cmd_notes.rs`, `task/` (steps, priority, order, reminders) |
 | Routines and repeats | `routine/`: `rule.rs` (days), `edit.rs` and `view.rs` (series and history), `actions.rs` (what a step opens, sealed per machine), `launch.rs`, `run.rs`, `watch.rs` (runs at their time); UI `features/routines/` |
-| Alerts and the pop-up | Rust `*_alert.rs`, `meeting_alert.rs`, `alert_log.rs`; UI `features/alerts/` and `AlertWindow.tsx` |
+| Alerts and the pop-up | Rust `*_alert.rs`, `meeting_alert.rs`, `alert_log.rs`, `alerts/` (window commands, added sounds); UI `features/alerts/` and `AlertWindow.tsx` |
 | GitHub / GitLab | `github/`, `gitlab/`, shared `forge/`; UI `features/forge/` for both |
 | Google (agenda, Gmail, Drive, contacts, tasks) | `google/token.rs` and `google/api.rs`, then one module per product; the UI reads a missing login with `googleGate` (`features/google/google.ts`) |
 | Other feeds (weather, market, steam, status, models, health, traffic, reads) | a folder or file with the feature's name in both trees |

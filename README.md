@@ -199,6 +199,11 @@ What each tab needs and does is in [the tab guide](docs/abas.md).
 
   <img src="docs/prints/app/205-avisos-borda.png" alt="Alerts as icons on the screen edge, one of them with its details open" width="330"> <img src="docs/prints/app/206-avisos-pilula.png" alt="Mini dashboard open on the list of alerts, with the details of one of them" width="500">
 
+- **A sound for each kind.** Keep the beep, pick one of six soft sounds, use an audio file of your own or none at all.
+  Meetings, task reminders and severe failures can each ring differently, and the volume is yours to set.
+
+  <img src="docs/prints/app/208-ajustes-som-avisos.png" alt="Alert sound settings: a sound for all alerts, meetings, task reminders and severe failures, the volume and an added sound file" width="280">
+
 - **Birthdays.** Whoever in your Google Contacts has a birthday today rings in the morning, with a WhatsApp greeting ready
   to send, and tomorrow's ring at the end of the day.
 
