@@ -119,3 +119,24 @@ test("a copied image is dragged out of the pill without moving it, and a plain c
   await expect(thumb).toBeVisible();
   await expect(page.getByRole("button", { name: "Abrir", exact: true })).toBeVisible();
 });
+
+const BIRD = { quiet: false, broken: [{ repo: "acme/loja", job: "build", url: "https://github.com/acme/loja/runs/1", sha: "a1" }], passed: null, stalled: 0, stalled_hours: 48, down: 0 };
+const pose = (page: Page) => page.locator("[data-pill-view] button .canto-canary svg").first();
+
+test("the canary falls once, stays down and gets up when the broken job is opened", async ({ page }) => {
+  const pill = await open(page, {}, { canary: BIRD });
+  const bird = pill.locator(".canto-canary");
+  await expect(bird).toHaveAttribute("data-mood", "faint");
+  await expect(pose(page)).toHaveCSS("transform", "matrix(1, 0, 0, 1, -96, 0)");
+  await pill.click();
+  await page.getByRole("button", { name: "A main quebrou" }).click();
+  await expect(bird).toHaveAttribute("data-mood", "idle");
+  expect((await calls(page)).some((c) => c.cmd === "open_link" && (c.args as { url: string }).url === BIRD.broken[0].url)).toBe(true);
+});
+
+test("with reduced motion the canary keeps still in the pose that says what happened", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await open(page, {}, { canary: BIRD });
+  await expect(pose(page)).toHaveCSS("transform", "matrix(1, 0, 0, 1, -96, 0)");
+  expect(await pose(page).evaluate((el) => el.getAnimations().length)).toBe(0);
+});

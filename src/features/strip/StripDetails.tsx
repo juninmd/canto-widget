@@ -1,6 +1,7 @@
 import { api, type StripConfig, type StripItem, type StripSnapshot } from "../../lib/api";
 import { t } from "../../i18n";
 import StripCard from "./StripCard";
+import { BirdNews, type Bird } from "./StripNews";
 import StripFooter from "./StripFooter";
 import { useCompleteNext } from "./useCompleteNext";
 import { lines } from "./stripLines";
@@ -9,6 +10,8 @@ import { levelOf, WIDE } from "./stripModel";
 type Props = {
   cfg: StripConfig;
   snap: StripSnapshot;
+  bird?: Bird | null;
+  privacy?: boolean;
   onOpen: (item: StripItem) => void;
   onCustomize: () => void;
   onHide: () => void;
@@ -16,12 +19,17 @@ type Props = {
 };
 
 /** Two columns of cards in the user's order; a click opens that item's tab in the widget. */
-export default function StripDetails({ cfg, snap, onOpen, onCustomize, onHide, now }: Props) {
+export default function StripDetails({ cfg, snap, bird, privacy = false, onOpen, onCustomize, onHide, now }: Props) {
   const { next, completing, complete } = useCompleteNext(snap);
   const one = cfg.columns === 1;
   const view = cfg.charts ? snap : { ...snap, history: null };
   return (
     <div className={`flex ${one ? "w-[220px]" : "w-[340px]"} flex-col gap-2 rounded-2xl border border-edge bg-panel p-2 shadow-2xl`}>
+      {bird && (
+        <ul className="flex flex-col empty:hidden">
+          <BirdNews bird={bird} privacy={privacy} onOpen={onOpen} />
+        </ul>
+      )}
       {cfg.items.length > 0 ? (
         <div className={`grid grid-flow-row-dense gap-1.5 ${one ? "grid-cols-1" : "grid-cols-2"}`}>
           {cfg.items.map((item) => (

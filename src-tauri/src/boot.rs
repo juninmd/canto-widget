@@ -86,6 +86,7 @@ fn setup(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
         app.manage(sysmon::SystemMonitor::default());
         app.manage(strip::StripState::load(&dir));
         app.manage(strip::music::Music::default());
+        app.manage(strip::nest::Nest::default());
         app.manage(gmail::code_watch::GmailCodes::default());
         clipboard::drag_out::wipe(&dir);
         app.manage(clipboard::fresh::FreshPicture::default());
@@ -132,6 +133,8 @@ fn setup(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
     strip::watch(app.handle().clone());
     #[cfg(desktop)]
     strip::music::watch(app.handle().clone());
+    #[cfg(desktop)]
+    strip::nest::watch::watch(app.handle().clone());
     #[cfg(desktop)]
     bar_agenda::watch(app.handle().clone());
     review_alert::watch(app.handle().clone());

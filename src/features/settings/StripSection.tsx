@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { listen } from "@tauri-apps/api/event";
 import { api, type StripConfig } from "../../lib/api";
 import StripBehaviorPage from "./StripBehaviorPage";
+import StripCanary from "./StripCanary";
 import StripItemsEditor from "./StripItemsEditor";
 import StripLookPage from "./StripLookPage";
 import StripPreview from "./StripPreview";
@@ -117,6 +118,7 @@ export default function StripSection({ onError }: { onError: (m: string) => void
                   <SwitchRow checked={cfg.music !== false} onChange={(music) => set({ music })} label={t("settings.strip.music")} hint={t("settings.strip.musicHint")} />
                 </RowGroup>
               )}
+              <StripCanary cfg={cfg} set={set} />
               <StripItemsEditor items={cfg.items} onChange={(items) => set({ items })} />
             </div>
           )}

@@ -1,4 +1,5 @@
 import { useRef, type RefObject } from "react";
+import Canary from "../canary/Canary";
 import { api, type StripConfig, type StripItem, type StripSnapshot } from "../../lib/api";
 import { LOCALE, t } from "../../i18n";
 import { clock as timer } from "../tasks/focus";
@@ -9,6 +10,7 @@ import { CodeValue, CopyCode, useCode } from "./StripCode";
 import { MusicControls, MusicTitle } from "./StripMusic";
 import { OpenShot, ShotThumb } from "./StripShot";
 import StripDay from "./StripDay";
+import { useBird } from "./StripNews";
 import { PillItems, pillSize, SURFACE, type PillDrag } from "./StripPill";
 import { calmItems, pickView } from "./pillView";
 import { focusSecs, useSeconds, useSharedFocus } from "./sharedFocus";
@@ -41,6 +43,7 @@ export default function StripGlance({ cfg, snap: read, open, content, drag, onTo
   const { snap, copied, copy } = useCode(read);
   const now = useSeconds(open || focus !== null);
   const view = pickView(snap, focus, now);
+  const bird = useBird(snap, focus !== null);
   const bottom = cfg.edge === "bottom";
   const minutes = view.kind === "meeting" ? Math.ceil((view.event.start_ms - now) / 60_000) : 0;
   return (
@@ -64,6 +67,7 @@ export default function StripGlance({ cfg, snap: read, open, content, drag, onTo
             aria-label={t("strip.aria")}
             className={`canto-hit flex flex-1 items-center whitespace-nowrap rounded-[17px] font-medium ${pillSize(cfg)}`}
           >
+            {bird && <Canary mood={bird.mood} />}
             {open ? (
               <>
                 <span className="flex-1 text-left text-muted first-letter:uppercase">{new Date(now).toLocaleDateString(LOCALE, { weekday: "long", day: "numeric", month: "long" })}</span>
@@ -114,7 +118,7 @@ export default function StripGlance({ cfg, snap: read, open, content, drag, onTo
             </button>
           )}
         </div>
-        {open && snap && <StripDay items={cfg.items} snap={snap} focus={focus} now={now} code={view.kind === "code" ? { code: view.code, privacy, copied, onCopy: copy } : null} privacy={privacy} {...actions} />}
+        {open && snap && <StripDay items={cfg.items} snap={snap} focus={focus} bird={bird} now={now} code={view.kind === "code" ? { code: view.code, privacy, copied, onCopy: copy } : null} privacy={privacy} {...actions} />}
       </div>
     </div>
   );

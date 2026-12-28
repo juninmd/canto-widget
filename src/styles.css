@@ -1,6 +1,7 @@
 @import "tailwindcss" source(none);
 @import "./features/notes/noteEditor.css";
 @import "./features/weather/weather.css";
+@import "./features/canary/canary.css";
 @import "./features/map/map.css";
 @import "./motion.css";
 @import "./skins.css";

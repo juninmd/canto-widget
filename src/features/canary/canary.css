@@ -1,0 +1,76 @@
+/* One frame is 32px wide: two screen pixels for each one drawn. */
+.canto-canary {
+  display: block;
+  flex: none;
+  width: 32px;
+  height: 24px;
+  overflow: hidden;
+}
+.canto-canary svg {
+  display: block;
+  max-width: none;
+}
+/* Resting pose of each mood, which is also the whole of it for who asked for less motion. */
+.canto-canary[data-mood="faint"] svg {
+  transform: translateX(-96px);
+}
+.canto-canary:is([data-mood="peck"], [data-mood="sleep"]) svg {
+  transform: translateX(-32px);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .canto-canary svg {
+    animation-timing-function: step-end;
+    animation-iteration-count: infinite;
+  }
+  .canto-canary[data-mood="idle"] svg {
+    animation-name: canto-canary-idle;
+    animation-duration: 9s;
+  }
+  .canto-canary[data-mood="sing"] svg {
+    animation-name: canto-canary-sing;
+    animation-duration: 640ms;
+  }
+  .canto-canary[data-mood="helmet"] svg {
+    animation-name: canto-canary-blink;
+    animation-duration: 4s;
+  }
+  .canto-canary[data-mood="peck"] svg {
+    animation-name: canto-canary-peck;
+    animation-duration: 3.2s;
+  }
+  .canto-canary[data-mood="sleep"] svg {
+    animation-name: canto-canary-sing;
+    animation-duration: 3.6s;
+  }
+  /* It falls once and stays down. */
+  .canto-canary[data-mood="faint"] svg {
+    animation-name: canto-canary-faint;
+    animation-duration: 1.4s;
+    animation-iteration-count: 1;
+  }
+}
+
+@keyframes canto-canary-idle {
+  0%, 21%, 51%, 53%, 70% { transform: none; }
+  20%, 50%, 52% { transform: translateX(-32px); }
+  58% { transform: translateX(-64px); }
+}
+@keyframes canto-canary-sing {
+  0% { transform: none; }
+  50% { transform: translateX(-32px); }
+}
+@keyframes canto-canary-blink {
+  0%, 53% { transform: none; }
+  50% { transform: translateX(-32px); }
+}
+@keyframes canto-canary-peck {
+  0%, 56%, 68%, 80% { transform: none; }
+  50%, 62%, 74% { transform: translateX(-32px); }
+}
+@keyframes canto-canary-faint {
+  0% { transform: none; }
+  35% { transform: translateX(-32px); }
+  75% { transform: translateX(-64px); }
+  90%, 100% { transform: translateX(-96px); }
+}

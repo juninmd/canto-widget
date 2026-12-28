@@ -23,6 +23,8 @@ const FOCUS = { title: "Revisar o PR do filtro de relatórios", estimateMin: 45,
 const SOON = [{ title: "Planejamento da sprint", start_ms: at(10, 11), place: "Sala Orion", meet: true }];
 
 const AGENTS = agentsAt(NOW);
+const BIRD = { quiet: false, broken: [], passed: null, stalled: 0, stalled_hours: 48, down: 0 };
+const BROKEN = [{ repo: "aurora/loja", job: "build", url: "", sha: "a1" }];
 
 const SHOTS = [
   { name: "calma" },
@@ -35,6 +37,9 @@ const SHOTS = [
   { name: "agentes", snap: { agents: AGENTS } },
   { name: "agente-espera", snap: { agents: asking(AGENTS) } },
   { name: "agentes-dia", snap: { agents: AGENTS, agenda: [] }, open: true },
+  { name: "canario", snap: { canary: BIRD } },
+  { name: "canario-main", snap: { canary: { ...BIRD, broken: BROKEN } } },
+  { name: "canario-dia", snap: { canary: { ...BIRD, broken: BROKEN, stalled: 2 } }, open: true },
 ];
 
 /** A made-up screenshot: a window with a chart, drawn here so no real screen is ever in the repository. */

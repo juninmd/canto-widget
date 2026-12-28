@@ -44,6 +44,21 @@ export type StripConfig = {
   columns: 1 | 2;
   /** The track playing in another program, when nothing is more urgent; absent in older backends. */
   music?: boolean;
+  /** The bird that tells how the CI, the services and the PRs are; absent in older backends. */
+  canary?: boolean;
+};
+/** The job that keeps a main branch red; `url` is empty when its link isn't on github.com. */
+export type StripBroken = { repo: string; job: string; url: string; sha: string };
+export type StripCanary = {
+  /** Do not disturb, the focus schedule or a meeting. */
+  quiet: boolean;
+  broken: StripBroken[];
+  /** Repository or PR whose CI passed in the last minute. */
+  passed: string | null;
+  stalled: number;
+  stalled_hours: number;
+  /** Endpoints down. */
+  down: number;
 };
 export type NextTask = { id: string; title: string };
 /** `at` is when its e-mail arrived, in ms. */
@@ -75,6 +90,8 @@ export type StripSnapshot = {
   music?: StripTrack | null;
   /** Coding agents linked with the pill on; under the same condition. */
   agents?: AgentsView | null;
+  /** What the canary feels, in both modes; null with it switched off. */
+  canary?: StripCanary | null;
   reviews: number;
   battery: [number, boolean] | null;
   tasks: number;

@@ -1,4 +1,4 @@
-import { Fragment } from "react";
+import { Fragment, type ReactNode } from "react";
 import { t } from "../../i18n";
 import type { StripConfig, StripItem, StripSnapshot } from "../../lib/api";
 import { ICONS } from "./stripIcons";
@@ -26,6 +26,8 @@ type Props = {
   /** Pointer handlers for dragging the pill along the edge. */
   drag?: PillDrag;
   now?: Date;
+  /** Drawn before the numbers. */
+  lead?: ReactNode;
 };
 
 /** The numbers themselves, without the pill around them. */
@@ -54,7 +56,7 @@ export function PillItems({ items, snap, look, now }: Pick<Props, "items" | "sna
 export const pillSize = (look: PillLook) => (look.density === "compact" ? "h-6 gap-2 px-2.5 text-[11px]" : "h-8 gap-2.5 px-3.5 text-xs");
 
 /** One line of a few numbers; the whole pill is the button, so the target is as big as the pill. */
-export default function StripPill({ items, snap, look, open = false, onToggle, drag, now }: Props) {
+export default function StripPill({ items, snap, look, open = false, onToggle, drag, now, lead }: Props) {
   return (
     <button
       type="button"
@@ -64,6 +66,7 @@ export default function StripPill({ items, snap, look, open = false, onToggle, d
       aria-label={t("strip.aria")}
       className={`canto-hit flex items-center whitespace-nowrap rounded-full border font-medium ${SURFACE[look.surface ?? "solid"]} ${pillSize(look)} ${open ? "border-accent" : "border-edge"}`}
     >
+      {lead}
       <PillItems items={items} snap={snap} look={look} now={now} />
     </button>
   );

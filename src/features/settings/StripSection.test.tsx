@@ -147,3 +147,15 @@ test("the switch follows a config saved elsewhere, like Ocultar on the pill", as
   await act(async () => pushed?.({ payload: { enabled: false, edge: "top", items: ["cpu"] } }));
   expect(box.checked).toBe(false);
 });
+
+test("the canary comes on, tells what each mood means and leaves the pill when switched off", async () => {
+  stored = { enabled: true, edge: "top", items: ["cpu"] };
+  const { container } = render(<StripSection onError={() => {}} />);
+  const box = (await screen.findByLabelText("mostrar o canário")) as HTMLInputElement;
+  expect(box.checked).toBe(true);
+  expect(screen.getByText("a main quebrou")).toBeTruthy();
+  expect(container.querySelectorAll("[data-strip-preview] .canto-canary")).toHaveLength(1);
+  await act(async () => fireEvent.click(box));
+  expect(saved.at(-1)).toMatchObject({ canary: false });
+  expect(container.querySelectorAll(".canto-canary")).toHaveLength(0);
+});

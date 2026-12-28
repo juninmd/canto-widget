@@ -56,7 +56,7 @@ test("opening an item asks the widget for its tab and brings it up", async () =>
   await ready();
   fireEvent.click(screen.getByRole("button", { name: "Mini-dashboard do Canto" }));
   fireEvent.click(await screen.findByText("CPU"));
-  expect(emitted).toEqual([{ event: "canto://open-tab", payload: "system" }]);
+  expect(emitted.at(-1)).toEqual({ event: "canto://open-tab", payload: "system" });
   expect(calls).toContain("main_show");
 });
 
