@@ -1,5 +1,4 @@
-//! Commands of the windows left loose on the desktop: the mini-dashboard and the widgets. Kept out of the main list,
-//! since no phone has them.
+//! Commands of what only the desktop has: the mini-dashboard, the widgets and the sounds of the alert pop-up.
 use tauri::ipc::Invoke;
 use tauri::Wry;
 
@@ -25,6 +24,10 @@ pub fn route(main: impl Fn(Invoke<Wry>) -> bool + Send + Sync + 'static) -> impl
         crate::widgets::cmd::widget_drag,
         crate::widgets::cmd::widget_nudge,
         crate::widgets::cmd::widget_focus,
+        crate::alerts::sound::alert_sound_list,
+        crate::alerts::sound::alert_sound_add,
+        crate::alerts::sound::alert_sound_read,
+        crate::alerts::sound::alert_sound_remove,
     ]);
     move |invoke| {
         #[cfg(desktop)]
@@ -38,5 +41,5 @@ pub fn route(main: impl Fn(Invoke<Wry>) -> bool + Send + Sync + 'static) -> impl
 /// By prefix: a list can't be asked whether it holds a command without giving the call away.
 #[cfg(desktop)]
 fn is_own(command: &str) -> bool {
-    ["strip_", "widget_", "widgets_"].iter().any(|p| command.starts_with(p))
+    ["strip_", "widget_", "widgets_", "alert_sound_"].iter().any(|p| command.starts_with(p))
 }

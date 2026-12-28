@@ -3,6 +3,7 @@ pub mod activity;
 pub mod agents;
 pub mod alert_auto_close;
 pub mod alert_log;
+pub mod alerts;
 pub mod autolock;
 #[cfg(desktop)]
 pub mod autostart;
@@ -20,7 +21,6 @@ pub mod capped;
 pub mod capture;
 pub mod checks_cache;
 pub mod clipboard;
-pub mod cmd_alerts;
 pub mod cmd_backup;
 pub mod cmd_extras;
 pub mod cmd_keep;
@@ -190,17 +190,17 @@ pub fn run() {
             cmd_extras::transcript_read,
             cmd_extras::agenda_today,
             calendar::gemini::cmd::gemini_docs,
-            cmd_alerts::alert_open,
-            cmd_alerts::alert_payload,
-            cmd_alerts::alert_close,
-            cmd_alerts::alert_close_all,
-            cmd_alerts::alert_settle,
-            cmd_alerts::alert_resize,
+            alerts::cmd::alert_open,
+            alerts::cmd::alert_payload,
+            alerts::cmd::alert_close,
+            alerts::cmd::alert_close_all,
+            alerts::cmd::alert_settle,
+            alerts::cmd::alert_resize,
             alert_auto_close::alert_auto_close_sync,
             alert_log::alert_log,
             fullscreen_guard::fullscreen_hold_get,
             fullscreen_guard::fullscreen_hold_set,
-            cmd_alerts::main_show,
+            alerts::cmd::main_show,
             snooze::alert_snooze,
             cmd_extras::open_link,
             #[cfg(desktop)]

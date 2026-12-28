@@ -136,6 +136,9 @@ nunca mostra de novo.
   **Cartão completo** (o formato antigo). Com o mini-dashboard desligado, os avisos dele voltam para a linha.
 - **Já chega aberto**: escolha **nenhum**, **só reunião** (o padrão) ou **reunião e falha grave**. O que chega aberto
   recolhe depois que o mouse passa por ele e sai.
+- **Som**: em **Ajustes → Avisos → Pop-up → Som dos avisos**, escolha o toque e o volume: o bipe (o padrão), seis sons
+  suaves, sem som ou um arquivo seu. Reuniões e convites, lembretes de tarefas e falhas graves podem ter um som próprio. O
+  arquivo é copiado para a pasta do Canto neste computador e não entra no backup.
 - **Um cartão por PR**: CI que falhou, mudanças pedidas, CI que passou e revisão pedida do mesmo PR dividem um cartão com
   linha do tempo; o que um evento mais novo resolve aparece riscado. O cartão mostra autor, descrição e checks.
 - **Fila por origem**: com vários avisos, as abas do pop-up se agrupam por origem (GitHub, GitLab, agenda) e cada grupo
@@ -157,6 +160,10 @@ nunca mostra de novo.
 | Onde escolher |
 |---|
 | ![Ajustes com as quatro formas de aviso e o que já chega aberto](prints/app/207-ajustes-avisos-discretos.png) |
+
+| Som de cada tipo de aviso |
+|---|
+| ![Ajustes com o som de cada tipo de aviso, o volume e um som próprio](prints/app/208-ajustes-som-avisos.png) |
 
 | Um cartão por PR | Ações rápidas |
 |---|---|

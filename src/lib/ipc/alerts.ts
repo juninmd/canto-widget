@@ -13,6 +13,9 @@ export type ResolvedAlert = { item: AgendaItem; outcome: AlertOutcome; at: numbe
 /** A card on the alert pop-up and the event ids it closes together. */
 export type AlertAutoCloseCard = { id: string; events: string[] };
 
+/** An audio file the person added; its bytes stay in the app folder. */
+export type OwnSound = { id: string; name: string };
+
 export const alertsApi = {
   alertOpen: (event: AgendaItem) => invoke<void>("alert_open", { event }),
   alertPayload: () => invoke<AgendaItem[]>("alert_payload"),
@@ -30,6 +33,11 @@ export const alertsApi = {
     invoke<void>("alert_auto_close_sync", state),
   mainShow: () => invoke<void>("main_show"),
   alertSnooze: (id: string, minutes: number) => invoke<void>("alert_snooze", { id, minutes }),
+  alertSoundList: () => invoke<OwnSound[]>("alert_sound_list"),
+  /** Opens the system's file dialog; null when the person gives up. */
+  alertSoundAdd: () => invoke<OwnSound | null>("alert_sound_add"),
+  alertSoundRead: (id: string) => invoke<ArrayBuffer>("alert_sound_read", { id }),
+  alertSoundRemove: (id: string) => invoke<OwnSound[]>("alert_sound_remove", { id }),
   openLink: (url: string) => invoke<void>("open_link", { url }),
   /** The Wi-Fi network the computer is on; null when unknown. Used only on this computer, to switch profiles. */
   wifiCurrent: () => invoke<string | null>("wifi_current"),

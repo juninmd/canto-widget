@@ -27,6 +27,7 @@ import ProfilesSection from "../profiles/ProfilesSection";
 import ActivitySection from "../activity/ActivitySection";
 import DoNotDisturbSection from "../alerts/DoNotDisturbSection";
 import AlertDisplaySection from "../alerts/AlertDisplaySection";
+import AlertSoundSection from "../alerts/AlertSoundSection";
 import FocusRulesSection from "../alerts/FocusRulesSection";
 import DigestSection from "./DigestSection";
 import BirthdaySection from "./BirthdaySection";
@@ -38,9 +39,9 @@ import AutostartSection from "./AutostartSection";
 import ShortcutsSection from "./ShortcutsSection";
 import PageHeading from "./PageHeading";
 import PageTabs from "./PageTabs";
+import SettingsSearch from "./SettingsSearch";
 import { SensitiveZone } from "./SettingsSection";
 import SubTabs from "../../components/SubTabs";
-import SearchField from "../../components/SearchField";
 import type { Tab } from "../../shell/TabBar";
 import type { TabLayout } from "../../shell/tabLayout";
 import type { LeadMinutes } from "../alerts/reminderLead";
@@ -85,6 +86,7 @@ export default function SettingsTab({ onError, hiddenTabs, onHiddenTabs, tabOrde
     digest: <DigestSection onError={onError} />,
     dnd: <DoNotDisturbSection onError={onError} />,
     alertDisplay: <AlertDisplaySection />,
+    alertSound: <AlertSoundSection />,
     alertPlace: <AlertPlaceSection onError={onError} />,
     focusRules: <FocusRulesSection onError={onError} />,
     fullscreen: <FullscreenHoldSection onError={onError} />,
@@ -151,18 +153,7 @@ export default function SettingsTab({ onError, hiddenTabs, onHiddenTabs, tabOrde
   return (
     <div ref={root} className="flex h-full flex-col gap-3 overflow-y-auto pr-1 text-sm">
       <div data-settings-search className="sticky top-0 z-10 shrink-0 bg-panel/90 pb-1 pt-0.5 backdrop-blur-md">
-        <SearchField
-          value={query}
-          onChange={setQuery}
-          label={t("settings.search.label")}
-          placeholder={t("settings.search.label")}
-          compact
-          footer={
-            <p role="status" className={searching ? "mt-1.5 text-xs text-faint" : "text-xs text-faint"}>
-              {status}
-            </p>
-          }
-        />
+        <SettingsSearch query={query} onQuery={setQuery} status={status} />
         {!searching && (
           <>
             <SubTabs

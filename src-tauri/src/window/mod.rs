@@ -381,7 +381,7 @@ mod tests {
             );
         }
         let caps = include_str!("../lib.rs");
-        assert!(caps.contains("cmd_alerts::alert_settle"), "the empty overlay needs a way to hide its window");
+        assert!(caps.contains("alerts::cmd::alert_settle"), "the empty overlay needs a way to hide its window");
     }
 
     #[test]

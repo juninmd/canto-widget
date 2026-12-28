@@ -14,7 +14,7 @@ test("every command the UI invokes is registered in Rust", () => {
     return /generate_handler!\[([\s\S]*?)\n\s*\]/.exec(source)?.[1] ?? "";
   });
   // `pill_commands.rs` takes every command with these prefixes: one left in the main list would never be reached.
-  expect([...lists[0].matchAll(/::((?:strip|widgets?)_\w+)/g)].map((m) => m[1])).toEqual([]);
+  expect([...lists[0].matchAll(/::((?:strip|widgets?|alert_sound)_\w+)/g)].map((m) => m[1])).toEqual([]);
   const registered = new Set([...lists.join("\n").matchAll(/^\s*(?:\w+::)*(\w+),?\s*$/gm)].map((m) => m[1]));
   const invoked = new Set<string>();
   for (const file of new Glob("src/lib/ipc/*.ts").scanSync(root)) {
