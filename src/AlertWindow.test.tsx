@@ -47,9 +47,11 @@ const alert = (id: string, extra: Record<string, unknown> = {}) => ({
   ...extra,
 });
 
-const settle = () => act(async () => void (await Promise.resolve()));
+const settle = () => act(async () => void (await new Promise((r) => setTimeout(r, 5))));
 
 beforeEach(() => {
+  // These follow the full card; the quiet styles have their own file.
+  localStorage.setItem("canto.alerts.display", JSON.stringify({ style: "card" }));
   calls.length = 0;
   resized.length = 0;
   emitted.length = 0;
@@ -58,7 +60,10 @@ beforeEach(() => {
   reads = [];
   settles = [];
 });
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  localStorage.clear();
+});
 
 test("reads the pending alerts without needing an unlocked vault", async () => {
   payload = [alert("task:t1")];

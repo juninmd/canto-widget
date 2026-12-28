@@ -6,17 +6,25 @@ const CHANGED = "canto://alert-display";
 
 export type AlertMode = "card" | "stack";
 export type AlertLayout = "h" | "v";
+/** One line per alert, an icon on the screen edge, a counter on the pill, or the whole card at once. */
+export const ALERT_STYLES = ["line", "edge", "pill", "card"] as const;
+export type AlertStyle = (typeof ALERT_STYLES)[number];
+/** Which alerts open their details as they arrive; the card style always does. */
+export const ARRIVES_OPEN = ["none", "meeting", "severe"] as const;
+export type ArrivesOpen = (typeof ARRIVES_OPEN)[number];
 /** Seconds an alert stays up before it closes itself; the settings offer exactly these. */
 export const AUTO_CLOSE_CHOICES = [5, 10, 15, 30, 60, 300] as const;
-export type AlertDisplay = { mode: AlertMode; layout: AlertLayout; autoClose: boolean; seconds: number };
+export type AlertDisplay = { style: AlertStyle; arrive: ArrivesOpen; mode: AlertMode; layout: AlertLayout; autoClose: boolean; seconds: number };
 
-export const DEFAULT_DISPLAY: AlertDisplay = { mode: "card", layout: "h", autoClose: false, seconds: 15 };
+export const DEFAULT_DISPLAY: AlertDisplay = { style: "line", arrive: "meeting", mode: "card", layout: "h", autoClose: false, seconds: 15 };
 
 /** Anything unknown in storage falls back to the default, so an older or hand-edited value never breaks the pop-up. */
 export function parseDisplay(raw: string | null): AlertDisplay {
   try {
     const v = JSON.parse(raw ?? "{}") as Partial<AlertDisplay>;
     return {
+      style: ALERT_STYLES.find((k) => k === v.style) ?? DEFAULT_DISPLAY.style,
+      arrive: ARRIVES_OPEN.find((k) => k === v.arrive) ?? DEFAULT_DISPLAY.arrive,
       mode: v.mode === "stack" ? "stack" : "card",
       layout: v.layout === "v" ? "v" : "h",
       autoClose: v.autoClose === true,

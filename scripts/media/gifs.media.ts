@@ -3,7 +3,7 @@ import { goTab } from "../../e2e/mock";
 import { alertsBefore, ALERTS_AT, MEETING, NEW_MODEL, OUTAGE, TASK_REMINDER } from "./data-alerts";
 import { backdrop, Reel } from "./out";
 import { fullScene } from "./scene";
-import { openScene, settle } from "./stage";
+import { FULL_CARD, openScene, settle } from "./stage";
 
 /** A faux desktop behind the widget, so the dock reads as sitting on a screen edge. */
 const WALLPAPER = "linear-gradient(135deg,#0a1322 0%,#17304f 55%,#244a6f 100%)";
@@ -34,7 +34,7 @@ test("gif: the focus timer follows you across tabs", async ({ browser }) => {
 });
 
 test("gif: every pending alert in one overlay", async ({ browser }) => {
-  const page = await openScene(browser, { path: "/?alert", now: ALERTS_AT, width: 420, height: 380, fixed: { alert_payload: [OUTAGE, MEETING, NEW_MODEL, TASK_REMINDER] } });
+  const page = await openScene(browser, { path: "/?alert", now: ALERTS_AT, width: 420, height: 380, storage: FULL_CARD, fixed: { alert_payload: [OUTAGE, MEETING, NEW_MODEL, TASK_REMINDER] } });
   const reel = new Reel();
   await settle(page, 900);
   await reel.frame(page, 1700);

@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { fullCard } from "./alertfixtures";
 import { calls, goSettings, goTab, mockTauri } from "./mock";
 
 // Docs screenshots are taken at 2x so the README shows crisp text; the assertions don't care.
@@ -44,6 +45,7 @@ export function fakeAlerts(now = Date.now()) {
 
 // The pop-up is its own window (`?alert`): it needs no unlocked vault and never shows the widget.
 async function ring(page: Page) {
+  await fullCard(page);
   await page.goto("/?alert");
   await expect(page.getByRole("alertdialog")).toBeVisible();
 }
@@ -323,7 +325,7 @@ test("quick actions float over the card and confirm before a merge", async ({ pa
 });
 
 test("quick actions stay inside the window in the vertical layout", async ({ page }) => {
-  await page.addInitScript(() => localStorage.setItem("canto.alerts.display", JSON.stringify({ mode: "card", layout: "v", autoClose: false, seconds: 15 })));
+  await page.addInitScript(() => localStorage.setItem("canto.alerts.display", JSON.stringify({ style: "card", mode: "card", layout: "v", autoClose: false, seconds: 15 })));
   await mockTauri(page, { fixed: { alert_payload: fakePrAlerts().slice(2, 3).map((e) => ({ ...e, tag: "ready" })), ...prInfo } });
   await ring(page);
   const dialog = page.getByRole("alertdialog");
@@ -340,7 +342,7 @@ test("quick actions stay inside the window in the vertical layout", async ({ pag
 });
 
 test("the capped stack, chosen in the settings storage, keeps three cards and a tray", async ({ page }) => {
-  await page.addInitScript(() => localStorage.setItem("canto.alerts.display", JSON.stringify({ mode: "stack", layout: "h", autoClose: true, seconds: 30 })));
+  await page.addInitScript(() => localStorage.setItem("canto.alerts.display", JSON.stringify({ style: "card", mode: "stack", layout: "h", autoClose: true, seconds: 30 })));
   await mockTauri(page, { fixed: { alert_payload: fakePrAlerts(), ...prInfo } });
   await ring(page);
   const dialog = page.getByRole("alertdialog");
@@ -349,7 +351,7 @@ test("the capped stack, chosen in the settings storage, keeps three cards and a 
 });
 
 test("the vertical layout puts the tabs in a column", async ({ page }) => {
-  await page.addInitScript(() => localStorage.setItem("canto.alerts.display", JSON.stringify({ mode: "card", layout: "v", autoClose: false, seconds: 15 })));
+  await page.addInitScript(() => localStorage.setItem("canto.alerts.display", JSON.stringify({ style: "card", mode: "card", layout: "v", autoClose: false, seconds: 15 })));
   await mockTauri(page, { fixed: { alert_payload: fakePrAlerts(), ...prInfo } });
   await ring(page);
   await expect(page.getByRole("alertdialog").locator('[data-alert-strip][data-vertical]')).toBeVisible();
@@ -364,13 +366,16 @@ test("Settings choose how piled-up alerts look and the choice reaches the pop-up
   await goSettings(page, "Avisos", "Pop-up");
   const section = page.locator('[data-settings-section="alertDisplay"]');
   await section.scrollIntoViewIfNeeded();
+  await expect(section.getByRole("radio", { name: /^Linha/ })).toHaveAttribute("aria-checked", "true");
+  await expect(section.getByRole("radio", { name: "Só reunião" })).toHaveAttribute("aria-checked", "true");
+  await section.getByRole("radio", { name: /^Cartão completo/ }).click();
   await expect(section.getByRole("radio", { name: /Um cartão por PR/ })).toHaveAttribute("aria-checked", "true");
   await section.getByRole("radio", { name: /Pilha com limite/ }).click();
   await section.getByRole("radio", { name: "Vertical" }).click();
   await section.getByLabel("Fechar avisos sozinhos").check();
   await section.getByRole("radio", { name: "30s" }).click();
   const saved = await page.evaluate(() => JSON.parse(localStorage.getItem("canto.alerts.display") ?? "{}"));
-  expect(saved).toEqual({ mode: "stack", layout: "v", autoClose: true, seconds: 30 });
+  expect(saved).toEqual({ style: "card", arrive: "meeting", mode: "stack", layout: "v", autoClose: true, seconds: 30 });
   if (process.env.SHOT_SET) await section.screenshot({ path: process.env.SHOT_SET });
 });
 

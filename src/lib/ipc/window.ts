@@ -46,6 +46,8 @@ export type StripConfig = {
   music?: boolean;
   /** The bird that tells how the CI, the services and the PRs are; absent in older backends. */
   canary?: boolean;
+  /** The pill lists the pending alerts in the pop-up's place; absent in older backends. */
+  alerts?: boolean;
 };
 /** The job that keeps a main branch red; `url` is empty when its link isn't on github.com. */
 export type StripBroken = { repo: string; job: string; url: string; sha: string };

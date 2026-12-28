@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { fullCard } from "./alertfixtures";
 import { calls, mockTauri } from "./mock";
 
 /** Fictitious invite (public repository). */
@@ -46,6 +47,7 @@ test("the agenda lets me accept or decline an invite and asks Google for exactly
 test("a new invite rings its own pop-up with accept and decline", async ({ page }) => {
   const alert = { ...invite(), id: "invite:evt-invite" };
   await mockTauri(page, { fixed: { alert_payload: [alert], agenda_respond: null } });
+  await fullCard(page);
   await page.goto("/?alert");
   await expect(page.getByRole("alertdialog")).toBeVisible();
   await expect(page.getByText("novo convite").first()).toBeVisible();

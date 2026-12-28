@@ -191,6 +191,14 @@ What each tab needs and does is in [the tab guide](docs/abas.md).
 
 - **One queue for alerts.** Meetings, reminders, CI, reviews and mentions share one pop-up, with one card per PR. **Do not
   disturb** silences everything for a while.
+- **Quiet by default.** An alert is one small line in the corner; hover it and the details open beside it, with every
+  button. In Settings it can also shrink to an icon on the screen edge, live in the mini dashboard or stay the full card,
+  and you choose what arrives already open: nothing, meetings only (the default) or meetings and severe failures.
+
+  <img src="docs/prints/app/203-avisos-linha-detalhes.png" alt="Three alerts as lines in the corner, with the details of the one under the mouse open beside them" width="560">
+
+  <img src="docs/prints/app/205-avisos-borda.png" alt="Alerts as icons on the screen edge, one of them with its details open" width="330"> <img src="docs/prints/app/206-avisos-pilula.png" alt="Mini dashboard open on the list of alerts, with the details of one of them" width="500">
+
 - **Birthdays.** Whoever in your Google Contacts has a birthday today rings in the morning, with a WhatsApp greeting ready
   to send, and tomorrow's ring at the end of the day.
 
