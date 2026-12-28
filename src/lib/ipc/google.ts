@@ -56,6 +56,9 @@ export type Contact = {
 /** `total` is the whole address book; `items` is capped, so the two can differ. */
 export type ContactsView = { total: number; items: Contact[] };
 
+/** Today's birthdays and tomorrow's ring apart, each from its own local hour. */
+export type BirthdayAlerts = { today: boolean; today_hour: number; eve: boolean; eve_hour: number };
+
 export const googleApi = {
   /** Gmail, Google Tasks and Drive reuse the Agenda's Google login; Rust holds the token. */
   gmailSummary: (view: GmailView, search: string) => invoke<GmailSummary>("gmail_summary", { view, search }),
@@ -72,6 +75,8 @@ export const googleApi = {
     invoke<DrivePage>("gdrive_list", { filter, kind, search, folder, page }),
   gdriveQuota: () => invoke<DriveQuota>("gdrive_quota"),
   contactsList: () => invoke<ContactsView>("contacts_list"),
+  birthdayAlertsGet: () => invoke<BirthdayAlerts>("birthday_alerts_get"),
+  birthdayAlertsSet: (config: BirthdayAlerts) => invoke<BirthdayAlerts>("birthday_alerts_set", { config }),
   /** `data:` URLs by photo URL, at most 60 per call; one that failed to download is left out. */
   contactPhotos: (urls: string[]) => invoke<Record<string, string>>("contact_photos", { urls }),
 };

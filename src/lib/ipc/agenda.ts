@@ -25,7 +25,11 @@ export type AgendaItem = {
   sender?: Sender | null;
   /** Name of the `.ics` calendar it came from; empty for the Google account. */
   calendar?: string;
+  /** Who a birthday alert is about; Rust leaves it out of everything else. */
+  people?: BirthdayPerson[];
 };
+/** `age` is the one being turned, null without a year in Google Contacts; `photo` is a Google URL for `contactPhotos`. */
+export type BirthdayPerson = { name: string; nickname: string; phones: string[]; photo: string; age: number | null };
 /** An `.ics` calendar the user follows; its address stays in Rust. `read_at` is 0 until the first reading. */
 export type CalendarFeed = { id: string; name: string; host: string; on: boolean; read_at: number; error: string };
 export type Rsvp = "accepted" | "declined" | "tentative" | "needsAction";

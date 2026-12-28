@@ -29,6 +29,8 @@ export function summary(e: AgendaItem): string {
       return e.sender ? t("alert.mentionedBy", { name: senderName(e) }) : t("alert.mentioned");
     case "digest":
       return t("alert.digestSummary");
+    case "birthday":
+      return t(e.tag === "eve" ? "alert.birthday.tomorrow" : "contacts.birthdays.today");
     case "weather":
       return e.description ?? "";
     case "invite":

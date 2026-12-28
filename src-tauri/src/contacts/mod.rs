@@ -1,5 +1,7 @@
 //! Google Contacts: the user's own address book (People API), read-only. Photos go out as Google URLs only; the UI asks
 //! `contact_photos` for them, which embeds them as `data:` URLs (the only kind the CSP allows).
+pub mod birthday;
+pub mod birthday_alert;
 pub mod photos;
 
 use serde::{Deserialize, Serialize};

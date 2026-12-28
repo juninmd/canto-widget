@@ -1,11 +1,12 @@
 import { forwardRef, useState, type ReactNode } from "react";
 import { emit } from "@tauri-apps/api/event";
 import { api, errText, type AgendaItem, type AlertOutcome, type RsvpAnswer } from "../../lib/api";
-import { INVITE_PREFIX, kindOf, STATUS_PREFIX, SYSTEM_PREFIX, WEATHER_PREFIX } from "./alerts";
+import { type AlertKind, INVITE_PREFIX, kindOf, STATUS_PREFIX, SYSTEM_PREFIX, WEATHER_PREFIX } from "./alerts";
 import { TASK_PREFIX } from "./reminders";
-import { t } from "../../i18n";
+import { t, type MessageKey } from "../../i18n";
 import SnoozeButton from "./SnoozeButton";
 import { OPEN_TAB_EVENT } from "./alertEvents";
+import { CakeIcon } from "../../components/CakeIcon";
 import { BellOffIcon, CalendarIcon, CheckIcon, CrossIcon, ForecastIcon, LinkIcon, PullIcon, PulseIcon, VideoIcon } from "../../components/Icons";
 
 type Props = {
@@ -31,12 +32,20 @@ const PRIMARY =
 const SECONDARY =
   "inline-flex h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border border-line/60 bg-edge px-3 text-[13px] text-fg transition hover:-translate-y-px hover:brightness-125 active:translate-y-0 active:scale-[.97]";
 
+/** Kinds whose main action is a tab of the widget. */
+const TAB: Partial<Record<AlertKind, { id: string; label: MessageKey; icon: ReactNode }>> = {
+  weather: { id: "weather", label: "alert.openForecast", icon: <ForecastIcon /> },
+  system: { id: "system", label: "alert.openSystem", icon: <PulseIcon size={14} /> },
+  birthday: { id: "contacts", label: "alert.openContacts", icon: <CakeIcon /> },
+};
+
 /** Buttons change with the kind of alert: only calendar events and tasks can be snoozed, only services muted. */
 const AlertActions = forwardRef<HTMLButtonElement, Props>(function AlertActions(
   { event, onDismiss, onHide, onCloseAll, count, hideClose, onCompleted, onOpenModels, extra },
   primary,
 ) {
   const kind = kindOf(event);
+  const tab = TAB[kind];
   const [answering, setAnswering] = useState(false);
   const [failed, setFailed] = useState("");
   const answer = (a: RsvpAnswer) => {
@@ -129,34 +138,19 @@ const AlertActions = forwardRef<HTMLButtonElement, Props>(function AlertActions(
           {t("alert.openStatus")}
         </button>
       )}
-      {kind === "weather" && (
+      {tab && (
         <button
           ref={primary}
           type="button"
           onClick={() => {
-            void emit(OPEN_TAB_EVENT, "weather");
+            void emit(OPEN_TAB_EVENT, tab.id);
             void api.mainShow();
             onDismiss("done");
           }}
           className={`${PRIMARY} ${event.tag === "severe" ? "!bg-danger !shadow-danger/30 !text-on-danger" : ""}`}
         >
-          <ForecastIcon />
-          {t("alert.openForecast")}
-        </button>
-      )}
-      {kind === "system" && (
-        <button
-          ref={primary}
-          type="button"
-          onClick={() => {
-            void emit(OPEN_TAB_EVENT, "system");
-            void api.mainShow();
-            onDismiss("done");
-          }}
-          className={`${PRIMARY} ${event.tag === "severe" ? "!bg-danger !shadow-danger/30 !text-on-danger" : ""}`}
-        >
-          <PulseIcon size={14} />
-          {t("alert.openSystem")}
+          {tab.icon}
+          {t(tab.label)}
         </button>
       )}
       {kind === "model" && onOpenModels && (

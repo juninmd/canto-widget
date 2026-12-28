@@ -4,6 +4,7 @@ import { kindOf, toneOf, type AlertKind, type Tone } from "../features/alerts/al
 import { miniSize, type Mode, type MiniView } from "./windowMode";
 import { t } from "../i18n";
 import { summary } from "../features/alerts/AlertStrip";
+import { CakeIcon } from "../components/CakeIcon";
 import { BellIcon, ChecklistIcon, ClockIcon, NoteIcon, PullIcon } from "../components/Icons";
 import ModeSwitcher from "./ModeSwitcher";
 
@@ -16,6 +17,7 @@ const ICON: Record<AlertKind, () => React.JSX.Element> = {
   model: () => <BellIcon on={false} />,
   mention: NoteIcon,
   digest: ChecklistIcon,
+  birthday: CakeIcon,
   weather: () => <BellIcon on={false} />,
   system: () => <BellIcon on={false} />,
 };

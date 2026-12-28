@@ -27,6 +27,7 @@ aparecem; o que é só do desktop não existe no celular.
 |---|---|
 | **Lembretes** | antecedência do aviso de reunião (na hora, 5, 10, 15 ou 30 min antes). |
 | **Resumo do dia** | um aviso pela manhã com reuniões, tarefas abertas, revisões pedidas e menções não lidas. Itens zerados ficam de fora. |
+| **Aniversários** | aviso dos aniversariantes do dia (a partir das 9 h) e, na véspera, de quem faz aniversário amanhã (a partir das 18 h), cada um com interruptor e horário. Usa os contatos do Google. |
 | **Não perturbe** | silencia por 30 min, 1 h, 2 h, até amanhã às 8h ou até desligar. |
 | **Modo foco** | liga o Não perturbe sozinho, num horário ou durante reuniões, e mostra um resumo do que foi silenciado. |
 | **Jogos e tela cheia** | segura pop-up e notificação enquanto um app está em tela cheia (Windows). |

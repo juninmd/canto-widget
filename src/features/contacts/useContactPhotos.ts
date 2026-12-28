@@ -6,7 +6,7 @@ import { isPhoto } from "../agenda/useGuestPhotos";
 export const PHOTO_BATCH = 60;
 
 /** Contacts' own Google photos as `data:` URLs by photo URL, fetched in batches once the list is in; any failure keeps the initials. */
-export function useContactPhotos(items: Contact[]) {
+export function useContactPhotos(items: Pick<Contact, "photo">[]) {
   const [photos, setPhotos] = useState<Record<string, string>>({});
   const key = [...new Set(items.map((c) => c.photo ?? "").filter((u) => u.startsWith("https://")))].join("\n");
 
