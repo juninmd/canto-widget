@@ -1,6 +1,6 @@
 import type { Page } from "@playwright/test";
 
-export type MockTask = { id: string; title: string; done: boolean; day: string; created_at: number; updated_at: number };
+export type MockTask = { id: string; title: string; done: boolean; day: string; created_at: number; updated_at: number; hora?: string | null; repetir?: unknown; estimate_min?: number };
 export type MockStatus = {
   id: string;
   label: string;
@@ -160,6 +160,8 @@ export async function mockTauri(page: Page, opts: MockOptions = {}) {
           save(next);
           return null;
         }
+        if (cmd === "task_set_schedule")
+          return save(tasks().map((t) => (t.id === args.id ? { ...t, hora: args.time as string | null, repetir: args.repeat ?? null, updated_at: Date.now() } : t))), null;
         if (cmd === "task_add") {
           const now = Date.now();
           const task = { id: `t${now}`, title: String(args.title), done: false, day: String(args.day), created_at: now, updated_at: now };

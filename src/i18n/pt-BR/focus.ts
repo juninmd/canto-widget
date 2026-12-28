@@ -26,6 +26,8 @@ export const focus = {
   "plan.unscheduled": "Sem horário",
   "plan.schedule": "agendar {title} às {time}",
   "plan.noSlot": "sem horário livre hoje",
+  "plan.scheduleAll": "agendar todas ({n})",
+  "plan.scheduledAll": "{n} {n|tarefa agendada|tarefas agendadas} no primeiro tempo livre",
   "plan.nowLine": "agora",
   "tabs.activity": "Atividade",
   "activity.privacy": "100% local",
