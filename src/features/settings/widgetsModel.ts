@@ -84,6 +84,18 @@ export function removeArrangement(cfg: WidgetsConfig, id: string): WidgetsConfig
   return { current: cfg.current === id ? rest[0].id : cfg.current, arrangements: rest };
 }
 
+/** Puts back what `before` had and `now` lost, and leaves alone what changed since. */
+export function restore(now: WidgetsConfig, before: WidgetsConfig): WidgetsConfig {
+  const lost = <T extends { id: string }>(list: T[], old: T[]) => {
+    const next = [...list];
+    old.forEach((x, i) => next.some((y) => y.id === x.id) || next.splice(i, 0, x));
+    return next;
+  };
+  const was = current(before);
+  const arrangements = lost(now.arrangements, before.arrangements).map((a) => (a.id === was.id ? { ...a, widgets: lost(a.widgets, was.widgets) } : a));
+  return { current: was.id, arrangements };
+}
+
 export type TemplateId = "work" | "meeting" | "focus" | "single";
 const at = (x: number, y: number, more: Partial<Widget> = {}) => ({ x, y, ...more });
 const pill = (x: number, y: number, items?: WidgetItem[]): Partial<Widget> => ({ x, y, format: "pill", ...(items && { items }) });

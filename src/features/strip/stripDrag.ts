@@ -12,7 +12,8 @@ export type DragSend<G> = (grab: G, commit: boolean) => Promise<unknown>;
 export function createPillDrag<G>(send: DragSend<G>) {
   let press: { x: number; y: number; grab: G } | null = null;
   let dragging = false;
-  let busy = false;
+  /** The move on its way: one at a time, and the drop goes after it, or an older place would win. */
+  let busy: Promise<unknown> | null = null;
   let swallow = false;
   const tell = (grab: G, commit: boolean) => send(grab, commit).catch(() => {});
   return {
@@ -27,9 +28,8 @@ export function createPillDrag<G>(send: DragSend<G>) {
       if (!dragging && Math.hypot(x - press.x, y - press.y) < DRAG_SLOP) return false;
       dragging = true;
       if (!busy) {
-        busy = true;
-        void tell(press.grab, false).then(() => {
-          busy = false;
+        busy = tell(press.grab, false).then(() => {
+          busy = null;
         });
       }
       return true;
@@ -37,7 +37,9 @@ export function createPillDrag<G>(send: DragSend<G>) {
     up() {
       if (press && dragging) {
         swallow = true;
-        void tell(press.grab, true);
+        const { grab } = press;
+        if (busy) void busy.then(() => tell(grab, true));
+        else void tell(grab, true);
       }
       press = null;
       dragging = false;

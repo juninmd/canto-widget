@@ -1,6 +1,7 @@
 //! What no other part of the app keeps in RAM: read in the background, only while a widget shows it, and never as use
 //! of the vault (`touch`), so a widget left on the screen doesn't keep it open.
 use std::collections::BTreeSet;
+use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::Mutex;
 use std::time::{Duration, Instant};
 
@@ -14,6 +15,9 @@ use crate::widgets::reads::{self, ClipLine, PortLine, RepoLine, TaskLine};
 use crate::widgets::reads_net::{self, Hours, Mails, PrLine};
 
 const TICK: Duration = Duration::from_secs(5);
+
+/// Items that come from no vault and no account.
+const PUBLIC: [&str; 2] = ["hours", "market"];
 
 #[derive(Debug, Clone, Default, PartialEq, Serialize)]
 pub struct Slow {
@@ -36,7 +40,9 @@ pub struct Slow {
 impl Slow {
     /// Without what comes from the vault or from an account.
     pub fn public(&self) -> Self {
-        Self { hours: self.hours.clone(), quotes: self.quotes.clone(), ..Default::default() }
+        let own = |of: &BTreeSet<&'static str>| of.iter().copied().filter(|i| PUBLIC.contains(i)).collect();
+        let (ready, failed) = (own(&self.ready), own(&self.failed));
+        Self { hours: self.hours.clone(), quotes: self.quotes.clone(), ready, failed, ..Default::default() }
     }
 }
 
@@ -52,16 +58,22 @@ pub struct Source {
 }
 
 #[derive(Default)]
-pub struct Sources(Mutex<Slow>);
+pub struct Sources {
+    slow: Mutex<Slow>,
+    /// Goes up at each lock, so a thread that was busy through a lock and an unlock still knows to read again.
+    locks: AtomicU64,
+    /// Revision of the clips in `slow`: opening a long history again for nothing would hold the vault.
+    pub clips: Mutex<String>,
+}
 
 impl Sources {
     pub fn view(&self) -> Slow {
-        self.0.lock_safe().clone()
+        self.slow.lock_safe().clone()
     }
 
     /// Whether what a widget shows changed.
     pub fn settle(&self, item: &'static str, patch: Option<Patch>) -> bool {
-        let mut now = self.0.lock_safe();
+        let mut now = self.slow.lock_safe();
         let before = now.clone();
         match patch {
             Some(patch) => {
@@ -76,12 +88,11 @@ impl Sources {
         *now != before
     }
 
-    fn forget_private(&self) -> bool {
-        let mut now = self.0.lock_safe();
-        let public = now.public();
-        let changed = *now != public;
-        *now = public;
-        changed
+    pub fn forget_private(&self) {
+        let mut now = self.slow.lock_safe();
+        *now = now.public();
+        self.clips.lock_safe().clear();
+        self.locks.fetch_add(1, Ordering::Relaxed);
     }
 }
 
@@ -113,17 +124,20 @@ const REMOTE: [Source; 4] = [
 fn run(app: AppHandle, name: &'static str, sources: &'static [Source]) {
     crate::resilient::supervise(name, move || {
         let mut last: Vec<Option<Instant>> = vec![None; sources.len()];
-        let mut open = false;
+        let (mut open, mut locks) = (false, 0);
         let mut seen = crate::resilient::wake_revision();
         loop {
             let cfg = app.state::<crate::widgets::WidgetsState>().cfg();
             let unlocked = app.state::<AppState>().is_unlocked();
-            if open != unlocked {
-                open = unlocked;
+            if open && !unlocked {
+                app.state::<Sources>().forget_private();
+                // Even with nothing forgotten here: the agenda and the agents on screen come from elsewhere.
+                crate::widgets::news(&app);
+            }
+            let now = app.state::<Sources>().locks.load(Ordering::Relaxed);
+            if (open, locks) != (unlocked, now) {
+                (open, locks) = (unlocked, now);
                 sources.iter().zip(&mut last).filter(|(s, _)| s.private).for_each(|(_, l)| *l = None);
-                if !unlocked && app.state::<Sources>().forget_private() {
-                    crate::widgets::news(&app);
-                }
             }
             for (source, last) in sources.iter().zip(&mut last) {
                 if !due(reads::wanted(&cfg, source.item), unlocked, source, last.map(|t| t.elapsed())) {

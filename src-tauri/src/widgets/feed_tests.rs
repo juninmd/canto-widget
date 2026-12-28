@@ -36,3 +36,11 @@ fn a_widget_left_on_the_screen_does_not_hold_the_vault_open() {
         }
     }
 }
+
+#[test]
+fn a_locked_vault_leaves_only_the_computer_and_the_world() {
+    let mut now = Snapshot { cpu: 23.0, reviews: 3, tasks: 5, notices: 2, ..Default::default() };
+    now.agents = Some(Default::default());
+    hush(&mut now);
+    assert_eq!(now, Snapshot { cpu: 23.0, ..Default::default() });
+}

@@ -2,6 +2,7 @@
 use tauri::Manager;
 
 use crate::error::{AppError, Result};
+use crate::strip::frame;
 use crate::strip::place::{area_of, place, pos_of};
 use crate::strip::{Edge, StripState, WINDOW};
 use crate::window::state::Area;
@@ -45,11 +46,9 @@ pub fn follow(app: &tauri::AppHandle, grab: Grab, commit: bool) -> Result<()> {
     };
     let io = |e: tauri::Error| AppError::Io(e.to_string());
     let Some((area, scale)) = area_of(&win).map_err(io)? else { return Ok(()) };
-    let cursor = app.cursor_position().map_err(io)?;
-    // The area is logical on macOS and physical elsewhere; the cursor is always physical.
+    let Some(cursor) = frame::cursor(app) else { return Ok(()) };
     let monitor_scale = win.scale_factor().map_err(io)?;
-    let unit = if cfg!(target_os = "macos") { monitor_scale } else { 1.0 };
-    let (center, top) = (cursor.x / unit - grab.x * scale, cursor.y / unit - grab.y * scale);
+    let (center, top) = (cursor.0 - grab.x * scale, cursor.1 - grab.y * scale);
     let height = grab.height * scale;
     let mut cfg = state.cfg();
     cfg.pos = Some(pos_of(area, center));

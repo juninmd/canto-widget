@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 import type { WidgetsConfig } from "../../lib/api";
-import { add, adopt, current, duplicate, freeSpot, MAX_ARRANGEMENTS, MAX_WIDGETS, moveItem, newId, remove, removeArrangement, saveAs, TEMPLATES, widgetOf } from "./widgetsModel";
+import { add, adopt, current, duplicate, freeSpot, MAX_ARRANGEMENTS, MAX_WIDGETS, moveItem, newId, remove, removeArrangement, replace, restore, saveAs, TEMPLATES, widgetOf } from "./widgetsModel";
 
 const empty = (): WidgetsConfig => ({ current: "a", arrangements: [{ id: "a", name: "", widgets: [] }] });
 
@@ -76,4 +76,16 @@ test("an item moves one place and stops at the ends", () => {
   expect(moveItem(["cpu", "gpu"], "cpu", -1)).toEqual(["cpu", "gpu"]);
   expect(moveItem(["cpu", "gpu"], "gpu", 1)).toEqual(["cpu", "gpu"]);
   expect(moveItem(["cpu"], "gpu", 1)).toEqual(["cpu"]);
+});
+
+test("undoing a removal keeps what changed since", () => {
+  const [a, b] = [widgetOf("day"), widgetOf("pc", { x: 1 })];
+  const before: WidgetsConfig = { current: "a", arrangements: [{ id: "a", name: "", widgets: [a, b] }] };
+  const moved = { ...b, x: 0.3, top: false };
+  expect(current(restore(replace(remove(before, a.id), moved), before)).widgets).toEqual([a, moved]);
+});
+
+test("undoing the removal of a set brings it back in use, in its place", () => {
+  const cfg = adopt(empty(), "Foco", TEMPLATES.focus());
+  expect(restore(removeArrangement(cfg, cfg.current), cfg)).toEqual(cfg);
 });

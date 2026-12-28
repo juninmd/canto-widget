@@ -2,6 +2,7 @@
 use tauri::{AppHandle, Emitter, Manager, WebviewWindow};
 
 use crate::error::{AppError, Result};
+use crate::strip::frame;
 use crate::strip::place::{monitor_label, unit_area};
 use crate::widgets::{place, windows, WidgetsState, CONFIG_EVENT};
 use crate::window::state::Area;
@@ -44,7 +45,7 @@ fn land(app: &AppHandle, win: &WebviewWindow, point: (f64, f64), free: bool, com
     };
     if !free {
         let others: Vec<Area> =
-            windows::open(app).iter().filter(|(k, _)| k.as_str() != id).filter_map(|(_, w)| windows::rect(w)).collect();
+            windows::open(app).iter().filter(|(k, _)| k.as_str() != id).filter_map(|(_, w)| frame::rect(w)).collect();
         corner = place::snap(screen.area, scaled, corner, &others, gap, place::MAGNET * scale);
     }
     let at = place::share(screen.area, scaled, corner, gap);
@@ -71,13 +72,11 @@ enum To {
 pub fn follow(app: &AppHandle, win: &WebviewWindow, grab: (f64, f64), free: bool, commit: bool) -> Result<()> {
     let state = app.state::<WidgetsState>();
     state.set_dragging(!commit);
-    let c = app.cursor_position().map_err(io)?;
-    // The areas are logical on macOS and physical elsewhere; the cursor is always physical.
-    let f = if cfg!(target_os = "macos") { win.scale_factor().map_err(io)? } else { 1.0 };
-    land(app, win, (c.x / f, c.y / f), free, commit, To::Held(grab))
+    let Some(at) = frame::cursor(app) else { return Ok(()) };
+    land(app, win, at, free, commit, To::Held(grab))
 }
 
 pub fn step(app: &AppHandle, win: &WebviewWindow, by: (f64, f64)) -> Result<()> {
-    let Some((x, y, _, _)) = windows::rect(win) else { return Ok(()) };
+    let Some((x, y, _, _)) = frame::rect(win) else { return Ok(()) };
     land(app, win, (x, y), true, true, To::Step(by))
 }

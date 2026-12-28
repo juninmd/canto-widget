@@ -60,6 +60,13 @@ fn pill_config(cfg: &WidgetsConfig) -> StripConfig {
     }
 }
 
+/// The page says the vault is locked; names, titles and counts don't get as far as it.
+fn hush(now: &mut Snapshot) {
+    (now.event, now.next_task, now.agents) = (None, None, None);
+    now.agenda.clear();
+    (now.reviews, now.tasks, now.notices) = Default::default();
+}
+
 fn build(app: &AppHandle) -> Feed {
     let cfg = app.state::<WidgetsState>().cfg();
     let mut now = snapshot::build(app, &pill_config(&cfg));
@@ -67,9 +74,7 @@ fn build(app: &AppHandle) -> Feed {
     (now.code, now.shot) = (None, None);
     let locked = !app.state::<crate::vault::AppState>().is_unlocked();
     if locked {
-        // The page says the vault is locked; names and titles don't get as far as it.
-        (now.event, now.next_task) = (None, None);
-        now.agenda.clear();
+        hush(&mut now);
         return Feed { locked, now, slow: app.state::<Sources>().view().public(), ..Default::default() };
     }
     let alerts = if cfg.shows("notices") { crate::window::alert_list(app) } else { Vec::new() };

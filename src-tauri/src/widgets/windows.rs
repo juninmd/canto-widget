@@ -5,7 +5,7 @@ use std::collections::HashMap;
 use tauri::{AppHandle, Emitter, Manager, WebviewUrl, WebviewWindow, WebviewWindowBuilder};
 
 use crate::resilient::LockExt;
-use crate::strip::frame::{layer, put};
+use crate::strip::frame::{layer, put, rect};
 use crate::strip::place::{target_monitor, unit_area};
 use crate::widgets::{place, Widget, WidgetsState};
 
@@ -78,13 +78,6 @@ fn settled(win: &WebviewWindow, size: (f64, f64), scale: f64, at: (f64, f64)) ->
     near(x, at.0) && near(y, at.1) && near(w, size.0 * scale) && near(h, size.1 * scale)
 }
 
-/// Where the window is, in the unit of `unit_area`.
-pub fn rect(win: &WebviewWindow) -> Option<crate::window::state::Area> {
-    let (p, s) = (win.outer_position().ok()?, win.outer_size().ok()?);
-    let f = if cfg!(target_os = "macos") { win.scale_factor().ok()? } else { 1.0 };
-    Some((f64::from(p.x) / f, f64::from(p.y) / f, f64::from(s.width) / f, f64::from(s.height) / f))
-}
-
 /// Makes the windows match the config, the full-screen state and `peek`. Idempotent.
 pub fn sync(app: &AppHandle) {
     let Some(state) = app.try_state::<WidgetsState>() else { return };
@@ -134,11 +127,10 @@ pub fn watch_hover(app: AppHandle) {
         let mut seen = crate::resilient::wake_revision();
         loop {
             let windows = open(&app);
-            let under = app.cursor_position().ok().and_then(|c| {
+            let under = crate::strip::frame::cursor(&app).and_then(|at| {
                 windows.iter().find_map(|(id, w)| {
-                    let (p, s) = (w.outer_position().ok()?, w.outer_size().ok()?);
-                    let size = (f64::from(s.width), f64::from(s.height));
-                    let over = crate::strip::place::inside((c.x, c.y), (f64::from(p.x), f64::from(p.y)), size);
+                    let (x, y, width, height) = rect(w)?;
+                    let over = crate::strip::place::inside(at, (x, y), (width, height));
                     (over && w.is_visible().unwrap_or(false)).then(|| id.clone())
                 })
             });

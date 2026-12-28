@@ -1,5 +1,5 @@
 //! Size, place and layer of a frameless window left on the desktop: the mini-dashboard and the widgets.
-use tauri::{LogicalSize, WebviewWindow};
+use tauri::{AppHandle, LogicalSize, WebviewWindow};
 
 /// `size` in logical px, `at` in the unit of `unit_area`.
 pub fn put(win: &WebviewWindow, size: (f64, f64), scale: f64, at: (f64, f64)) -> tauri::Result<()> {
@@ -37,4 +37,18 @@ pub fn layer(win: &WebviewWindow, front: bool) -> tauri::Result<()> {
         win.set_always_on_bottom(false)?;
         win.set_always_on_bottom(true)
     }
+}
+
+/// Where the window is, in the unit of `unit_area`.
+pub fn rect(win: &WebviewWindow) -> Option<crate::window::state::Area> {
+    let (p, s) = (win.outer_position().ok()?, win.outer_size().ok()?);
+    let f = if cfg!(target_os = "macos") { win.scale_factor().ok()? } else { 1.0 };
+    Some((f64::from(p.x) / f, f64::from(p.y) / f, f64::from(s.width) / f, f64::from(s.height) / f))
+}
+
+/// The cursor, in the unit of `unit_area`. macOS answers in pixels of the primary monitor, wherever the cursor is.
+pub fn cursor(app: &AppHandle) -> Option<(f64, f64)> {
+    let at = app.cursor_position().ok()?;
+    let f = if cfg!(target_os = "macos") { app.primary_monitor().ok()??.scale_factor() } else { 1.0 };
+    Some((at.x / f, at.y / f))
 }

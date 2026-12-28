@@ -15,6 +15,8 @@ export function useWidgetsConfig(fail: (e: unknown) => void, clear: () => void) 
   const confirmed = useRef<WidgetsConfig | null>(null);
   const turn = useRef(0);
   const pending = useRef(0);
+  /** Commands run side by side in Rust: without a line, a slider's older value could land last. */
+  const line = useRef<Promise<unknown>>(Promise.resolve());
   const show = (c: WidgetsConfig) => {
     latest.current = c;
     setCfg(c);
@@ -47,7 +49,9 @@ export function useWidgetsConfig(fail: (e: unknown) => void, clear: () => void) 
     const mine = ++turn.current;
     pending.current++;
     try {
-      confirmed.current = await call();
+      const turnDone = line.current.then(call);
+      line.current = turnDone.catch(() => {});
+      confirmed.current = await turnDone;
     } catch (e) {
       fail(e);
     } finally {

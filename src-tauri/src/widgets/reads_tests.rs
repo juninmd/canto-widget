@@ -81,3 +81,16 @@ fn a_failed_reading_keeps_the_last_one_and_says_so() {
     assert!(!sources.settle("tasks", None), "the same news twice wakes nobody");
     assert!(now.public().tasks.is_empty(), "behind a locked vault nothing private is left");
 }
+
+#[test]
+fn a_lock_forgets_the_private_and_keeps_what_is_known_of_the_rest() {
+    let sources = Sources::default();
+    sources.settle("market", None);
+    sources.settle("prs", None);
+    *sources.clips.lock_safe() = "rev".into();
+    sources.forget_private();
+    let now = sources.view();
+    assert_eq!((now.ready.len(), now.failed.len()), (1, 1), "a failed market stays failed, not back to reading");
+    assert!(now.ready.contains("market"));
+    assert!(sources.clips.lock_safe().is_empty(), "the clips are read again after the unlock");
+}

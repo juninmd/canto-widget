@@ -9,7 +9,7 @@ use crate::model::VaultData;
 use crate::plain_text::one_line;
 use crate::resilient::LockExt;
 use crate::vault::AppState;
-use crate::widgets::sources::Patch;
+use crate::widgets::sources::{Patch, Sources};
 use crate::widgets::WidgetsConfig;
 
 pub const ROWS: usize = 6;
@@ -56,13 +56,19 @@ pub struct ClipLine {
 }
 
 pub fn clips(app: &AppHandle) -> Option<Patch> {
-    let items = app.state::<AppState>().clip_load().ok()?.items;
+    let state = app.state::<AppState>();
+    let revision = state.clip_revision();
+    if *app.state::<Sources>().clips.lock_safe() == revision {
+        return Some(Box::new(|_| {}));
+    }
+    let items = state.clip_load().ok()?.items;
     let line = |i: &crate::clipboard::ClipItem| ClipLine {
         id: i.id.clone(),
         text: one_line(&i.text, TEXT),
         image: i.image.is_some(),
     };
     let list: Vec<ClipLine> = items.iter().take(ROWS).map(line).collect();
+    *app.state::<Sources>().clips.lock_safe() = revision;
     Some(Box::new(move |s| s.clips = list))
 }
 

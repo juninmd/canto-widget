@@ -2,7 +2,7 @@
 //! app (a game, a video) is in front or the option is off.
 use tauri::{Emitter, LogicalSize, Manager, WebviewWindow};
 
-use crate::strip::frame::{layer, put};
+use crate::strip::frame::{self, layer, put};
 use crate::strip::{Align, Edge, StripConfig, StripState, WINDOW};
 use crate::window::state::Area;
 
@@ -129,10 +129,8 @@ pub fn place(win: &WebviewWindow, size: (f64, f64), cfg: &StripConfig) -> tauri:
 /// Whether the cursor is over the visible pill window; the webview cannot tell while another app is active.
 pub fn cursor_inside(app: &tauri::AppHandle) -> bool {
     let Some(win) = app.get_webview_window(WINDOW).filter(|w| w.is_visible().unwrap_or(false)) else { return false };
-    let (Ok(cursor), Ok(pos), Ok(size)) = (app.cursor_position(), win.outer_position(), win.outer_size()) else {
-        return false;
-    };
-    inside((cursor.x, cursor.y), (f64::from(pos.x), f64::from(pos.y)), (f64::from(size.width), f64::from(size.height)))
+    let (Some(cursor), Some((x, y, width, height))) = (frame::cursor(app), frame::rect(&win)) else { return false };
+    inside(cursor, (x, y), (width, height))
 }
 
 pub fn inside(cursor: (f64, f64), origin: (f64, f64), size: (f64, f64)) -> bool {

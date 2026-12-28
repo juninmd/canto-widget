@@ -7,7 +7,7 @@ import { SettingsSection } from "./SettingsSection";
 import WidgetArrangements from "./WidgetArrangements";
 import WidgetEditor from "./WidgetEditor";
 import WidgetList from "./WidgetList";
-import { add, current, duplicate, MAX_WIDGETS, remove } from "./widgetsModel";
+import { add, current, duplicate, MAX_WIDGETS, remove, restore } from "./widgetsModel";
 import { useEdited } from "./widgetTarget";
 import { useSectionError } from "./useSectionError";
 import { useWidgetsConfig } from "./useWidgetsConfig";
@@ -78,7 +78,7 @@ export default function WidgetsSection({ onError }: { onError: (m: string) => vo
             type="button"
             className={BUTTON}
             onClick={() => {
-              save(() => undo.cfg);
+              save((c) => restore(c, undo.cfg));
               setUndo(null);
             }}
           >

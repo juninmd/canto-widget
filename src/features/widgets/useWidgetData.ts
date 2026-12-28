@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { listen } from "@tauri-apps/api/event";
+import { getCurrentWindow } from "@tauri-apps/api/window";
 import { api, type TrafficView, type Widget, type WidgetsConfig, type WidgetsFeed } from "../../lib/api";
 import { keepIfSame } from "../../lib/sameData";
 import { useWindowVisible } from "../../lib/useWindowVisible";
@@ -35,12 +36,16 @@ export function useWidgetData(id: string): { widget: Widget | null; feed: Widget
 
   // Hidden means no polling: nobody is looking.
   useEffect(() => {
-    if (!shown) return;
+    if (!shown) {
+      // The vault may lock before it is back on screen: it starts from a new reading, not from the old titles.
+      setFeed(null);
+      return;
+    }
     let alive = true;
     const load = () => void api.widgetsFeed().then((f) => alive && setFeed((prev) => keepIfSame(prev, f)), () => {});
     load();
     const timer = setInterval(load, POLL_MS);
-    const news = listen("widgets-news", load);
+    const news = listen("widgets-news", load, { target: getCurrentWindow().label });
     return () => {
       alive = false;
       clearInterval(timer);

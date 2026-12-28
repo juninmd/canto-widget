@@ -59,6 +59,9 @@ pub fn strip_focus(app: AppHandle, on: bool) {
     let _ = win.set_focusable(on);
     if on {
         let _ = win.set_focus();
+    } else if !app.state::<StripState>().cfg().top && !crate::widgets::peeking(&app) {
+        // The click that pinned it raised it over the windows it belongs behind.
+        let _ = crate::strip::frame::layer(&win, false);
     }
 }
 
