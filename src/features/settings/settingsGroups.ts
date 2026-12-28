@@ -5,7 +5,7 @@ export type GroupId = "appearance" | "notifications" | "privacy" | "data" | "app
 
 export type SectionId =
   | "skin" | "density" | "language" | "tabs" | "profiles"
-  | "reminders" | "digest" | "dnd" | "focusRules" | "fullscreen" | "reviewAlerts" | "myPrAlerts" | "alertDisplay" | "alertPlace"
+  | "reminders" | "birthday" | "digest" | "dnd" | "focusRules" | "fullscreen" | "reviewAlerts" | "myPrAlerts" | "alertDisplay" | "alertPlace"
   | "activity" | "focus" | "security"
   | "google" | "calendars" | "clipboard" | "backup" | "sync"
   | "mcp" | "window" | "sidebar" | "strip" | "barAgenda" | "autostart" | "shortcuts" | "update";
@@ -25,7 +25,7 @@ export function forPlatform(groups: Group[], mobile: boolean): Group[] {
 /** Password, backup and sync sit apart in each group, under "Zona sensível". */
 const DESKTOP_GROUPS: Group[] = [
   { id: "appearance", sections: ["profiles", "skin", "density", "language", "tabs"], sensitive: [] },
-  { id: "notifications", sections: ["reminders", "digest", "dnd", "focusRules", "fullscreen", "reviewAlerts", "myPrAlerts", "alertDisplay", "alertPlace"], sensitive: [] },
+  { id: "notifications", sections: ["reminders", "birthday", "digest", "dnd", "focusRules", "fullscreen", "reviewAlerts", "myPrAlerts", "alertDisplay", "alertPlace"], sensitive: [] },
   { id: "privacy", sections: ["activity", "focus"], sensitive: ["security"] },
   { id: "data", sections: ["google", "calendars", "clipboard"], sensitive: ["backup", "sync"] },
   { id: "app", sections: ["mcp", "window", "sidebar", "strip", "barAgenda", "autostart", "shortcuts", "update"], sensitive: [] },
@@ -41,6 +41,7 @@ const KEYWORDS: Record<SectionId, string> = {
   tabs: "abas esconder ocultar tabs hide layout vertical horizontal lateral barra dock fixar pin",
   profiles: "perfil perfis trabalho casa foco wi-fi wifi rede trocar profile profiles work home network switch",
   reminders: "lembrete lembretes antecedência reminders lead",
+  birthday: "aniversário aniversários aniversariante véspera parabéns contatos avisos birthday birthdays eve contacts alerts",
   digest: "resumo do dia manhã bom dia reuniões tarefas revisões menções digest summary morning",
   dnd: "não perturbe silêncio silenciar foco do not disturb silence mute",
   focusRules: "modo foco horário agenda reunião silenciar automático resumo focus mode schedule meeting silence automatic summary",
@@ -83,6 +84,7 @@ const SECTION_PREFIXES: Record<SectionId, readonly string[]> = {
   tabs: ["settings.tabs."],
   profiles: ["profiles."],
   reminders: ["settings.reminders."],
+  birthday: ["settings.birthday."],
   digest: ["settings.digest."],
   dnd: ["settings.dnd."],
   focusRules: ["settings.focusRules."],

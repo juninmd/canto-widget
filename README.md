@@ -177,6 +177,11 @@ What each tab needs and does is in [the tab guide](docs/abas.md).
 
 - **One queue for alerts.** Meetings, reminders, CI, reviews and mentions share one pop-up, with one card per PR. **Do not
   disturb** silences everything for a while.
+- **Birthdays.** Whoever in your Google Contacts has a birthday today rings in the morning, with a WhatsApp greeting ready
+  to send, and tomorrow's ring at the end of the day.
+
+  <img src="docs/prints/app/192-aviso-aniversario.png" alt="Birthday alert: two people with a birthday today, one of them with a button that opens WhatsApp with the greeting" width="280">
+
 - **Mini dashboard.** An optional pill on the screen edge that shows one thing at a time (the meeting about to start, the task in focus, or the clock) and grows into a summary of the day. Or keep up to 15 items in a row.
   Optionally, a sign-in code that just arrived in Gmail shows there, ready to copy.
 

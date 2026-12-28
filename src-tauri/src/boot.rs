@@ -10,7 +10,10 @@ pub fn context() -> Option<tauri::Context> {
     (!agents::note::left(&context.config().identifier)).then_some(context)
 }
 
-pub fn plugins(builder: tauri::Builder<tauri::Wry>) -> tauri::Builder<tauri::Wry> {
+/// The builder with every plugin and the setup below; the login shell's PATH is read before anything can spawn a program.
+pub fn builder() -> tauri::Builder<tauri::Wry> {
+    gui_path::init();
+    let builder = tauri::Builder::default();
     // Must be first: with autostart, reopening the app would create another tray and clipboard.json watcher.
     #[cfg(desktop)]
     let builder = builder
@@ -27,9 +30,10 @@ pub fn plugins(builder: tauri::Builder<tauri::Wry>) -> tauri::Builder<tauri::Wry
         .plugin(tauri_plugin_notification::init())
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_clipboard_manager::init())
+        .setup(setup)
 }
 
-pub fn setup(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
+fn setup(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
     // A tray widget: no Dock icon or Cmd+Tab entry (`skipTaskbar` is a no-op on macOS). The bundle's
     // Info.plist (LSUIElement) covers launch; this covers `tauri dev` and any later policy reset.
     #[cfg(target_os = "macos")]
@@ -64,6 +68,7 @@ pub fn setup(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
     app.manage(my_pr_alerts::MyPrAlerts::load(&dir));
     app.manage(mentions::state::MentionsUnread::default());
     app.manage(morning_digest::MorningDigest::load(&dir));
+    app.manage(contacts::birthday_alert::BirthdayAlerts::load(&dir));
     app.manage(activity::watch::ActivityState::load(&dir));
     app.manage(meeting_alert::Alerted::default());
     app.manage(calendar::meeting_cache::Upcoming::default());
@@ -134,6 +139,7 @@ pub fn setup(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
     mentions::alerts::watch(app.handle().clone());
     own_work::alerts::watch(app.handle().clone());
     morning_digest::watch(app.handle().clone());
+    contacts::birthday_alert::watch(app.handle().clone());
     activity::watch::watch(app.handle().clone());
     // Debug build depends on vite being up: registering it on boot would open a broken widget.
     #[cfg(all(desktop, not(debug_assertions)))]

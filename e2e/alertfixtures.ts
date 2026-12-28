@@ -18,6 +18,11 @@ export const KINDS = {
   statusNoLink: { ...base, id: "status:exemplo5", title: "Serviço sem página", start: min(-5), tag: "minor" },
   model: { ...base, id: "model:aurora", title: "Aurora 4", organizer: "Lumen Labs", description: "Lumen Labs · #1 com 73,2 pontos", tag: "Novo no top 10 · #1" },
   digest: { ...base, id: "digest:morning:2026-11-30", title: "Resumo do dia", description: "3 reuniões\n2 tarefas abertas", tag: "digest" },
+  birthdayToday: { ...base, id: "birthday:today:2026-11-30", title: "2 aniversários hoje", description: "Davi Rocha\nMarina Lopes (faz 30 anos)", tag: "today", people: [
+    { name: "Davi Rocha", nickname: "", phones: [], photo: "", age: null },
+    { name: "Marina Lopes", nickname: "Mari", phones: ["+55 11 95555-0004"], photo: "", age: 30 },
+  ] },
+  birthdayEve: { ...base, id: "birthday:eve:2026-12-01", title: "Aniversário amanhã: Sofia Nogueira", description: "faz 41 anos", tag: "eve", people: [{ name: "Sofia Nogueira", nickname: "", phones: ["+55 41 96666-0005"], photo: "", age: 41 }] },
   weatherWatch: { ...base, id: "weather:rain", title: "Chuva forte à tarde", start: min(0), description: "Leve guarda-chuva", tag: "watch" },
   weatherSevere: { ...base, id: "weather:storm", title: "Tempestade", start: min(0), description: "Evite sair", tag: "severe" },
   systemWatch: { ...base, id: "system:disk", title: "Disco quase cheio", start: min(0), description: "92% usado", tag: "watch" },

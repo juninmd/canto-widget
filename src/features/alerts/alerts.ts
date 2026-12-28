@@ -18,8 +18,10 @@ export const WEATHER_PREFIX = "weather:";
 export const SYSTEM_PREFIX = "system:";
 /** Same prefix as `INVITE_PREFIX` in `notification.rs`: someone invited the user to an event. */
 export const INVITE_PREFIX = "invite:";
+/** Same prefix as `BIRTHDAY_PREFIX` in `notification.rs`: a contact has a birthday today or tomorrow. */
+export const BIRTHDAY_PREFIX = "birthday:";
 
-export type AlertKind = "status" | "model" | "pr" | "mention" | "digest" | "weather" | "system" | "invite" | "task" | "meeting";
+export type AlertKind = "status" | "model" | "pr" | "mention" | "digest" | "weather" | "system" | "invite" | "birthday" | "task" | "meeting";
 export type Tone = "danger" | "warn" | "accent" | "muted";
 
 export function kindOf(e: AgendaItem): AlertKind {
@@ -31,6 +33,7 @@ export function kindOf(e: AgendaItem): AlertKind {
   if (e.id.startsWith(WEATHER_PREFIX)) return "weather";
   if (e.id.startsWith(SYSTEM_PREFIX)) return "system";
   if (e.id.startsWith(INVITE_PREFIX)) return "invite";
+  if (e.id.startsWith(BIRTHDAY_PREFIX)) return "birthday";
   return e.id.startsWith(TASK_PREFIX) ? "task" : "meeting";
 }
 

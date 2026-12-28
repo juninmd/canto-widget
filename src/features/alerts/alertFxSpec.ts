@@ -41,6 +41,7 @@ export function alertFx(e: AgendaItem, now = new Date()): AlertFxSpec {
       return spec("bubbles", "rise", "#25384f");
     case "status":
       return spec("pulse", danger ? "shake" : "drop", danger ? "#4a1d2a" : e.tag === "maintenance" ? "#2a3340" : "#4a3418");
+    case "birthday":
     case "model":
       return spec("sparks", "glow", "#4a2a5e");
     case "system":
