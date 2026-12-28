@@ -79,7 +79,7 @@ curl -fsSL https://raw.githubusercontent.com/juninmd/canto-widget/main/scripts/i
 
 <table>
 <tr>
-<td width="36%"><img src="docs/prints/readme/tasks.webp" alt="Tasks tab: the next task with its focus timer, the day's progress and a pending task with priority, time and PR link"><br><img src="docs/prints/app/198-tarefas-busca-global.png" alt="Tasks tab with the query carried from the global search in the search field, filtering the day's tasks"></td>
+<td width="36%"><img src="docs/prints/readme/tasks.webp" alt="Tasks tab: the next task with its focus timer, the day's progress and a pending task with priority, time and PR link"><br><img src="docs/prints/app/198-tarefas-busca-global.png" alt="Tasks tab with the query carried from the global search in the search field, filtering the day's tasks"><br><img src="docs/prints/app/203-tarefas-por-que-combinou.png" alt="Tasks search with relat highlighted and subtarefa:/contexto: reason lines explaining which subtask or context matched"></td>
 <td>
 
 ### ✅ Tasks that remind you

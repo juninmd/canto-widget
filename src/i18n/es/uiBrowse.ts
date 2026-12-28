@@ -14,6 +14,8 @@ export const uiBrowse: Record<keyof typeof source, string> = {
   "browse.view.table": "tabla",
   "tasks.find.label": "buscar tareas",
   "tasks.find.placeholder": "buscar tarea o subtarea",
+  "tasks.match.subtask": "subtarea:",
+  "tasks.match.context": "contexto:",
   "browse.noFilter": "todos",
   "reads.find.label": "buscar lecturas",
   "reads.find.placeholder": "buscar título, feed o resumen",
