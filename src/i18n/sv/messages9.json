@@ -1951,6 +1951,8 @@
   "plan.scheduleAll": "schedule all ({n})",
   "plan.scheduledAll": "{n} {n|task scheduled|tasks scheduled} in the first free slot",
   "search.hintKeys": "↑↓ chooses, Enter opens the first result, Esc closes",
+  "tasks.match.subtask": "subtask:",
+  "tasks.match.context": "context:",
   "settings.page.widgets": "Widgets",
   "settings.widgets.title": "Widgets",
   "settings.widgets.hint": "Each widget is a window of its own: drag it anywhere and choose whether it stays above the other windows. Have as many as you like, even two on the same subject with different items.",

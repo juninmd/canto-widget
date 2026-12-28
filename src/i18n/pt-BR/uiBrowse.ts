@@ -13,6 +13,8 @@ export const uiBrowse = {
   "browse.view.table": "tabela",
   "tasks.find.label": "buscar tarefas",
   "tasks.find.placeholder": "buscar tarefa ou subtarefa",
+  "tasks.match.subtask": "subtarefa:",
+  "tasks.match.context": "contexto:",
   "browse.noFilter": "todos",
   "reads.find.label": "buscar leituras",
   "reads.find.placeholder": "buscar título, feed ou resumo",

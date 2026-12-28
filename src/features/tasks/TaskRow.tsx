@@ -1,9 +1,11 @@
 import { t } from "../../i18n";
 import type { ExtendedRepeat, Priority, Repeat, Task, TaskContext } from "../../lib/api";
-import TaskDetails, { TaskBadge, TaskMeta } from "./TaskDetails";
+import TaskDetails, { TaskMeta } from "./TaskDetails";
 import TaskSubtasks from "./TaskSubtasks";
-import { CrossIcon, GripIcon } from "../../components/Icons";
-import { FocusButton } from "./FocusControls";
+import { TaskRowActions, TaskRowDrag } from "./TaskRowControls";
+import TaskMatchHint from "./TaskMatchHint";
+import { highlight } from "../../lib/highlight";
+import { taskSearchMatches } from "./taskSearchMatch";
 import { ENTER_CLASS, EXIT_CLASS } from "../../lib/motion";
 import { PRIORITY_DOT } from "./priority";
 
@@ -22,6 +24,8 @@ type Props = {
   draggable: boolean;
   /** One line per task: the chips sit beside the title and the row is thinner. */
   compact?: boolean;
+  /** Active search term: highlights the title and explains subtask/context matches. */
+  matchQuery?: string;
   onToggleDone: () => void;
   onCheckAnimationEnd: () => void;
   onStartEdit: () => void;
@@ -52,6 +56,7 @@ export default function TaskRow({
   task,
   isNew,
   compact = false,
+  matchQuery,
   isLeaving,
   checking,
   editing,
@@ -80,6 +85,7 @@ export default function TaskRow({
   onDragHover,
   onMove,
 }: Props) {
+  const matchParts = matchQuery ? taskSearchMatches(task, matchQuery) : [];
   return (
     <>
       <li
@@ -112,27 +118,7 @@ export default function TaskRow({
         {task.priority && (
           <span aria-hidden="true" className={`canto-rail absolute inset-y-2.5 left-0 w-0.5 rounded-full ${PRIORITY_DOT[task.priority]}`} />
         )}
-        {draggable && (
-          <button
-            type="button"
-            onPointerDown={(e) => {
-              if (e.button !== 0) return;
-              e.preventDefault();
-              onDragStart();
-            }}
-            onKeyDown={(e) => {
-              if (e.key === "ArrowUp" || e.key === "ArrowDown") {
-                e.preventDefault();
-                onMove(e.key === "ArrowUp" ? -1 : 1);
-              }
-            }}
-            aria-label={t("tasks.dragLabel", { title: task.title })}
-            title={t("tasks.dragHint")}
-            className="canto-hit absolute left-0 top-2 grid size-6 cursor-grab touch-none place-items-center text-faint opacity-0 hover:text-fg focus-visible:opacity-100 group-hover:opacity-100 [@media(hover:none)]:opacity-100"
-          >
-            <GripIcon />
-          </button>
-        )}
+        {draggable && <TaskRowDrag task={task} onDragStart={onDragStart} onMove={onMove} />}
         {/* The label is the 24 px target (WCAG 2.5.8) around the 20 px circle; the title names the checkbox for screen readers. */}
         <label className="canto-hit -m-[2px] mt-0 grid size-[24px] shrink-0 cursor-pointer place-items-center">
           <input
@@ -166,28 +152,19 @@ export default function TaskRow({
               title={t("tasks.renameHint", { title: task.title })}
               onDoubleClick={onStartEdit}
             >
-              {task.title}
+              {matchQuery ? highlight(task.title, matchQuery) : task.title}
             </span>
+            <TaskMatchHint parts={matchParts} query={matchQuery ?? ""} />
             <TaskMeta task={task} compact={compact} />
           </span>
         )}
-        {/* Floats over the right edge; the title reserves that strip (pr-20) so long text never runs under it. */}
-        <span
-          className={`canto-raised absolute right-1.5 top-1.5 flex items-center rounded-lg bg-raised p-0.5 shadow-[var(--shadow-raised)] focus-within:opacity-100 group-hover:opacity-100 [@media(hover:none)]:opacity-100 ${
-            detailsOpen ? "opacity-100" : "opacity-0"
-          }`}
-        >
-          <FocusButton task={task} />
-          <TaskBadge task={task} open={detailsOpen} onToggle={onToggleDetails} onPriority={onPriority} />
-          <button
-            type="button"
-            onClick={onDelete}
-            className="canto-hit grid size-6 shrink-0 place-items-center rounded-md text-faint hover:bg-hover hover:text-danger active:bg-active"
-            aria-label={t("tasks.delete", { title: task.title })}
-          >
-            <CrossIcon />
-          </button>
-        </span>
+        <TaskRowActions
+          task={task}
+          open={detailsOpen}
+          onToggleDetails={onToggleDetails}
+          onPriority={onPriority}
+          onDelete={onDelete}
+        />
       </li>
       {detailsOpen && (
         <li className="flex flex-col gap-1">
