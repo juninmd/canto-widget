@@ -86,10 +86,22 @@ Partes: **Visíveis**, **Ordem** e **Layout e perfis**.
 
 | Ajuste | O que controla |
 |---|---|
-| **Mini-dashboard** | a pílula na borda da tela: itens, ordem, posição, monitor, tamanho, fundo e opacidade, com prévia ao vivo. |
+| **Mini-dashboard** | a pílula na tela: itens, ordem, posição (uma borda ou onde você soltar), monitor, no topo das janelas ou não, tamanho, fundo e opacidade, com prévia ao vivo. |
 | **Canário** | o passarinho da pílula: canta quando a CI passa, desmaia quando a main quebra, põe capacete com um serviço fora do ar, bica quando um PR seu está sem revisão e dorme na hora de foco. Ligado por padrão. |
 
+### Widgets
+
+| Ajuste | O que controla |
+|---|---|
+| **Arranjos** | conjuntos de widgets com nome; um está em uso, os outros esperam. Comece por Trabalho, Reunião, Foco ou Uma pílula. |
+| **Lista** | o alfinete diz se o widget fica no topo das janelas ou atrás; a chave mostra ou oculta; o nome abre os ajustes dele. |
+| **Trazer todos à frente** | mostra até os que ficam atrás das janelas; de novo, cada um volta ao seu lugar. Também no menu da bandeja. |
+| **Adicionar por contexto** | cria um widget num canto livre. Cabem 12 por arranjo, e o mesmo assunto pode se repetir. |
+| **De cada widget** | nome, posição (mapa de cada monitor, horizontal e vertical), travar, sumir em tela cheia, pílula ou cartão, abrir ao passar o mouse, tamanho, opacidade, e quais itens em que ordem. |
+
 ![Mini-dashboard]({{ p }}app/151-mini-dashboard-ajustes.png)
+![Widgets]({{ p }}app/202-widgets-ajustes.png)
+![Um widget]({{ p }}app/202-widgets-editar.png)
 ![Atualizações]({{ p }}app/18-atualizacoes.png)
 
 ## Contas

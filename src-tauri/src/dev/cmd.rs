@@ -45,11 +45,11 @@ pub fn dev_docker_prune(kind: String) -> Result<String> {
 }
 
 #[derive(Default, Serialize, Deserialize)]
-struct Saved {
+pub(crate) struct Saved {
     #[serde(default)]
-    roots: Vec<String>,
+    pub(crate) roots: Vec<String>,
     #[serde(default = "two")]
-    depth: u8,
+    pub(crate) depth: u8,
 }
 
 fn two() -> u8 {
@@ -60,7 +60,7 @@ fn file(state: &AppState) -> PathBuf {
     state.dir.join("dev_git.json")
 }
 
-fn load(state: &AppState) -> Saved {
+pub(crate) fn load(state: &AppState) -> Saved {
     store::read_json(&file(state)).ok().flatten().unwrap_or(Saved { roots: Vec::new(), depth: 2 })
 }
 

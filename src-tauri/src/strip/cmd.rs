@@ -1,6 +1,7 @@
 use tauri::{AppHandle, Emitter, Manager, State, WebviewWindow};
 
 use crate::error::{AppError, Result};
+use crate::strip::drag::Grab;
 use crate::strip::snapshot::{self, Snapshot};
 use crate::strip::{place, takes_alerts, StripConfig, StripState, WINDOW};
 
@@ -65,15 +66,23 @@ pub fn strip_focus(window: WebviewWindow, on: bool) {
     let _ = window.set_focusable(on);
     if on {
         let _ = window.set_focus();
+    } else if window.label() == WINDOW
+        && !window.state::<StripState>().cfg().top
+        && !crate::widgets::peeking(window.app_handle())
+    {
+        // The click that pinned it raised it over the windows it belongs behind.
+        let _ = crate::strip::frame::layer(&window, false);
     }
 }
 
-/// The pill is being dragged along the edge: it follows the cursor, and the drop (`commit`) saves the place.
+/// The pill is being dragged: it follows the cursor, and the drop (`commit`) saves the place. `x` is where it is held
+/// from its center, `y` from its top.
 #[tauri::command(async)]
-pub async fn strip_drag(app: AppHandle, grab: f64, commit: bool) -> Result<()> {
-    let grab = if grab.is_finite() { grab.clamp(-2000.0, 2000.0) } else { 0.0 };
+pub async fn strip_drag(app: AppHandle, x: f64, y: f64, height: f64, commit: bool) -> Result<()> {
+    let safe = |v: f64| if v.is_finite() { v.clamp(-2000.0, 2000.0) } else { 0.0 };
+    let grab = Grab { x: safe(x), y: safe(y), height: safe(height).max(0.0) };
     crate::blocking::run(move || {
-        place::drag(&app, grab, commit)?;
+        crate::strip::drag::follow(&app, grab, commit)?;
         if commit {
             if let Some(state) = app.try_state::<StripState>() {
                 let _ = app.emit(crate::strip::CONFIG_EVENT, state.cfg());

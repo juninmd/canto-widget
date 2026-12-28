@@ -73,7 +73,7 @@ export function useGrow(content: RefObject<HTMLElement | null>, shell: RefObject
 }
 
 /** The row of items has no growth to follow: the window simply takes the size of its content. */
-export function useFit(content: RefObject<HTMLElement | null>, scale: number) {
+export function useFit(content: RefObject<HTMLElement | null>, scale: number, resize = api.stripResize, ready = true) {
   useEffect(() => {
     const el = content.current;
     if (!el || typeof ResizeObserver === "undefined") return;
@@ -83,11 +83,11 @@ export function useFit(content: RefObject<HTMLElement | null>, scale: number) {
       const key = `${Math.ceil(width)}x${Math.ceil(height)}`;
       if (key === last || width === 0) return;
       last = key;
-      void api.stripResize(Math.ceil(width), Math.ceil(height)).catch(() => {});
+      void resize(Math.ceil(width), Math.ceil(height)).catch(() => {});
     };
     const watcher = new ResizeObserver(fit);
     watcher.observe(el);
     fit();
     return () => watcher.disconnect();
-  }, [content, scale]);
+  }, [content, scale, resize, ready]);
 }

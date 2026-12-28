@@ -371,7 +371,7 @@ Seis abas (Visual, Abas, Avisos, App, Contas e Cofre), com busca em todas. Veja 
 
 ## Além das abas
 
-- **Mini-dashboard**: pílula opcional na borda da tela que mostra uma coisa por vez: a reunião que começa em até 10
+- **Mini-dashboard**: pílula opcional, na borda ou em qualquer lugar da tela, que mostra uma coisa por vez: a reunião que começa em até 10
   minutos, a tarefa em foco, ou a hora com dois dos seus itens. Passe o mouse e ela cresce até virar o resumo do dia;
   clique para fixar, e uma linha abre a aba dela. Prefere ver tudo? Em Ajustes → Mini-dashboard → Aparência, "todos os
   itens" mostra em linha até 15 itens (relógio, CPU, memória, bateria, tarefas, clima, próximo evento, revisões,
@@ -382,6 +382,11 @@ Seis abas (Visual, Abas, Avisos, App, Contas e Cofre), com busca em todas. Veja 
   Em "uma coisa por vez", quando não há nada mais urgente, mostra a **música** que toca em outro programa, com pausar e
   próxima (Windows 10 1809 ou mais novo e Linux; no macOS, não). Vale para tudo que aparece nos controles de mídia do
   sistema, vídeos do navegador incluídos. Desligue em Ajustes → Mini-dashboard → Itens.
+- **Widgets por contexto**: janelas soltas, uma para cada assunto (Meu dia, Código, Agentes de IA, Computador, Dev local,
+  Mensagens, Lá fora, Música, Anotar ou uma em branco), em qualquer lugar da tela e de qualquer monitor, por cima das
+  outras janelas ou atrás delas. Cada uma é um cartão ou uma pílula que abre ao passar o mouse. Arraste para mover (gruda
+  nas bordas e nos vizinhos; `Alt` solta), use as setas (10 px; com `Shift`, 1 px) e `Delete` para ocultar. Conjuntos com
+  nome trocam tudo de uma vez. No Linux, só em sessão X11. Ajustes → App → [Widgets](ajustes.html).
 - **Barra lateral que se esconde**: encosta a janela na altura toda, à esquerda ou à direita do monitor escolhido, e a
   recolhe quando o mouse sai. Desligada por padrão. Ajustes → App → Barra lateral.
 - **Próximo evento na barra do sistema**: `Daily 10:30 · em 12 min (+1)` na barra de menus (macOS), ao lado do ícone da

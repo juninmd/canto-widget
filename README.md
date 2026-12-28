@@ -204,7 +204,7 @@ What each tab needs and does is in [the tab guide](docs/abas.md).
 
   <img src="docs/prints/app/192-aviso-aniversario.png" alt="Birthday alert: two people with a birthday today, one of them with a button that opens WhatsApp with the greeting" width="280">
 
-- **Mini dashboard.** An optional pill on the screen edge that shows one thing at a time (the meeting about to start, the task in focus, or the clock) and grows into a summary of the day. Or keep up to 15 items in a row. When more than one thing is waiting, a `1/3 ›` chip steps through them (code, image, meeting, agent, focus, music) with each one's action, without opening the summary.
+- **Mini dashboard.** An optional pill, on a screen edge or wherever you drop it, that shows one thing at a time (the meeting about to start, the task in focus, or the clock) and grows into a summary of the day. Or keep up to 15 items in a row. When more than one thing is waiting, a `1/3 ›` chip steps through them (code, image, meeting, agent, focus, music) with each one's action, without opening the summary.
   Optionally, a sign-in code that just arrived in Gmail shows there, ready to copy.
 
   <img src="docs/prints/app/176-pilula-codigo.png" alt="Mini dashboard pill with a sign-in code, who sent it and a copy button" width="237">
@@ -223,6 +223,12 @@ What each tab needs and does is in [the tab guide](docs/abas.md).
   <img src="docs/prints/app/176-pilula-canario-main.png" alt="Mini dashboard pill with a pixel art canary fainted because a main branch broke" width="237">
 
   <img src="docs/prints/app/176-canario-humores.gif" alt="The six moods of the canary, animated: all calm, CI passed, main broke, service down, PR unreviewed and focus time" width="382">
+
+- **Widgets by context.** Loose windows, one per subject (your day, code, agents, computer, local dev, messages, weather and
+  market, music, quick notes, or a blank one), as many as you like. Put each one anywhere on any monitor, above the other
+  windows or behind them, as a card or as a pill that opens on hover. Named arrangements swap the whole set at once.
+
+  <img src="docs/prints/app/202-widgets-area-de-trabalho.png" alt="Seven Canto widgets spread over a desktop: day, code, computer, agents, quick notes, music and weather" width="640">
 
 - **Coding agents on the pill.** Add your Claude Code, Codex, OpenCode, LiteLLM and Antigravity accounts, as many of each
   as you have. The pill says when one is waiting for you or has finished, and shows how much of the limit is gone.
