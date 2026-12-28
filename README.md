@@ -79,7 +79,7 @@ curl -fsSL https://raw.githubusercontent.com/juninmd/canto-widget/main/scripts/i
 
 <table>
 <tr>
-<td width="36%"><img src="docs/prints/readme/tasks.webp" alt="Tasks tab: the next task with its focus timer, the day's progress and a pending task with priority, time and PR link"></td>
+<td width="36%"><img src="docs/prints/readme/tasks.webp" alt="Tasks tab: the next task with its focus timer, the day's progress and a pending task with priority, time and PR link"><br><img src="docs/prints/app/198-tarefas-busca-global.png" alt="Tasks tab with the query carried from the global search in the search field, filtering the day's tasks"></td>
 <td>
 
 ### ✅ Tasks that remind you
@@ -87,7 +87,8 @@ curl -fsSL https://raw.githubusercontent.com/juninmd/canto-widget/main/scripts/i
 Write the time in the title and the reminder is set. Repeat a task every day, on weekdays, weekly or monthly, split it
 into subtasks, or paste a list and get one task per line. A **focus timer** counts against your estimate under every tab.
 **Defer** one task, or the whole day, with undo. A task can also wait for an app to open or a Wi-Fi network to be
-joined. `Ctrl+Alt+N` captures one from anywhere.
+joined. `Ctrl+Alt+N` captures one from anywhere. Starting from `Ctrl+K` global search, the query carries into the Tasks
+search field.
 
 </td>
 </tr>

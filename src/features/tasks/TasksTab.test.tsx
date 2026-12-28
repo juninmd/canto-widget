@@ -671,6 +671,31 @@ test("the search box narrows the day by title or subtask, says how many remain a
   expect(screen.getByText("ligar pro banco")).toBeTruthy();
 });
 
+test("initialQuery seeds the search field and querySeq applies a new jump", async () => {
+  task = { ...baseTask, title: "Enviar relatório semanal" };
+  extraTask = { ...baseTask, id: "t2", title: "Daily", created_at: 2, updated_at: 2 };
+  const ui = (initialQuery: string, querySeq: number) => (
+    <ToastProvider>
+      <TasksTab today="2026-09-09" initialQuery={initialQuery} querySeq={querySeq} onError={() => {}} />
+    </ToastProvider>
+  );
+  const { rerender } = render(ui("relat", 1));
+  await act(async () => {
+    await Promise.resolve();
+  });
+  const box = screen.getByLabelText("buscar tarefas") as HTMLInputElement;
+  expect(box.value).toBe("relat");
+  expect(rowText("Enviar relatório semanal")).toBeDefined();
+  expect(screen.queryByText("Daily")).toBeNull();
+
+  rerender(ui("", 2));
+  await act(async () => {
+    await Promise.resolve();
+  });
+  expect(box.value).toBe("");
+  expect(rowText("Daily")).toBeDefined();
+});
+
 test("compact keeps every task and chip, tightens the rows, and is remembered", async () => {
   render(
     <ToastProvider>

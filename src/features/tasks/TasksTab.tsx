@@ -25,12 +25,21 @@ import TaskDoneHeader from "./TaskDoneHeader";
 import SearchField from "../../components/SearchField";
 import ResultsMeta from "../../components/ResultsMeta";
 import { fold, foldIncludes } from "../../lib/fold";
+import { useQuerySeed } from "../../lib/useQuerySeed";
 import { useCompact } from "../../lib/useCompact";
 import FoldBlock from "../../components/FoldBlock";
 
-type Props = { today: string; version?: number; agenda?: AgendaItem[]; googleTasks?: boolean; onError: (m: string) => void };
+type Props = {
+  today: string; version?: number; agenda?: AgendaItem[];
+  googleTasks?: boolean;
+  onError: (m: string) => void;
+  /** Seeds the search field once, e.g. arriving from the global search overlay. */
+  initialQuery?: string;
+  /** Changes on each new jump, so an already-open tab picks up `initialQuery` again. */
+  querySeq?: number;
+};
 
-export default function TasksTab({ today, version, agenda = [], googleTasks = true, onError }: Props) {
+export default function TasksTab({ today, version, agenda = [], googleTasks = true, onError, initialQuery, querySeq }: Props) {
   const [tasks, setTasks] = useState<Task[]>([]);
   const [compact, setCompact] = useCompact("tasks");
   const [editing, setEditing] = useState<{ id: string; title: string } | null>(null);
@@ -47,7 +56,8 @@ export default function TasksTab({ today, version, agenda = [], googleTasks = tr
   const [details, setDetails] = useState("");
   const [summary, setSummary] = useState(false);
   const [priorityFilter, setPriorityFilter] = useState<Priority | "">("");
-  const [query, setQuery] = useState("");
+  const [query, setQuery] = useState(initialQuery ?? "");
+  useQuerySeed(initialQuery, querySeq, setQuery);
   // Finished tasks fold away by default: they are history, and the count in the header says how many there are.
   const [doneOpen, setDoneOpen] = useState(false);
 
@@ -73,16 +83,12 @@ export default function TasksTab({ today, version, agenda = [], googleTasks = tr
   // Only this tab knows "today" correctly; the tray badge just reflects whatever it last pushed.
   useEffect(() => {
     if (loadedFor !== today) return;
-    const open = tasks.filter((task) => !task.done);
-    const first = open[0];
+    const open = tasks.filter((task) => !task.done), first = open[0];
     void api.badgeSetTasks(open.length, first ? { id: first.id, title: first.title } : null).catch(() => {});
   }, [tasks, loadedFor, today]);
 
   const undoable = useUndo(onError, reload);
-  const isNew = useNewIds(
-    tasks.map((task) => task.id),
-    loadedFor,
-  );
+  const isNew = useNewIds(tasks.map((task) => task.id), loadedFor);
 
   async function run(fn: () => Promise<unknown>): Promise<boolean> {
     try {
@@ -114,12 +120,10 @@ export default function TasksTab({ today, version, agenda = [], googleTasks = tr
   const bulk = useTaskBulk(today, doneIds, reload, onError);
   const defer = useTaskDefer(today, reload, onError);
   const needle = fold(query.trim());
-  const matchesQuery = (task: Task) =>
-    !needle || foldIncludes(task.title, needle) || (task.subtasks ?? []).some((sub) => foldIncludes(sub.title, needle)) || (task.context ? foldIncludes(task.context.name, needle) : false);
+  const matchesQuery = (task: Task) => !needle || foldIncludes(task.title, needle) || (task.subtasks ?? []).some((sub) => foldIncludes(sub.title, needle)) || (task.context ? foldIncludes(task.context.name, needle) : false);
   const visible = tasks.filter((task) => (!priorityFilter || task.priority === priorityFilter) && matchesQuery(task));
   const filtering = priorityFilter !== "" || needle !== "";
-  const openRows = visible.filter((task) => !task.done);
-  const doneRows = visible.filter((task) => task.done);
+  const openRows = visible.filter((task) => !task.done), doneRows = visible.filter((task) => task.done);
   const shown = doneOpen ? [...openRows, ...doneRows] : openRows;
 
   // A filtered view reorders its own rows; hidden tasks keep their slots in the day's order.
@@ -136,11 +140,7 @@ export default function TasksTab({ today, version, agenda = [], googleTasks = tr
     },
   );
 
-  if (summary) {
-    return (
-      <SummaryPanel today={today} tasks={tasks} agenda={agenda} onClose={() => setSummary(false)} onError={onError} />
-    );
-  }
+  if (summary) return <SummaryPanel today={today} tasks={tasks} agenda={agenda} onClose={() => setSummary(false)} onError={onError} />;
 
   const renderRow = (task: Task) => (
     <TaskRow
