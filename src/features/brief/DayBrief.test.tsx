@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, expect, mock, test } from "bun:test";
 import { act } from "react";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 
 let calls: [string, unknown][] = [];
 let replies: Record<string, () => Promise<unknown>> = {};
@@ -99,4 +99,75 @@ test("open tasks alone are enough for the day not to be called free", async () =
   await mount([]);
   expect(screen.getByText("2 tarefas abertas")).toBeTruthy();
   expect(screen.queryByText(/Dia livre/) === null).toBe(true);
+});
+
+const pr = {
+  repo: "acme/atlas",
+  number: 479,
+  reference: "acme/atlas#479",
+  title: "fix: backoff exponencial",
+  url: "https://github.com/acme/atlas/pull/479",
+  created_at: "",
+  updated_at: "",
+  comments: 0,
+  is_pr: true,
+  draft: false,
+  author: "eu",
+};
+const header = (id: string) => document.getElementById(`fold-brief-${id}-header`)!;
+const panel = (id: string) => document.getElementById(`fold-brief-${id}-panel`)!;
+const stat = (name: RegExp) => within(screen.getByRole("group", { name: "Ir para o bloco" })).getByRole("button", { name }) as HTMLButtonElement;
+
+test("clicking a folded block's stat opens it and leaves the other folds alone", async () => {
+  replies.tasks_for_day = () => Promise.resolve([task("a"), task("b")]);
+  replies.github_lists = () => Promise.resolve({ my_prs: { items: [pr], total: 1, fetched_at: 0 } });
+  replies.github_prs_checks = () => Promise.resolve([{ repo: "acme/atlas", number: 479, status: "failure" }]);
+  localStorage.setItem("canto.fold.brief", JSON.stringify(["tasks", "agenda", "code"]));
+  await mount([meeting("m1", 10)]);
+  expect(header("tasks").textContent).toContain("2");
+  expect(stat(/tarefas/i).disabled).toBe(false);
+  await act(async () => {
+    fireEvent.click(stat(/tarefas/i));
+  });
+  expect(header("tasks").getAttribute("aria-expanded")).toBe("true");
+  expect(panel("tasks").hasAttribute("inert")).toBe(false);
+  expect(screen.getByText("tarefa a")).toBeTruthy();
+  expect(header("agenda").getAttribute("aria-expanded")).toBe("false");
+  expect(header("code").getAttribute("aria-expanded")).toBe("false");
+  expect(panel("agenda").hasAttribute("inert")).toBe(true);
+});
+
+test("the meetings stat counts an unanswered invite and opens the Agenda block", async () => {
+  const invite = { ...meeting("inv", 10), all_day: true, response: "needsAction" };
+  localStorage.setItem("canto.fold.brief", JSON.stringify(["agenda"]));
+  await mount([invite]);
+  const meetings = stat(/reuniões/i);
+  expect(meetings.disabled).toBe(false);
+  expect(meetings.textContent).toContain("1");
+  expect(header("agenda").textContent).toContain("1");
+  await act(async () => {
+    fireEvent.click(meetings);
+  });
+  expect(header("agenda").getAttribute("aria-expanded")).toBe("true");
+  expect(panel("agenda").hasAttribute("inert")).toBe(false);
+  expect(within(panel("agenda")).getByText("reunião inv")).toBeTruthy();
+  expect(within(panel("agenda")).getByText("sem resposta")).toBeTruthy();
+});
+
+test("failing CI alone enables the code stat in danger tone and opens the Código block", async () => {
+  replies.github_lists = () => Promise.resolve({ my_prs: { items: [pr], total: 1, fetched_at: 0 } });
+  replies.github_prs_checks = () => Promise.resolve([{ repo: "acme/atlas", number: 479, status: "failure" }]);
+  localStorage.setItem("canto.fold.brief", JSON.stringify(["code"]));
+  await mount();
+  const reviews = stat(/revisões/i);
+  expect(reviews.disabled).toBe(false);
+  expect(reviews.textContent).toContain("1");
+  expect(reviews.querySelector("b")!.className).toContain("text-danger");
+  expect(header("code").textContent).toContain("1");
+  await act(async () => {
+    fireEvent.click(reviews);
+  });
+  expect(header("code").getAttribute("aria-expanded")).toBe("true");
+  expect(panel("code").hasAttribute("inert")).toBe(false);
+  expect(within(panel("code")).getByText(/acme\/atlas#479/)).toBeTruthy();
 });

@@ -183,6 +183,12 @@ What each tab needs and does is in [the tab guide](docs/abas.md).
 
 ### Around the tabs
 
+- **Home summary.** The numbers at the top of the day's summary jump to their block and open it first if it was folded;
+  meetings count unanswered invites and code counts failing CI too. Clicking a number never lands on an empty header,
+  and folded blocks keep their remembered state between sessions.
+
+  <img src="docs/prints/app/202-resumo-atalhos-blocos.png" alt="Home summary with the tasks stat opened, revealing the task list, and the agenda and code counts including the invite and failing CI" width="280">
+
 - **One queue for alerts.** Meetings, reminders, CI, reviews and mentions share one pop-up, with one card per PR. **Do not
   disturb** silences everything for a while.
 - **Birthdays.** Whoever in your Google Contacts has a birthday today rings in the morning, with a WhatsApp greeting ready
