@@ -8,6 +8,7 @@ import { useAlertCards } from "./useAlertCards";
 import { useAlertHover } from "./useAlertHover";
 import { useAlertSide } from "./useAlertSide";
 import { useArrivals } from "./useArrivals";
+import { useScreenRoom } from "../../lib/screenRoom";
 import { CrossIcon } from "../../components/Icons";
 import { t } from "../../i18n";
 
@@ -33,6 +34,7 @@ export default function CompactAlerts({ events, onDismiss, edge, ...openers }: P
     if (first) arrive(first.id);
   });
   const [all, setAll] = useState(false);
+  const screen = useScreenRoom();
   const root = useRef<HTMLElement>(null);
   const intoPane = useRef(false);
 
@@ -64,8 +66,8 @@ export default function CompactAlerts({ events, onDismiss, edge, ...openers }: P
   if (!some) return null;
   const shown = edge || all ? cards : cards.slice(0, ROWS_SHOWN);
   const card = cards.find((c) => c.id === open);
-  const stacked = window.screen.availWidth > 0 && window.screen.availWidth < WIDE_PX;
-  const room = Math.min(TALLEST, Math.max(240, (window.screen.availHeight || TALLEST) - 130));
+  const stacked = screen.width > 0 && screen.width < WIDE_PX;
+  const room = Math.min(TALLEST, Math.max(240, (screen.height || TALLEST) - 130));
   const start = side === "left";
   return (
     <section

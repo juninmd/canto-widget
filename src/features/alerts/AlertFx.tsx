@@ -1,7 +1,7 @@
 import { useEffect, useRef } from "react";
 import { TONE_RGB, type FxScene } from "./alertFxSpec";
 import type { Tone } from "./alerts";
-import { subscribeWindowShown, windowShown } from "../../lib/windowShown";
+import { playFx } from "../../lib/fxLoop";
 import { canvasDpr } from "../../lib/canvasDpr";
 
 type P = { x: number; y: number; v: number; r: number; a: number; s: number };
@@ -177,7 +177,7 @@ const draw: Record<FxScene, (f: Frame) => void> = {
   },
 };
 
-/** The animated backdrop behind an alert card. Stops for "reduce motion" and while the window is hidden. */
+/** The animated backdrop behind an alert card. Stops for "reduce motion", after a while and while the window is hidden. */
 export default function AlertFx({ scene, tone, intense }: { scene: FxScene; tone: Tone; intense: boolean }) {
   const canvas = useRef<HTMLCanvasElement>(null);
 
@@ -201,22 +201,14 @@ export default function AlertFx({ scene, tone, intense }: { scene: FxScene; tone
     observer?.observe(cv);
     const p: P[] = Array.from({ length: COUNT[scene] }, () => ({ x: rnd(0, w || 400), y: rnd(0, h || 200), v: rnd(0.6, 1.4), r: rnd(1, 3), a: rnd(0, 6.28), s: rnd(0.2, 1) }));
     let t = 0;
-    let raf = 0;
     const frame = () => {
       t++;
       ctx.clearRect(0, 0, w, h);
       draw[scene]({ ctx, w, h, t, p, rgb: TONE_RGB[tone], hot: intense });
-      raf = requestAnimationFrame(frame);
     };
-    const restart = () => {
-      cancelAnimationFrame(raf);
-      if (windowShown()) frame();
-    };
-    const stopWatching = subscribeWindowShown(restart);
-    frame();
+    const stop = playFx(frame);
     return () => {
-      stopWatching();
-      cancelAnimationFrame(raf);
+      stop();
       observer?.disconnect();
     };
   }, [scene, tone, intense]);

@@ -53,7 +53,7 @@ export function PillItems({ items, snap, look, now }: Pick<Props, "items" | "sna
   );
 }
 
-export const pillSize = (look: PillLook) => (look.density === "compact" ? "h-6 gap-2 px-2.5 text-[11px]" : "h-8 gap-2.5 px-3.5 text-xs");
+export const pillSize = (look: PillLook) => (look.density === "compact" ? "min-h-6 gap-2 px-2.5 text-[11px]" : "min-h-8 gap-2.5 px-3.5 text-xs");
 
 /** One line of a few numbers; the whole pill is the button, so the target is as big as the pill. */
 export default function StripPill({ items, snap, look, open = false, onToggle, drag, now, lead }: Props) {
@@ -64,7 +64,7 @@ export default function StripPill({ items, snap, look, open = false, onToggle, d
       {...drag}
       aria-expanded={open}
       aria-label={t("strip.aria")}
-      className={`canto-hit flex items-center whitespace-nowrap rounded-full border font-medium ${SURFACE[look.surface ?? "solid"]} ${pillSize(look)} ${open ? "border-accent" : "border-edge"}`}
+      className={`canto-hit flex flex-wrap items-center gap-y-0 whitespace-nowrap rounded-[17px] border font-medium ${SURFACE[look.surface ?? "solid"]} ${pillSize(look)} ${open ? "border-accent" : "border-edge"}`}
     >
       {lead}
       <PillItems items={items} snap={snap} look={look} now={now} />

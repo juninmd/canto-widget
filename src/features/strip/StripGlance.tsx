@@ -16,8 +16,11 @@ import { calmItems } from "./pillView";
 import { PillQueueChip, usePillQueue } from "./PillQueue";
 import { focusSecs, useSeconds, useSharedFocus } from "./sharedFocus";
 import { clock, inLabel, shortTitle } from "./stripModel";
+import { maxSize, useScreenRoom } from "../../lib/screenRoom";
 import { useGrow } from "./useGrow";
 
+/** The line at the top and the padding around it all. */
+const ABOVE = 48;
 const ACTION = "canto-hit mr-1 rounded-full bg-accent px-2.5 py-0.5 text-[11px] font-semibold text-on-accent";
 
 /** The pending alerts, when the pill stands in for the pop-up; all empty otherwise. */
@@ -50,6 +53,7 @@ export default function StripGlance({ cfg, snap: read, open, content, drag, aler
   const shell = useRef<HTMLDivElement>(null);
   const inner = useRef<HTMLDivElement>(null);
   useGrow(content, shell, inner, cfg.scale ?? 100);
+  const screen = useScreenRoom();
   const focus = useSharedFocus();
   const privacy = useSharedPrivacy();
   const { snap, copied, copy } = useCode(read);
@@ -139,7 +143,7 @@ export default function StripGlance({ cfg, snap: read, open, content, drag, aler
           {alerts.chip}
         </div>
         {open && alerts.panel}
-        {open && snap && !alerts.panel && <StripDay items={cfg.items} snap={snap} focus={focus} bird={bird} now={now} code={view.kind === "code" ? { code: view.code, privacy, copied, onCopy: copy } : null} privacy={privacy} {...actions} />}
+        {open && snap && !alerts.panel && <StripDay items={cfg.items} snap={snap} focus={focus} bird={bird} now={now} code={view.kind === "code" ? { code: view.code, privacy, copied, onCopy: copy } : null} privacy={privacy} maxHeight={maxSize(screen.height, ABOVE + (cfg.gap ?? 0), cfg.scale)} {...actions} />}
       </div>
     </div>
   );

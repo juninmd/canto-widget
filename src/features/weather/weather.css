@@ -161,6 +161,11 @@
   .wx-icon .wx-twinkle {
     animation: wx-twinkle 2.6s ease-in-out var(--d, 0s) infinite;
   }
+  /* A tab has over a hundred of these moving at once, most of them below the fold. */
+  .wx-icon[data-away] *,
+  .wx-band[data-away] > i {
+    animation-play-state: paused;
+  }
   .wx-rise {
     animation: wx-rise 420ms var(--ease-entrar) calc(var(--i, 0) * 70ms) backwards;
   }

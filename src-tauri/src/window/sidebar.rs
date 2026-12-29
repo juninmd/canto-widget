@@ -1,11 +1,12 @@
-//! Sidebar mode: the widget docks to the left or right edge (of the chosen monitor) at full height at full height and tucks away (a thin strip
-//! stays on screen) when the mouse leaves it; touching the edge slides it back. It is a flag apart from mini and
+//! Sidebar mode: the widget docks to the left or right edge (of the chosen monitor) at full height and tucks away (a thin
+//! strip stays on screen) when the mouse leaves it; touching the edge slides it back. It is a flag apart from mini and
 //! fullscreen, which win over it while they are on.
 use std::time::{Duration, Instant};
 
 use tauri::{Emitter, Manager, WebviewWindow};
 
 use crate::error::{AppError, Result};
+use crate::window::neighbours::{screens, tucked};
 use crate::window::state::{Area, Side, WindowConfig, WindowState};
 
 /// How often the cursor is sampled while the sidebar is docked and visible; idle/hidden sleeps on the wake gate.
@@ -154,15 +155,11 @@ fn width_for(saved: Option<(f64, f64)>, scale: f64) -> f64 {
 
 fn set_window_rect(win: &WebviewWindow, area: Area) -> tauri::Result<()> {
     #[cfg(target_os = "macos")]
-    {
-        win.set_size(tauri::LogicalSize::new(area.2, area.3))?;
-        win.set_position(tauri::LogicalPosition::new(area.0, area.1))
-    }
+    let size = tauri::LogicalSize::new(area.2, area.3);
     #[cfg(not(target_os = "macos"))]
-    {
-        win.set_size(tauri::PhysicalSize::new(area.2.round() as u32, area.3.round() as u32))?;
-        win.set_position(tauri::PhysicalPosition::new(area.0.round() as i32, area.1.round() as i32))
-    }
+    let size = tauri::PhysicalSize::new(area.2.round() as u32, area.3.round() as u32);
+    crate::window::fit::set_fixed(win, size)?;
+    set_window_pos(win, area.0, area.1)
 }
 
 fn set_window_pos(win: &WebviewWindow, x: f64, y: f64) -> tauri::Result<()> {
@@ -186,8 +183,6 @@ pub fn place(win: &WebviewWindow, state: &WindowState, cfg: &WindowConfig) -> ta
     state.set_peeking(false);
     let rect = docked(area, width_for(cfg.size, scale), cfg.sidebar_side);
     crate::window::mode::strip_chrome(win)?;
-    win.set_resizable(false)?;
-    win.set_min_size(None::<tauri::LogicalSize<f64>>)?;
     set_window_rect(win, rect)
 }
 
@@ -265,8 +260,8 @@ fn tick(app: &tauri::AppHandle, outside_since: &mut Option<Instant>) {
         }
         Step::Tuck => {
             state.set_peeking(true);
-            let width = width_for(cfg.size, scale);
-            let _ = set_window_pos(&win, tucked_x(area, edge, width, cfg.sidebar_side), area.1);
+            let rect = tucked(area, edge, width_for(cfg.size, scale), cfg.sidebar_side, &screens(&win));
+            let _ = if rect.2 > edge { set_window_pos(&win, rect.0, rect.1) } else { set_window_rect(&win, rect) };
             let _ = win.emit_to(win.label(), crate::window::SHOWN_EVENT, false);
         }
         Step::Stay => {}
@@ -314,7 +309,7 @@ pub fn set_sidebar(app: &tauri::AppHandle, enabled: bool) -> tauri::Result<()> {
         crate::window::mode::set_max(&win, false)?;
     }
     if !enabled {
-        crate::window::mode::restore_limits(&win)?;
+        crate::window::fit::restore_limits(&win, crate::window::mode::NORMAL_MIN)?;
     }
     crate::window::state::place(&win)?;
     app.emit(crate::window::mode::MODE_EVENT, state.cfg().mini)

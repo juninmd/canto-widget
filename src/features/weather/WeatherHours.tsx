@@ -4,6 +4,7 @@ import { smoothCurve } from "../../lib/sparkline";
 import { clock, conditionKey, degrees, hourOf, isNight } from "./weather";
 import { LOCALE, t } from "../../i18n";
 import WeatherIcon from "./WeatherIcon";
+import { markAway } from "../../lib/onScreen";
 
 const COL = 52;
 /** Rows of each column: time, icon, value, the chart, the rain pill. */
@@ -82,7 +83,7 @@ export default function WeatherHours({ hours, days, title, isToday, index }: Pro
         <div data-weather-hours role="group" aria-label={title} tabIndex={0} className="overflow-x-auto pb-1">
           <div style={{ width }} className="relative">
             {rainRuns(hours).map(([a, b]) => (
-              <span key={a} className="wx-band" style={{ left: a * COL + 2, width: (b - a + 1) * COL - 4 } as CSSProperties} aria-hidden="true">
+              <span key={a} ref={markAway} className="wx-band" style={{ left: a * COL + 2, width: (b - a + 1) * COL - 4 } as CSSProperties} aria-hidden="true">
                 {Array.from({ length: (b - a + 1) * 5 }, (_, j) => (
                   <i key={j} style={{ "--x": `${(j * 37) % 100}%`, "--d": `${-(j % 7) * 0.15}s` } as CSSProperties} />
                 ))}

@@ -51,7 +51,13 @@ export default function SteamTab({ onError }: { onError: (m: string) => void }) 
   if (!status) {
     return error ? <ErrorBanner message={error} onRetry={() => void load()} /> : <Skeleton label={t("steam.loading")} />;
   }
-  if (!status.configured) return <SteamConnect onConnected={setStatus} />;
+  if (!status.configured) {
+    return (
+      <div className="h-full overflow-y-auto">
+        <SteamConnect onConnected={setStatus} />
+      </div>
+    );
+  }
 
   return (
     <div className="flex h-full flex-col gap-2">

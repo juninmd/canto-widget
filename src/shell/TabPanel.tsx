@@ -32,7 +32,7 @@ export default function TabPanel({ tab, tabs, vertical, children }: Props) {
       data-side={shown.side || undefined}
       data-axis={vertical ? "y" : "x"}
       style={{ "--canto-lado": shown.side } as CSSProperties}
-      className="min-h-0 flex-1 p-3 motion-safe:animate-aba motion-reduce:animate-fade"
+      className="canto-page min-h-0 flex-1 p-3 motion-safe:animate-aba motion-reduce:animate-fade"
     >
       {children}
     </main>

@@ -68,7 +68,7 @@ fn macos_maximizes_without_the_native_fullscreen_that_brings_the_title_bar_back(
 #[test]
 fn every_mode_change_asserts_the_window_has_no_native_bar() {
     let src = include_str!("mode.rs");
-    let mini = &src[src.find("pub fn place_mini(").unwrap()..src.find("pub fn restore_limits(").unwrap()];
+    let mini = &src[src.find("pub fn place_mini(").unwrap()..src.find("/// Mini only counts").unwrap()];
     assert!(mini.contains("strip_chrome"), "the dock would show the native bar on macOS");
     let set = &src[src.find("pub fn set_mini(").unwrap()..src.find("/// From the tray").unwrap()];
     assert!(set.contains("strip_chrome"));

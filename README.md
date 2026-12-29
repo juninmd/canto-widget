@@ -235,6 +235,11 @@ What each tab needs and does is in [the tab guide](docs/abas.md).
 
   <img src="docs/prints/app/202-widgets-area-de-trabalho.png" alt="Seven Canto widgets spread over a desktop: day, code, computer, agents, quick notes, music and weather" width="640">
 
+- **At home on any monitor.** From an old 800x600 screen to an ultrawide, windows shrink to fit, follow a change of
+  resolution or an unplugged monitor, and take your own size and place back when the screen returns.
+
+  <img src="docs/prints/app/210-troca-de-resolucao.gif" alt="The same change of monitor resolution before and after: the window used to stay off screen, now it follows the screen" width="640">
+
 - **Coding agents on the pill.** Add your Claude Code, Codex, OpenCode, LiteLLM and Antigravity accounts, as many of each
   as you have. The pill says when one is waiting for you or has finished, and shows how much of the limit is gone.
 

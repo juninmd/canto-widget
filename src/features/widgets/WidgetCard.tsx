@@ -1,5 +1,6 @@
 import { CrossIcon, LockIcon, PinIcon } from "../../components/Icons";
 import type { Widget, WidgetItem } from "../../lib/api";
+import { maxSize, useScreenRoom } from "../../lib/screenRoom";
 import { t } from "../../i18n";
 import { MusicControls, MusicTitle } from "../strip/StripMusic";
 import { CONTEXTS, nameOf, PRIVATE } from "./catalog";
@@ -9,6 +10,8 @@ import { CONTEXT_ICONS, SlidersIcon } from "./widgetIcons";
 import WidgetRow from "./WidgetRow";
 import { rowsOf, type RowInput } from "./widgetRows";
 
+/** The header, the padding and the gap kept from the edges of the screen. */
+const AROUND = 64;
 const BUTTON = "canto-hit grid h-6 w-6 shrink-0 place-items-center rounded-md hover:bg-fg/10";
 
 function Item({ item, input, privacy }: { item: WidgetItem; input: RowInput; privacy: boolean }) {
@@ -30,6 +33,7 @@ type Props = { widget: Widget; input: RowInput; privacy: boolean; onTop: () => v
 export default function WidgetCard({ widget, input, privacy, onTop, onCustomize, onHide }: Props) {
   const name = nameOf(widget);
   const closed = input.feed.locked && widget.items.some((i) => PRIVATE.has(i));
+  const screen = useScreenRoom();
   return (
     <div className="w-[276px] p-1.5">
       <header className="flex items-center gap-1.5 pb-0.5 pl-1.5">
@@ -47,7 +51,7 @@ export default function WidgetCard({ widget, input, privacy, onTop, onCustomize,
           <CrossIcon />
         </button>
       </header>
-      <ul className="flex flex-col">
+      <ul style={{ maxHeight: maxSize(screen.height, AROUND, widget.scale) }} className="flex flex-col overflow-y-auto [&>*]:shrink-0">
         {widget.items.map((item) => (
           <Item key={item} item={item} input={input} privacy={privacy} />
         ))}

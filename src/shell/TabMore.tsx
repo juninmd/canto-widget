@@ -88,7 +88,7 @@ export default function TabMore({ hidden, attention, onPick }: Props) {
           role="menu"
           aria-label={title}
           onKeyDown={onMenuKeyDown}
-          className="absolute right-0 top-full z-40 mt-1 w-44 rounded-xl border border-edge bg-panel p-1.5 shadow-2xl motion-safe:animate-surgir motion-reduce:animate-fade"
+          className="absolute right-0 top-full z-40 mt-1 max-h-[calc(100vh-5.75rem)] w-44 overflow-y-auto rounded-xl border border-edge bg-panel p-1.5 shadow-2xl motion-safe:animate-surgir motion-reduce:animate-fade"
         >
           {hidden.map(({ tab, i }, at) => (
             <button
