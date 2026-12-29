@@ -74,7 +74,7 @@ pub fn cards(state: &AppState, runs: &Runs, today: &str) -> Result<Vec<RoutineCa
     state.in_background(|d| ((), super::materialize(d, today, now_ms()) > 0))?;
     let book = state.routine_book()?;
     let mut cards: Vec<RoutineCard> =
-        state.in_background(|d| (view::list(d, today).into_iter().map(|r| card(r, &book)).collect(), false))?;
+        state.peek(|d| view::list(d, today).into_iter().map(|r| card(r, &book)).collect())?;
     // Halfway through its own run it is not late yet.
     cards.iter_mut().for_each(|c| c.late &= !runs.is_active(&c.routine.series));
     Ok(cards)

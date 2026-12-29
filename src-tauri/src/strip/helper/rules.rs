@@ -130,23 +130,27 @@ pub fn outside(items: &[AgendaItem], now: i64) -> impl Iterator<Item = (&AgendaI
 
 /// Wet hours that touch the hour before the appointment (the way there) or the appointment itself.
 pub fn rain(items: &[AgendaItem], hours: &[Hour], now: i64, local: impl Fn(i64) -> NaiveDateTime) -> Option<Rain> {
-    let at = |h: &Hour| NaiveDateTime::parse_from_str(&h.at, "%Y-%m-%dT%H:%M").ok();
+    let parsed: Vec<Option<NaiveDateTime>> =
+        hours.iter().map(|h| NaiveDateTime::parse_from_str(&h.at, "%Y-%m-%dT%H:%M").ok()).collect();
     let hour = Duration::hours(1);
+    let now_hour = local(now).with_minute(0)?.with_second(0)?.with_nanosecond(0)?;
     outside(items, now).find_map(|(e, start, end)| {
         let (from, to) = (local(start) - hour, local(end));
         let wet = |h: &Hour| h.rain >= RAIN_CHANCE;
-        let hit = hours.iter().position(|h| wet(h) && at(h).is_some_and(|t| t + hour > from && t < to))?;
+        let hit =
+            hours.iter().zip(&parsed).position(|(h, at)| wet(h) && at.is_some_and(|t| t + hour > from && t < to))?;
         let first = hit - hours[..hit].iter().rev().take_while(|h| wet(h)).count();
-        let run: Vec<&Hour> = hours[first..].iter().take_while(|h| wet(h)).collect();
+        let len = hours[first..].iter().take_while(|h| wet(h)).count();
+        let last = first + len - 1;
         // Rain already falling is told from now, not from last night.
-        let begins = at(run[0])?.max(local(now).with_minute(0)?.with_second(0)?.with_nanosecond(0)?);
+        let begins = parsed[first]?.max(now_hour);
         Some(Rain {
             title: e.title.clone(),
             place: e.location.clone(),
             start_ms: start,
             from: begins.format("%H:%M").to_string(),
-            to: (at(run[run.len() - 1])? + hour).format("%H:%M").to_string(),
-            chance: run.iter().map(|h| h.rain).max()?,
+            to: (parsed[last]? + hour).format("%H:%M").to_string(),
+            chance: hours[first..=last].iter().map(|h| h.rain).max()?,
         })
     })
 }

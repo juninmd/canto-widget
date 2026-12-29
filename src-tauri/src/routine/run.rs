@@ -130,8 +130,7 @@ pub fn run(
         runs.update(state, |book| book.routines.entry(series.to_string()).or_default().last_auto = today.into())?;
     }
     let book = state.routine_book()?;
-    let (instance, steps) =
-        state.in_background(|d| (plan(d, &book, series, today, &pick), false))?.ok_or_else(not_found)?;
+    let (instance, steps) = state.peek(|d| plan(d, &book, series, today, &pick))?.ok_or_else(not_found)?;
     let single = matches!(pick, Pick::Step(_));
     let mut last = LastRun { at: now_ms(), auto, results: Vec::new() };
     for step in steps {

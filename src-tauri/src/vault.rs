@@ -254,20 +254,13 @@ impl AppState {
         let _ = crate::sync::export_tracked(self);
     }
 
-    /// Single seam for the lock -> mutate -> persist-if-changed -> unlock -> sync-if-changed
-    /// skeleton: `mutate`, `mutate_if` and `in_background` used to hand-copy this sequencing,
-    /// which is what let two of them (ecff1f4, b2ee9f4) drift out of sync with the "release the
-    /// lock before syncing" invariant. `f` reports whether it actually changed the data, since
-    /// `in_background` and `mutate_if` must skip persist/sync entirely when nothing did.
+    /// Lock -> mutate -> persist-if-changed -> unlock -> sync-if-changed; `f` reports whether anything changed.
     fn with_session<T>(&self, f: impl FnOnce(&mut VaultData) -> (T, bool)) -> Result<T> {
         let mut guard = self.session.lock_safe();
         let session = guard.as_mut().ok_or(AppError::Locked)?;
-        // Mutating a draft keeps memory equal to disk when persist fails; the clone is small next to the re-seal.
+        // Draft keeps memory equal to disk if persist fails; skip re-seal (~120 ms at 22 MB) when unchanged.
         let mut draft = session.data.clone();
         let (out, reported) = f(&mut draft);
-        // A caller that reports a change may still have written the values already in memory (a task saved
-        // with nothing edited, the focus timer flushing the same seconds twice). Re-sealing the whole vault
-        // for that costs ~120 ms at 22 MB, so the draft has to differ before the file is rewritten.
         let changed = reported && draft != session.data;
         if changed {
             self.persist(session, &draft)?;
@@ -289,6 +282,13 @@ impl AppState {
     /// For background watchers: doesn't count as use and only persists when the closure says something changed.
     pub fn in_background<T>(&self, f: impl FnOnce(&mut VaultData) -> (T, bool)) -> Result<T> {
         self.with_session(f)
+    }
+
+    /// Read-only access that never resets auto-lock or clones the vault.
+    pub fn peek<T>(&self, f: impl FnOnce(&VaultData) -> T) -> Result<T> {
+        let guard = self.session.lock_safe();
+        let session = guard.as_ref().ok_or(AppError::Locked)?;
+        Ok(f(&session.data))
     }
 
     /// Hot path of the focus timer: changes one task's tracked seconds without cloning the whole vault,

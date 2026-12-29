@@ -24,8 +24,12 @@ export function useTold() {
   const tell = useCallback((key: string | null, present: string, at = Date.now()) => {
     const alive = new Set(present.split("|"));
     setSpoken((s) => {
-      const next = Object.fromEntries(Object.entries(s).filter(([k]) => alive.has(k)));
-      if (key && !isTip(key) && next[key] === undefined) next[key] = at;
+      const entries = Object.entries(s);
+      const kept = entries.filter(([k]) => alive.has(k));
+      const adding = key && !isTip(key) && (s[key] === undefined || !alive.has(key));
+      if (kept.length === entries.length && !adding) return s;
+      const next = Object.fromEntries(kept);
+      if (adding && key) next[key] = at;
       return next;
     });
     if (!key || !isTip(key)) return;

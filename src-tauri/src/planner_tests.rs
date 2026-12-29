@@ -106,7 +106,7 @@ fn moving_a_plain_task_sets_the_new_day_appends_order_and_advances_version() {
     c.created_at = 20;
     let mut data = VaultData { tasks: vec![a, b, c], ..Default::default() };
 
-    move_task(&mut data, "a", "2026-09-10", 60).unwrap();
+    assert!(move_task(&mut data, "a", "2026-09-10", 60).unwrap());
     let moved = data.tasks.iter().find(|t| t.id == "a").unwrap();
     assert_eq!(moved.day, "2026-09-10");
     assert_eq!(moved.order, Some(5));
@@ -125,7 +125,7 @@ fn moving_to_the_same_day_is_a_no_op_and_invalid_or_missing_targets_fail() {
     let mut a = task("a", "2026-09-09");
     a.updated_at = 7;
     let mut data = VaultData { tasks: vec![a], ..Default::default() };
-    move_task(&mut data, "a", "2026-09-09", 100).unwrap();
+    assert!(!move_task(&mut data, "a", "2026-09-09", 100).unwrap());
     assert_eq!(data.tasks[0].updated_at, 7);
     assert_eq!(data.tasks[0].order, None);
 
