@@ -96,3 +96,19 @@ fn a_page_or_an_empty_answer_is_not_a_calendar() {
     }
     assert!(calendar("").items.is_empty(), "a calendar with nothing in it is still one");
 }
+
+#[test]
+fn a_rule_that_starts_in_utc_repeats_in_utc_whatever_this_computer_uses() {
+    // The hours themselves only go wrong on a computer away from UTC, and the CI runs on UTC.
+    let zone = |start: &str| {
+        let text = format!(
+            "BEGIN:VCALENDAR\r\n{}END:VCALENDAR\r\n",
+            event(&format!("UID:u\r\n{start}\r\nRRULE:FREQ=DAILY\r\n"))
+        );
+        let Entry::ICalendar(cal) = Parser::new(&text).entry() else { panic!("a calendar") };
+        let events: Vec<_> = cal.components.into_iter().filter(|c| c.uid().is_some()).collect();
+        zone_of(&events)
+    };
+    assert_eq!(zone("DTSTART:20261006T120000Z"), Tz::UTC);
+    assert!(zone("DTSTART:20261006T120000").is_floating(), "no zone at all means wherever you are");
+}

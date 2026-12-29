@@ -76,10 +76,10 @@ fn expand(cal: ICalendar, from: DateTime<Utc>, to: DateTime<Utc>, out: &mut Vec<
         // The rule goes first and only once: a file that repeats an event would otherwise show it twice.
         let mut ruled = false;
         group.retain(|c| c.is_recurrence_override() || !std::mem::replace(&mut ruled, true));
-        let limit = steps(&group, to);
+        let (limit, zone) = (steps(&group, to), zone_of(&group));
         let mut one = ICalendar { components: zones.clone() };
         one.components.append(&mut group);
-        for event in one.expand_dates(Tz::Floating, limit).events {
+        for event in one.expand_dates(zone, limit).events {
             let Some(comp) = one.components.get(event.comp_id as usize) else { continue };
             if comp.status() == Some(&ICalendarStatus::Cancelled) {
                 continue;
@@ -92,6 +92,17 @@ fn expand(cal: ICalendar, from: DateTime<Utc>, to: DateTime<Utc>, out: &mut Vec<
                 out.push(item);
             }
         }
+    }
+}
+
+/// The library repeats an event in the zone named beside its start, and a start in UTC ("...Z") names none: taken for
+/// a floating time, each repetition landed hours away from the first one.
+fn zone_of(group: &[ICalendarComponent]) -> Tz {
+    let start =
+        group.iter().find(|c| !c.is_recurrence_override()).and_then(|c| c.property(&ICalendarProperty::Dtstart));
+    match start.and_then(|e| e.values.first()) {
+        Some(ICalendarValue::PartialDateTime(dt)) if dt.to_date_time().is_some_and(|t| t.offset.is_some()) => Tz::UTC,
+        _ => Tz::Floating,
     }
 }
 
