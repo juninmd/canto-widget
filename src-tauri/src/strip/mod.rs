@@ -126,6 +126,7 @@ pub fn watch(app: AppHandle) {
         move || {
             let mut seen = crate::resilient::wake_revision();
             loop {
+                place::ensure(&app);
                 place::sync(&app);
                 let enabled = app.try_state::<StripState>().is_some_and(|s| sync_active(&s.cfg()));
                 if enabled {

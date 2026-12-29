@@ -27,6 +27,8 @@ type Props = {
   onAgents: () => void;
   onCustomize: () => void;
   onHide: () => void;
+  /** Tallest it may get; past it what is left of the day scrolls. */
+  maxHeight?: number;
 };
 
 /** Said in full above, or the clock in the header: no need to repeat them as numbers. */
@@ -48,7 +50,7 @@ function Row({ lead, title, sub, end, onOpen, action }: { lead: ReactNode; title
 }
 
 /** What the pill grows into: the task in focus, what is left of the agenda, the next task and the reviews waiting. */
-export default function StripDay({ items, snap, focus, bird, now, code, privacy, onOpen, onAgents, onCustomize, onHide }: Props) {
+export default function StripDay({ items, snap, focus, bird, now, code, privacy, onOpen, onAgents, onCustomize, onHide, maxHeight }: Props) {
   const { next, completing, complete } = useCompleteNext(snap);
   const agenda = snap.agenda ?? [];
   const events = restOfDay(agenda, new Date(now));
@@ -56,9 +58,9 @@ export default function StripDay({ items, snap, focus, bird, now, code, privacy,
   const extras = items.filter((i) => !SAID.has(i) && pillText(i, snap) !== null);
   const empty = !code && !snap.shot && !focus && events.length === 0 && !task && snap.tasks <= 1 && snap.reviews === 0;
   return (
-    <div className="flex w-[340px] flex-col gap-1 p-1.5">
+    <div style={{ maxHeight }} className="flex w-[340px] flex-col gap-1 p-1.5">
       {empty && <p className="px-2 py-1.5 text-xs text-muted">{t("strip.freeDay")}</p>}
-      <ul className="flex flex-col">
+      <ul className="flex min-h-0 flex-col overflow-y-auto [&>*]:shrink-0">
         {code && (
           <li className="flex items-center gap-2 rounded-lg px-2 py-1 text-xs">
             <span className="grid w-9 shrink-0 place-items-center">

@@ -2,6 +2,7 @@
 use tauri::{Emitter, LogicalSize, Manager, State, WebviewWindow};
 
 use crate::error::{AppError, Result};
+use crate::window::fit::{self, restore_limits};
 use crate::window::state::{Area, WindowState};
 
 pub const MODE_EVENT: &str = "canto://window-mode";
@@ -57,6 +58,10 @@ pub fn strip_chrome(win: &WebviewWindow) -> tauri::Result<()> {
 }
 
 pub fn set_max(win: &WebviewWindow, enabled: bool) -> tauri::Result<()> {
+    if enabled && cfg!(target_os = "linux") {
+        // GTK keeps a docked sidebar at its fixed size, full screen or not.
+        restore_limits(win, NORMAL_MIN)?;
+    }
     if SIMPLE_FULLSCREEN {
         // A native fullscreen left over (older build, user shortcut) must end before the simple one starts.
         if win.is_fullscreen()? {
@@ -81,8 +86,6 @@ pub fn set_max(win: &WebviewWindow, enabled: bool) -> tauri::Result<()> {
 pub fn place_mini(win: &WebviewWindow, size: (f64, f64)) -> tauri::Result<()> {
     let size = clamp_mini(size);
     strip_chrome(win)?;
-    win.set_resizable(false)?;
-    win.set_min_size(None::<LogicalSize<f64>>)?;
     #[cfg(not(target_os = "macos"))]
     {
         if let Some(monitor) = win.current_monitor()?.or(win.primary_monitor()?) {
@@ -94,28 +97,27 @@ pub fn place_mini(win: &WebviewWindow, size: (f64, f64)) -> tauri::Result<()> {
                 f64::from(area.size.width),
                 f64::from(area.size.height),
             );
+            // Growing past the screen would put the top of the list out of reach.
+            let size = (size.0.min(phys.2 / scale), size.1.min(phys.3 / scale));
             let phys_size = ((size.0 * scale).round(), (size.1 * scale).round());
             let (x, y) = dock_position(phys, phys_size);
-            win.set_size(tauri::PhysicalSize::new(phys_size.0 as u32, phys_size.1 as u32))?;
+            fit::set_fixed(win, tauri::PhysicalSize::new(phys_size.0 as u32, phys_size.1 as u32))?;
             win.set_position(tauri::PhysicalPosition::new(x.round() as i32, y.round() as i32))?;
             return Ok(());
         }
-        win.set_size(LogicalSize::new(size.0, size.1))
+        fit::set_fixed(win, LogicalSize::new(size.0, size.1))
     }
     #[cfg(target_os = "macos")]
     {
-        win.set_size(LogicalSize::new(size.0, size.1))?;
-        if let Some(area) = work_area(win)? {
+        let area = work_area(win)?;
+        let size = area.map_or(size, |a| (size.0.min(a.2), size.1.min(a.3)));
+        fit::set_fixed(win, LogicalSize::new(size.0, size.1))?;
+        if let Some(area) = area {
             let (x, y) = dock_position(area, size);
             win.set_position(tauri::LogicalPosition::new(x, y))?;
         }
         Ok(())
     }
-}
-
-pub fn restore_limits(win: &WebviewWindow) -> tauri::Result<()> {
-    win.set_resizable(true)?;
-    win.set_min_size(Some(LogicalSize::new(NORMAL_MIN.0, NORMAL_MIN.1)))
 }
 
 /// Mini only counts while the widget is on screen; a hidden one keeps ringing in its pop-up window.
@@ -139,7 +141,7 @@ pub fn set_mini(app: &tauri::AppHandle, enabled: bool) -> tauri::Result<()> {
         }
         place_mini(&win, MINI_DEFAULT)?;
     } else {
-        restore_limits(&win)?;
+        restore_limits(&win, NORMAL_MIN)?;
         crate::window::state::place(&win)?;
     }
     // Leaving fullscreen or resizing may bring a native bar back on macOS.

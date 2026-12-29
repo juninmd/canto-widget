@@ -67,6 +67,8 @@ versões em [SemVer](https://semver.org/lang/pt-BR/).
 
 ### Desempenho
 
+- **Menos CPU com o Canto parado**: na aba Clima, os ícones e a chuva que estão fora da vista param de se mexer, e o céu também quando você rola a página; o marcador de "agora" da Agenda e o anel de aniversário dos Contatos deixaram de redesenhar a tela a cada quadro. O fundo animado do cartão de aviso toca por 20 segundos e para: antes desenhava sem parar enquanto o aviso esperasse. Num monitor de 144 Hz ele também não corre mais rápido.
+- **O mini-dashboard só ocupa memória quando está ligado**: a janela dele era criada ao abrir o Canto mesmo desligada. Agora nasce quando você a liga.
 - **CSS 62% menor**: cada janela carregava as ~360 kB de estilo de todo o design system; agora só entram os componentes que o Canto usa (510 → 193 kB, 82 → 34 kB com gzip). Um teste avisa se um componente novo for importado sem o seu CSS.
 - **Menos trabalho em segundo plano e menos memória**: o resumo de Atividade fica ~13× mais rápido com muitos apps (6,3 → 0,5 ms em 4 000 trechos), miniaturas/ícones de Leituras e curvas do Mercado têm teto e saem da memória ao bloquear, a faixa lateral deixa de reler a configuração a cada 2 s, a lista de tarefas não redesenha todo minuto com o timer ligado, e a cópia diária do cofre espera 1 min depois de abrir.
 - **Editor de notas carrega 40 kB a menos**: o editor usava uma segunda cópia do `marked` (17.x); agora compartilha a 18.x do app (chunk do editor 498 → 458 kB, 157 → 145 kB gzip).
@@ -98,6 +100,15 @@ versões em [SemVer](https://semver.org/lang/pt-BR/).
 
 ### Corrigido
 
+- **Canto inteiro em qualquer monitor**: em telas baixas (800×600, 1024×600, ou 1366×768 com escala de 125% ou mais) a barra de título ficava acima da tela. Agora a janela encolhe até caber e volta ao tamanho que você escolheu quando houver espaço. O mini-dashboard e seus detalhes, os widgets com muitos itens e a fileira de avisos também passam a caber, e o que sobra rola.
+- **Trocar a resolução ou tirar um monitor não perde a janela**: o Canto, os avisos e o mini-dashboard se reposicionam em até 2 segundos, e a posição que você tinha escolhido volta junto com o monitor.
+- **Barra lateral entre dois monitores**: recolhida na borda que encosta no outro monitor, ela aparecia por cima dele. Agora fica só a faixa de 2 px.
+- **Aviso no monitor do mouse**: no Windows e no Linux, a opção "o que o mouse estiver" usava o último monitor do aviso.
+- **Modo mini e barra lateral no Linux**: a janela continuava com 420×580 em vez de encolher para a borda.
+- **Aba Steam numa janela pequena**: ao ir até o último campo do cadastro, a barra de título sumia para cima.
+- **Menu "mais" com todas as abas ligadas**: numa janela baixa, as últimas abas, Ajustes entre elas, ficavam abaixo da janela. Agora o menu rola.
+- **Reuniões repetidas de outros calendários no horário certo**: num `.ics` com o início em UTC, cada repetição aparecia e tocava 3 horas mais tarde no horário de Brasília.
+- **Tela cheia em ultra-wide**: o conteúdo das abas fica centralizado, com no máximo 1720 px, em vez de esticar cada linha de ponta a ponta.
 - **Parar de repetir para de vez**: tirar a repetição de uma tarefa, ou trocar os dias ou o horário, agora vale também para os próximos dias que o Planejador já tinha criado. Antes eles guardavam a regra antiga e a série voltava sozinha no dia seguinte. O que você já começou ou concluiu num dia à frente fica como está, e editar um dia que passou muda só aquele dia.
 - **Erro 403 ao baixar a atualização**: o instalador vinha da API do GitHub, que aceita só 60 pedidos por hora por endereço de rede sem login. Passado o limite (comum em VPN ou rede compartilhada), a atualização falhava com "403 Forbidden". Agora vem do link direto da release, sem esse limite. Vale também para quem já tem o Canto instalado.
 - **Atualizações voltaram a sair**: cada correção ou novidade que entra na versão principal volta a gerar uma versão com instaladores para baixar. Desde 20/12/2026 nenhuma saía, e o Canto dizia que já estava atualizado na 0.144.0.

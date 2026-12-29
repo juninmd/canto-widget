@@ -2,8 +2,13 @@ pub mod alert_place;
 pub mod alert_size;
 #[cfg(desktop)]
 pub mod cursor;
+pub mod fit;
 #[cfg(desktop)]
 pub mod mode;
+#[cfg(desktop)]
+pub mod neighbours;
+#[cfg(desktop)]
+pub mod screens;
 #[cfg(desktop)]
 pub mod sidebar;
 #[cfg(desktop)]
@@ -29,23 +34,12 @@ pub fn anchor_bottom_right(win: &WebviewWindow) -> tauri::Result<()> {
 pub fn anchor_bottom_right_sized(win: &WebviewWindow, size: Option<(f64, f64)>) -> tauri::Result<()> {
     #[cfg(not(target_os = "macos"))]
     {
-        let chosen = alert_place::chosen_monitor(win)?;
-        let Some(monitor) = chosen.or(win.current_monitor()?).or(win.primary_monitor()?) else {
-            return Ok(());
-        };
+        let Some(monitor) = alert_monitor(win)? else { return Ok(()) };
         let scale = monitor.scale_factor();
-        let win_scale = win.scale_factor().unwrap_or(scale);
-        let size = match size {
-            Some((width, height)) => tauri::LogicalSize::new(width, height),
-            None => win.outer_size()?.to_logical::<f64>(win_scale),
-        };
+        let size = fit::about_to_be(win, size, scale)?;
         let area = monitor.work_area();
-        let rect = (
-            f64::from(area.position.x),
-            f64::from(area.position.y),
-            f64::from(area.size.width),
-            f64::from(area.size.height),
-        );
+        let (p, s) = (area.position, area.size);
+        let rect = (f64::from(p.x), f64::from(p.y), f64::from(s.width), f64::from(s.height));
         let side = alert_place::prefs(win).0;
         let (x, y) = anchored_physical(rect, scale, (size.width, size.height), side, alert_size::side_gap(win));
         win.set_position(tauri::PhysicalPosition::new(x, y))?;
@@ -60,7 +54,8 @@ pub fn anchor_bottom_right_sized(win: &WebviewWindow, size: Option<(f64, f64)>) 
     }
 }
 
-/// Physical top-left corner anchored to a bottom corner of a monitor's work area.
+/// Physical top-left corner anchored to a bottom corner of a monitor's work area; one too big for it leaks at the
+/// bottom, never at the top, where the title bar and its buttons are.
 pub fn anchored_physical(
     area: (f64, f64, f64, f64),
     scale: f64,
@@ -70,7 +65,7 @@ pub fn anchored_physical(
 ) -> (i32, i32) {
     let x = alert_place::x_in(side, area.0, area.2, logical_size.0 * scale, gap * scale);
     let y = area.1 + area.3 - (logical_size.1 + MARGIN) * scale;
-    (x.round() as i32, y.round() as i32)
+    (x.max(area.0).round() as i32, y.max(area.1).round() as i32)
 }
 
 /// Extra bottom room, in logical pixels, when the work area reserves nothing but the menu bar: that is a macOS Dock
@@ -92,6 +87,10 @@ pub fn bottom_gap(work: (f64, f64, f64, f64), full: (f64, f64, f64, f64), macos:
 /// A hidden window still reports the monitor it last sat on, which may be unplugged or the wrong one; the pop-up
 /// goes where the user is looking: the monitor under the pointer, else the widget's, else the primary.
 fn alert_monitor(win: &WebviewWindow) -> tauri::Result<Option<tauri::Monitor>> {
+    // The widget itself comes back where it was.
+    if cfg!(not(target_os = "macos")) && win.label() != ALERT_WINDOW {
+        return Ok(win.current_monitor()?.or(win.primary_monitor()?));
+    }
     if let Some(m) = alert_place::chosen_monitor(win)? {
         return Ok(Some(m));
     }
@@ -120,11 +119,7 @@ pub fn anchored_position_sized(win: &WebviewWindow, size: Option<(f64, f64)>) ->
         return Ok(None);
     };
     let scale = monitor.scale_factor();
-    let win_scale = win.scale_factor().unwrap_or(scale);
-    let size = match size {
-        Some((width, height)) => tauri::LogicalSize::new(width, height),
-        None => win.outer_size()?.to_logical::<f64>(win_scale),
-    };
+    let size = fit::about_to_be(win, size, scale)?;
     let area = monitor.work_area();
     let origin = area.position.to_logical::<f64>(scale);
     let bounds = area.size.to_logical::<f64>(scale);
@@ -136,6 +131,7 @@ pub fn anchored_position_sized(win: &WebviewWindow, size: Option<(f64, f64)>) ->
     );
 
     let x = alert_place::x_in(alert_place::prefs(win).0, origin.x, bounds.width, size.width, alert_size::side_gap(win));
+    let x = x.max(origin.x);
     let y = (origin.y + bounds.height - size.height - gap).max(origin.y);
     Ok(Some((x, y)))
 }
@@ -336,8 +332,7 @@ mod tests {
         // Win+D minimizes the widget, and the OS still reports it as visible.
         assert!(super::should_show(true, true), "a tray click hid a minimized window instead of restoring it");
         assert!(!super::should_show(true, false), "a window on screen must still hide on a click");
-        assert!(super::should_show(false, true));
-        assert!(super::should_show(false, false));
+        assert!(super::should_show(false, true) && super::should_show(false, false));
     }
 
     #[test]
@@ -403,8 +398,10 @@ mod tests {
         let alert =
             windows.iter().find(|w| w["label"] == super::ALERT_WINDOW).expect("alert window in tauri.conf.json");
         assert_eq!(alert["visible"], false, "hidden until an alert rings");
-        let caps = include_str!("../../capabilities/default.json");
-        assert!(caps.contains("\"alert\""), "the pop-up needs the IPC permissions");
+        assert!(
+            include_str!("../../capabilities/default.json").contains("\"alert\""),
+            "the pop-up needs the IPC permissions"
+        );
     }
 
     #[test]

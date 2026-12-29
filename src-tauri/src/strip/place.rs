@@ -18,6 +18,12 @@ pub fn clamp(size: (f64, f64)) -> (f64, f64) {
     (one(size.0, MIN.0, MAX.0, DEFAULT.0), one(size.1, MIN.1, MAX.1, DEFAULT.1))
 }
 
+/// Never bigger than the screen it is on: the page scrolls what is left over, and no part lands out of reach.
+pub fn held(size: (f64, f64), area: Area, scale: f64) -> (f64, f64) {
+    let one = |v: f64, room: f64| if room > 0.0 && scale > 0.0 { v.min(room / scale) } else { v };
+    (one(size.0, area.2), one(size.1, area.3))
+}
+
 /// Centered on the edge, flush with it, so growing for the details keeps the pill where it was.
 pub fn origin(area: Area, size: (f64, f64), edge: Edge) -> (f64, f64) {
     origin_at(area, size, edge, Align::Center, 0.0)
@@ -117,6 +123,7 @@ pub fn place(win: &WebviewWindow, size: (f64, f64), cfg: &StripConfig) -> tauri:
     let Some((area, scale)) = area_of(win)? else {
         return win.set_size(LogicalSize::new(size.0, size.1));
     };
+    let size = held(size, area, scale);
     let scaled = ((size.0 * scale).round(), (size.1 * scale).round());
     let gap = (f64::from(cfg.gap) * scale).round();
     let (x, y) = match cfg.pos {
@@ -144,6 +151,15 @@ pub fn emit_hover(app: &tauri::AppHandle, on: bool) {
     }
 }
 
+/// The window exists from the first time it is wanted. Only the watcher asks, so two callers never make it twice.
+pub fn ensure(app: &tauri::AppHandle) {
+    if app.get_webview_window(WINDOW).is_none() && app.try_state::<StripState>().is_some_and(|s| s.cfg().enabled) {
+        if let Err(e) = crate::startup::create(app, WINDOW) {
+            eprintln!("mini-dashboard: {e}");
+        }
+    }
+}
+
 /// Idempotent: the config command and the watcher both call it, so the window follows the option and the screen.
 pub fn sync(app: &tauri::AppHandle) {
     let (Some(win), Some(state)) = (app.get_webview_window(WINDOW), app.try_state::<StripState>()) else { return };
@@ -165,5 +181,18 @@ pub fn sync(app: &tauri::AppHandle) {
         // WebView2 keeps animating a hidden page; the UI listens for this to stop polling.
         let _ = win.emit_to(win.label(), crate::window::SHOWN_EVENT, false);
         crate::resilient::wake_watchers();
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_window_taller_than_the_screen_stops_at_its_edges() {
+        let (old, wide) = ((0.0, 0.0, 800.0, 560.0), (0.0, 0.0, 3440.0, 1400.0));
+        assert_eq!(held((825.0, 857.0), old, 1.0), (800.0, 560.0));
+        assert_eq!(held((825.0, 857.0), wide, 1.0), (825.0, 857.0));
+        assert_eq!(held((825.0, 857.0), wide, 2.0), (825.0, 700.0), "the size is logical, the area is not");
     }
 }

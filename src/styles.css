@@ -622,3 +622,10 @@ html[data-window-hidden] *::before,
 html[data-window-hidden] *::after {
   animation-play-state: paused !important;
 }
+
+/* Maximized on an ultrawide, a row with its title on one end and its value on the other can't be followed by eye. */
+@media (width > 1800px) {
+  .canto-page {
+    padding-inline: calc((100% - 1720px) / 2);
+  }
+}

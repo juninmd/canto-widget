@@ -8,6 +8,7 @@ import { useAlertCards } from "../alerts/useAlertCards";
 import { useAlertFeed } from "../alerts/useAlertFeed";
 import { useAlertHover } from "../alerts/useAlertHover";
 import { useArrivals } from "../alerts/useArrivals";
+import { useScreenRoom } from "../../lib/screenRoom";
 import { t } from "../../i18n";
 import type { PillAlertParts } from "./StripGlance";
 
@@ -20,6 +21,7 @@ export function usePillAlerts(on: boolean, pinned: boolean, up: boolean) {
   const { alerts, drop } = useAlertFeed({ active: on });
   const { display, cards, left, setPaused, hide, closeCard, closeAll } = useAlertCards(alerts, drop);
   const hover = useAlertHover(cards.map((c) => c.id), setPaused);
+  const screen = useScreenRoom();
   const [arrived, setArrived] = useState(false);
   const [day, setDay] = useState(false);
   const visited = useRef(false);
@@ -65,8 +67,8 @@ export function usePillAlerts(on: boolean, pinned: boolean, up: boolean) {
       </button>
     );
     const card = cards.find((c) => c.id === hover.open) ?? cards[0];
-    const stacked = window.screen.availWidth > 0 && window.screen.availWidth < WIDE_PX;
-    const room = Math.min(TALLEST, Math.max(240, (window.screen.availHeight || TALLEST) - 130));
+    const stacked = screen.width > 0 && screen.width < WIDE_PX;
+    const room = Math.min(TALLEST, Math.max(240, (screen.height || TALLEST) - 130));
     return {
       chip,
       headline: headline && !open && (

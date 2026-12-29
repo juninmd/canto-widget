@@ -48,8 +48,18 @@ pub fn fit_height(height: f64, work_height: f64, gap: f64) -> f64 {
     }
 }
 
-/// Logical work-area height of the monitor the pop-up will use, with the bottom gap that goes with it.
-fn alert_room(win: &WebviewWindow) -> tauri::Result<Option<(f64, f64)>> {
+/// A row of alerts asks for more than an 800 px screen has; the page stacks what no longer fits beside it.
+fn fit_width(width: f64, work_width: f64, gap: f64) -> f64 {
+    let room = work_width - 2.0 * gap;
+    if room.is_finite() && room >= COMPACT_WIDTH.0 {
+        width.min(room)
+    } else {
+        width
+    }
+}
+
+/// Logical work area of the monitor the pop-up will use, with the bottom gap that goes with it.
+fn alert_room(win: &WebviewWindow) -> tauri::Result<Option<(f64, f64, f64)>> {
     let Some(monitor) = alert_monitor(win)? else { return Ok(None) };
     let scale = monitor.scale_factor();
     if !(scale.is_finite() && scale > 0.0) {
@@ -63,7 +73,7 @@ fn alert_room(win: &WebviewWindow) -> tauri::Result<Option<(f64, f64)>> {
         (fp.x, fp.y, fs.width, fs.height),
         cfg!(target_os = "macos"),
     );
-    Ok(Some((bounds.height, gap)))
+    Ok(Some((bounds.width, bounds.height, gap)))
 }
 
 /// The window hugs what it shows so the rest of the corner stays clickable; it grows upward from the same corner.
@@ -71,21 +81,13 @@ pub fn resize(app: &tauri::AppHandle, height: f64, width: Option<f64>, flush: bo
     let Some(win) = app.get_webview_window(ALERT_WINDOW) else { return Ok(()) };
     app.manage(Flush::default());
     app.state::<Flush>().0.store(flush, Ordering::Relaxed);
-    let (width, mut height) = clamp(height, width);
+    let (mut width, mut height) = clamp(height, width);
     // A tall card grows upward from the bottom of the work area and stops below its top edge, never under the Dock.
-    if let Ok(Some((work_height, gap))) = alert_room(&win) {
+    if let Ok(Some((work_width, work_height, gap))) = alert_room(&win) {
+        width = fit_width(width, work_width, side_gap(&win));
         height = fit_height(height, work_height, gap);
     }
-    // GTK never makes a fixed window smaller than it was born, which left the alert hanging below the screen; equal
-    // limits keep it as fixed as before.
-    #[cfg(target_os = "linux")]
-    {
-        win.set_resizable(true)?;
-        let exact = Some(LogicalSize::new(width, height));
-        win.set_min_size(exact)?;
-        win.set_max_size(exact)?;
-    }
-    win.set_size(LogicalSize::new(width, height))?;
+    super::fit::set_fixed(&win, LogicalSize::new(width, height))?;
     anchor_bottom_right_sized(&win, Some((width, height)))
 }
 
@@ -114,6 +116,14 @@ mod tests {
         assert_eq!(fit_height(300.0, 100.0, MARGIN), 300.0);
         assert_eq!(fit_height(300.0, -50.0, MARGIN), 300.0);
         assert_eq!(fit_height(300.0, f64::NAN, MARGIN), 300.0);
+    }
+
+    #[test]
+    fn a_row_of_alerts_never_leaves_an_old_800_px_screen() {
+        assert_eq!(fit_width(920.0, 800.0, MARGIN), 768.0);
+        assert_eq!(fit_width(920.0, 800.0, 0.0), 800.0, "icons touch the edge");
+        assert_eq!(fit_width(ALERT_WIDTH, 5120.0, MARGIN), ALERT_WIDTH);
+        assert_eq!(fit_width(300.0, f64::NAN, MARGIN), 300.0);
     }
 
     #[test]

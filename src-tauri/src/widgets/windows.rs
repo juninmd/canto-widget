@@ -6,7 +6,7 @@ use tauri::{AppHandle, Emitter, Manager, WebviewUrl, WebviewWindow, WebviewWindo
 
 use crate::resilient::LockExt;
 use crate::strip::frame::{layer, put, rect};
-use crate::strip::place::{target_monitor, unit_area};
+use crate::strip::place::{held, target_monitor, unit_area};
 use crate::widgets::{place, Widget, WidgetsState};
 
 pub const PREFIX: &str = "widget-";
@@ -63,7 +63,7 @@ fn create(app: &AppHandle, w: &Widget) -> tauri::Result<WebviewWindow> {
 pub fn position(win: &WebviewWindow, w: &Widget, size: (f64, f64)) -> tauri::Result<()> {
     let Some(monitor) = target_monitor(win, w.monitor.as_deref())? else { return Ok(()) };
     let (area, scale) = unit_area(&monitor);
-    let size = place::clamp(size);
+    let size = held(place::clamp(size), area, scale);
     let at = place::origin(area, (size.0 * scale, size.1 * scale), (w.x, w.y), place::GAP * scale);
     if !settled(win, size, scale, at) {
         put(win, size, scale, at)?;

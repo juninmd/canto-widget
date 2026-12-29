@@ -359,7 +359,7 @@ function Canto() {
               key={tab}
               role="tabpanel"
               aria-labelledby={`aba-${tab}`}
-              className="min-h-0 flex-1 p-3 motion-safe:animate-aba motion-reduce:animate-fade"
+              className="canto-page min-h-0 flex-1 p-3 motion-safe:animate-aba motion-reduce:animate-fade"
             >
               <TabContent
                 tab={tab}
