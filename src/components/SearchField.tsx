@@ -43,7 +43,7 @@ export default function SearchField({
   return (
     <div className={`min-w-0 ${className}`}>
       <div className="relative">
-        <span aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-faint">
+        <span aria-hidden="true" className="canto-lupa pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-faint">
           <SearchIcon />
         </span>
         <input

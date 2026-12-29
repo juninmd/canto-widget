@@ -1,4 +1,5 @@
 import { t } from "../i18n";
+import RollingCount from "./RollingCount";
 
 export type Chip<K extends string> = { key: K; label: string; count?: number };
 
@@ -22,7 +23,7 @@ export default function FilterChips<K extends string>({ label, caption, chips, v
     `canto-hit inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 py-1 text-xs transition-colors ${
       active ? "border-accent bg-accent/15 text-accent-text" : "border-edge bg-ink/60 text-muted hover:bg-hover hover:text-fg"
     }`;
-  const count = (n?: number) => (n === undefined ? null : <span className="font-mono text-[10px] opacity-75">{n}</span>);
+  const count = (n?: number) => (n === undefined ? null : <RollingCount value={n} className="font-mono text-[10px] opacity-75" />);
   return (
     <div role="group" aria-label={label ?? t("browse.filters")} className="flex flex-wrap items-center gap-1.5">
       {caption && <span className="text-[11px] text-faint">{caption}</span>}

@@ -272,9 +272,13 @@ What each tab needs and does is in [the tab guide](docs/abas.md).
 </table>
 
 **Follow system** switches between light and dark with the OS. The tab bar can sit on top, on the side or in a floating
-dock, and the interface has three densities. Menus and panels open with a light spring, off when the system asks for less
-motion.
+dock, and the interface has three densities.
 
+Small movements answer what you do: icons react to the pointer, a tab enters from its side with its rows behind it, the
+underline slides to the new choice, counts roll, check marks draw themselves, and menus open with a light spring and
+fade when closed. All of them end within about half a second, and they are off when the system asks for less motion.
+
+<img src="docs/prints/app/209-microanimacoes.gif" alt="Icons reacting to the pointer, a menu opening and fading, tabs entering from their side, the underline sliding and a task being checked" width="382">
 <img src="docs/prints/app/178-menu-mola.png" alt="Four instants of a menu opening: it grows from its button, goes a little past its size and settles" width="640">
 
 <sub>Screenshots come from the real interface, in Portuguese, with fictitious data.</sub>

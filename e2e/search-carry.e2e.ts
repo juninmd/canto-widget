@@ -35,7 +35,8 @@ test("the global search carries the query into the Tasks search field", async ({
   const search = page.getByRole("searchbox", { name: "buscar tarefas" });
   await expect(page.getByRole("tab", { name: "Tarefas" })).toHaveAttribute("aria-selected", "true");
   await expect(search).toHaveValue("relat");
-  await expect(page.getByText("Enviar relatório semanal")).toBeVisible();
+  // Scoped to the tab: the closed search still fades over it for a moment.
+  await expect(page.getByRole("tabpanel").getByText("Enviar relatório semanal")).toBeVisible();
   await expect(page.getByText("Daily", { exact: true })).toHaveCount(0);
 
   await search.press("Escape");

@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import RollingCount from "./RollingCount";
 
 const VALUE_TONE = { default: "text-fg", ok: "text-ok", warn: "text-warn", danger: "text-danger" };
 
@@ -30,7 +31,7 @@ export function FilterTile({
           : "border-edge bg-ink/40 hover:border-line/70 hover:bg-hover/50"
       }`}
     >
-      <span className={`font-mono text-[14px] font-semibold leading-tight tabular-nums ${VALUE_TONE[tone]}`}>{value}</span>
+      <span className={`font-mono text-[14px] font-semibold leading-tight tabular-nums ${VALUE_TONE[tone]}`}>{typeof value === "number" ? <RollingCount value={value} /> : value}</span>
       <span className={`max-w-full truncate text-[9.5px] font-semibold uppercase tracking-[0.07em] ${active ? "text-accent-text" : "text-faint"}`}>
         {label}
       </span>

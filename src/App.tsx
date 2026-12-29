@@ -34,6 +34,7 @@ import AppHeader from "./shell/AppHeader";
 import ErrorBanner from "./components/ErrorBanner";
 import Skeleton from "./components/Skeleton";
 import TabContent from "./shell/TabContent";
+import TabPanel from "./shell/TabPanel";
 import { useAppEvents } from "./shell/useAppEvents";
 import MiniRail from "./shell/MiniRail";
 import FocusedAlert from "./features/alerts/FocusedAlert";
@@ -354,13 +355,7 @@ function Canto() {
                 onOpenModels={() => changeTab("models")}
               />
             )}
-            <main
-              id={panelId(tab)}
-              key={tab}
-              role="tabpanel"
-              aria-labelledby={`aba-${tab}`}
-              className="min-h-0 flex-1 p-3 motion-safe:animate-aba motion-reduce:animate-fade"
-            >
+            <TabPanel tab={tab} tabs={tabs} vertical={layout === "vertical" && !IS_MOBILE}>
               <TabContent
                 tab={tab}
                 today={today}
@@ -390,7 +385,7 @@ function Canto() {
                 onOpenSettingsAt={openSettingsAt}
                 onShowShortcuts={() => setHelpOpen(true)}
               />
-            </main>
+            </TabPanel>
             <FocusBar onDone={() => setTasksVersion((v) => v + 1)} onError={setError} />
           </div>
           {IS_MOBILE && <MobileNav current={tab} onChange={changeTab} tabs={tabs} />}
