@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/prints/readme/banner.webp" alt="Canto: gününüzün tamamı ekranın köşesinde. Widget pencerelerinde görevler, GitHub ve toplantı uyarıları." width="100%">
+<img src="../prints/readme/banner.webp" alt="Canto: gününüzün tamamı ekranın köşesinde. Widget pencerelerinde görevler, GitHub ve toplantı uyarıları." width="100%">
 
 <br><br>
 
@@ -21,7 +21,7 @@
 
 <div align="center">
 
-<img src="docs/prints/readme/hero.gif" alt="Canto in the dock layout with the Aurora skin: browsing the tabs and a meeting alert popping up" width="420">
+<img src="../prints/readme/hero.gif" alt="Canto in the dock layout with the Aurora skin: browsing the tabs and a meeting alert popping up" width="420">
 
 </div>
 
@@ -36,7 +36,7 @@
 
 <table>
 <tr>
-<td width="44%" align="center"><img src="docs/prints/readme/tour.gif" alt="Görevler, Notlar, Pano, Ajanda ve GitHub sekmeleri, toplantı uyarısı ve temalar arasında tur" width="300"></td>
+<td width="44%" align="center"><img src="../prints/readme/tour.gif" alt="Görevler, Notlar, Pano, Ajanda ve GitHub sekmeleri, toplantı uyarısı ve temalar arasında tur" width="300"></td>
 <td>
 
 Toplantılar, PR'lar ve küçük bekleyen işler arasında yaşıyorsanız beş farklı uygulama açık kalır. Canto hepsini
@@ -65,7 +65,7 @@ imzalanmış olan yüklenir.
 
 <table>
 <tr>
-<td width="36%"><img src="docs/prints/app/01-tarefas.png" alt="Saati ve tekrarı ile bugünün görevleri"></td>
+<td width="36%"><img src="../prints/app/01-tarefas.png" alt="Saati ve tekrarı ile bugünün görevleri"></td>
 <td>
 
 ### ✅ Sizi hatırlatan görevler
@@ -85,10 +85,10 @@ ya da gizli olsa bile, **Meet'e katıl** butonuyla ekrana atlar, bir ses çalar 
 Etkinliğe tıklayarak organizatörü, gündemi, davetlileri ve Gemini'nin notları gibi ekleri görebilirsiniz.
 
 </td>
-<td width="36%"><img src="docs/prints/app/22-agenda-detalhes-evento.png" alt="Organizatör, davetliler ve Gemini notlarıyla etkinlik ayrıntıları"></td>
+<td width="36%"><img src="../prints/app/22-agenda-detalhes-evento.png" alt="Organizatör, davetliler ve Gemini notlarıyla etkinlik ayrıntıları"></td>
 </tr>
 <tr>
-<td><img src="docs/prints/app/02-notas.png" alt="Etiketli not kartları ve sabitlenmiş bir not"></td>
+<td><img src="../prints/app/02-notas.png" alt="Etiketli not kartları ve sabitlenmiş bir not"></td>
 <td>
 
 ### 🗒️ Kart olarak notlar
@@ -108,10 +108,10 @@ günlük) hiçbir şeyi dondurmaz: başlangıcı tutar ve sizi uyarır. Windows'
 işaretlediği her şeyi atlar.
 
 </td>
-<td><img src="docs/prints/app/03-clipboard.png" alt="Bir bağlantı, büyük bir günlük ve kod içeren pano geçmişi"></td>
+<td><img src="../prints/app/03-clipboard.png" alt="Bir bağlantı, büyük bir günlük ve kod içeren pano geçmişi"></td>
 </tr>
 <tr>
-<td><img src="docs/prints/app/05-github.png" alt="İnceleme istenen, atanan ve açık PR'ları gösteren GitHub sekmesi"></td>
+<td><img src="../prints/app/05-github.png" alt="İnceleme istenen, atanan ve açık PR'ları gösteren GitHub sekmesi"></td>
 <td>
 
 ### 🐙 GitHub'ınız bir bakışta
@@ -134,7 +134,7 @@ OneDrive, Syncthing...), sistemle başlatma ve **yüklü sürüm** ile **yayınl
 güncelleyip yeniden başlatma butonlu **Güncellemeler** bölümü.
 
 </td>
-<td><img src="docs/prints/app/18-atualizacoes.png" alt="Yüklü sürümü, yayınlanan son sürümü ve güncelleme butonunu gösteren ayarlar"></td>
+<td><img src="../prints/app/18-atualizacoes.png" alt="Yüklü sürümü, yayınlanan son sürümü ve güncelleme butonunu gösteren ayarlar"></td>
 </tr>
 </table>
 
@@ -148,10 +148,10 @@ temizlenmiş ve aranabilir `.vtt`, `.srt`, `.txt` ve `.md` transkriptleri.
 
 <table>
 <tr>
-<td align="center"><img src="docs/prints/app/01-tarefas.png" alt="Varsayılan tema" width="200"><br><b>Varsayılan</b></td>
-<td align="center"><img src="docs/prints/app/17-skin-hueco-mundo.png" alt="Hueco Mundo teması" width="200"><br><b>Hueco Mundo</b></td>
-<td align="center"><img src="docs/prints/app/14-skin-dracula.png" alt="Dracula teması" width="200"><br><b>Dracula</b></td>
-<td align="center"><img src="docs/prints/app/11-skin-clara.png" alt="Açık tema" width="200"><br><b>Açık</b></td>
+<td align="center"><img src="../prints/app/01-tarefas.png" alt="Varsayılan tema" width="200"><br><b>Varsayılan</b></td>
+<td align="center"><img src="../prints/app/17-skin-hueco-mundo.png" alt="Hueco Mundo teması" width="200"><br><b>Hueco Mundo</b></td>
+<td align="center"><img src="../prints/app/14-skin-dracula.png" alt="Dracula teması" width="200"><br><b>Dracula</b></td>
+<td align="center"><img src="../prints/app/11-skin-clara.png" alt="Açık tema" width="200"><br><b>Açık</b></td>
 </tr>
 </table>
 

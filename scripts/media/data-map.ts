@@ -99,7 +99,7 @@ export async function mapFixed(browser: Browser) {
   const tiles = await drawTiles(browser);
   return {
     traffic_get: {
-      status: { has_key: true, origin: ORIGIN, trips: TRIPS },
+      status: { has_key: true, origin: ORIGIN, trips: TRIPS, leave: { on: false, buffer_min: 5 } },
       suggested: null,
       reading: {
         slowdown: 34,
