@@ -1,6 +1,7 @@
 import { expect, test, type Browser } from "@playwright/test";
 import { goSettings } from "../../e2e/mock";
 import { ALERTS_AT, CI_FAILED, MEETING, OUTAGE, TASK_REMINDER } from "./data-alerts";
+import { PR_ANSWERS } from "./data-pr";
 import { fullScene, openTab } from "./scene";
 import { openScene, settle } from "./stage";
 
@@ -19,7 +20,7 @@ const open = (browser: Browser, alerts: unknown[], display: object, path = "/?al
   openScene(browser, {
     path, now: ALERTS_AT, width: 1000, height: 700,
     storage: { "canto.alerts.display": JSON.stringify(display) },
-    fixed: { alert_payload: alerts, "plugin:window|is_visible": true, strip_snapshot: SNAPSHOT, ...fixed },
+    fixed: { alert_payload: alerts, "plugin:window|is_visible": true, strip_snapshot: SNAPSHOT, ...PR_ANSWERS, ...fixed },
   });
 
 /** Only what the window would take, as Rust sizes it to the content. */

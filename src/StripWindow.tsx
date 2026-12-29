@@ -30,7 +30,7 @@ export default function StripWindow() {
   const closing = useRef<ReturnType<typeof setTimeout>>(undefined);
   // Growing under the cursor would take the copied image away from the hand reaching for it; a click still grows.
   const still = cfg?.mode !== "all" && !!snap?.shot && !snap.code;
-  const alerts = usePillAlerts(takesAlerts(cfg), pinned, cfg?.edge === "bottom");
+  const alerts = usePillAlerts(takesAlerts(cfg), pinned, cfg?.edge === "bottom", cfg?.scale);
   const open = (hover && cfg?.hover !== false && !still) || pinned || alerts.arrived;
   const { settle, enter: visit, leave: left } = alerts;
 

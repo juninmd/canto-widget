@@ -20,7 +20,8 @@ type Props = Pick<DetailActions, "onCompleted" | "onOpenModels" | "onOpenNotes">
 };
 
 /** Rows and pane side by side, with their margins; a narrower screen stacks them. */
-const WIDE_PX = 940;
+const WIDE_PX = 980;
+const ROWS_PX = 460;
 const TALLEST = 640;
 
 const FOOT = "inline-flex h-8 items-center gap-1.5 rounded-lg px-2.5 text-xs text-fg transition hover:bg-hover";
@@ -68,6 +69,7 @@ export default function CompactAlerts({ events, onDismiss, edge, ...openers }: P
   const card = cards.find((c) => c.id === open);
   const stacked = screen.width > 0 && screen.width < WIDE_PX;
   const room = Math.min(TALLEST, Math.max(240, (screen.height || TALLEST) - 130));
+  const beside = screen.width > 0 ? screen.width - (stacked ? 32 : ROWS_PX) : undefined;
   const start = side === "left";
   return (
     <section
@@ -108,7 +110,7 @@ export default function CompactAlerts({ events, onDismiss, edge, ...openers }: P
           </div>
         )}
       </div>
-      {card && <AlertPane up card={card} count={cards.length} maxHeight={stacked ? room / 2 : room} onHold={() => pin(card.id)} onClose={closeCard} onHide={hide} {...openers} />}
+      {card && <AlertPane up card={card} count={cards.length} maxHeight={stacked ? room / 2 : room} maxWidth={beside} onHold={() => pin(card.id)} onClose={closeCard} onHide={hide} {...openers} />}
       <p role="status" className="sr-only">
         {cards.filter((c) => fresh.has(c.id)).map((c) => c.head.title).join(", ")}
       </p>

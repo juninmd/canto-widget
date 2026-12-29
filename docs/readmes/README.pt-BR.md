@@ -151,6 +151,11 @@ Escolha um som para cada tipo, ou silencie tudo com **não perturbe**.
 
 <img src="../prints/app/203-avisos-linha-detalhes.png" alt="Três avisos em linha no canto, com os detalhes do que está sob o mouse abertos ao lado" width="720">
 
+O pull request abre com a descrição como o GitHub mostra, com tabelas, trechos recolhíveis e diffs, e os checks em chips
+que abrem cada job. Um botão alarga a janela para ler.
+
+<img src="../prints/app/218-aviso-pr-ampliado.png" alt="Aviso de pull request ampliado para ler: título, branches, a descrição com tabela e diff e os checks em chips, ao lado dos avisos pendentes" width="720">
+
 <table>
 <tr>
 <td align="center"><img src="../prints/readme/alert-meeting.webp" alt="Aviso de reunião: pauta, organizador, convidados com resposta e os botões entrar no Meet e adiar" width="240"><br><sub>reunião, em cartão completo</sub></td>

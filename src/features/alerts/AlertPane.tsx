@@ -1,13 +1,16 @@
-import type { ComponentProps } from "react";
+import { useState, type ComponentProps } from "react";
 import AlertCardDetail from "./AlertCardDetail";
 import { kindOf } from "./alerts";
 import { TONE } from "./AlertStrip";
+import type { Tone } from "./alerts";
 import { CrossIcon } from "../../components/Icons";
 import { t } from "../../i18n";
 
-type Props = Omit<ComponentProps<typeof AlertCardDetail>, "compact" | "onCloseAll"> & {
+type Props = Omit<ComponentProps<typeof AlertCardDetail>, "big" | "onBig" | "onCloseAll"> & {
   /** Tallest it may get; past it the pane scrolls. */
   maxHeight: number;
+  /** Widest the screen leaves beside the rows; a pull request takes up to `READING` of it. */
+  maxWidth?: number;
   /** Inside the pill's panel, which already draws the surface. */
   bare?: boolean;
   /**
@@ -19,17 +22,27 @@ type Props = Omit<ComponentProps<typeof AlertCardDetail>, "compact" | "onCloseAl
   onHold: () => void;
 };
 
+/** Most alerts, a pull request, and a pull request enlarged to be read. */
+const PLAIN = 460;
+const PR = 520;
+const READING = 760;
+/** Under this the enlarged pane would not be worth its button. */
+const WORTH = 600;
+const SOFT: Record<Tone, string> = { danger: "border-danger/55", warn: "border-warn/55", accent: "border-accent/55", muted: "border-muted/55" };
+
 /** The whole card of one alert, plain: no scene behind it and no pulsing border, whatever the tone. */
-export default function AlertPane({ card, maxHeight, bare, up, onHold, ...actions }: Props) {
-  const tone = TONE[card.tone];
+export default function AlertPane({ card, maxHeight, maxWidth = READING, bare, up, onHold, ...actions }: Props) {
+  const [wide, setWide] = useState("");
+  const big = wide === card.id && maxWidth >= WORTH;
+  const width = Math.min(maxWidth, !card.ref ? PLAIN : big ? READING : PR);
   return (
     <div
       data-alert-pane
       role="group"
       aria-label={t("alert.dialogLabel", { kind: t(`alert.kind.${kindOf(card.head)}`), title: card.head.title })}
       onFocusCapture={(e) => e.target instanceof HTMLElement && e.target.matches("textarea, input") && onHold()}
-      style={{ maxHeight }}
-      className={`relative flex w-[460px] max-w-full shrink-0 flex-col overflow-y-auto text-fg ${up ? "has-[[data-quick-actions]]:min-h-80" : "has-[[aria-haspopup=dialog]]:min-h-80"} ${bare ? "p-2" : `rounded-2xl border bg-panel p-3 motion-safe:animate-[pane-in_.16s_ease-out] ${tone.border}`}`}
+      style={{ maxHeight, width }}
+      className={`relative flex max-w-full shrink-0 flex-col overflow-y-auto text-fg ${up ? "has-[[data-quick-actions]]:min-h-80" : "has-[[aria-haspopup=dialog]]:min-h-80"} ${bare ? "p-2 [--read-l:.5rem] [--read-r:.5rem]" : `rounded-2xl border bg-panel p-3 motion-safe:animate-[pane-in_.16s_ease-out] ${card.ref ? SOFT[card.tone] : TONE[card.tone].border}`}`}
     >
       <button
         type="button"
@@ -40,7 +53,13 @@ export default function AlertPane({ card, maxHeight, bare, up, onHold, ...action
       >
         <CrossIcon />
       </button>
-      <AlertCardDetail key={card.id} card={card} compact {...actions} />
+      <AlertCardDetail
+        key={card.id}
+        card={card}
+        big={big}
+        onBig={maxWidth >= WORTH ? () => (setWide(big ? "" : card.id), onHold()) : undefined}
+        {...actions}
+      />
     </div>
   );
 }

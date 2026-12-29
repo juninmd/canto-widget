@@ -150,6 +150,11 @@ Pick a sound for each kind, or silence everything with **do not disturb**.
 
 <img src="docs/prints/app/203-avisos-linha-detalhes.png" alt="Three alerts as lines in the corner, with the details of the one under the mouse open beside them" width="720">
 
+A pull request opens with its description as GitHub shows it, tables, folds and diffs included, and its checks as chips
+that open each job. One button widens it for reading.
+
+<img src="docs/prints/app/218-aviso-pr-ampliado.png" alt="Pull request alert widened for reading: title, branches, the description with a table and a diff, and the checks as chips, beside the pending alerts" width="720">
+
 <table>
 <tr>
 <td align="center"><img src="docs/prints/readme/alert-meeting.webp" alt="Meeting alert: agenda, organizer, guests with their answers, and the join Meet and snooze buttons" width="240"><br><sub>meeting, as a full card</sub></td>

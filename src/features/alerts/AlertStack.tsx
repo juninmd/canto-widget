@@ -96,7 +96,7 @@ export default function AlertStack({ cards, layout, left, autoClose, onClose, on
   const openCard = cards.find((c) => c.id === open) ?? null;
   const rows = tiles ? "grid grid-cols-[repeat(auto-fit,minmax(150px,1fr))] gap-1.5" : "grid gap-1.5";
   const detail = openCard && (
-    <div data-stack-detail className="grid min-w-0 gap-2 rounded-xl border border-edge bg-ink/60 p-2">
+    <div data-stack-detail className="grid max-h-[420px] min-w-0 [--read-l:.5rem] [--read-r:.5rem] gap-2 rounded-xl border border-edge bg-ink/60 p-2">
       <DetailOf card={openCard} onClose={onClose} onCompleted={onCompleted} onOpenModels={onOpenModels} onOpenNotes={onOpenNotes} />
     </div>
   );

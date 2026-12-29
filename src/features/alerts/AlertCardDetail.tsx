@@ -2,7 +2,7 @@ import { forwardRef } from "react";
 import type { AlertCardData } from "./alertGroups";
 import type { AlertOutcome } from "../../lib/api";
 import AlertActions from "./AlertActions";
-import CardBody from "./CardBody";
+import CardBody, { type Reading } from "./CardBody";
 import QuickMenu from "./QuickMenu";
 import { usePrInfo } from "./prInfo";
 import { t } from "../../i18n";
@@ -16,17 +16,17 @@ export type DetailActions = {
   onOpenNotes?: () => void;
 };
 
-type Props = DetailActions & { card: AlertCardData; count: number; compact: boolean };
+type Props = DetailActions & Reading & { card: AlertCardData; count: number };
 
 /** Everything one alert says and does: its body, the PR's timeline and the buttons of its kind. */
 const AlertCardDetail = forwardRef<HTMLButtonElement, Props>(function AlertCardDetail(
-  { card, count, compact, onClose, onHide, onCloseAll, onCompleted, onOpenModels, onOpenNotes },
+  { card, count, big, onBig, onClose, onHide, onCloseAll, onCompleted, onOpenModels, onOpenNotes },
   primary,
 ) {
   const info = usePrInfo(card);
   return (
-    <div data-detail className="grid min-w-0 flex-1 grid-rows-[1fr_auto] gap-2">
-      <CardBody card={card} info={info} onOpenNotes={onOpenNotes} />
+    <div data-detail className={`min-w-0 flex-1 gap-2 ${card.ref ? "flex min-h-0 flex-col justify-between" : "grid grid-rows-[1fr_auto]"}`}>
+      <CardBody card={card} info={info} big={big} onBig={onBig} onOpenNotes={onOpenNotes} />
       <AlertActions
         ref={primary}
         event={card.head}
@@ -39,14 +39,15 @@ const AlertCardDetail = forwardRef<HTMLButtonElement, Props>(function AlertCardD
         onOpenModels={onOpenModels}
         extra={
           <>
-            <QuickMenu card={card} info={info} compact={compact} onDone={() => onClose(card, "done")} />
+            <QuickMenu card={card} info={info} onDone={() => onClose(card, "done")} />
             {card.ref && (
               <button
                 type="button"
                 onClick={() => onClose(card)}
-                className="inline-flex h-8 shrink-0 items-center whitespace-nowrap rounded-lg border border-line/60 bg-edge px-3 text-[13px] text-fg transition hover:brightness-125"
+                aria-label={t("alert.dismissPr", { kind: card.ref.provider === "gitlab" ? "MR" : "PR" })}
+                className="ml-auto inline-flex h-8 shrink-0 items-center whitespace-nowrap rounded-lg px-3 text-[13px] text-muted transition hover:bg-edge hover:text-fg"
               >
-                {t("alert.dismissPr", { kind: card.ref.provider === "gitlab" ? "MR" : "PR" })}
+                {t("alert.dismiss")}
               </button>
             )}
           </>

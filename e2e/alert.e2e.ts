@@ -217,7 +217,7 @@ test("an assigned PR says why, where and when in one line, and who opened it", a
   await ring(page);
 
   const alert = page.getByRole("alertdialog");
-  await expect(alert.locator("[data-eyebrow]")).toContainText("acme/detect-wifi#252");
+  await expect(alert.locator("[data-ref]")).toHaveText("detect-wifi #252");
   await expect(alert.locator("[data-reason]")).toHaveText("atribuído a você");
   await expect(alert.locator("[data-sender]")).toContainText("dependabot[bot]");
   await expect(alert.getByText("detalhes")).toHaveCount(0);
@@ -244,7 +244,7 @@ test("a pull request opened by someone else names the author and opens from the 
 
   const alert = page.getByRole("alertdialog");
   await expect(alert.locator("[data-reason]")).toHaveText("de terceiro");
-  await expect(alert.locator("[data-sender]")).toContainText("@pranshu");
+  await expect(alert.locator("[data-profile]")).toHaveAttribute("title", "@pranshu");
   await expect(alert.getByRole("button", { name: "abrir PR" })).toBeVisible();
   if (process.env.SHOT) await alert.screenshot({ path: process.env.SHOT, animations: "disabled" });
   await alert.getByRole("button", { name: "abrir PR" }).click();
@@ -309,7 +309,8 @@ test("one card per PR: the events of the same PR form a timeline under the origi
   await expect(dialog.locator("[data-timeline] li")).toHaveCount(2);
   await expect(dialog.locator("[data-group]")).toHaveCount(2);
   await expect(dialog.locator("[data-desc-box] strong")).toHaveText("vários alertas");
-  await expect(dialog.locator("[data-checks]")).toContainText("2 de 3 falharam");
+  await expect(dialog.locator('[data-check="failure"]')).toHaveCount(2);
+  await expect(dialog.getByText("2 de 3 falharam")).toHaveCount(0);
   if (process.env.SHOT) await page.screenshot({ path: process.env.SHOT });
 });
 
@@ -384,7 +385,7 @@ test("a mermaid flowchart in the PR description is drawn, with the expanded desc
   await mockTauri(page, { fixed: { alert_payload: fakePrAlerts().slice(0, 1), ...prInfo, github_pr_meta: { ...prInfo.github_pr_meta, body } } });
   await ring(page);
   const dialog = page.getByRole("alertdialog");
-  await dialog.getByRole("button", { name: "expandir descrição" }).click();
+  await dialog.getByRole("button", { name: "Ampliar para ler" }).click();
   await expect(dialog.locator('[data-desc-box] svg[role="img"] text', { hasText: "Mesmo PR?" })).toBeVisible();
   const box = dialog.locator("[data-desc-box]");
   expect(await box.evaluate((el) => el.scrollHeight > el.clientHeight)).toBe(true);

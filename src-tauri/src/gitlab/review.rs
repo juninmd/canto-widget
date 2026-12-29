@@ -7,7 +7,7 @@ use crate::blocking::run;
 use crate::error::{AppError, Result};
 use crate::forge::{checks_from_gitlab, valid_repo_path, ChecksStatus};
 use crate::github::conversation::ConvEntry;
-use crate::github::detail::{clip, PrDetail, PrJob, PrReviewer, MAX_BODY, MAX_COMMENT, MAX_JOBS};
+use crate::github::detail::{clip, PrDetail, PrJob, PrReviewer, MAX_BODY, MAX_COMMENT};
 use crate::github::files::{cap_patch, PrFile, MAX_FILES};
 use crate::gitlab::cmd::account;
 use crate::gitlab::{client, network, response, Account};
@@ -97,7 +97,7 @@ struct RawJob {
 
 fn jobs(base: &str, raw: Vec<RawJob>) -> Vec<PrJob> {
     raw.into_iter()
-        .take(MAX_JOBS * 4)
+        .take(crate::github::detail::runs::MAX_JOBS)
         .map(|j| {
             let state = checks_from_gitlab(Some(&j.status));
             PrJob {
