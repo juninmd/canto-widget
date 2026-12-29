@@ -158,7 +158,7 @@ function Canto() {
     if (helpOpen || searchOpen || paletteOpen || onboardingOpen) return;
     if (action.type === "settings") return openSettings();
     if (action.type === "tab") return tabs[action.index - 1] && changeTab(tabs[action.index - 1].id);
-    if (action.type === "lock") return void lock();
+    if (action.type === "lock") return void lock?.();
     // The screen hands focus back to the bell as it unmounts: the field has to be focused after that.
     if (alertsOpen) return void setTimeout(() => focusShortcut(action.target), 0);
     focusShortcut(action.target);
@@ -176,7 +176,7 @@ function Canto() {
   const bumpTasks = useCallback(() => setTasksVersion((v) => v + 1), []);
   useAppEvents({ unlocked: status?.unlocked === true, notify, refresh, changeTab, onTasksChanged: bumpTasks, openNormal: setModeRef });
 
-  async function lock() {
+  const lock = status?.passwordless ? undefined : async () => {
     try {
       await focusStore.stop();
       setHelpOpen(false);
@@ -190,7 +190,7 @@ function Canto() {
     }
     // Locked or not, what the screen shows must be what Rust holds.
     await refresh();
-  }
+  };
 
   const online = useOnline();
   const refreshCurrent = () => {
@@ -220,7 +220,7 @@ function Canto() {
       },
       searchTab: () => focusShortcut("search"),
       globalSearch: () => setSearchOpen(true),
-      lock: () => void lock(),
+      lock: lock && (() => void lock()),
       joinMeeting: (e) => void api.openLink(e.meet).catch((err) => setError(errText(err))),
       setSkin: applySkin,
       togglePrivacy,
@@ -321,7 +321,7 @@ function Canto() {
         onBell={openAlerts}
         onHelp={() => setHelpOpen(true)}
         onSearch={() => setSearchOpen(true)}
-        onLock={() => void lock()}
+        onLock={lock && (() => void lock())}
         onTogglePrivacy={togglePrivacy}
         onPickMode={pickMode}
         onToggleFullscreen={toggleFullscreen}

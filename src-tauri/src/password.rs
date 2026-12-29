@@ -184,11 +184,11 @@ fn stage_images(dir: &Path, old: &VaultKey, new: &VaultKey, salt: &[u8]) -> Resu
 #[tauri::command(async)]
 pub fn vault_change_password(
     state: State<'_, AppState>,
-    current_password: String,
-    new_password: String,
+    current_password: Option<String>,
+    new_password: Option<String>,
 ) -> Result<PasswordChanged> {
-    let (current_password, new_password) = (Zeroizing::new(current_password), Zeroizing::new(new_password));
-    let changed = state.change_password(&current_password, &new_password)?;
+    let (current, new) = (current_password.map(Zeroizing::new), new_password.map(Zeroizing::new));
+    let changed = crate::unlock::passwordless::change(&state, current, new)?;
     if changed.biometric_disabled {
         crate::biometric::cmd::delete_credential();
     }

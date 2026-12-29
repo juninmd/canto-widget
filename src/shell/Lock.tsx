@@ -53,6 +53,20 @@ export default function Lock({ exists, onOpen }: Props) {
     }
   }
 
+  async function withoutPassword() {
+    setError("");
+    setInvalid(null);
+    setBusy(true);
+    try {
+      await api.create(null);
+      onOpen(true);
+    } catch (e) {
+      retry(passwordField.current, errText(e), null);
+    } finally {
+      setBusy(false);
+    }
+  }
+
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     setError("");
@@ -157,6 +171,22 @@ export default function Lock({ exists, onOpen }: Props) {
       >
         {busy ? (exists ? t("lock.opening") : t("lock.creating")) : exists ? t("lock.unlock") : t("lock.title.create")}
       </button>
+      {!exists && (
+        <div className="mt-1 flex flex-col gap-1.5 border-t border-edge/70 pt-3">
+          <button
+            type="button"
+            onClick={() => void withoutPassword()}
+            disabled={busy}
+            aria-describedby="lock-without"
+            className="rounded-lg border border-edge bg-panel px-3 py-2 text-sm font-medium text-fg transition-colors hover:border-line hover:bg-hover disabled:opacity-40"
+          >
+            {t("lock.without")}
+          </button>
+          <p id="lock-without" className="text-xs leading-relaxed text-muted">
+            {t("lock.withoutHint")}
+          </p>
+        </div>
+      )}
     </form>
   );
 }

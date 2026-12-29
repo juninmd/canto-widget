@@ -21,7 +21,8 @@ type Props = {
   onHelp: () => void;
   /** Opens the global search; a phone has no Ctrl+K, so the header carries the way in. */
   onSearch: () => void;
-  onLock: () => void;
+  /** Missing when the vault has no password. */
+  onLock?: () => void;
   onTogglePrivacy: () => void;
   onPickMode: (mode: Mode) => void;
   onToggleFullscreen: () => void;
@@ -90,7 +91,7 @@ export default function AppHeader(p: Props) {
                 <HelpIcon />
               </button>
             )}
-            <button
+            {p.onLock && <button
               type="button"
               onClick={p.onLock}
               aria-label={t("app.lock")}
@@ -99,7 +100,7 @@ export default function AppHeader(p: Props) {
             >
               <LockIcon />
               <span className="hidden @[24rem]:inline">{t("app.lock")}</span>
-            </button>
+            </button>}
             <button
               type="button"
               onClick={p.onTogglePrivacy}

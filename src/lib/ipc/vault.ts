@@ -1,6 +1,7 @@
 import { invoke } from "@tauri-apps/api/core";
 
-export type VaultStatus = { exists: boolean; unlocked: boolean };
+/** `passwordless`: the open vault has no master password, so it never locks. */
+export type VaultStatus = { exists: boolean; unlocked: boolean; passwordless?: boolean };
 export type PasswordChanged = { biometricDisabled: boolean; pending: boolean };
 export type BiometricStatus = { available: boolean; enabled: boolean; name: string };
 export type UnlockEntry = { at: number; method: "password" | "windows_hello" | "touch_id"; ok: boolean };
@@ -25,12 +26,13 @@ export type BackupCopy = { name: string; kind: "daily" | "import"; day: string; 
 
 export const vaultApi = {
   status: () => invoke<VaultStatus>("vault_status"),
-  create: (password: string) => invoke<void>("vault_create", { password }),
+  /** `null`: without a password. */
+  create: (password: string | null) => invoke<void>("vault_create", { password }),
   unlock: (password: string) => invoke<void>("vault_unlock", { password }),
   lock: () => invoke<void>("vault_lock"),
   touch: () => invoke<void>("vault_touch"),
-  /** `pending`: a re-sealed file waits for the next unlock; the new password is already in effect. */
-  changePassword: (currentPassword: string, newPassword: string) =>
+  /** `null` is "no password", on either side. `pending`: a re-sealed file waits for the next unlock; the change is already in effect. */
+  changePassword: (currentPassword: string | null, newPassword: string | null) =>
     invoke<PasswordChanged>("vault_change_password", { currentPassword, newPassword }),
   biometricStatus: () => invoke<BiometricStatus>("biometric_status"),
   biometricEnable: () => invoke<void>("biometric_enable"),

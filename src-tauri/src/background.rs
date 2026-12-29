@@ -46,13 +46,13 @@ fn watch_idle(app: AppHandle) {
                 seen = crate::resilient::wait_watchers(seen, None);
                 continue;
             };
-            let minutes = autolock::minutes(&state.dir);
+            let minutes = autolock::limit(&state);
             if !idle_active(state.is_unlocked(), minutes) {
                 seen = crate::resilient::wait_watchers(seen, None);
                 continue;
             }
             seen = crate::resilient::wait_watchers(seen, Some(IDLE_POLL));
-            let minutes = autolock::minutes(&state.dir);
+            let minutes = autolock::limit(&state);
             if minutes == autolock::NEVER || !state.is_unlocked() {
                 continue;
             }
@@ -69,6 +69,9 @@ pub fn lock_from_tray(app: &AppHandle) {
     let Some(state) = app.try_state::<AppState>() else {
         return;
     };
+    if crate::unlock::passwordless::active(&state) {
+        return;
+    }
     // Payload 0 tells the UI the lock was manual, not idle.
     if state.lock_now() {
         let _ = tauri::Emitter::emit(app, AUTO_LOCK_EVENT, 0u32);

@@ -41,7 +41,8 @@ curl -fsSL https://raw.githubusercontent.com/juninmd/canto-widget/main/scripts/i
 > The installers aren't code-signed yet, so the system warns on first launch. Windows: **More info → Run anyway**. macOS,
 > if it says Canto "is damaged": run `xattr -cr /Applications/Canto.app` once. More in [the install guide](docs/instalacao.md).
 
-Create the **master password** on first launch. There is no recovery: lose the password, lose the data. Google, GitHub and
+Create the **master password** on first launch. There is no recovery: lose the password, lose the data.
+Or choose **Use without a password** (see [And also](#and-also)). Google, GitHub and
 GitLab are optional and connect in **Settings**.
 
 ## 🧰 Main tabs
@@ -162,10 +163,14 @@ Pick a sound for each kind, or silence everything with **do not disturb**.
 - **MCP server**: agents can read your tasks, agenda and PRs. Off by default, local only and behind a token; notes and
   every write have their own switches.
 - **Profiles**: tabs, skin and do not disturb saved as *Work* or *Home*, switched by Wi-Fi network.
+- **No password, if you prefer**: Canto opens right away and never locks. Anyone who uses the computer or copies its folder
+  can read everything, and exporting a backup or syncing a folder needs a password first. Create one at any time.
 - **Synced folder**: merges the encrypted vault between machines through Dropbox, OneDrive or Syncthing.
 - **Any monitor**: from 800x600 to ultrawide, windows follow a change of resolution or an unplugged screen.
 - **Updates itself**, only with packages signed by the project's key. The Windows installer is about 10 MB (Tauri, not
   Electron). [Measured numbers](docs/benchmark.md#footprint-medido).
+
+<img src="docs/prints/211-criar-sem-senha.png" alt="First run, with the master password fields and the button to use Canto without a password" width="240"> <img src="docs/prints/212-remover-senha.png" alt="Security settings explaining what is given up before the password is removed" width="240"> <img src="docs/prints/213-cofre-sem-senha.png" alt="Security settings of a vault without a password, with the button to create one" width="240">
 
 ## 🎨 Seven skins
 
@@ -222,7 +227,7 @@ Rust owns what must survive a closed window: the vault, tokens, network, timers 
 | Layer | Protection |
 |---|---|
 | Vault | Argon2id (19 MiB, t=2) → AES-256-GCM, a fresh nonce on every write, atomic write with `fsync` |
-| Key | RAM only, zeroed on lock; auto-lock after 15 idle minutes by default |
+| Key | RAM only, zeroed on lock; auto-lock after 15 idle minutes by default. Without a password, a random one stays in a plain file next to the vault |
 | Network | only the Rust process uses it; the webview has no remote origin (CSP) and never sees tokens |
 | Accounts | optional; tokens are encrypted with the vault key, and Google sign-in uses OAuth with PKCE |
 | Updates | a package not signed by the project's key is discarded before it runs |

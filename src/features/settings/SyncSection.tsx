@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { api, type SyncStatus } from "../../lib/api";
 import { timeAgo } from "../../lib/time";
 import { useSectionError } from "./useSectionError";
+import { usePasswordless } from "../../lib/passwordless";
 import { t } from "../../i18n";
 import ConfirmButton from "../../components/ConfirmButton";
 import { SettingsSection } from "./SettingsSection";
@@ -12,6 +13,8 @@ export default function SyncSection({ onError }: { onError: (m: string) => void 
   const [info, setInfo] = useState("");
   const [status, setStatus] = useState<SyncStatus | null>(null);
   const { error, fail, clear } = useSectionError(onError);
+
+  const passwordless = usePasswordless();
 
   async function reload() {
     try {
@@ -90,7 +93,7 @@ export default function SyncSection({ onError }: { onError: (m: string) => void 
       <div className="flex flex-wrap gap-2">
         <button
           type="button"
-          disabled={busy}
+          disabled={busy || passwordless === true}
           onClick={() => void choose()}
           className="canto-hit flex-1 rounded-lg bg-accent px-3 py-1.5 text-xs font-semibold text-on-accent disabled:opacity-40"
         >
@@ -118,6 +121,7 @@ export default function SyncSection({ onError }: { onError: (m: string) => void 
           </>
         )}
       </div>
+      {passwordless && <p className="text-[11px] leading-snug text-warn">{t("settings.noPassword.sync")}</p>}
       {folder && status && <SyncState status={status} />}
       {info && <p className="text-[11px] text-accent-text">{info}</p>}
     </SettingsSection>

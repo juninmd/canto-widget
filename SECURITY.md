@@ -35,6 +35,7 @@ Fora:
 
 - Os dados ficam cifrados em disco com Argon2id (derivação da chave) e AES-256-GCM. A chave só existe na RAM
   com o cofre destrancado e é zerada ao trancar.
+- Sem senha (opcional), o segredo que abre o cofre fica num arquivo ao lado dele: quem lê a pasta de dados lê tudo.
 - A senha mestra nunca sai da máquina. Não há servidor do Canto, nem telemetria.
 - Toda a rede passa pelo processo Rust; a webview não fala com a internet (CSP sem origens remotas).
 - Tokens do Google e do GitHub ficam cifrados com a chave do cofre e nunca chegam à webview.

@@ -120,7 +120,7 @@ Partes: **Visíveis**, **Ordem** e **Layout e perfis**.
 
 | Ajuste | O que controla |
 |---|---|
-| **Segurança** | trocar a senha mestra; **trancar sozinho** após 5, 15 (padrão), 30 ou 60 min, ou **nunca**; Windows Hello e Touch ID; lista dos últimos 20 desbloqueios. |
+| **Segurança** | trocar a senha mestra ou **usar sem senha** (abre direto e nunca tranca); **trancar sozinho** após 5, 15 (padrão), 30 ou 60 min, ou **nunca**; Windows Hello e Touch ID; lista dos últimos 20 desbloqueios. |
 
 O Touch ID no macOS só aparece quando o app tem o entitlement necessário; a versão atual distribuída é ad-hoc.
 

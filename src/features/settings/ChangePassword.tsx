@@ -1,5 +1,6 @@
 import { useId, useRef, useState } from "react";
 import { api, errText } from "../../lib/api";
+import { announcePassword } from "../../lib/passwordless";
 import { useToast } from "../../lib/toast";
 import { t } from "../../i18n";
 
@@ -8,8 +9,8 @@ const FIELD = "canto-field px-3 py-2 text-sm aria-invalid:border-danger";
 const MIN_LENGTH = 4;
 const MAX_LENGTH = 128;
 
-/** Collapsed by default: it's a rare action and shouldn't compete for attention with the rest of settings. */
-export default function ChangePassword({ onChanged }: { onChanged: () => void }) {
+/** Collapsed by default: it's a rare action. `creating`: the vault has no password yet, so none is asked for. */
+export default function ChangePassword({ onChanged, creating = false }: { onChanged: () => void; creating?: boolean }) {
   const [open, setOpen] = useState(false);
   const [current, setCurrent] = useState("");
   const [next, setNext] = useState("");
@@ -22,6 +23,7 @@ export default function ChangePassword({ onChanged }: { onChanged: () => void })
   const notify = useToast();
   const opener = useRef<HTMLButtonElement>(null);
   const errorId = useId();
+  const title = t(creating ? "settings.noPassword.create" : "settings.password.open");
   const fields = { current: useRef<HTMLInputElement>(null), next: useRef<HTMLInputElement>(null), confirm: useRef<HTMLInputElement>(null) };
 
   function close() {
@@ -54,19 +56,20 @@ export default function ChangePassword({ onChanged }: { onChanged: () => void })
     setInvalid("");
     if ([...next].length < MIN_LENGTH) return reject("next", t("lock.tooShort"));
     if ([...next].length > MAX_LENGTH) return reject("next", t("lock.tooLong"));
-    if (next === current) return reject("next", t("settings.password.same"));
+    if (!creating && next === current) return reject("next", t("settings.password.same"));
     if (next !== confirm) return reject("confirm", t("settings.password.mismatch"));
     setBusy(true);
     try {
-      const changed = await api.changePassword(current, next);
-      const done = changed.biometricDisabled
-        ? t("settings.password.changedBiometricOff")
-        : t("settings.password.changed");
+      const changed = await api.changePassword(creating ? null : current, next);
+      const done = creating
+        ? t("settings.noPassword.created")
+        : t(changed.biometricDisabled ? "settings.password.changedBiometricOff" : "settings.password.changed");
       notify({ message: changed.pending ? `${done}; ${t("settings.password.pending")}` : done });
       close();
       onChanged();
+      if (creating) announcePassword();
     } catch (e) {
-      reject("current", errText(e));
+      reject(creating ? "next" : "current", errText(e));
     } finally {
       setBusy(false);
     }
@@ -80,7 +83,7 @@ export default function ChangePassword({ onChanged }: { onChanged: () => void })
         onClick={() => setOpen(true)}
         className="canto-hit self-start rounded-lg border border-edge bg-panel px-3 py-1.5 text-xs font-medium text-fg transition-colors hover:border-line hover:bg-hover"
       >
-        {t("settings.password.open")}
+        {title}
       </button>
     );
   }
@@ -110,10 +113,10 @@ export default function ChangePassword({ onChanged }: { onChanged: () => void })
         }
       }}
       className="flex flex-col gap-2.5 rounded-xl border border-edge bg-ink/40 p-3"
-      aria-label={t("settings.password.open")}
+      aria-label={title}
     >
-      <input autoFocus ref={fields.current} {...field(t("settings.password.current"), "current-password")} aria-invalid={invalid === "current" || undefined} value={current} onChange={(e) => setCurrent(e.target.value)} />
-      <input ref={fields.next} {...field(t("settings.password.new"), "new-password")} aria-invalid={invalid === "next" || undefined} value={next} onChange={(e) => setNext(e.target.value)} />
+      {!creating && <input autoFocus ref={fields.current} {...field(t("settings.password.current"), "current-password")} aria-invalid={invalid === "current" || undefined} value={current} onChange={(e) => setCurrent(e.target.value)} />}
+      <input autoFocus={creating} ref={fields.next} {...field(t("settings.password.new"), "new-password")} aria-invalid={invalid === "next" || undefined} value={next} onChange={(e) => setNext(e.target.value)} />
       <input ref={fields.confirm} {...field(t("settings.password.confirm"), "new-password")} aria-invalid={invalid === "confirm" || undefined} value={confirm} onChange={(e) => setConfirm(e.target.value)} />
       <label className="flex min-h-[24px] cursor-pointer items-center gap-2 text-xs text-muted">
         <input type="checkbox" checked={show} onChange={(e) => setShow(e.target.checked)} className="canto-box" />
@@ -131,15 +134,15 @@ export default function ChangePassword({ onChanged }: { onChanged: () => void })
         </p>
       )}
       <p className="text-[11px] leading-snug text-faint">
-        {t("settings.password.backupsNote")}
+        {t(creating ? "settings.noPassword.createNote" : "settings.password.backupsNote")}
       </p>
       <div className="flex gap-2">
         <button
           type="submit"
-          disabled={busy || !current || !next}
+          disabled={busy || (!creating && !current) || !next}
           className="canto-hit flex-1 rounded-lg bg-accent px-3 py-1.5 text-xs font-semibold text-on-accent disabled:opacity-40"
         >
-          {busy ? t("settings.password.submitting") : t("settings.password.submit")}
+          {busy ? t("settings.password.submitting") : creating ? t("settings.noPassword.createSubmit") : t("settings.password.submit")}
         </button>
         <button
           type="button"

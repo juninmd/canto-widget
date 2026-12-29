@@ -2,6 +2,7 @@ use tauri::{Manager, State};
 
 use crate::error::{AppError, Result};
 use crate::model::{next_version, now_ms, Task};
+use crate::unlock::passwordless;
 use crate::vault::AppState;
 
 /// Task title always arrives trimmed and never empty, on create and on rename.
@@ -19,26 +20,19 @@ pub fn new_id() -> String {
     format!("{:x}{:x}", now_ms(), rand::random::<u32>())
 }
 
-#[derive(serde::Serialize)]
-pub struct Status {
-    exists: bool,
-    unlocked: bool,
-}
-
-#[tauri::command]
-pub fn vault_status(state: State<'_, AppState>) -> Status {
-    Status { exists: state.vault_exists(), unlocked: state.is_unlocked() }
-}
-
+/// No `password`: a vault that opens by itself (`unlock/passwordless.rs`).
 #[tauri::command(async)]
-pub fn vault_create(state: State<'_, AppState>, password: String) -> Result<()> {
+pub fn vault_create(state: State<'_, AppState>, password: Option<String>) -> Result<()> {
+    let Some(password) = password else { return passwordless::create(&state) };
     // The master password arrives from IPC as a plain String: wiped on return, like in `vault_change_password`.
     state.create(&zeroize::Zeroizing::new(password))
 }
 
 #[tauri::command(async)]
 pub fn vault_unlock(state: State<'_, AppState>, password: String) -> Result<()> {
-    state.unlock_attempt(&zeroize::Zeroizing::new(password), "password", now_ms())
+    state.unlock_attempt(&zeroize::Zeroizing::new(password), "password", now_ms())?;
+    passwordless::drop_leftover(&state);
+    Ok(())
 }
 
 /// Read here, not through `state` at rest: the log survives across sessions without needing the vault open.
@@ -65,7 +59,9 @@ pub async fn unlock_failed_count(app: tauri::AppHandle) -> usize {
 
 #[tauri::command]
 pub fn vault_lock(state: State<'_, AppState>) {
-    state.lock();
+    if !passwordless::active(&state) {
+        state.lock();
+    }
 }
 
 #[tauri::command(async)]

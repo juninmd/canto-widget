@@ -17,7 +17,7 @@ rede, e só para o que você ligou (Google, GitHub/GitLab, clima, mercado, Steam
 **Como o cofre é protegido?** Argon2id (19 MiB, t=2) → AES-256-GCM, nonce novo a cada gravação e escrita atômica.
 Depois de três senhas erradas o app impõe uma pausa crescente.
 
-**O cofre trancou sozinho.** É a auto-trava (padrão 15 min parado). Mude ou desligue em **Ajustes → Segurança**.
+**O cofre trancou sozinho.** É a auto-trava (padrão 15 min parado). Mude ou desligue em **Ajustes → Segurança**. Ali também dá para usar o Canto sem senha: ele abre direto e não tranca.
 
 **Como faço backup e uso em outra máquina?** **Ajustes → Backup** exporta um `.canto` cifrado; importe-o na outra
 máquina com a mesma senha. Para manter as duas em dia, use a **Pasta sincronizada**. O histórico do clipboard, as
