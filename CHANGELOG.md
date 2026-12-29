@@ -107,6 +107,7 @@ versões em [SemVer](https://semver.org/lang/pt-BR/).
 
 ### Corrigido
 
+- **Botões do aviso de reunião em janela estreita**: com letras um pouco mais largas, o botão do Calendar passava da borda. Nessa largura, **adiar** mostra só o ícone.
 - **Menu de modos no dock fora da margem**: ao abrir o menu de modos no modo dock, a mola da animação de entrada partia do centro e empurrava a borda esquerda para além da margem de 8 px (`7,59 px`). A animação agora nasce no canto superior esquerdo (`origin-top-left`), mantendo o menu firme dentro da janela.
 - **Canto inteiro em qualquer monitor**: em telas baixas (800×600, 1024×600, ou 1366×768 com escala de 125% ou mais) a barra de título ficava acima da tela. Agora a janela encolhe até caber e volta ao tamanho que você escolheu quando houver espaço. O mini-dashboard e seus detalhes, os widgets com muitos itens e a fileira de avisos também passam a caber, e o que sobra rola.
 - **Trocar a resolução ou tirar um monitor não perde a janela**: o Canto, os avisos e o mini-dashboard se reposicionam em até 2 segundos, e a posição que você tinha escolhido volta junto com o monitor.
