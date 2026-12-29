@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/prints/readme/banner.webp" alt="Canto: весь ваш день в углу экрана. Задачи, GitHub и напоминания о встречах в окнах-виджетах." width="100%">
+<img src="../prints/readme/banner.webp" alt="Canto: весь ваш день в углу экрана. Задачи, GitHub и напоминания о встречах в окнах-виджетах." width="100%">
 
 <br><br>
 
@@ -21,7 +21,7 @@
 
 <div align="center">
 
-<img src="docs/prints/readme/hero.gif" alt="Canto in the dock layout with the Aurora skin: browsing the tabs and a meeting alert popping up" width="420">
+<img src="../prints/readme/hero.gif" alt="Canto in the dock layout with the Aurora skin: browsing the tabs and a meeting alert popping up" width="420">
 
 </div>
 
@@ -36,7 +36,7 @@
 
 <table>
 <tr>
-<td width="44%" align="center"><img src="docs/prints/readme/tour.gif" alt="Обзор вкладок «Задачи», «Заметки», «Буфер обмена», «Повестка дня» и «GitHub», оповещение о встрече и скины" width="300"></td>
+<td width="44%" align="center"><img src="../prints/readme/tour.gif" alt="Обзор вкладок «Задачи», «Заметки», «Буфер обмена», «Повестка дня» и «GitHub», оповещение о встрече и скины" width="300"></td>
 <td>
 
 Если вы живёте между встречами, PR и мелкими незакрытыми делами, у вас в итоге открыто пять приложений. Canto
@@ -65,7 +65,7 @@
 
 <table>
 <tr>
-<td width="36%"><img src="docs/prints/app/01-tarefas.png" alt="Сегодняшние задачи со временем и повторением"></td>
+<td width="36%"><img src="../prints/app/01-tarefas.png" alt="Сегодняшние задачи со временем и повторением"></td>
 <td>
 
 ### ✅ Задачи, которые напоминают о себе
@@ -86,10 +86,10 @@
 повестку, гостей и вложения, включая заметки Gemini.
 
 </td>
-<td width="36%"><img src="docs/prints/app/22-agenda-detalhes-evento.png" alt="Детали события: организатор, гости и заметки Gemini"></td>
+<td width="36%"><img src="../prints/app/22-agenda-detalhes-evento.png" alt="Детали события: организатор, гости и заметки Gemini"></td>
 </tr>
 <tr>
-<td><img src="docs/prints/app/02-notas.png" alt="Карточки заметок с тегами и закреплённой заметкой"></td>
+<td><img src="../prints/app/02-notas.png" alt="Карточки заметок с тегами и закреплённой заметкой"></td>
 <td>
 
 ### 🗒️ Заметки в виде карточек
@@ -109,10 +109,10 @@
 менеджеры паролей помечают как секретное.
 
 </td>
-<td><img src="docs/prints/app/03-clipboard.png" alt="История буфера обмена со ссылкой, большим логом и кодом"></td>
+<td><img src="../prints/app/03-clipboard.png" alt="История буфера обмена со ссылкой, большим логом и кодом"></td>
 </tr>
 <tr>
-<td><img src="docs/prints/app/05-github.png" alt="Вкладка GitHub с запросами на ревью, назначенными и открытыми PR"></td>
+<td><img src="../prints/app/05-github.png" alt="Вкладка GitHub с запросами на ревью, назначенными и открытыми PR"></td>
 <td>
 
 ### 🐙 Ваш GitHub в одном взгляде
@@ -135,7 +135,7 @@ self-hosted GitLab**, с кешем на 5 минут, уважающим лим
 версия** и **последняя опубликованная** показаны рядом, плюс кнопка для обновления и перезапуска.
 
 </td>
-<td><img src="docs/prints/app/18-atualizacoes.png" alt="Настройки с установленной версией, последней опубликованной версией и кнопкой обновления"></td>
+<td><img src="../prints/app/18-atualizacoes.png" alt="Настройки с установленной версией, последней опубликованной версией и кнопкой обновления"></td>
 </tr>
 </table>
 
@@ -149,10 +149,10 @@ self-hosted GitLab**, с кешем на 5 минут, уважающим лим
 
 <table>
 <tr>
-<td align="center"><img src="docs/prints/app/01-tarefas.png" alt="Стандартный скин" width="200"><br><b>Стандартный</b></td>
-<td align="center"><img src="docs/prints/app/17-skin-hueco-mundo.png" alt="Скин Hueco Mundo" width="200"><br><b>Hueco Mundo</b></td>
-<td align="center"><img src="docs/prints/app/14-skin-dracula.png" alt="Скин Dracula" width="200"><br><b>Dracula</b></td>
-<td align="center"><img src="docs/prints/app/11-skin-clara.png" alt="Светлый скин" width="200"><br><b>Светлый</b></td>
+<td align="center"><img src="../prints/app/01-tarefas.png" alt="Стандартный скин" width="200"><br><b>Стандартный</b></td>
+<td align="center"><img src="../prints/app/17-skin-hueco-mundo.png" alt="Скин Hueco Mundo" width="200"><br><b>Hueco Mundo</b></td>
+<td align="center"><img src="../prints/app/14-skin-dracula.png" alt="Скин Dracula" width="200"><br><b>Dracula</b></td>
+<td align="center"><img src="../prints/app/11-skin-clara.png" alt="Светлый скин" width="200"><br><b>Светлый</b></td>
 </tr>
 </table>
 

@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/prints/readme/banner.webp" alt="Canto: आपका पूरा दिन स्क्रीन के कोने में। विजेट विंडो में टास्क, GitHub और मीटिंग अलर्ट।" width="100%">
+<img src="../prints/readme/banner.webp" alt="Canto: आपका पूरा दिन स्क्रीन के कोने में। विजेट विंडो में टास्क, GitHub और मीटिंग अलर्ट।" width="100%">
 
 <br><br>
 
@@ -21,7 +21,7 @@
 
 <div align="center">
 
-<img src="docs/prints/readme/hero.gif" alt="Canto in the dock layout with the Aurora skin: browsing the tabs and a meeting alert popping up" width="420">
+<img src="../prints/readme/hero.gif" alt="Canto in the dock layout with the Aurora skin: browsing the tabs and a meeting alert popping up" width="420">
 
 </div>
 
@@ -36,7 +36,7 @@
 
 <table>
 <tr>
-<td width="44%" align="center"><img src="docs/prints/readme/tour.gif" alt="Tasks, Notes, Clipboard, Agenda और GitHub टैब, मीटिंग अलर्ट और स्किन का टूर" width="300"></td>
+<td width="44%" align="center"><img src="../prints/readme/tour.gif" alt="Tasks, Notes, Clipboard, Agenda और GitHub टैब, मीटिंग अलर्ट और स्किन का टूर" width="300"></td>
 <td>
 
 अगर आप मीटिंग्स, PR और छोटे-छोटे पेंडिंग कामों के बीच जीते हैं, तो आखिर में पाँच ऐप्स खुले रह जाते हैं। Canto
@@ -64,7 +64,7 @@ Windows Hello वैकल्पिक है।
 
 <table>
 <tr>
-<td width="36%"><img src="docs/prints/app/01-tarefas.png" alt="समय और पुनरावृत्ति के साथ आज के टास्क"></td>
+<td width="36%"><img src="../prints/app/01-tarefas.png" alt="समय और पुनरावृत्ति के साथ आज के टास्क"></td>
 <td>
 
 ### ✅ टास्क जो याद दिलाते हैं
@@ -84,10 +84,10 @@ Windows Hello वैकल्पिक है।
 क्लिक करके आयोजक, एजेंडा, गेस्ट और अटैचमेंट देखें, जैसे Gemini के नोट्स।
 
 </td>
-<td width="36%"><img src="docs/prints/app/22-agenda-detalhes-evento.png" alt="आयोजक, गेस्ट और Gemini नोट्स के साथ इवेंट डीटेल"></td>
+<td width="36%"><img src="../prints/app/22-agenda-detalhes-evento.png" alt="आयोजक, गेस्ट और Gemini नोट्स के साथ इवेंट डीटेल"></td>
 </tr>
 <tr>
-<td><img src="docs/prints/app/02-notas.png" alt="टैग और पिन किए नोट के साथ नोट कार्ड्स"></td>
+<td><img src="../prints/app/02-notas.png" alt="टैग और पिन किए नोट के साथ नोट कार्ड्स"></td>
 <td>
 
 ### 🗒️ कार्ड के रूप में नोट्स
@@ -107,10 +107,10 @@ Windows Hello वैकल्पिक है।
 संवेदनशील मार्क करते हैं।
 
 </td>
-<td><img src="docs/prints/app/03-clipboard.png" alt="लिंक, बड़े लॉग और कोड के साथ क्लिपबोर्ड हिस्ट्री"></td>
+<td><img src="../prints/app/03-clipboard.png" alt="लिंक, बड़े लॉग और कोड के साथ क्लिपबोर्ड हिस्ट्री"></td>
 </tr>
 <tr>
-<td><img src="docs/prints/app/05-github.png" alt="रिव्यू रिक्वेस्ट, असाइन और ओपन PR के साथ GitHub टैब"></td>
+<td><img src="../prints/app/05-github.png" alt="रिव्यू रिक्वेस्ट, असाइन और ओपन PR के साथ GitHub टैब"></td>
 <td>
 
 ### 🐙 एक नज़र में आपका GitHub
@@ -132,7 +132,7 @@ Syncthing...), सिस्टम के साथ स्टार्ट और 
 वर्ज़न साथ-साथ दिखते हैं, अपडेट और रीस्टार्ट के बटन के साथ।
 
 </td>
-<td><img src="docs/prints/app/18-atualizacoes.png" alt="इंस्टॉल्ड वर्ज़न, नवीनतम प्रकाशित वर्ज़न और अपडेट बटन दिखाती सेटिंग्स"></td>
+<td><img src="../prints/app/18-atualizacoes.png" alt="इंस्टॉल्ड वर्ज़न, नवीनतम प्रकाशित वर्ज़न और अपडेट बटन दिखाती सेटिंग्स"></td>
 </tr>
 </table>
 
@@ -146,10 +146,10 @@ Syncthing...), सिस्टम के साथ स्टार्ट और 
 
 <table>
 <tr>
-<td align="center"><img src="docs/prints/app/01-tarefas.png" alt="डिफ़ॉल्ट स्किन" width="200"><br><b>डिफ़ॉल्ट</b></td>
-<td align="center"><img src="docs/prints/app/17-skin-hueco-mundo.png" alt="Hueco Mundo स्किन" width="200"><br><b>Hueco Mundo</b></td>
-<td align="center"><img src="docs/prints/app/14-skin-dracula.png" alt="Dracula स्किन" width="200"><br><b>Dracula</b></td>
-<td align="center"><img src="docs/prints/app/11-skin-clara.png" alt="लाइट स्किन" width="200"><br><b>लाइट</b></td>
+<td align="center"><img src="../prints/app/01-tarefas.png" alt="डिफ़ॉल्ट स्किन" width="200"><br><b>डिफ़ॉल्ट</b></td>
+<td align="center"><img src="../prints/app/17-skin-hueco-mundo.png" alt="Hueco Mundo स्किन" width="200"><br><b>Hueco Mundo</b></td>
+<td align="center"><img src="../prints/app/14-skin-dracula.png" alt="Dracula स्किन" width="200"><br><b>Dracula</b></td>
+<td align="center"><img src="../prints/app/11-skin-clara.png" alt="लाइट स्किन" width="200"><br><b>लाइट</b></td>
 </tr>
 </table>
 

@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/prints/readme/banner.webp" alt="Canto : toute votre journée dans le coin de l'écran. Tâches, GitHub et alertes de réunion dans des fenêtres widget." width="100%">
+<img src="../prints/readme/banner.webp" alt="Canto : toute votre journée dans le coin de l'écran. Tâches, GitHub et alertes de réunion dans des fenêtres widget." width="100%">
 
 <br><br>
 
@@ -21,7 +21,7 @@
 
 <div align="center">
 
-<img src="docs/prints/readme/hero.gif" alt="Canto in the dock layout with the Aurora skin: browsing the tabs and a meeting alert popping up" width="420">
+<img src="../prints/readme/hero.gif" alt="Canto in the dock layout with the Aurora skin: browsing the tabs and a meeting alert popping up" width="420">
 
 </div>
 
@@ -36,7 +36,7 @@
 
 <table>
 <tr>
-<td width="44%" align="center"><img src="docs/prints/readme/tour.gif" alt="Visite des onglets Tâches, Notes, Presse-papiers, Agenda et GitHub, de l'alerte de réunion et des thèmes" width="300"></td>
+<td width="44%" align="center"><img src="../prints/readme/tour.gif" alt="Visite des onglets Tâches, Notes, Presse-papiers, Agenda et GitHub, de l'alerte de réunion et des thèmes" width="300"></td>
 <td>
 
 Si vous vivez entre réunions, PR et petites tâches en attente, vous finissez avec cinq applications ouvertes.
@@ -65,7 +65,7 @@ clé du projet.
 
 <table>
 <tr>
-<td width="36%"><img src="docs/prints/app/01-tarefas.png" alt="Tâches du jour avec heure et récurrence"></td>
+<td width="36%"><img src="../prints/app/01-tarefas.png" alt="Tâches du jour avec heure et récurrence"></td>
 <td>
 
 ### ✅ Des tâches qui vous rappellent
@@ -87,10 +87,10 @@ ou même s'il est masqué. Cliquez sur l'événement pour voir l'organisateur, l
 pièces jointes, comme les notes de Gemini.
 
 </td>
-<td width="36%"><img src="docs/prints/app/22-agenda-detalhes-evento.png" alt="Détails de l'événement avec organisateur, invités et notes Gemini"></td>
+<td width="36%"><img src="../prints/app/22-agenda-detalhes-evento.png" alt="Détails de l'événement avec organisateur, invités et notes Gemini"></td>
 </tr>
 <tr>
-<td><img src="docs/prints/app/02-notas.png" alt="Cartes de notes avec étiquettes et une note épinglée"></td>
+<td><img src="../prints/app/02-notas.png" alt="Cartes de notes avec étiquettes et une note épinglée"></td>
 <td>
 
 ### 🗒️ Des notes sous forme de cartes
@@ -110,10 +110,10 @@ Historique chiffré avec recherche et épinglage ; reconnaît les liens, les cou
 les gestionnaires de mots de passe marquent comme sensible.
 
 </td>
-<td><img src="docs/prints/app/03-clipboard.png" alt="Historique du presse-papiers avec un lien, un long journal et du code"></td>
+<td><img src="../prints/app/03-clipboard.png" alt="Historique du presse-papiers avec un lien, un long journal et du code"></td>
 </tr>
 <tr>
-<td><img src="docs/prints/app/05-github.png" alt="Onglet GitHub avec revue demandée, assignée et PR ouvertes"></td>
+<td><img src="../prints/app/05-github.png" alt="Onglet GitHub avec revue demandée, assignée et PR ouvertes"></td>
 <td>
 
 ### 🐙 Votre GitHub en un coup d'œil
@@ -136,7 +136,7 @@ automatique (Dropbox, OneDrive, Syncthing...), démarrage avec le système et la
 la **version installée** et la **dernière publiée** côte à côte et un bouton pour mettre à jour et redémarrer.
 
 </td>
-<td><img src="docs/prints/app/18-atualizacoes.png" alt="Paramètres affichant la version installée, la dernière version publiée et le bouton de mise à jour"></td>
+<td><img src="../prints/app/18-atualizacoes.png" alt="Paramètres affichant la version installée, la dernière version publiée et le bouton de mise à jour"></td>
 </tr>
 </table>
 
@@ -150,10 +150,10 @@ verrouille et `?` affiche les raccourcis.
 
 <table>
 <tr>
-<td align="center"><img src="docs/prints/app/01-tarefas.png" alt="Thème par défaut" width="200"><br><b>Par défaut</b></td>
-<td align="center"><img src="docs/prints/app/17-skin-hueco-mundo.png" alt="Thème Hueco Mundo" width="200"><br><b>Hueco Mundo</b></td>
-<td align="center"><img src="docs/prints/app/14-skin-dracula.png" alt="Thème Dracula" width="200"><br><b>Dracula</b></td>
-<td align="center"><img src="docs/prints/app/11-skin-clara.png" alt="Thème clair" width="200"><br><b>Clair</b></td>
+<td align="center"><img src="../prints/app/01-tarefas.png" alt="Thème par défaut" width="200"><br><b>Par défaut</b></td>
+<td align="center"><img src="../prints/app/17-skin-hueco-mundo.png" alt="Thème Hueco Mundo" width="200"><br><b>Hueco Mundo</b></td>
+<td align="center"><img src="../prints/app/14-skin-dracula.png" alt="Thème Dracula" width="200"><br><b>Dracula</b></td>
+<td align="center"><img src="../prints/app/11-skin-clara.png" alt="Thème clair" width="200"><br><b>Clair</b></td>
 </tr>
 </table>
 

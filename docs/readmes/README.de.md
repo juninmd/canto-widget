@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/prints/readme/banner.webp" alt="Canto: dein ganzer Tag in der Bildschirmecke. Aufgaben, GitHub- und Besprechungsbenachrichtigungen in Widget-Fenstern." width="100%">
+<img src="../prints/readme/banner.webp" alt="Canto: dein ganzer Tag in der Bildschirmecke. Aufgaben, GitHub- und Besprechungsbenachrichtigungen in Widget-Fenstern." width="100%">
 
 <br><br>
 
@@ -21,7 +21,7 @@
 
 <div align="center">
 
-<img src="docs/prints/readme/hero.gif" alt="Canto in the dock layout with the Aurora skin: browsing the tabs and a meeting alert popping up" width="420">
+<img src="../prints/readme/hero.gif" alt="Canto in the dock layout with the Aurora skin: browsing the tabs and a meeting alert popping up" width="420">
 
 </div>
 
@@ -37,7 +37,7 @@
 
 <table>
 <tr>
-<td width="44%" align="center"><img src="docs/prints/readme/tour.gif" alt="Rundgang durch die Tabs Aufgaben, Notizen, Zwischenablage, Agenda und GitHub, die Besprechungsbenachrichtigung und die Skins" width="300"></td>
+<td width="44%" align="center"><img src="../prints/readme/tour.gif" alt="Rundgang durch die Tabs Aufgaben, Notizen, Zwischenablage, Agenda und GitHub, die Besprechungsbenachrichtigung und die Skins" width="300"></td>
 <td>
 
 Wenn du zwischen Meetings, PRs und kleinen offenen Punkten lebst, landest du am Ende mit fünf offenen Apps. Canto
@@ -66,7 +66,7 @@ des Projekts signiert ist.
 
 <table>
 <tr>
-<td width="36%"><img src="docs/prints/app/01-tarefas.png" alt="Heutige Aufgaben mit Uhrzeit und Wiederholung"></td>
+<td width="36%"><img src="../prints/app/01-tarefas.png" alt="Heutige Aufgaben mit Uhrzeit und Wiederholung"></td>
 <td>
 
 ### ✅ Aufgaben, die dich erinnern
@@ -88,10 +88,10 @@ Tab du bist oder ob es ausgeblendet ist. Klick auf den Termin zeigt Organisator,
 Geminis Notizen.
 
 </td>
-<td width="36%"><img src="docs/prints/app/22-agenda-detalhes-evento.png" alt="Termindetails mit Organisator, Gästen und Gemini-Notizen"></td>
+<td width="36%"><img src="../prints/app/22-agenda-detalhes-evento.png" alt="Termindetails mit Organisator, Gästen und Gemini-Notizen"></td>
 </tr>
 <tr>
-<td><img src="docs/prints/app/02-notas.png" alt="Notizkarten mit Tags und einer angepinnten Notiz"></td>
+<td><img src="../prints/app/02-notas.png" alt="Notizkarten mit Tags und einer angepinnten Notiz"></td>
 <td>
 
 ### 🗒️ Notizen als Karten
@@ -111,10 +111,10 @@ Verschlüsselter Verlauf mit Suche und Anpinnen; erkennt Links, Farben und Code.
 Passwort-Manager als sensibel markieren.
 
 </td>
-<td><img src="docs/prints/app/03-clipboard.png" alt="Zwischenablage-Verlauf mit einem Link, einem großen Log und Code"></td>
+<td><img src="../prints/app/03-clipboard.png" alt="Zwischenablage-Verlauf mit einem Link, einem großen Log und Code"></td>
 </tr>
 <tr>
-<td><img src="docs/prints/app/05-github.png" alt="GitHub-Tab mit angeforderten Reviews, zugewiesenen und offenen PRs"></td>
+<td><img src="../prints/app/05-github.png" alt="GitHub-Tab mit angeforderten Reviews, zugewiesenen und offenen PRs"></td>
 <td>
 
 ### 🐙 Dein GitHub auf einen Blick
@@ -137,7 +137,7 @@ Master-Passwort ändern, Windows Hello, `.canto`-Backup, ein synchronisierter Or
 und **zuletzt veröffentlichter Version** nebeneinander sowie einem Button zum Aktualisieren und Neustarten.
 
 </td>
-<td><img src="docs/prints/app/18-atualizacoes.png" alt="Einstellungen mit installierter Version, zuletzt veröffentlichter Version und dem Update-Button"></td>
+<td><img src="../prints/app/18-atualizacoes.png" alt="Einstellungen mit installierter Version, zuletzt veröffentlichter Version und dem Update-Button"></td>
 </tr>
 </table>
 
@@ -151,10 +151,10 @@ sperrt und `?` listet die Tastenkürzel auf.
 
 <table>
 <tr>
-<td align="center"><img src="docs/prints/app/01-tarefas.png" alt="Standard-Skin" width="200"><br><b>Standard</b></td>
-<td align="center"><img src="docs/prints/app/17-skin-hueco-mundo.png" alt="Hueco-Mundo-Skin" width="200"><br><b>Hueco Mundo</b></td>
-<td align="center"><img src="docs/prints/app/14-skin-dracula.png" alt="Dracula-Skin" width="200"><br><b>Dracula</b></td>
-<td align="center"><img src="docs/prints/app/11-skin-clara.png" alt="Heller Skin" width="200"><br><b>Hell</b></td>
+<td align="center"><img src="../prints/app/01-tarefas.png" alt="Standard-Skin" width="200"><br><b>Standard</b></td>
+<td align="center"><img src="../prints/app/17-skin-hueco-mundo.png" alt="Hueco-Mundo-Skin" width="200"><br><b>Hueco Mundo</b></td>
+<td align="center"><img src="../prints/app/14-skin-dracula.png" alt="Dracula-Skin" width="200"><br><b>Dracula</b></td>
+<td align="center"><img src="../prints/app/11-skin-clara.png" alt="Heller Skin" width="200"><br><b>Hell</b></td>
 </tr>
 </table>
 

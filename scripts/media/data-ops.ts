@@ -267,14 +267,14 @@ export const GOOGLE = {
     ],
   },
   gdrive_quota: { used: 4_509_715_660, limit: 16_106_127_360 },
-  gdrive_list: [
+  gdrive_list: { next: "", files: [
     { id: "d1", name: "Roadmap Q4 2026", kind: "doc", link: "https://docs.google.com/document/d/d1/edit", modified: "2026-10-09T09:20:00-03:00", starred: true, editor: "", folder: "https://drive.google.com/drive/folders/f1", size: 0 },
     { id: "d2", name: "Orçamento casa 2026", kind: "sheet", link: "https://docs.google.com/spreadsheets/d/d2/edit", modified: "2026-10-08T20:10:00-03:00", starred: true, editor: "", folder: "https://drive.google.com/drive/folders/f1", size: 0 },
     { id: "d3", name: "Apresentação Kickoff Vértice", kind: "slide", link: "https://docs.google.com/presentation/d/d3/edit", modified: "2026-10-08T11:30:00-03:00", starred: false, editor: "Rafael Prado", folder: "https://drive.google.com/drive/folders/f1", size: 0 },
     { id: "d4", name: "Contrato de prestação v3.pdf", kind: "pdf", link: "https://drive.google.com/file/d/d4/view", modified: "2026-10-09T08:40:00-03:00", starred: false, editor: "Marina Lopes", folder: "https://drive.google.com/drive/folders/f1", size: 1_843_200 },
     { id: "d5", name: "Notas da retro de setembro", kind: "doc", link: "https://docs.google.com/document/d/d5/edit", modified: "2026-10-06T17:00:00-03:00", starred: false, editor: "", folder: "https://drive.google.com/drive/folders/f1", size: 0 },
     { id: "d6", name: "Controle de horas", kind: "sheet", link: "https://docs.google.com/spreadsheets/d/d6/edit", modified: "2026-10-05T08:45:00-03:00", starred: true, editor: "", folder: "https://drive.google.com/drive/folders/f1", size: 0 },
-  ],
+  ] },
 };
 
 export const WEATHER = {
