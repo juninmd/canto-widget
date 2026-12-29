@@ -3,6 +3,7 @@ import type { AlertCardData } from "./alertGroups";
 import { backendOf, type PrInfo } from "./prInfo";
 import { quickActionsOf } from "./quickActionsRules";
 import QuickActions from "./QuickActions";
+import { ZapIcon } from "./alertIcons";
 import { t } from "../../i18n";
 
 /** The "ações rápidas" button and its floating panel; nothing renders for an alert that has no quick action. */
@@ -29,10 +30,10 @@ export default function QuickMenu({ card, info, onDone, compact }: { card: Alert
           setPinned(!close);
           setOpen(!close);
         }}
-        className={`inline-flex h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border border-line/60 bg-edge text-[13px] text-fg transition hover:brightness-125 ${compact ? "w-8 justify-center" : "px-3"}`}
+        className={`inline-flex h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border border-line/60 bg-edge text-[13px] text-fg transition hover:brightness-125 ${compact ? "w-8 justify-center" : "px-2.5"}`}
       >
-        <span aria-hidden="true">⚡</span>
-        {!compact && <span>{t("alert.qa")} {open ? "▴" : "▾"}</span>}
+        <ZapIcon />
+        {!compact && <span className="hidden @[430px]:inline">{t("alert.qa")}</span>}
       </button>
       {open && (
         <QuickActions

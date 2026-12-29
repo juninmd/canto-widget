@@ -28,7 +28,7 @@ export function Lightbox({ src, alt, onClose }: { src: string; alt: string; onCl
 }
 
 /** A picture of a description or comment. The CSP blocks remote images, so Rust downloads it from the forge's own hosts. */
-export default function PrImage({ back, src, alt }: { back: PrBackend; src: string; alt: string }) {
+export default function PrImage({ back, src, alt, width, linked }: { back: PrBackend; src: string; alt: string; width?: number; linked?: boolean }) {
   const [url, setUrl] = useState(have.get(src) ?? "");
   const [bad, setBad] = useState(failed.has(src));
   const [big, setBig] = useState(false);
@@ -49,6 +49,8 @@ export default function PrImage({ back, src, alt }: { back: PrBackend; src: stri
       live = false;
     };
   }, [src, back]);
+  // Inside a link a click belongs to the link: the picture is no button there, and a missing one is its text.
+  if (linked && (bad || url)) return bad ? <>{alt || t("forge.pr.image")}</> : <img src={url} alt={alt} width={width} loading="lazy" className="inline-block max-w-full align-middle" />;
   if (bad)
     return (
       <button type="button" onClick={() => void api.openLink(/^https?:\/\//i.test(src) ? src : back.url).catch(() => {})} className="canto-hit inline-flex items-center gap-1 rounded-md border border-edge px-1.5 py-0.5 text-xs text-muted hover:text-fg">
@@ -58,8 +60,8 @@ export default function PrImage({ back, src, alt }: { back: PrBackend; src: stri
   if (!url) return <span role="img" aria-label={alt || t("forge.pr.image")} className="my-1 block h-16 w-full animate-pulse rounded-lg bg-edge" />;
   return (
     <>
-      <button type="button" onClick={() => setBig(true)} aria-label={t("forge.pr.imageOpen", { alt: alt || t("forge.pr.image") })} className="my-1 block max-w-full cursor-zoom-in rounded-lg border border-edge">
-        <img src={url} alt={alt} loading="lazy" className="block max-h-72 max-w-full rounded-lg" />
+      <button type="button" onClick={() => setBig(true)} aria-label={t("forge.pr.imageOpen", { alt: alt || t("forge.pr.image") })} className={`my-1 max-w-full cursor-zoom-in rounded-lg ${width ? "inline-block align-middle" : "block border border-edge"}`}>
+        <img src={url} alt={alt} width={width} loading="lazy" className="block max-h-72 max-w-full rounded-lg object-contain" />
       </button>
       {big && <Lightbox src={url} alt={alt} onClose={() => setBig(false)} />}
     </>

@@ -1,9 +1,10 @@
 import { forwardRef, useState } from "react";
 import type { AlertCardData, Provider } from "./alertGroups";
 import AlertCardDetail, { type DetailActions } from "./AlertCardDetail";
+import type { Reading } from "./CardBody";
 import CardStrip from "./CardStrip";
 
-type Props = DetailActions & {
+type Props = DetailActions & Reading & {
   cards: AlertCardData[];
   card: AlertCardData;
   vertical: boolean;
@@ -12,7 +13,7 @@ type Props = DetailActions & {
 
 /** The official layout: a strip of tabs grouped by origin, and the selected PR as one card with its whole timeline. */
 const AlertCardView = forwardRef<HTMLButtonElement, Props>(function AlertCardView(
-  { cards, card, vertical, onSelect, onClose, onHide, onCloseAll, onCompleted, onOpenModels, onOpenNotes },
+  { cards, card, vertical, big, onBig, onSelect, onClose, onHide, onCloseAll, onCompleted, onOpenModels, onOpenNotes },
   primary,
 ) {
   const [collapsed, setCollapsed] = useState<ReadonlySet<Provider>>(new Set());
@@ -28,7 +29,8 @@ const AlertCardView = forwardRef<HTMLButtonElement, Props>(function AlertCardVie
       ref={primary}
       card={card}
       count={cards.length}
-      compact={vertical}
+      big={big}
+      onBig={onBig}
       onClose={onClose}
       onHide={onHide}
       onCloseAll={onCloseAll}
@@ -41,7 +43,7 @@ const AlertCardView = forwardRef<HTMLButtonElement, Props>(function AlertCardVie
   if (cards.length < 2) return detail;
   const strip = <CardStrip cards={cards} selected={card.id} onSelect={onSelect} vertical={vertical} collapsed={collapsed} onToggle={toggle} />;
   return vertical ? (
-    <div className="flex min-h-0 min-w-0 flex-1 gap-3 pr-0">
+    <div className="flex min-h-0 min-w-0 flex-1 gap-3 pr-0 [--read-l:0px]">
       {strip}
       {detail}
     </div>

@@ -6,6 +6,7 @@ type Lexers = typeof import("./markdownLexer").lexers;
 export type LexerKind = keyof Lexers;
 
 let lexers: Lexers | null = null;
+let toHtml: typeof import("./markdownLexer").toHtml | null = null;
 let pending: Promise<void> | null = null;
 const listeners = new Set<() => void>();
 
@@ -13,6 +14,7 @@ const listeners = new Set<() => void>();
 export function loadMarkdown(): Promise<void> {
   pending ??= import("./markdownLexer").then((mod) => {
     lexers = mod.lexers;
+    toHtml = mod.toHtml;
     listeners.forEach((notify) => notify());
   });
   return pending;
@@ -36,6 +38,13 @@ export function useLexer(kind: LexerKind): (text: string) => Token[] {
   const ready = useSyncExternalStore(subscribe, () => lexers !== null);
   useEffect(() => void loadMarkdown(), []);
   return ready && lexers ? lexers[kind] : plainTokens;
+}
+
+/** The markdown to HTML step, which the caller must still clean; null until the parser has loaded. */
+export function useMarkdownHtml(): typeof toHtml {
+  const ready = useSyncExternalStore(subscribe, () => lexers !== null);
+  useEffect(() => void loadMarkdown(), []);
+  return ready ? toHtml : null;
 }
 
 export type Render = {

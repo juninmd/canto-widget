@@ -10,7 +10,7 @@ use crate::window::state::Area;
 pub const DEFAULT: (f64, f64) = (240.0, 32.0);
 const MIN: (f64, f64) = (48.0, 20.0);
 /// Wide enough for the list of alerts beside the one being read, at the largest zoom.
-const MAX: (f64, f64) = (1080.0, 1100.0);
+const MAX: (f64, f64) = (1520.0, 1100.0);
 
 /// The webview picks the size (it measures its content); a bad value must not make a giant or invisible window.
 pub fn clamp(size: (f64, f64)) -> (f64, f64) {

@@ -20,7 +20,7 @@
   "src-tauri/src/forge/mod.rs": 237,
   "src-tauri/src/github/checks.rs": 297,
   "src-tauri/src/github/cmd.rs": 226,
-  "src-tauri/src/github/detail.rs": 234,
+  "src-tauri/src/github/detail.rs": 207,
   "src-tauri/src/github/manage.rs": 351,
   "src-tauri/src/github/mod.rs": 284,
   "src-tauri/src/gitlab/manage.rs": 261,

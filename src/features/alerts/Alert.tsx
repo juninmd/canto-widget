@@ -9,6 +9,7 @@ import WeatherAlertFx from "../weather/WeatherAlertFx";
 import { alertFx } from "./alertFxSpec";
 import { barStyle } from "./autoClose";
 import { useAlertCards } from "./useAlertCards";
+import { maxSize, useScreenRoom } from "../../lib/screenRoom";
 import { Watermark } from "./ProviderMark";
 import AlertCardView from "./AlertCardView";
 import AlertStack from "./AlertStack";
@@ -21,12 +22,20 @@ type Props = {
   onOpenNotes?: () => void;
 };
 
+/** The width at which a long description reads best; Rust narrows it to the screen. */
+const READING = 760;
+const TALLEST = 640;
+
 /** Everything pending at once, as the user chose in Settings: one card per PR (default) or a capped stack. */
 export default function Alert({ events, onDismiss, onCompleted, onOpenModels, onOpenNotes }: Props) {
   const { display, cards, left, setPaused, hide, closeCard, closeAll } = useAlertCards(events, onDismiss);
   // Sticky: a worse alert arriving must not swap the card under someone about to act on another one.
   const [picked, setPicked] = useState(() => cards[0]?.id ?? "");
   const card = cards.find((c) => c.id === picked) ?? cards[0];
+
+  const [wide, setWide] = useState("");
+  const big = !!card && wide === card.id;
+  const room = maxSize(useScreenRoom().height, 40) ?? TALLEST;
 
   useEffect(() => {
     if (card && card.id !== picked) setPicked(card.id);
@@ -56,12 +65,12 @@ export default function Alert({ events, onDismiss, onCompleted, onOpenModels, on
     // left the window a few pixels short, cutting off the card's top border.
     const fit = (entries: ResizeObserverEntry[]) => {
       const height = entries[0]?.borderBoxSize?.[0]?.blockSize ?? el.offsetHeight;
-      void api.alertResize(Math.ceil(height)).catch(() => {});
+      void api.alertResize(Math.ceil(height), big ? READING : undefined).catch(() => {});
     };
     const observer = new ResizeObserver(fit);
     observer.observe(el);
     return () => observer.disconnect();
-  }, [card?.id]);
+  }, [card?.id, big]);
 
   if (!card) return null;
   const event = card.head;
@@ -72,7 +81,7 @@ export default function Alert({ events, onDismiss, onCompleted, onOpenModels, on
   const severe = fx.intense && toneOf(event) === "danger";
 
   return (
-    <div className="absolute inset-x-0 bottom-0 z-50 flex max-h-[640px]">
+    <div className="absolute inset-x-0 bottom-0 z-50 flex" style={{ maxHeight: Math.min(TALLEST, room) }}>
       <div
         ref={frame}
         role="alertdialog"
@@ -121,6 +130,8 @@ export default function Alert({ events, onDismiss, onCompleted, onOpenModels, on
             cards={cards}
             card={card}
             vertical={display.layout === "v"}
+            big={big}
+            onBig={() => setWide(big ? "" : card.id)}
             onSelect={setPicked}
             onClose={closeCard}
             onHide={hide}

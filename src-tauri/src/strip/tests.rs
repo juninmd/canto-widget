@@ -64,7 +64,7 @@ fn the_pill_is_centered_and_flush_with_the_chosen_edge() {
 #[test]
 fn a_size_the_webview_cannot_have_is_clamped() {
     assert_eq!(place::clamp((f64::NAN, -5.0)), (place::DEFAULT.0, 20.0));
-    assert_eq!(place::clamp((9999.0, 9999.0)), (1080.0, 1100.0));
+    assert_eq!(place::clamp((9999.0, 9999.0)), (1520.0, 1100.0));
     assert_eq!(place::clamp((300.0, 40.0)), (300.0, 40.0));
 }
 

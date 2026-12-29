@@ -1,18 +1,21 @@
 //! One PR in detail for the peek panel (description, jobs, reviewers) and the two things a user can do from it:
 //! approve or comment. Reads cost three calls (`pulls/{n}`, its reviews, the check runs of its head); a write costs one.
+#[path = "runs.rs"]
+pub mod runs;
+
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 
 use crate::error::{AppError, Result};
 use crate::forge::{valid_repo_path, ChecksStatus};
-use crate::github::checks::{run_status, verdicts, CheckRun, Review};
+use crate::github::checks::{verdicts, Review};
 use crate::github::{client, network, response, API};
+use runs::{jobs, RunList};
 
 /// The panel shows a glance, not the whole description.
 pub const MAX_BODY: usize = 1500;
-pub const MAX_JOBS: usize = 12;
 pub const MAX_COMMENT: usize = 2000;
-const PREFIX: &str = "https://github.com/";
+pub(crate) const PREFIX: &str = "https://github.com/";
 
 #[derive(Debug, Clone, Serialize, PartialEq)]
 pub struct PrJob {
@@ -70,22 +73,6 @@ struct Login {
     login: String,
 }
 
-#[derive(Deserialize)]
-struct RunList {
-    #[serde(default)]
-    check_runs: Vec<Run>,
-}
-
-#[derive(Deserialize)]
-struct Run {
-    #[serde(default)]
-    name: String,
-    #[serde(default)]
-    html_url: String,
-    #[serde(flatten)]
-    run: CheckRun,
-}
-
 pub fn clip(text: &str, max: usize) -> String {
     let text = text.trim();
     match text.char_indices().nth(max) {
@@ -109,20 +96,6 @@ pub fn reviewers(reviews: &[Review], asked: &[String]) -> Vec<PrReviewer> {
         }
     }
     out
-}
-
-fn jobs(runs: Vec<Run>) -> Vec<PrJob> {
-    runs.into_iter()
-        .take(MAX_JOBS)
-        .map(|r| PrJob {
-            state: run_status(&r.run),
-            url: if r.html_url.starts_with(PREFIX) { r.html_url } else { String::new() },
-            name: r.name,
-            stage: String::new(),
-            seconds: 0,
-            label: String::new(),
-        })
-        .collect()
 }
 
 /// Webview input: a safe `owner/repo` and a real number, so nothing can steer the authenticated request elsewhere.

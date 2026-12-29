@@ -1,0 +1,121 @@
+/* A description or comment of a forge, laid out like GitHub's and painted with the skin. Sizes follow the wrapper's. */
+.gh-md {
+  color: var(--color-fg);
+  line-height: 1.55;
+  overflow-wrap: break-word;
+
+  & > :first-child { margin-top: 0; }
+  & > :last-child { margin-bottom: 0; }
+  & :is([data-p], ul, ol, dl, pre, blockquote, details, [data-table], [data-note]) { margin: 0 0 0.75em; }
+  & :is(h1, h2, h3, h4, h5, h6) { margin: 1.3em 0 0.55em; font-size: 1em; font-weight: 650; line-height: 1.25; }
+  & h1 { font-size: 1.4em; }
+  & h2 { font-size: 1.22em; }
+  & h3 { font-size: 1.08em; }
+  & :is(h1, h2) { padding-bottom: 0.3em; border-bottom: 1px solid var(--color-edge); }
+
+  & :is(ul, ol) { padding-left: 1.6em; }
+  & ul { list-style: disc; }
+  & ul ul { list-style: circle; }
+  & ol { list-style: decimal; }
+  & li + li { margin-top: 0.2em; }
+  & li > :is(ul, ol) { margin: 0.2em 0 0; }
+  & li > [data-p] { margin-bottom: 0.35em; }
+  & li[data-task] { list-style: none; margin-left: -1.45em; }
+  & li input { margin: 0 0.45em 0 0; vertical-align: -0.12em; accent-color: var(--color-accent); }
+  & dt { font-weight: 650; }
+  & dd { margin-left: 1.2em; }
+
+  & a { color: var(--color-accent-text); text-decoration: underline; text-underline-offset: 2px; }
+  & strong { font-weight: 650; }
+  & mark { border-radius: 3px; background: color-mix(in srgb, var(--color-warn) 30%, transparent); color: inherit; }
+  & :is(code, samp) {
+    border-radius: 5px;
+    background: color-mix(in srgb, var(--color-fg) 11%, transparent);
+    padding: 0.14em 0.36em;
+    font-family: var(--font-mono);
+    font-size: 0.88em;
+    overflow-wrap: anywhere;
+  }
+  & kbd {
+    border: 1px solid var(--color-line);
+    border-bottom-width: 2px;
+    border-radius: 5px;
+    padding: 1px 5px;
+    font-family: var(--font-mono);
+    font-size: 0.88em;
+  }
+  & :is(sub, sup) { font-size: 0.8em; line-height: 0; }
+  & hr { margin: 1.2em 0; border: 0; border-top: 1px solid var(--color-edge); }
+
+  & pre { overflow-x: auto; border: 1px solid var(--color-edge); border-radius: 8px; background: var(--color-panel); padding: 0.7em 0.9em; }
+  & pre code { border-radius: 0; background: none; padding: 0; font-size: 0.92em; overflow-wrap: normal; }
+  & pre span { display: block; width: max-content; min-width: calc(100% + 1.8em); margin-inline: -0.95em; padding-inline: 0.95em; }
+  & [data-line="add"] { background: color-mix(in srgb, var(--color-ok) 17%, transparent); }
+  & [data-line="del"] { background: color-mix(in srgb, var(--color-danger) 17%, transparent); }
+
+  & blockquote { border-left: 3px solid var(--color-line); padding-left: 0.9em; color: var(--color-muted); }
+  & [data-note] { border-left: 3px solid var(--note); padding: 0.15em 0 0.15em 0.9em; }
+  & [data-note] > strong { display: block; color: var(--note); }
+  & [data-note] > :last-child { margin-bottom: 0; }
+  & [data-note="note"] { --note: var(--color-cat-meet); }
+  & [data-note="tip"] { --note: var(--color-ok); }
+  & [data-note="important"] { --note: var(--color-cat-chat); }
+  & [data-note="warning"] { --note: var(--color-warn); }
+  & [data-note="caution"] { --note: var(--color-danger); }
+
+  & [data-table] { overflow-x: auto; }
+  & table { border-collapse: collapse; font-size: 0.95em; }
+  & :is(td, th) { border: 1px solid var(--color-edge); padding: 0.4em 0.8em; text-align: left; }
+  & th { font-weight: 650; }
+  & tbody tr:nth-child(even) { background: color-mix(in srgb, var(--color-fg) 5%, transparent); }
+  & [data-align="center"] { text-align: center; }
+  & [data-align="right"] { text-align: right; }
+  & summary { cursor: pointer; font-weight: 600; }
+  & details[open] > summary { margin-bottom: 0.5em; }
+}
+
+/*
+ * Where a pull request is read inside an alert: edge to edge, whatever the padding around it (`--read-l`, `--read-r`),
+ * with a shadow only at the end that has more. Engines without scroll timelines keep the scrollbar as the hint.
+ */
+.pr-read {
+  margin-inline: calc(-1 * var(--read-l, 0.75rem)) calc(-1 * var(--read-r, 0.75rem));
+  padding: 0.75rem 0.875rem 1rem;
+  outline-offset: -2px;
+  --read-shadow: rgb(0 0 0 / 0.34);
+}
+:root[data-skin="claro"] .pr-read,
+:root[data-tone="light"] .pr-read {
+  --read-shadow: rgb(0 0 0 / 0.12);
+}
+@supports (animation-timeline: scroll()) {
+  .pr-read::before,
+  .pr-read::after {
+    content: "";
+    display: block;
+    position: sticky;
+    z-index: 1;
+    height: 18px;
+    margin-inline: -0.875rem;
+    pointer-events: none;
+    opacity: 0;
+    animation: read-edge linear both;
+    animation-timeline: scroll();
+  }
+  .pr-read::before {
+    top: -0.75rem;
+    margin-block: -0.75rem calc(0.75rem - 18px);
+    background: linear-gradient(var(--read-shadow), transparent);
+    animation-range: 0 2rem;
+  }
+  .pr-read::after {
+    bottom: -1rem;
+    margin-block: calc(1rem - 18px) -1rem;
+    background: linear-gradient(transparent, var(--read-shadow));
+    animation-direction: reverse;
+    animation-range: calc(100% - 2rem) 100%;
+  }
+}
+@keyframes read-edge {
+  to { opacity: 1; }
+}

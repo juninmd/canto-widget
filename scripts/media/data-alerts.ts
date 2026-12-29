@@ -25,12 +25,14 @@ export const MEETING: AgendaItem = {
 export const TASK_REMINDER: AgendaItem = { ...base, id: "task:t3", title: "Enviar relatório semanal", start: iso(13, 59) };
 export const CI_FAILED: AgendaItem = {
   ...base,
-  id: "pr:acme/atlas#479",
-  title: "PR #479 · CI falhou",
+  id: "pr:ci:acme/atlas#479",
+  title: "perf(webhook): reuse one buffer for every billing retry instead of allocating",
+  organizer: "acme/atlas#479",
   start: iso(13, 50),
   link: "https://github.com/acme/atlas/pull/479",
   tag: "ci",
-  description: "acme/atlas · fix: backoff exponencial no webhook de cobrança\nFalhou: test (ubuntu) › cargo test",
+  description: "1 falhou: lint.",
+  attachments: [{ title: "lint", url: "https://github.com/acme/atlas/actions/runs/1", mime: "" }],
 };
 export const OUTAGE: AgendaItem = { ...base, id: "status:aurora", title: "Aurora Cloud", start: iso(13, 34), link: "https://status.example.com/aurora", description: "Armazenamento: leituras falhando em uma região", tag: "critical" };
 export const NEW_MODEL: AgendaItem = { ...base, id: "model:aurora", title: "Aurora 4", start: "", organizer: "Lumen Labs", description: "Lumen Labs · #1 com 73,2 pontos", tag: "Novo no top 10 · #1" };

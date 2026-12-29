@@ -200,9 +200,8 @@ const waiting: AgendaItem = {
 
 test("a failing CI names the PR, opens it and has no snooze", async () => {
   await show([failingCi]);
-  expect(screen.getAllByText("pull request").length).toBeGreaterThan(0);
-  expect(screen.getByText("CI falhou")).toBeTruthy();
-  expect(screen.getByText("acme/atlas#12")).toBeTruthy();
+  expect(document.querySelector("[data-reason]")!.textContent, "no chip names the failure, so the header says it").toBe("CI falhou");
+  expect(screen.getByTitle("acme/atlas#12").textContent).toBe("atlas #12");
   expect(screen.getByText("O CI falhou neste pull request.")).toBeTruthy();
   expect(screen.queryByText(/adiar/)).toBeNull();
   await act(async () => {
@@ -213,8 +212,7 @@ test("a failing CI names the PR, opens it and has no snooze", async () => {
 
 test("a PR without a review says for how long it has waited", async () => {
   await show([waiting]);
-  expect(screen.getByText("sem revisão")).toBeTruthy();
-  expect(screen.getByText("há 2 d")).toBeTruthy();
+  expect(document.querySelector("[data-reason]")!.parentElement!.textContent).toBe("sem revisão, há 2 d");
 });
 
 test("a red CI ranks above a stalled PR, and both above a meeting", async () => {
@@ -236,9 +234,10 @@ test("a failing CI lists the jobs that broke, each opening its own page", async 
       ],
     },
   ]);
-  expect(screen.getByText("✖ ci/legado").tagName).toBe("P");
+  expect(document.querySelector("[data-reason]")!.textContent, "the chips already say that the CI failed").toBe("você");
+  expect(screen.getByText("ci/legado").closest("button") === null).toBe(true);
   await act(async () => {
-    fireEvent.click(screen.getByRole("button", { name: "✖ build · Run tests" }));
+    fireEvent.click(screen.getByRole("button", { name: "build · Run tests: falhou" }));
   });
   expect(args[calls.indexOf("open_link")]).toEqual({ url: "https://github.com/acme/atlas/runs/1" });
 });
@@ -271,8 +270,8 @@ test("a GitHub mention is tagged GitHub in the strip and the summary has no open
   const gh: AgendaItem = { ...mentionedOnGitlab, id: "mention:github:acme/atlas#3", tag: "github", link: "https://github.com/acme/atlas/pull/3" };
   const summary: AgendaItem = { ...mentionedOnGitlab, id: "mention:github:summary", link: "", title: "5 menções novas" };
   await show([gh, summary]);
-  expect(screen.getAllByText("mencionou você").length).toBe(2);
-  expect(document.querySelector("[data-reason]")?.textContent).toBe("GitHub");
+  expect(cards().map((c) => c.textContent!.includes("mencionou você"))).toEqual([true, true]);
+  expect(document.querySelector("[data-ref]")!.textContent).toBe("atlas #3");
   await act(async () => {
     fireEvent.click(cards()[1]);
   });
@@ -292,7 +291,7 @@ test("a mention shows who wrote it: photo, name and login in the pop-up and the 
   });
   const who = document.querySelector("[data-sender]")!;
   expect(who.textContent).toContain("Ana Pires");
-  expect(who.textContent).toContain("@ana");
+  expect(who.querySelector("[data-profile]")!.getAttribute("title")).toBe("@ana");
   expect(who.querySelector("img")?.getAttribute("src")).toBe("data:image/png;base64,AA==");
 });
 
@@ -318,9 +317,10 @@ test("an assignment says why it rang, where and when in one line, and who opened
       sender: { name: "", login: "dependabot[bot]", avatar: "" },
     },
   ]);
-  const eyebrow = document.querySelector("[data-eyebrow]") as HTMLElement;
-  expect(eyebrow.textContent).toContain("acme/atlas#12");
-  expect(eyebrow.textContent).toContain("há 3 min");
+  const header = document.querySelector("[data-pr-alert] header")!;
+  expect(header.textContent).toContain("atlas #12");
+  expect(header.textContent).toContain("há 3 min");
+  expect(document.querySelector("[data-desc-box]") === null).toBe(true);
   expect(document.querySelector("[data-reason]")!.textContent).toBe("atribuído a você");
   expect(document.querySelector("[data-sender]")!.textContent).toContain("dependabot[bot]");
   expect(screen.queryByText("detalhes")).toBeNull();
@@ -336,10 +336,10 @@ const approved: AgendaItem = {
 
 test("an approval names who approved, with their photo, and still opens the PR", async () => {
   await show([approved]);
-  expect(screen.getByText("aprovado")).toBeTruthy();
+  expect(document.querySelector("[data-reason]")!.textContent).toBe("aprovado");
   const who = document.querySelector("[data-sender]") as HTMLElement;
   expect(who.textContent).toContain("Marina Souza");
-  expect(who.textContent).toContain("@marina");
+  expect(who.querySelector("[data-profile]")!.getAttribute("title")).toBe("@marina");
   expect(who.querySelector("img")?.getAttribute("src")).toMatch(/^data:image\/png/);
   expect(screen.getByText(/ótimo trabalho/)).toBeTruthy();
   await act(async () => {

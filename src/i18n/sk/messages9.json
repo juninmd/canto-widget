@@ -2201,5 +2201,17 @@
   "settings.strip.helper.ciHint": "Reads from GitHub the main branch of the repositories in use, every 5 minutes, or 90 seconds while a CI runs.",
   "mascot.allDone": "{name} saw it: all done for today",
   "mascot.locked": "{name} wakes up when you come in",
-  "mascot.update": "{name} brought a new version"
+  "mascot.update": "{name} brought a new version",
+  "alert.dismiss": "dismiss",
+  "alert.pr.mine": "you",
+  "alert.check.more": "Show {n} more {n|check|checks}",
+  "alert.check.failure": "failed",
+  "alert.check.running": "running",
+  "alert.check.success": "passed",
+  "alert.check.none": "no result",
+  "forge.md.note": "Note",
+  "forge.md.tip": "Tip",
+  "forge.md.important": "Important",
+  "forge.md.warning": "Warning",
+  "forge.md.caution": "Caution"
 }

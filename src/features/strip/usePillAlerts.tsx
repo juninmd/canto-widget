@@ -8,16 +8,19 @@ import { useAlertCards } from "../alerts/useAlertCards";
 import { useAlertFeed } from "../alerts/useAlertFeed";
 import { useAlertHover } from "../alerts/useAlertHover";
 import { useArrivals } from "../alerts/useArrivals";
-import { useScreenRoom } from "../../lib/screenRoom";
+import { maxSize, useScreenRoom } from "../../lib/screenRoom";
 import { t } from "../../i18n";
 import type { PillAlertParts } from "./StripGlance";
 
 /** List and pane side by side; a narrower screen stacks them. */
 const WIDE_PX = 850;
 const TALLEST = 560;
+/** What the list takes beside the pane, and the margins around both. */
+const LIST_PX = 308;
+const MARGINS = 50;
 
 /** The pending alerts on the pill: the title as one arrives, then a counter, and the list with the details on demand. */
-export function usePillAlerts(on: boolean, pinned: boolean, up: boolean) {
+export function usePillAlerts(on: boolean, pinned: boolean, up: boolean, scale = 100) {
   const { alerts, drop } = useAlertFeed({ active: on });
   const { display, cards, left, setPaused, hide, closeCard, closeAll } = useAlertCards(alerts, drop);
   const hover = useAlertHover(cards.map((c) => c.id), setPaused);
@@ -69,6 +72,7 @@ export function usePillAlerts(on: boolean, pinned: boolean, up: boolean) {
     const card = cards.find((c) => c.id === hover.open) ?? cards[0];
     const stacked = screen.width > 0 && screen.width < WIDE_PX;
     const room = Math.min(TALLEST, Math.max(240, (screen.height || TALLEST) - 130));
+    const beside = maxSize(screen.width, MARGINS + (count > 1 && !stacked ? LIST_PX : 0), scale);
     return {
       chip,
       headline: headline && !open && (
@@ -99,7 +103,7 @@ export function usePillAlerts(on: boolean, pinned: boolean, up: boolean) {
               </button>
             </div>
           )}
-          <AlertPane bare up={up} card={card} count={count} maxHeight={stacked ? room / 2 : room} onHold={() => hover.pin(card.id)} onClose={closeCard} onHide={hide} {...alertOpeners} />
+          <AlertPane bare up={up} card={card} count={count} maxHeight={stacked ? room / 2 : room} maxWidth={beside} onHold={() => hover.pin(card.id)} onClose={closeCard} onHide={hide} {...alertOpeners} />
         </section>
       ),
     };

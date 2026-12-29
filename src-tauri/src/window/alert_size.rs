@@ -9,8 +9,8 @@ use super::{alert_monitor, anchor_bottom_right_sized, bottom_gap, ALERT_WINDOW, 
 const ALERT_WIDTH: f64 = 520.0;
 /// A one-line alert still fits; a meeting with its agenda and guests can grow until here, then its boxes scroll.
 pub const ALERT_HEIGHT: (f64, f64) = (96.0, 640.0);
-/// From one icon on the edge to a row of alerts with the details beside it.
-const COMPACT_WIDTH: (f64, f64) = (40.0, 920.0);
+/// From one icon on the edge to a row of alerts beside a pull request enlarged to be read (420 + 8 + 760).
+const COMPACT_WIDTH: (f64, f64) = (40.0, 1200.0);
 const COMPACT_HEIGHT: f64 = 40.0;
 
 /// Whether the pop-up touches the side of the screen (the icons) or keeps the margin. Managed on first use.
@@ -120,8 +120,8 @@ mod tests {
 
     #[test]
     fn a_row_of_alerts_never_leaves_an_old_800_px_screen() {
-        assert_eq!(fit_width(920.0, 800.0, MARGIN), 768.0);
-        assert_eq!(fit_width(920.0, 800.0, 0.0), 800.0, "icons touch the edge");
+        assert_eq!(fit_width(COMPACT_WIDTH.1, 800.0, MARGIN), 768.0);
+        assert_eq!(fit_width(COMPACT_WIDTH.1, 800.0, 0.0), 800.0, "icons touch the edge");
         assert_eq!(fit_width(ALERT_WIDTH, 5120.0, MARGIN), ALERT_WIDTH);
         assert_eq!(fit_width(300.0, f64::NAN, MARGIN), 300.0);
     }

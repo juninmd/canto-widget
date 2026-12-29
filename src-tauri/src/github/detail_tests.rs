@@ -23,20 +23,6 @@ fn a_long_description_is_cut_on_a_character_boundary() {
 }
 
 #[test]
-fn jobs_keep_the_state_and_drop_links_outside_github() {
-    let runs: RunList = serde_json::from_value(json!({ "check_runs": [
-        { "name": "build", "html_url": "https://github.com/a/b/actions/runs/1", "status": "completed", "conclusion": "success" },
-        { "name": "deploy", "html_url": "https://evil.example/x", "status": "in_progress" },
-        { "name": "test", "html_url": "https://github.com/a/b/actions/runs/2", "status": "completed", "conclusion": "failure" },
-    ] })).unwrap();
-    let got = jobs(runs.check_runs);
-    assert_eq!(got[0].state, ChecksStatus::Success);
-    assert_eq!(got[1].state, ChecksStatus::Running);
-    assert_eq!(got[1].url, "");
-    assert_eq!(got[2].state, ChecksStatus::Failure);
-}
-
-#[test]
 fn only_a_safe_repository_and_a_real_number_reach_the_api() {
     assert!(check_target("acme/atlas", 3).is_ok());
     for (repo, n) in [("acme/atlas", 0), ("../x", 1), ("a/b?x=1", 1), ("a/b/c", 1), ("solo", 1)] {

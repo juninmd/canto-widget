@@ -85,12 +85,14 @@ test("the PR's own description is rendered as markdown, with its branch and fail
   await act(async () => {});
   expect(document.querySelector("[data-desc-box] strong")?.textContent).toBe("mesmo");
   expect(document.querySelector("[data-pr-meta]")?.textContent).toContain("feat/group-alerts");
-  expect(document.querySelector("[data-checks]")?.textContent).toContain("1 de 2 falharam");
-  const toggle = screen.getByRole("button", { name: "expandir descrição" });
+  const checks = document.querySelector("[data-checks]")!;
+  expect([...checks.querySelectorAll("[data-check]")].map((c) => c.getAttribute("data-check"))).toEqual(["failure", "success"]);
+  expect(checks.textContent, "the chips say it; a count above them would repeat it").not.toContain("falharam");
+  const toggle = screen.getByRole("button", { name: "Ampliar para ler" });
   await act(async () => {
     fireEvent.click(toggle);
   });
-  expect(screen.getByRole("button", { name: "recolher descrição" }).getAttribute("aria-expanded")).toBe("true");
+  expect(screen.getByRole("button", { pressed: true }).getAttribute("aria-pressed")).toBe("true");
 });
 
 test("the origin's logo sits behind the card", async () => {
