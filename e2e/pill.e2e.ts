@@ -149,7 +149,9 @@ test("the bird's line fits the closed pill and its card answers with the keyboar
   await expect(pill).toContainText("Que tal Responder sobre a estimativa?");
   const spill = () => shell(page).evaluate((el) => (el.getAnimations().length ? null : el.scrollWidth - el.clientWidth));
   await expect.poll(spill).toBe(0);
-  expect((await shell(page).boundingBox())!.width).toBeLessThanOrEqual(420);
+  // The text's width depends on the system's font: what counts is that the window is asked to hold all of it.
+  const width = (await shell(page).boundingBox())!.width;
+  await expect.poll(async () => (await sizes(page)).at(-1)!.width).toBeGreaterThanOrEqual(Math.floor(width));
   await pill.click();
   await expect(page.getByText("Tori sugere agora")).toBeVisible();
   // One row for the task, not the suggestion and the next task saying the same.
