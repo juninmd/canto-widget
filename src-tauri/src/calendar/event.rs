@@ -3,11 +3,12 @@ use serde::Deserialize;
 
 use crate::calendar::meet::meet_link;
 use crate::calendar::{AgendaItem, Attachment, Guest};
-use crate::plain_text::plain_text;
+use crate::plain_text::{plain_text, rich_text};
 
 const DESCRIPTION_CHARS: usize = 1500;
-/// Bounds what reaches the webview on all-hands invites.
-const MAX_GUESTS: usize = 50;
+const HTML_CHARS: usize = 8000; // Markup weighs several times its text.
+/// Bounds what reaches the webview. Google lists up to 200 guests by name; larger invites go through a group.
+const MAX_GUESTS: usize = 300;
 const RESPONSES: [&str; 4] = ["accepted", "declined", "tentative", "needsAction"];
 
 #[derive(Deserialize)]
@@ -152,6 +153,7 @@ impl RawEvent {
         attendees.sort_by_key(|g| (!g.organizer, !g.me, rank(&g.response)));
         attendees.truncate(MAX_GUESTS);
         let meet = meet_link(self.hangout_link.as_deref(), &entries, &[raw_description.as_str(), location.as_str()]);
+        let organizer_email = self.organizer.as_ref().map(|p| p.email.clone()).unwrap_or_default();
         Some(AgendaItem {
             id: self.id,
             title: self.summary.unwrap_or_else(|| "(sem titulo)".into()),
@@ -162,8 +164,10 @@ impl RawEvent {
             meet,
             link: self.html_link.unwrap_or_default(),
             organizer: self.organizer.map(Person::label).unwrap_or_default(),
+            organizer_email,
             creator: self.creator.map(Person::label).unwrap_or_default(),
             description: plain_text(&raw_description, DESCRIPTION_CHARS),
+            description_html: rich_text(&raw_description, HTML_CHARS),
             guests,
             attachments: self.attachments.into_iter().filter_map(attachment).collect(),
             response,

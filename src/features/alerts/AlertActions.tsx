@@ -1,13 +1,15 @@
 import { forwardRef, useState, type ReactNode } from "react";
 import { emit } from "@tauri-apps/api/event";
-import { api, errText, type AgendaItem, type AlertOutcome, type RsvpAnswer } from "../../lib/api";
-import { type AlertKind, INVITE_PREFIX, kindOf, STATUS_PREFIX, SYSTEM_PREFIX, WEATHER_PREFIX } from "./alerts";
+import { api, errText, type AgendaItem, type AlertOutcome } from "../../lib/api";
+import { type AlertKind, kindOf, STATUS_PREFIX, SYSTEM_PREFIX, WEATHER_PREFIX } from "./alerts";
 import { TASK_PREFIX } from "./reminders";
 import { t, type MessageKey } from "../../i18n";
+import { PRIMARY, SECONDARY } from "./actionLook";
+import EventActions from "./EventActions";
 import SnoozeButton from "./SnoozeButton";
 import { OPEN_TAB_EVENT } from "./alertEvents";
 import { CakeIcon } from "../../components/CakeIcon";
-import { BellOffIcon, CalendarIcon, CheckIcon, CrossIcon, ForecastIcon, LinkIcon, PullIcon, PulseIcon, VideoIcon } from "../../components/Icons";
+import { BellOffIcon, CheckIcon, CrossIcon, ForecastIcon, LinkIcon, PullIcon, PulseIcon } from "../../components/Icons";
 
 type Props = {
   event: AgendaItem;
@@ -27,11 +29,6 @@ type Props = {
   /** A narrow card lets the row break onto a second line instead of cutting its last button. */
 };
 
-const PRIMARY =
-  "inline-flex h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg bg-accent px-2.5 text-[13px] font-semibold text-on-accent shadow-md shadow-accent/30 transition hover:-translate-y-px hover:brightness-110 active:translate-y-0 active:scale-[.97]";
-const SECONDARY =
-  "inline-flex h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border border-line/60 bg-edge px-3 text-[13px] text-fg transition hover:-translate-y-px hover:brightness-125 active:translate-y-0 active:scale-[.97]";
-
 /** Kinds whose main action is a tab of the widget. */
 const TAB: Partial<Record<AlertKind, { id: string; label: MessageKey; icon: ReactNode }>> = {
   weather: { id: "weather", label: "alert.openForecast", icon: <ForecastIcon /> },
@@ -45,20 +42,9 @@ const AlertActions = forwardRef<HTMLButtonElement, Props>(function AlertActions(
   primary,
 ) {
   const kind = kindOf(event);
+  const calendar = kind === "meeting" || kind === "invite";
   const tab = TAB[kind];
-  const [answering, setAnswering] = useState(false);
   const [failed, setFailed] = useState("");
-  const answer = (a: RsvpAnswer) => {
-    setAnswering(true);
-    setFailed("");
-    api.agendaRespond(event.id.slice(INVITE_PREFIX.length), a).then(
-      () => onDismiss("done"),
-      (e) => {
-        setFailed(errText(e));
-        setAnswering(false);
-      },
-    );
-  };
   const open = (url: string) => () => void api.openLink(url);
   const snooze = (minutes: number) => void api.alertSnooze(event.id, minutes).then(onHide, () => onDismiss());
   const mute = async () => {
@@ -102,6 +88,7 @@ const AlertActions = forwardRef<HTMLButtonElement, Props>(function AlertActions(
             <CheckIcon />
             {t("alert.completeTask")}
           </button>
+          <SnoozeButton onSnooze={snooze} />
         </>
       )}
       {(kind === "pr" || kind === "mention") && event.link && (
@@ -116,20 +103,6 @@ const AlertActions = forwardRef<HTMLButtonElement, Props>(function AlertActions(
         >
           {kind === "pr" ? <PullIcon /> : <LinkIcon />}
           {t(kind === "pr" ? "alert.openPr" : "alert.openMention")}
-        </button>
-      )}
-      {kind === "meeting" && event.meet && (
-        <button
-          ref={primary}
-          type="button"
-          onClick={() => {
-            void api.openLink(event.meet);
-            onDismiss("done");
-          }}
-          className={PRIMARY}
-        >
-          <VideoIcon />
-          {t("alert.joinMeet")}
         </button>
       )}
       {kind === "status" && event.link && (
@@ -167,36 +140,10 @@ const AlertActions = forwardRef<HTMLButtonElement, Props>(function AlertActions(
           {t("alert.openModels")}
         </button>
       )}
-      {kind === "invite" && (
-        <>
-          <button ref={primary} type="button" disabled={answering} onClick={() => answer("accepted")} className={`${PRIMARY} disabled:opacity-60`}>
-            <CheckIcon />
-            {t("alert.invite.accept")}
-          </button>
-          <button type="button" disabled={answering} onClick={() => answer("declined")} className={`${SECONDARY} disabled:opacity-60`}>
-            <CrossIcon />
-            {t("alert.invite.decline")}
-          </button>
-        </>
-      )}
       {failed && (
         <span role="alert" title={failed} className="min-w-0 truncate text-[11px] text-danger">
           {failed}
         </span>
-      )}
-      {(kind === "meeting" || kind === "invite") && event.link && (
-        <button
-          ref={event.meet || kind === "invite" ? undefined : primary}
-          type="button"
-          onClick={open(event.link)}
-          aria-label={t("alert.openCalendar")}
-          title={t("alert.openCalendar")}
-          className={event.meet || kind === "invite" ? SECONDARY : PRIMARY}
-        >
-          <CalendarIcon />
-          {/* With a Meet button beside it the label gives way on narrow pop-ups so every action fits one line. */}
-          <span className={event.meet || kind === "invite" ? "hidden @[480px]:inline" : undefined}>{t("alert.openCalendar")}</span>
-        </button>
       )}
       {(kind === "status" || kind === "weather" || kind === "system") && (
         <button
@@ -209,8 +156,7 @@ const AlertActions = forwardRef<HTMLButtonElement, Props>(function AlertActions(
           {t("alert.silence")}
         </button>
       )}
-      {(kind === "meeting" || kind === "task") && <SnoozeButton onSnooze={snooze} />}
-      {extra}
+      {calendar ? <EventActions ref={primary} event={event} onDismiss={onDismiss} onSnooze={snooze} extra={extra} /> : extra}
       {onCloseAll && (
         <button
           type="button"
@@ -220,7 +166,7 @@ const AlertActions = forwardRef<HTMLButtonElement, Props>(function AlertActions(
           className="ml-auto inline-flex h-8 shrink-0 items-center gap-1 whitespace-nowrap rounded-lg bg-edge px-2 text-[13px] text-fg transition hover:brightness-125 active:scale-[.97]"
         >
           <CrossIcon />
-          <span className={event.meet ? "hidden @[480px]:inline" : "hidden @[360px]:inline"}>{t("alert.closeAll")}</span>
+          <span className={calendar ? "hidden @[600px]:inline" : "hidden @[360px]:inline"}>{t("alert.closeAll")}</span>
           {count ? <span className="font-mono text-[11px] text-muted">{count}</span> : null}
         </button>
       )}

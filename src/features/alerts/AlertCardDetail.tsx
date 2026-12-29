@@ -1,9 +1,11 @@
 import { forwardRef } from "react";
-import type { AlertCardData } from "./alertGroups";
+import { isEvent, readsWide, type AlertCardData } from "./alertGroups";
 import type { AlertOutcome } from "../../lib/api";
 import AlertActions from "./AlertActions";
 import CardBody, { type Reading } from "./CardBody";
+import { NoteButton, useMeetingPrep } from "./meetingPrep";
 import QuickMenu from "./QuickMenu";
+import { kindOf } from "./alerts";
 import { usePrInfo } from "./prInfo";
 import { t } from "../../i18n";
 
@@ -24,9 +26,10 @@ const AlertCardDetail = forwardRef<HTMLButtonElement, Props>(function AlertCardD
   primary,
 ) {
   const info = usePrInfo(card);
+  const prep = useMeetingPrep(kindOf(card.head) === "meeting" ? card.head : null);
   return (
-    <div data-detail className={`min-w-0 flex-1 gap-2 ${card.ref ? "flex min-h-0 flex-col justify-between" : "grid grid-rows-[1fr_auto]"}`}>
-      <CardBody card={card} info={info} big={big} onBig={onBig} onOpenNotes={onOpenNotes} />
+    <div data-detail className={`min-w-0 flex-1 gap-2 ${readsWide(card) ? "flex min-h-0 flex-col justify-between" : "grid grid-rows-[1fr_auto]"}`}>
+      <CardBody card={card} info={info} prep={prep} big={big} onBig={onBig} onOpenNotes={onOpenNotes} />
       <AlertActions
         ref={primary}
         event={card.head}
@@ -39,7 +42,11 @@ const AlertCardDetail = forwardRef<HTMLButtonElement, Props>(function AlertCardD
         onOpenModels={onOpenModels}
         extra={
           <>
-            <QuickMenu card={card} info={info} onDone={() => onClose(card, "done")} />
+            {isEvent(card) ? (
+              <NoteButton prep={prep} crowded={!!onCloseAll} onOpenNotes={onOpenNotes} />
+            ) : (
+              <QuickMenu card={card} info={info} onDone={() => onClose(card, "done")} />
+            )}
             {card.ref && (
               <button
                 type="button"

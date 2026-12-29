@@ -33,7 +33,7 @@ nunca mostra de novo.
   quando o evento tem link. O relógio do aviso vive no App, não na aba: dispara com você em
   qualquer aba ou com o widget escondido. `Esc` fecha o overlay.
   Clicar num evento abre os detalhes: quem organizou, quem criou (quando é outra pessoa), quantos convidados,
-  a descrição em texto puro, os anexos e **abrir no Calendar**. O overlay do aviso traz as mesmas informações.
+  a descrição em texto puro, os anexos e **abrir no Calendar**.
   As **anotações do Gemini** ("Take notes for me" no Meet) viram um Google Doc anexado ao evento depois da
   chamada e aparecem ali como anexo; clicar abre o documento no navegador.
   Tarefas sem horário ficam na bandeja **Sem horário**, cada chip mostrando o `HH:MM` exato que um toque vai agendar;
@@ -141,6 +141,10 @@ nunca mostra de novo.
   arquivo é copiado para a pasta do Canto neste computador e não entra no backup.
 - **Um cartão por PR**: CI que falhou, mudanças pedidas, CI que passou e revisão pedida do mesmo PR dividem um cartão com
   linha do tempo; o que um evento mais novo resolve aparece riscado. O cartão mostra autor, descrição e checks.
+- **Reunião e convite**: quem organiza fica no topo, com a foto, junto da contagem (em segundos no último minuto), do
+  horário e do local, que abre no mapa. Abaixo vêm a pauta com a formatação do Google, os anexos, o trecho da última
+  transcrição e as notas anteriores. Os convidados aparecem em até três linhas e **+N** abre a lista inteira, com filtro
+  por resposta. O convite avisa quando você já tem algo na hora e aceita **aceitar**, **talvez** ou **recusar**.
 - **Fila por origem**: com vários avisos, as abas do pop-up se agrupam por origem (GitHub, GitLab, agenda) e cada grupo
   recolhe. A seta ao lado de **fechar** fecha a fila inteira.
 - **Ações rápidas**: aceitar, talvez ou recusar um convite; aprovar, pedir mudanças, fazer merge, virar rascunho,
@@ -164,6 +168,10 @@ nunca mostra de novo.
 | Som de cada tipo de aviso |
 |---|
 | ![Ajustes com o som de cada tipo de aviso, o volume e um som próprio](prints/app/208-ajustes-som-avisos.png) |
+
+| Convite na hora de outro compromisso | Reunião com 150 convidados |
+|---|---|
+| ![Convite dizendo o que já ocupa aquela hora](prints/app/225-aviso-convite.png) | ![Lista de 150 convidados com filtro por resposta](prints/app/224-aviso-150-convidados-lista.png) |
 
 | Um cartão por PR | Ações rápidas |
 |---|---|

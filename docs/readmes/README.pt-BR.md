@@ -156,6 +156,11 @@ que abrem cada job. Um botão alarga a janela para ler.
 
 <img src="../prints/app/218-aviso-pr-ampliado.png" alt="Aviso de pull request ampliado para ler: título, branches, a descrição com tabela e diff e os checks em chips, ao lado dos avisos pendentes" width="720">
 
+A reunião abre com quem chamou no topo, com a foto, depois a pauta como foi escrita no Google, como foi a última e todos
+os convidados, um ou centenas, com filtro por resposta. O convite diz o que você já tem naquela hora.
+
+<img src="../prints/app/220-aviso-reuniao.png" alt="Aviso de reunião: contagem, título, organizador com foto e local no topo, depois a pauta, os anexos, o que houve na última e os convidados em chips com a resposta" width="720">
+
 <table>
 <tr>
 <td align="center"><img src="../prints/readme/alert-meeting.webp" alt="Aviso de reunião: pauta, organizador, convidados com resposta e os botões entrar no Meet e adiar" width="240"><br><sub>reunião, em cartão completo</sub></td>

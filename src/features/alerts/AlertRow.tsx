@@ -13,6 +13,7 @@ import { api, type AlertOutcome } from "../../lib/api";
 import { t } from "../../i18n";
 
 const FACES = 3;
+const NAMES = 12;
 
 function Faces({ card }: { card: AlertCardData }) {
   const guests = (card.head.attendees ?? []).filter((g) => g.response !== "declined").slice(0, FACES);
@@ -20,7 +21,7 @@ function Faces({ card }: { card: AlertCardData }) {
   const { photos } = useGuestPhotos(true, emails);
   if (guests.length === 0) return null;
   return (
-    <span data-faces title={(card.head.attendees ?? []).map((g) => g.name || g.email).join(", ")} className="flex shrink-0 pl-1">
+    <span data-faces title={(card.head.attendees ?? []).slice(0, NAMES).map((g) => g.name || g.email).join(", ")} className="flex shrink-0 pl-1">
       {guests.map((g) => (
         <span key={g.email || g.name} className="-ml-1 rounded-full ring-1 ring-panel">
           <Avatar name={g.name || g.email} email={g.email} photo={photos[g.email]} />

@@ -35,7 +35,10 @@ pub struct Resolved {
 pub struct AlertLog(Mutex<VecDeque<Resolved>>);
 
 impl AlertLog {
-    pub fn push(&self, item: AgendaItem, outcome: Outcome, at: i64) {
+    pub fn push(&self, mut item: AgendaItem, outcome: Outcome, at: i64) {
+        // The column shows a title and an outcome: a day of company-wide meetings need not stay whole in memory.
+        item.attendees.clear();
+        item.description_html.clear();
         let mut list = self.0.lock_safe();
         list.push_front(Resolved { item, outcome, at });
         list.truncate(MAX_ENTRIES);

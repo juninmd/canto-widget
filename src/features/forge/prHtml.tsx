@@ -5,6 +5,8 @@ export type HtmlParts = {
   link: (href: string, children: ReactNode, key: string) => ReactNode;
   /** `linked`: the picture is already inside a link, so it can't be a button of its own. */
   image: (src: string, alt: string, key: string, more: { width?: number; linked: boolean }) => ReactNode;
+  /** Text outside a link; without it the text stays as it is. */
+  text?: (text: string, key: string) => ReactNode;
   /** A fenced block the caller knows how to draw; null keeps it as code. */
   code: (lang: string, text: string, key: string) => ReactNode;
 };
@@ -42,7 +44,7 @@ function walk(node: Node, parts: HtmlParts, key: string, depth: number, linked: 
     const k = `${key}-${i}`;
     if (child.nodeType === 3) {
       const text = child.textContent ?? "";
-      return NO_TEXT.has(node.nodeName.toLowerCase()) && !text.trim() ? null : text;
+      return NO_TEXT.has(node.nodeName.toLowerCase()) && !text.trim() ? null : linked || !parts.text ? text : parts.text(text, k);
     }
     if (child.nodeType !== 1) return null;
     const el = child as Element;

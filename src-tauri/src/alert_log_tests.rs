@@ -26,6 +26,24 @@ fn the_log_is_bounded_dropping_the_oldest() {
 }
 
 #[test]
+fn a_meeting_of_hundreds_leaves_only_its_line() {
+    let log = AlertLog::default();
+    let all_hands = AgendaItem {
+        attendees: vec![Default::default(); 300],
+        description_html: "<b>x</b>".into(),
+        guests: 300,
+        ..item("a")
+    };
+    log.push(all_hands, Outcome::Closed, 1);
+    let kept = &log.list()[0].item;
+    assert!(
+        kept.attendees.is_empty() && kept.description_html.is_empty(),
+        "the whole roster would stay in memory all day"
+    );
+    assert_eq!((kept.title.as_str(), kept.guests), ("a", 300));
+}
+
+#[test]
 fn outcomes_travel_as_lowercase_words() {
     for (outcome, word) in
         [(Outcome::Done, "done"), (Outcome::Snoozed, "snoozed"), (Outcome::Closed, "closed"), (Outcome::Muted, "muted")]
