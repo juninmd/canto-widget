@@ -53,7 +53,7 @@ export default function Accordion({ id, open, onToggle, title, level = 2, label,
           <div className={`min-h-0 overflow-hidden ${panelClassName ?? ""}`}>{children}</div>
         </div>
       ) : (
-        <div id={`${id}-panel`} hidden={!open} className={panelClassName}>
+        <div id={`${id}-panel`} hidden={!open} className={`canto-abre ${panelClassName ?? ""}`}>
           {children}
         </div>
       )}

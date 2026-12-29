@@ -199,6 +199,11 @@ What each tab needs and does is in [the tab guide](docs/abas.md).
 
   <img src="docs/prints/app/205-avisos-borda.png" alt="Alerts as icons on the screen edge, one of them with its details open" width="330"> <img src="docs/prints/app/206-avisos-pilula.png" alt="Mini dashboard open on the list of alerts, with the details of one of them" width="500">
 
+- **A sound for each kind.** Keep the beep, pick one of six soft sounds, use an audio file of your own or none at all.
+  Meetings, task reminders and severe failures can each ring differently, and the volume is yours to set.
+
+  <img src="docs/prints/app/208-ajustes-som-avisos.png" alt="Alert sound settings: a sound for all alerts, meetings, task reminders and severe failures, the volume and an added sound file" width="280">
+
 - **Birthdays.** Whoever in your Google Contacts has a birthday today rings in the morning, with a WhatsApp greeting ready
   to send, and tomorrow's ring at the end of the day.
 
@@ -272,9 +277,13 @@ What each tab needs and does is in [the tab guide](docs/abas.md).
 </table>
 
 **Follow system** switches between light and dark with the OS. The tab bar can sit on top, on the side or in a floating
-dock, and the interface has three densities. Menus and panels open with a light spring, off when the system asks for less
-motion.
+dock, and the interface has three densities.
 
+Small movements answer what you do: icons react to the pointer, a tab enters from its side with its rows behind it, the
+underline slides to the new choice, counts roll, check marks draw themselves, and menus open with a light spring and
+fade when closed. All of them end within about half a second, and they are off when the system asks for less motion.
+
+<img src="docs/prints/app/209-microanimacoes.gif" alt="Icons reacting to the pointer, a menu opening and fading, tabs entering from their side, the underline sliding and a task being checked" width="382">
 <img src="docs/prints/app/178-menu-mola.png" alt="Four instants of a menu opening: it grows from its button, goes a little past its size and settles" width="640">
 
 <sub>Screenshots come from the real interface, in Portuguese, with fictitious data.</sub>

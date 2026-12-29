@@ -2,14 +2,15 @@ import type { ReactNode } from "react";
 
 const base = { width: 14, height: 14, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 1.9, strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": true } as const;
 
-const Glyph = ({ children, size = 14 }: { children: ReactNode; size?: number }) => (
-  <svg {...base} width={size} height={size}>
+/** `icon` names the glyphs that move with their button (micro.css). */
+const Glyph = ({ children, size = 14, icon }: { children: ReactNode; size?: number; icon?: string }) => (
+  <svg data-icon={icon} {...base} width={size} height={size}>
     {children}
   </svg>
 );
 
 export const RefreshIcon = ({ size = 14 }: { size?: number }) => (
-  <Glyph size={size}>
+  <Glyph icon="refresh" size={size}>
     <path d="M21 12a9 9 0 1 1-2.64-6.36M21 4v5h-5" />
   </Glyph>
 );
@@ -21,13 +22,13 @@ export const SortIcon = ({ size = 14 }: { size?: number }) => (
 );
 
 export const OrderUpIcon = () => (
-  <Glyph size={12}>
+  <Glyph icon="up" size={12}>
     <path d="M12 19V5m0 0-5 5m5-5 5 5" />
   </Glyph>
 );
 
 export const OrderDownIcon = () => (
-  <Glyph size={12}>
+  <Glyph icon="download" size={12}>
     <path d="M12 5v14m0 0-5-5m5 5 5-5" />
   </Glyph>
 );
@@ -55,19 +56,19 @@ export const QueueLayoutIcon = () => (
 );
 
 export const FilterIcon = () => (
-  <Glyph>
+  <Glyph icon="filter">
     <path d="M3 5h18l-7 8v6l-4 2v-8z" />
   </Glyph>
 );
 
 export const ExternalGlyph = () => (
-  <Glyph>
+  <Glyph icon="external">
     <path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" />
   </Glyph>
 );
 
 export const BackGlyph = () => (
-  <Glyph>
+  <Glyph icon="chevron-left">
     <path d="M19 12H5m0 0 6-6m-6 6 6 6" />
   </Glyph>
 );
@@ -148,13 +149,13 @@ export const FlatViewGlyph = () => (
 );
 
 export const PlusGlyph = () => (
-  <Glyph>
+  <Glyph icon="plus">
     <path d="M12 5v14M5 12h14" />
   </Glyph>
 );
 
 export const ChevronGlyph = ({ down = false }: { down?: boolean }) => (
-  <Glyph>
+  <Glyph icon={down ? "download" : "chevron-right"}>
     <path d={down ? "m6 9 6 6 6-6" : "m9 6 6 6-6 6"} />
   </Glyph>
 );

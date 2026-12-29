@@ -1,5 +1,7 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { t } from "../i18n";
+import { useLeaveGhost } from "../lib/leaveGhost";
+import RollingCount from "../components/RollingCount";
 import type { Tab } from "./TabBar";
 
 const BADGE = "ml-1 inline-flex h-4 min-w-4 items-center justify-center rounded-md bg-accent/20 px-1 text-[10px] tabular-nums text-accent-text";
@@ -8,7 +10,7 @@ export function TabBadge({ n }: { n: number }) {
   if (n <= 0) return null;
   return (
     <span aria-label={t("tabs.attention", { n })} className={BADGE}>
-      {n}
+      <RollingCount value={n} />
     </span>
   );
 }
@@ -39,6 +41,8 @@ export default function TabMore({ hidden, attention, onPick }: Props) {
     document.addEventListener("pointerdown", away);
     return () => document.removeEventListener("pointerdown", away);
   }, [open]);
+
+  useLeaveGhost(open, root, '[role="menu"]');
 
   function onMenuKeyDown(e: React.KeyboardEvent) {
     if (e.key === "Escape" || e.key === "Tab") {

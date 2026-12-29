@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { loadSnooze, saveSnooze, SNOOZE_OPTIONS } from "./snooze";
+import { useLeaveGhost } from "../../lib/leaveGhost";
 import { t } from "../../i18n";
 import { ClockIcon } from "../../components/Icons";
 
@@ -25,6 +26,7 @@ export default function SnoozeButton({ onSnooze }: { onSnooze: (minutes: number)
     setOpen(false);
     onSnooze(m);
   };
+  useLeaveGhost(open, menu);
   // Esc closes the menu first; the overlay's own Esc (dismiss the alert) only gets it with the menu shut.
   const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
     if (!open) return;

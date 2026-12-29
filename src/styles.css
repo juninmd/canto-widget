@@ -7,6 +7,7 @@
 @import "./skins.css";
 @import "./surface.css";
 @import "./features/steam/steam.css";
+@import "./micro.css";
 
 /* Without source(none) Tailwind scans ~1.8 MB of translated READMEs and the CHANGELOG for classes only in src/. */
 @source "../index.html";
@@ -350,8 +351,18 @@
 
 /* Botao afunda ao pressionar: confirma o clique antes da resposta do cofre chegar. */
 @media (prefers-reduced-motion: no-preference) {
+  /* Lista inteira de proposito: fora de @layer, so `transform` aqui apagaria o `transition-colors` de cada botao. */
   button {
-    transition: transform 100ms var(--ease-entrar);
+    transition:
+      transform 100ms var(--ease-entrar),
+      translate 200ms var(--ease-entrar),
+      rotate 200ms var(--ease-entrar),
+      scale 200ms var(--ease-entrar),
+      background-color 140ms var(--ease-entrar),
+      border-color 140ms var(--ease-entrar),
+      color 140ms var(--ease-entrar),
+      opacity 140ms var(--ease-entrar),
+      box-shadow 200ms var(--ease-entrar);
   }
   button:active:not(:disabled) {
     transform: scale(0.97);

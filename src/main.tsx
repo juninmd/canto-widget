@@ -9,6 +9,7 @@ import { syncPrefs } from "./lib/prefsMirror";
 import { RTL_LANGUAGES } from "./i18n/languages";
 import { loadWindowRoot, windowKind } from "./shell/windowRoot";
 import { followChoices } from "./lib/followChoices";
+import { followUnderlines } from "./lib/slideUnderline";
 import { followWallpaper } from "./lib/glass/backdrop";
 import { subscribeWindowShown, windowShown } from "./lib/windowShown";
 import "./styles.css";
@@ -33,6 +34,7 @@ followSystem(() => {
 });
 
 followChoices();
+followUnderlines();
 if (!IS_MOBILE && windowKind(location.search) === "main") followWallpaper();
 
 // The tab choices are read once while rendering, so a copy restored from the file has to land first; the window's

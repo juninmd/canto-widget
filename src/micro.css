@@ -1,0 +1,273 @@
+/*
+ * Microanimacoes do app inteiro. Tres regras: so transform e opacity (compositor), tudo tem fim (nada gasta CPU com o
+ * app parado) e tudo sob no-preference (WCAG 2.3.3). Sem brilho nem degrade: a linguagem e plana (surface.css).
+ */
+
+/* Sem heranca: um valor por elemento nao obriga o navegador a recalcular tudo o que esta dentro dele. */
+@property --n {
+  syntax: "<integer>";
+  inherits: false;
+  initial-value: 9;
+}
+@property --canto-lado {
+  syntax: "<integer>";
+  inherits: false;
+  initial-value: 1;
+}
+@property --canto-rumo {
+  syntax: "<integer>";
+  inherits: false;
+  initial-value: 1;
+}
+@property --canto-gesto {
+  syntax: "*";
+  inherits: false;
+}
+
+.canto-vida {
+  display: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Troca de aba: o painel vem do lado da aba escolhida. --canto-lado (-1 ou 1) e --canto-eixo vem de TabPanel. */
+  main[data-side] {
+    animation: canto-lado 220ms var(--ease-entrar) backwards;
+  }
+  main[data-side][data-axis="y"] {
+    animation-name: canto-lado-y;
+  }
+
+  /*
+   * Linhas em cascata so logo depois da troca de aba (data-arriving, tirado por TabPanel): filtrar, buscar ou receber
+   * dados depois disso nao reanima a lista. Quem ja tem animacao propria fica de fora.
+   */
+  main[data-arriving] :is(ul, ol) > li:nth-child(-n + 10):not(li li, [class*="animate-"], [class*="canto-"], [class*="wx-"], [class*="steam-"]) {
+    animation: canto-linha 260ms var(--ease-entrar) backwards;
+    animation-delay: calc(60ms + var(--n, 9) * 28ms);
+  }
+  main[data-arriving] li:nth-child(1) { --n: 0; }
+  main[data-arriving] li:nth-child(2) { --n: 1; }
+  main[data-arriving] li:nth-child(3) { --n: 2; }
+  main[data-arriving] li:nth-child(4) { --n: 3; }
+  main[data-arriving] li:nth-child(5) { --n: 4; }
+  main[data-arriving] li:nth-child(6) { --n: 5; }
+  main[data-arriving] li:nth-child(7) { --n: 6; }
+  main[data-arriving] li:nth-child(8) { --n: 7; }
+  main[data-arriving] li:nth-child(9) { --n: 8; }
+
+  /* Icones: cada um responde com um gesto do que faz quando o mouse ou o teclado chega ao botao. */
+  :is(button, a) > svg[data-icon],
+  :is(button, a) > span > svg[data-icon] {
+    transition: transform 260ms var(--ease-mola);
+  }
+  :is(button:not(:disabled), a):is(:hover, :focus-visible) > :is(svg, span > svg)[data-icon] {
+    transform: var(--canto-gesto, scale(1.12));
+  }
+  [data-icon="plus"],
+  [data-icon="cross"] { --canto-gesto: rotate(90deg); }
+  [data-icon="refresh"] { --canto-gesto: rotate(180deg); }
+  [data-icon="external"] { --canto-gesto: translate(1.5px, -1.5px); }
+  [data-icon="download"],
+  [data-icon="archive"],
+  [data-icon="minimize"] { --canto-gesto: translateY(2px); }
+  [data-icon="up"] { --canto-gesto: translateY(-2px); }
+  [data-icon="chevron-left"] { --canto-gesto: translateX(-2px); }
+  [data-icon="chevron-right"],
+  [data-icon="play"],
+  [data-icon="terminal"] { --canto-gesto: translateX(2px); }
+  [data-icon="expand"] { --canto-gesto: scale(1.2); }
+  [data-icon="shrink"] { --canto-gesto: scale(0.85); }
+  [data-icon="search"] { --canto-gesto: rotate(-12deg) scale(1.12); }
+  [data-icon="copy"],
+  [data-icon="clipboard"] { --canto-gesto: translateY(-1.5px) rotate(-6deg); }
+  [data-icon="clock"],
+  [data-icon="moon"],
+  [data-icon="link"] { --canto-gesto: rotate(-18deg); }
+  [data-icon="more"] { --canto-gesto: scaleX(1.25); }
+  [data-icon="eye"],
+  [data-icon="eye-off"] { --canto-gesto: scaleY(0.72); }
+  [data-icon="lock"] { --canto-gesto: translateY(1px) scale(0.94); }
+  :is(button:not(:disabled), a):is(:hover, :focus-visible) > :is(svg, span > svg):is([data-icon="bell"], [data-icon="bell-off"]) {
+    transform-origin: 50% 10%;
+    animation: canto-sino 620ms ease-in-out;
+  }
+  button:not(:disabled):is(:hover, :focus-visible) > :is(svg, span > svg):is([data-icon="trash"], [data-icon="help"]) {
+    animation: canto-balanco 380ms ease-in-out;
+  }
+  /* O icone da aba escolhida confirma a troca com um pulo curto. */
+  [role="tab"][aria-selected="true"] > :is(svg, span > svg)[data-icon="tab"] {
+    animation: canto-pulo 380ms var(--ease-entrar);
+  }
+  /* A marca de "feito" se desenha onde quer que apareca. */
+  [data-icon="check"] > path {
+    stroke-dasharray: 1;
+    animation: canto-desenha 300ms var(--ease-entrar) backwards;
+  }
+
+  /* Campos: a lupa acompanha o foco, o botao de limpar chega com mola, a senha errada balanca. */
+  .canto-field {
+    transition: border-color 160ms var(--ease-entrar), background-color 160ms var(--ease-entrar);
+  }
+  .canto-lupa > svg {
+    transition: transform 260ms var(--ease-mola), color 160ms var(--ease-entrar);
+  }
+  .relative:focus-within > .canto-lupa > svg {
+    color: var(--color-accent-text);
+    transform: rotate(-12deg) scale(1.12);
+  }
+  .canto-field + button {
+    animation: canto-surge-ponto 220ms var(--ease-mola) backwards;
+  }
+  .canto-field[aria-invalid="true"] {
+    animation: canto-shake 360ms ease-in-out;
+  }
+
+  /* Caixa de marcar: a marca aparece de leve antes do clique e estala depois dele. */
+  .canto-check {
+    transition:
+      background-color 140ms var(--ease-entrar),
+      border-color 140ms var(--ease-entrar),
+      transform 200ms var(--ease-mola);
+  }
+  .canto-check:active {
+    transform: scale(0.85);
+  }
+  .canto-check:not(:checked)::after {
+    content: "";
+    width: 0.3rem;
+    height: 0.55rem;
+    margin-top: -0.1rem;
+    border: solid var(--color-accent-text);
+    border-width: 0 2px 2px 0;
+    opacity: 0;
+    transform: rotate(45deg) scale(0.4);
+    transition: opacity 140ms var(--ease-entrar), transform 200ms var(--ease-mola);
+  }
+  .canto-check:not(:checked, :disabled):hover::after {
+    opacity: 0.55;
+    transform: rotate(45deg);
+  }
+
+  /* Linhas e cartoes que ja mudam de cor no hover passam a mudar com suavidade. */
+  :is(li, div, label, tr)[class*="hover:bg-"],
+  :is(li, div, label, tr)[class*="hover:border-"] {
+    transition:
+      background-color 140ms var(--ease-entrar),
+      border-color 140ms var(--ease-entrar),
+      color 140ms var(--ease-entrar),
+      opacity 140ms var(--ease-entrar),
+      transform 200ms var(--ease-entrar);
+  }
+
+  /* Secao de Ajustes que abre: o conteudo desce do titulo. */
+  .canto-abre {
+    animation: canto-abre 220ms var(--ease-entrar) backwards;
+  }
+
+  .canto-rola {
+    display: inline-block;
+    animation: canto-rola 300ms var(--ease-mola) backwards;
+  }
+
+  .canto-recado {
+    animation: canto-shake 420ms ease-in-out;
+  }
+
+  /* Lista vazia: icone, titulo e saida chegam nessa ordem, uma vez. */
+  .sn-empty__icon > svg {
+    animation: canto-pulo 460ms var(--ease-entrar) 120ms backwards;
+  }
+  .sn-empty__title { animation: canto-linha 240ms var(--ease-entrar) 80ms backwards; }
+  .sn-empty__desc { animation: canto-linha 240ms var(--ease-entrar) 130ms backwards; }
+  .sn-empty__action { animation: canto-linha 240ms var(--ease-entrar) 180ms backwards; }
+
+  .sn-confirm--inline {
+    animation: canto-abre 180ms var(--ease-entrar) backwards;
+  }
+
+  /* Itens do menu entram logo atras da caixa. */
+  [role="menu"] > :is(button, li, [role^="menuitem"]) {
+    animation: canto-linha 200ms var(--ease-entrar) 40ms backwards;
+  }
+  [role="menu"] > :nth-child(n + 3) { animation-delay: 70ms; }
+  [role="menu"] > :nth-child(n + 5) { animation-delay: 100ms; }
+
+  /* Quanto falta para o aviso sumir sozinho; o mouse em cima para o relogio e recolhe a linha. */
+  .canto-vida {
+    display: block;
+    position: absolute;
+    inset: auto 0.5rem 0;
+    height: 1px;
+    background: var(--color-accent);
+    transform-origin: left;
+    animation: canto-vida linear forwards;
+  }
+
+  /* Copia de um menu ou janela que acabou de fechar (lib/leaveGhost.ts): so desbota, sem repetir a entrada. */
+  .canto-fantasma,
+  .canto-fantasma * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+@keyframes canto-lado {
+  from {
+    opacity: 0;
+    transform: translateX(calc(var(--canto-lado, 1) * 14px));
+  }
+}
+@keyframes canto-lado-y {
+  from {
+    opacity: 0;
+    transform: translateY(calc(var(--canto-lado, 1) * 14px));
+  }
+}
+@keyframes canto-linha {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+@keyframes canto-sino {
+  20% { transform: rotate(14deg); }
+  40% { transform: rotate(-11deg); }
+  60% { transform: rotate(7deg); }
+  80% { transform: rotate(-4deg); }
+}
+@keyframes canto-balanco {
+  25% { transform: rotate(-10deg); }
+  60% { transform: rotate(8deg); }
+}
+@keyframes canto-pulo {
+  0% { transform: scale(0.8); }
+  45% { transform: translateY(-2px) scale(1.14); }
+}
+@keyframes canto-desenha {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+@keyframes canto-surge-ponto {
+  from {
+    opacity: 0;
+    scale: 0.4;
+  }
+}
+@keyframes canto-abre {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+@keyframes canto-rola {
+  from {
+    opacity: 0;
+    transform: translateY(calc(var(--canto-rumo, 1) * 60%));
+  }
+}
+@keyframes canto-vida {
+  to {
+    transform: scaleX(0);
+  }
+}

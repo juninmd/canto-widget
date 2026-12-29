@@ -33,3 +33,46 @@ test("with less motion asked, a menu never changes size", async ({ page }) => {
   await open(page);
   expect((await scales(page)).every((s) => s === 1)).toBe(true);
 });
+
+const launch = async (page: Page) => {
+  await mockTauri(page);
+  await page.goto("/");
+  await page.getByRole("tab", { name: "Notas" }).waitFor();
+};
+
+test("the panel comes from the side of the picked tab", async ({ page }) => {
+  await launch(page);
+  const startsAt = async (name: string) => {
+    await page.getByRole("tab", { name }).click();
+    return page.getByRole("tabpanel").evaluate((el) => {
+      const anim = el.getAnimations().find((a) => (a as CSSAnimation).animationName === "canto-lado")!;
+      anim.pause();
+      anim.currentTime = 0;
+      return new DOMMatrix(getComputedStyle(el).transform).e;
+    });
+  };
+  expect(await startsAt("Agenda")).toBe(14);
+  expect(await startsAt("Notas")).toBe(-14);
+});
+
+test("a closed menu fades as a copy nobody can reach, then leaves the page", async ({ page }) => {
+  await open(page);
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("menu")).toHaveCount(0);
+  await expect(page.locator(".canto-fantasma")).toHaveCount(0);
+});
+
+test("buttons ease their colors, not only the press", async ({ page }) => {
+  await launch(page);
+  const eased = await page.getByRole("tab", { name: "Notas" }).evaluate((el) => getComputedStyle(el).transitionProperty);
+  expect(eased).toContain("background-color");
+  expect(eased).toContain("transform");
+});
+
+test("once a tab settles nothing keeps animating", async ({ page }) => {
+  await launch(page);
+  for (const name of ["Notas", "Clipboard", "Tarefas"]) {
+    await page.getByRole("tab", { name }).click();
+    await expect.poll(() => page.evaluate(() => document.getAnimations().filter((a) => a.playState === "running").length)).toBe(0);
+  }
+});

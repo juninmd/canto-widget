@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
 const root = new URL("../", import.meta.url).pathname;
-const FILES = ["src/motion.css", "src/surface.css", "src/features/weather/weather.css"];
+const FILES = ["src/motion.css", "src/micro.css", "src/surface.css", "src/features/weather/weather.css"];
 /** Rare and short-lived: only while a severe weather alert is on screen. */
 const ALLOWED = new Set(["wx-alert", "wx-alarm", "wx-glow-ring"]);
 

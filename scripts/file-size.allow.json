@@ -72,7 +72,7 @@
   "src-tauri/src/window/mod.rs": 417,
   "src-tauri/src/window/sidebar.rs": 350,
   "src-tauri/src/window/state.rs": 334,
-  "src/App.tsx": 402,
+  "src/App.tsx": 397,
   "src/components/Icons.tsx": 317,
   "src/features/alerts/AlertActions.tsx": 242,
   "src/features/alerts/AlertDetail.tsx": 251,

@@ -10,7 +10,7 @@ export default function ErrorBanner({ message, onRetry, busy = false }: { messag
   const enable = CONSOLE.exec(message)?.[0];
   const text = enable ? message.slice(0, -enable.length).trim() : message;
   return (
-    <div role="alert" className="flex items-center gap-2 rounded-lg border border-danger/40 bg-danger/10 px-2.5 py-1.5 text-xs">
+    <div role="alert" className="canto-recado flex items-center gap-2 rounded-lg border border-danger/40 bg-danger/10 px-2.5 py-1.5 text-xs">
       <span className="min-w-0 flex-1 break-words">{text}</span>
       {enable && (
         <button

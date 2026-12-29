@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
+import { useLeaveGhost } from "./leaveGhost";
 
 /**
  * The keyboard and focus of a "⋯" menu (the WAI-ARIA menu button): opens on the checked item or the first one, arrows
@@ -19,6 +20,8 @@ export function useMenu<Root extends HTMLElement = HTMLDivElement>() {
     document.addEventListener("pointerdown", away);
     return () => document.removeEventListener("pointerdown", away);
   }, [open]);
+
+  useLeaveGhost(open, root, '[role="menu"]');
 
   const close = () => {
     setOpen(false);
