@@ -2,7 +2,7 @@ import { afterEach, beforeEach, expect, mock, test } from "bun:test";
 import { act } from "react";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 
-const saved: unknown[] = [];
+const saved: { helper?: unknown }[] = [];
 let pushed: ((e: { payload: unknown }) => void) | undefined;
 
 mock.module("@tauri-apps/api/event", () => ({
@@ -22,7 +22,7 @@ mock.module("@tauri-apps/api/core", () => ({
     if (cmd === "strip_monitors") return Promise.resolve(["DP-1", "HDMI-2"]);
     if (cmd === "strip_config_get") return Promise.resolve(stored);
     if (cmd === "strip_config_set") {
-      saved.push(args?.config);
+      saved.push(args!.config!);
       stored = args!.config!;
       const reply = stored;
       if (held) return new Promise((release) => held!.push(() => release(reply)));
@@ -33,6 +33,7 @@ mock.module("@tauri-apps/api/core", () => ({
 }));
 
 const { default: StripSection } = await import("./StripSection");
+const { HELPER } = await import("../canary/helper");
 
 beforeEach(() => {
   saved.length = 0;
@@ -158,4 +159,19 @@ test("the canary comes on, tells what each mood means and leaves the pill when s
   await act(async () => fireEvent.click(box));
   expect(saved.at(-1)).toMatchObject({ canary: false });
   expect(container.querySelectorAll(".canto-canary")).toHaveLength(0);
+});
+
+test("the bird takes a name, a voice and a switch per job, without losing the others", async () => {
+  stored = { enabled: true, edge: "top", items: ["cpu"], helper: { ...HELPER, rain: false } };
+  render(<StripSection onError={() => {}} />);
+  const name = (await screen.findByLabelText("Nome")) as HTMLInputElement;
+  fireEvent.change(name, { target: { value: " Pipoca " } });
+  const before = saved.length;
+  await act(async () => fireEvent.blur(name));
+  expect(saved).toHaveLength(before + 1);
+  expect(saved.at(-1)?.helper).toEqual({ ...HELPER, rain: false, name: "Pipoca" });
+  await act(async () => fireEvent.click(screen.getByLabelText("Só muda a pose")));
+  await act(async () => fireEvent.click(screen.getByLabelText("Fecha o dia com você")));
+  expect(saved.at(-1)?.helper).toEqual({ ...HELPER, rain: false, name: "Pipoca", voice: "pose", close: false });
+  expect(screen.queryByText("A partir das") === null).toBe(true);
 });

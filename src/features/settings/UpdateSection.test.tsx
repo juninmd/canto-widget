@@ -10,6 +10,7 @@ let progress: ((e: { payload: unknown }) => void) | null = null;
 
 mock.module("@tauri-apps/api/core", () => ({
   invoke: (cmd: string, args?: { insecure?: boolean }) => {
+    if (cmd === "strip_config_get") return Promise.resolve(null);
     calls.push(cmd);
     insecureArgs.push(args?.insecure);
     return cmd === "update_check" ? check() : install();
@@ -18,8 +19,8 @@ mock.module("@tauri-apps/api/core", () => ({
 mock.module("@tauri-apps/api/event", () => ({
   // Mocks are process-wide: AlertWindow imports `emit` from the same module.
   emit: () => Promise.resolve(),
-  listen: (_event: string, cb: (e: { payload: unknown }) => void) => {
-    progress = cb;
+  listen: (event: string, cb: (e: { payload: unknown }) => void) => {
+    if (event === "canto://update-progress") progress = cb;
     return Promise.resolve(() => {});
   },
 }));

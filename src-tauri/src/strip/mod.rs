@@ -4,13 +4,16 @@ pub mod cmd;
 pub mod config;
 pub mod drag;
 pub mod frame;
+pub mod helper;
+pub mod look;
 pub mod music;
 pub mod nest;
 pub mod place;
 pub mod readings;
 pub mod snapshot;
 
-pub use config::{known, Align, Density, Edge, Mode, StripConfig, Surface, ITEMS};
+pub use config::{known, StripConfig, ITEMS};
+pub use look::{Align, Density, Edge, Mode, Surface};
 
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU32, Ordering};

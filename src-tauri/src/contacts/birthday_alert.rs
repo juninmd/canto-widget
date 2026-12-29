@@ -111,7 +111,7 @@ pub fn due(now: NaiveDateTime, cfg: &Config, rang: &Rang) -> Vec<Moment> {
     out
 }
 
-fn read(state: &AppState) -> Result<Vec<Contact>> {
+pub(crate) fn read(state: &AppState) -> Result<Vec<Contact>> {
     Ok(super::list(&crate::google::token::fresh(state)?)?.items)
 }
 

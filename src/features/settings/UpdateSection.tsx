@@ -6,6 +6,7 @@ import { plainNotes } from "../../lib/releaseNotes";
 import { UPDATE_NOTICE_OPTIONS, setUpdateNoticeHours, useUpdateNoticeHours, type UpdateNoticeHours } from "../../shell/updateNoticePref";
 import { SettingsSection } from "./SettingsSection";
 import { Row, RowGroup } from "./controls";
+import Mascot from "../canary/Mascot";
 
 function formatDate(iso: string): string {
   const m = iso.match(/^(\d{4})-(\d{2})-(\d{2})/);
@@ -117,6 +118,7 @@ export default function UpdateSection() {
       {info && !info.available && !failure && <p className="text-[11px] text-faint">{t("update.upToDate")}</p>}
       {info?.available && (
         <div className="flex flex-col gap-2 rounded-xl border border-accent/60 bg-accent/[0.06] p-3">
+          <Mascot mood="letter" says="mascot.update" />
           {info.notes && <p className="line-clamp-8 whitespace-pre-line text-[11px] leading-relaxed text-muted">{plainNotes(info.notes)}</p>}
           <button
             type="button"

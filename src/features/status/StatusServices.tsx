@@ -7,6 +7,7 @@ import { t } from "../../i18n";
 import { RefreshIcon } from "../forge/ForgeIcons";
 import Skeleton from "../../components/Skeleton";
 import EmptyRetry from "../../components/EmptyRetry";
+import { MascotIcon } from "../canary/Mascot";
 import { PulseIcon } from "../../components/Icons";
 import Spinner from "../../components/Spinner";
 import StatusCard from "./StatusCard";
@@ -108,7 +109,7 @@ export default function StatusServices({ toolbar }: { toolbar?: HTMLElement | nu
           <Skeleton label={t("status.loading")} rows={4} />
         ) : results === null || counts === null || results.length === 0 ? (
           // Rust answers an empty list when no status page could be read: "0 operacionais" would read as data.
-          <EmptyRetry icon={<PulseIcon />} message={t("uiStatus.none")} busy={loading} onRetry={() => void load(true)} />
+          <EmptyRetry icon={<MascotIcon mood="helmet"><PulseIcon /></MascotIcon>} message={t("uiStatus.none")} busy={loading} onRetry={() => void load(true)} />
         ) : (
           <>
             <FoldBlock tab="status" id="overview" title={filter === "all" ? t("fold.status.overview") : `${t("fold.status.overview")} •`} summary={t("status.summary", { bad, ok: counts.ok + counts.maintenance })}>

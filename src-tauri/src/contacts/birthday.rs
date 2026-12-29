@@ -32,7 +32,7 @@ fn falls_on(b: Birthday, date: NaiveDate) -> bool {
     (u32::from(b.month), u32::from(day)) == (date.month(), date.day())
 }
 
-fn people_on(contacts: &[Contact], date: NaiveDate) -> Vec<BirthdayPerson> {
+pub(crate) fn people_on(contacts: &[Contact], date: NaiveDate) -> Vec<BirthdayPerson> {
     let mut out: Vec<BirthdayPerson> = contacts
         .iter()
         .filter_map(|c| {

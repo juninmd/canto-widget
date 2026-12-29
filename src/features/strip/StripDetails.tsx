@@ -1,7 +1,9 @@
 import { api, type StripConfig, type StripItem, type StripSnapshot } from "../../lib/api";
 import { t } from "../../i18n";
 import StripCard from "./StripCard";
-import { BirdNews, type Bird } from "./StripNews";
+import BirdCard from "./BirdCard";
+import { BirdNews } from "./StripNews";
+import type { Bird } from "./useBird";
 import StripFooter from "./StripFooter";
 import { useCompleteNext } from "./useCompleteNext";
 import { lines } from "./stripLines";
@@ -30,6 +32,7 @@ export default function StripDetails({ cfg, snap, bird, privacy = false, onOpen,
       {bird && (
         <ul className="flex flex-col empty:hidden">
           <BirdNews bird={bird} privacy={privacy} onOpen={onOpen} />
+          <BirdCard bird={bird} privacy={privacy} />
         </ul>
       )}
       {cfg.items.length > 0 ? (

@@ -1,35 +1,41 @@
-/* One frame is 32px wide: two screen pixels for each one drawn. */
+/* One frame is 16 by 12 of these: two screen pixels for each one drawn on the pill, more on a whole screen. */
 .canto-canary {
+  --canary-px: 2px;
+  --canary-frame: calc(-16 * var(--canary-px));
   display: block;
   flex: none;
-  width: 32px;
-  height: 24px;
+  width: calc(16 * var(--canary-px));
+  height: calc(12 * var(--canary-px));
   overflow: hidden;
 }
 .canto-canary svg {
   display: block;
   max-width: none;
+  height: 100%;
 }
 /* Resting pose of each mood, which is also the whole of it for who asked for less motion. */
 .canto-canary[data-mood="faint"] svg {
-  transform: translateX(-96px);
+  transform: translateX(calc(3 * var(--canary-frame)));
 }
-.canto-canary:is([data-mood="peck"], [data-mood="sleep"]) svg {
-  transform: translateX(-32px);
+.canto-canary:is([data-mood="peck"], [data-mood="sleep"], [data-mood="wave"]) svg {
+  transform: translateX(var(--canary-frame));
 }
 
 @media (prefers-reduced-motion: no-preference) {
   .canto-canary svg {
     animation-timing-function: step-end;
-    animation-iteration-count: infinite;
+    /* A few turns and it rests: a pill that is on all day must cost nothing while nothing happens. */
+    animation-iteration-count: 6;
   }
   .canto-canary[data-mood="idle"] svg {
     animation-name: canto-canary-idle;
     animation-duration: 9s;
+    animation-iteration-count: 1;
   }
   .canto-canary[data-mood="sing"] svg {
     animation-name: canto-canary-sing;
     animation-duration: 640ms;
+    animation-iteration-count: 16;
   }
   .canto-canary[data-mood="helmet"] svg {
     animation-name: canto-canary-blink;
@@ -43,6 +49,22 @@
     animation-name: canto-canary-sing;
     animation-duration: 3.6s;
   }
+  .canto-canary:is([data-mood="letter"], [data-mood="party"]) svg {
+    animation-name: canto-canary-blink;
+    animation-duration: 3s;
+  }
+  .canto-canary:is([data-mood="rain"], [data-mood="pause"]) svg {
+    animation-name: canto-canary-sing;
+    animation-duration: 1.2s;
+  }
+  .canto-canary[data-mood="eat"] svg {
+    animation-name: canto-canary-sing;
+    animation-duration: 480ms;
+  }
+  .canto-canary[data-mood="wave"] svg {
+    animation-name: canto-canary-sing;
+    animation-duration: 340ms;
+  }
   /* It falls once and stays down. */
   .canto-canary[data-mood="faint"] svg {
     animation-name: canto-canary-faint;
@@ -53,24 +75,24 @@
 
 @keyframes canto-canary-idle {
   0%, 21%, 51%, 53%, 70% { transform: none; }
-  20%, 50%, 52% { transform: translateX(-32px); }
-  58% { transform: translateX(-64px); }
+  20%, 50%, 52% { transform: translateX(var(--canary-frame)); }
+  58% { transform: translateX(calc(2 * var(--canary-frame))); }
 }
 @keyframes canto-canary-sing {
   0% { transform: none; }
-  50% { transform: translateX(-32px); }
+  50% { transform: translateX(var(--canary-frame)); }
 }
 @keyframes canto-canary-blink {
   0%, 53% { transform: none; }
-  50% { transform: translateX(-32px); }
+  50% { transform: translateX(var(--canary-frame)); }
 }
 @keyframes canto-canary-peck {
   0%, 56%, 68%, 80% { transform: none; }
-  50%, 62%, 74% { transform: translateX(-32px); }
+  50%, 62%, 74% { transform: translateX(var(--canary-frame)); }
 }
 @keyframes canto-canary-faint {
   0% { transform: none; }
-  35% { transform: translateX(-32px); }
-  75% { transform: translateX(-64px); }
-  90%, 100% { transform: translateX(-96px); }
+  35% { transform: translateX(var(--canary-frame)); }
+  75% { transform: translateX(calc(2 * var(--canary-frame))); }
+  90%, 100% { transform: translateX(calc(3 * var(--canary-frame))); }
 }

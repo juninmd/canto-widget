@@ -3,6 +3,15 @@ import { emit } from "@tauri-apps/api/event";
 import { TASKS_CHANGED_EVENT } from "../alerts/alertEvents";
 import { api, todayLocal, type StripSnapshot } from "../../lib/api";
 
+/** Completes a task and tells Rust what comes next: it only knows what the Tarefas tab last pushed, and that tab may not be on screen. */
+export async function completeTask(id: string) {
+  await api.taskComplete(id);
+  const open = (await api.tasksForDay(todayLocal())).filter((t) => !t.done);
+  const first = open[0];
+  await api.badgeSetTasks(open.length, first ? { id: first.id, title: first.title } : null);
+  await emit(TASKS_CHANGED_EVENT);
+}
+
 /** The first open task and the action that completes it from the pill. */
 export function useCompleteNext(snap: StripSnapshot) {
   const [completing, setCompleting] = useState(false);
@@ -13,14 +22,8 @@ export function useCompleteNext(snap: StripSnapshot) {
     if (!next || completing) return;
     setCompleting(true);
     try {
-      await api.taskComplete(next.id);
+      await completeTask(next.id);
       setDoneId(next.id);
-      // Rust only knows what the Tarefas tab last pushed, and that tab may not be on screen: read the day again here
-      // so the card offers the real next task instead of going blank.
-      const open = (await api.tasksForDay(todayLocal())).filter((t) => !t.done);
-      const first = open[0];
-      await api.badgeSetTasks(open.length, first ? { id: first.id, title: first.title } : null);
-      await emit(TASKS_CHANGED_EVENT);
     } catch {
       /* a locked vault or a task already gone: the next snapshot shows the truth */
     } finally {

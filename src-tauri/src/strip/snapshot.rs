@@ -56,6 +56,8 @@ pub struct Snapshot {
     pub agents: Option<crate::agents::view::View>,
     /// What the canary feels; `None` with it switched off.
     pub canary: Option<crate::strip::nest::Canary>,
+    /// What the bird has to offer, under the same switch.
+    pub helper: Option<crate::strip::helper::View>,
     pub reviews: u32,
     /// Used % of the system disk.
     pub disk: Option<f32>,
@@ -129,12 +131,14 @@ const SYSTEM: [&str; 7] = ["cpu", "memory", "gpu", "temp", "disk", "network", "b
 pub fn build(app: &AppHandle, cfg: &StripConfig) -> Snapshot {
     let on = |k: &str| reads(cfg, k);
     let mut snap = Snapshot::default();
-    let health = (cfg.canary || on("health")).then(|| {
+    let ci = cfg.canary && cfg.helper.ci;
+    let health = (ci || on("health")).then(|| {
         let views = app.state::<crate::health::watch::HealthState>().views();
         readings::endpoints(views.into_iter().map(|v| v.health))
     });
     let health = health.unwrap_or_default();
-    snap.canary = cfg.canary.then(|| crate::strip::nest::bird(app, health.down));
+    snap.canary = cfg.canary.then(|| crate::strip::nest::bird(app, cfg.helper.ci, health.down));
+    snap.helper = cfg.canary.then(|| crate::strip::helper::view(app)).flatten();
     if cfg.mode == Mode::One {
         snap.code = app.state::<crate::gmail::code_watch::GmailCodes>().current(crate::model::now_ms());
         snap.shot = app.state::<crate::clipboard::fresh::FreshPicture>().current(crate::model::now_ms());

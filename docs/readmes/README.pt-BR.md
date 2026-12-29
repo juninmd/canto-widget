@@ -121,7 +121,9 @@ tudo de uma vez.
 
 Uma pílula que mostra o que importa agora e cresce até virar o resumo do dia. Ela passa pelo que está esperando: a próxima
 reunião, a tarefa em foco, um código de acesso do Gmail, a imagem que você copiou, a música tocando ou um agente pedindo
-aprovação. O canário desmaia quando a branch principal quebra.
+aprovação. Tori, o canário que mora nela, diz o que fazer agora, transforma
+o texto ou link solto nele em tarefa ou nota, lembra da pausa, avisa da chuva em cima de um compromisso e desmaia quando a
+branch principal quebra. Cada função tem a sua chave.
 
 <table>
 <tr>
@@ -132,7 +134,12 @@ aprovação. O canário desmaia quando a branch principal quebra.
 <tr>
 <td align="center"><img src="../prints/app/176-pilula-captura.png" alt="Pílula com a miniatura de uma captura copiada e o botão abrir" width="230"><br><sub>imagem copiada, pronta para arrastar</sub></td>
 <td align="center"><img src="../prints/app/176-pilula-musica.png" alt="Pílula com a música tocando e os botões pausar e próxima" width="230"><br><sub>música (Windows e Linux)</sub></td>
-<td align="center"><img src="../prints/app/176-canario-humores.gif" alt="Os seis humores do canário: tudo calmo, CI passou, main quebrou, serviço fora, PR sem revisão e hora do foco" width="230"><br><sub>o canário</sub></td>
+<td align="center"><img src="../prints/app/176-canario-humores.gif" alt="Os doze humores do canário: o que fazer agora, algo guardado, pausa, chuva, aniversário, fim do dia, CI, serviços, PRs e hora do foco" width="230"><br><sub>o canário</sub></td>
+</tr>
+<tr>
+<td align="center"><img src="../prints/app/214-tori-proxima-cartao.png" alt="Pílula aberta em que Tori sugere uma tarefa que cabe antes do próximo compromisso" width="230"><br><sub>o que fazer agora</sub></td>
+<td align="center"><img src="../prints/app/214-tori-guardou.png" alt="Pílula dizendo que o texto solto virou tarefa, com o dia, a hora e o botão Desfazer" width="230"><br><sub>texto solto vira tarefa</sub></td>
+<td align="center"><img src="../prints/app/214-tori-chuva-cartao.png" alt="Pílula aberta em que Tori avisa que a chuva pega um compromisso com endereço" width="230"><br><sub>chuva no compromisso</sub></td>
 </tr>
 </table>
 

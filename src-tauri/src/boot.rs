@@ -87,6 +87,7 @@ fn setup(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
         app.manage(strip::StripState::load(&dir));
         app.manage(strip::music::Music::default());
         app.manage(strip::nest::Nest::default());
+        app.manage(strip::helper::Helper::default());
         app.manage(widgets::WidgetsState::load(&dir));
         app.manage(widgets::sources::Sources::default());
         app.manage(widgets::feed::Shared::default());
@@ -144,6 +145,8 @@ fn setup(app: &mut tauri::App) -> Result<(), Box<dyn std::error::Error>> {
     widgets::watch(app.handle().clone());
     #[cfg(desktop)]
     strip::nest::watch::watch(app.handle().clone());
+    #[cfg(desktop)]
+    strip::helper::watch::watch(app.handle().clone());
     #[cfg(desktop)]
     bar_agenda::watch(app.handle().clone());
     review_alert::watch(app.handle().clone());

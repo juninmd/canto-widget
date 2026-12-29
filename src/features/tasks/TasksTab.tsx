@@ -248,7 +248,7 @@ export default function TasksTab({ today, version, agenda = [], googleTasks = tr
           </li>
         )}
         {openRows.map(renderRow)}
-        {doneRows.length > 0 && <TaskDoneHeader n={doneRows.length} open={doneOpen} onToggle={() => setDoneOpen(!doneOpen)} />}
+        {doneRows.length > 0 && <TaskDoneHeader n={doneRows.length} allDone={openRows.length === 0 && query === ""} open={doneOpen} onToggle={() => setDoneOpen(!doneOpen)} />}
         {doneOpen && doneRows.map(renderRow)}
         {tasks.length === 0 && loadedFor !== today && (
           <li>

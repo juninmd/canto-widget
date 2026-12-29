@@ -50,8 +50,38 @@ export type StripConfig = {
   music?: boolean;
   /** The bird that tells how the CI, the services and the PRs are; absent in older backends. */
   canary?: boolean;
+  /** What the bird helps with; absent in older backends. */
+  helper?: HelperConfig;
   /** The pill lists the pending alerts in the pop-up's place; absent in older backends. */
   alerts?: boolean;
+};
+/** `line`: a phrase in the numbers' place; `pose`: only the drawing changes. */
+export type HelperConfig = {
+  name: string;
+  voice: "line" | "pose";
+  next: boolean;
+  drop: boolean;
+  pause: boolean;
+  rain: boolean;
+  birthday: boolean;
+  close: boolean;
+  ci: boolean;
+  /** Local hour the day is summed up from. */
+  day_end: number;
+};
+/** A task that fits before the next event; `left_min` is what is left of its estimate. */
+export type HelperPick = { id: string; title: string; left_min: number | null; estimate_min: number | null; tracked_secs: number; high: boolean; late: boolean };
+/** The rain over an appointment with an address; `from` and `to` are "HH:MM". */
+export type HelperRain = { title: string; place: string; start_ms: number; from: string; to: string; chance: number };
+export type HelperView = {
+  /** "YYYY-MM-DD". */
+  day: string;
+  next: HelperPick[];
+  free_until: number | null;
+  pause_since: number | null;
+  rain: HelperRain | null;
+  birthdays: string[];
+  close: { done: number; open: NextTask[] } | null;
 };
 /** Where the pill is held, in px: from its center and from its top. */
 export type StripGrab = { x: number; y: number; height: number };
@@ -100,6 +130,8 @@ export type StripSnapshot = {
   agents?: AgentsView | null;
   /** What the canary feels, in both modes; null with it switched off. */
   canary?: StripCanary | null;
+  /** What the bird has to offer; null with it switched off or the vault locked. */
+  helper?: HelperView | null;
   reviews: number;
   battery: [number, boolean] | null;
   tasks: number;

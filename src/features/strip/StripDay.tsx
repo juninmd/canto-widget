@@ -7,7 +7,9 @@ import { AgentsDay } from "./StripAgents";
 import { CodeValue, CopyCode } from "./StripCode";
 import { MusicControls, MusicTitle } from "./StripMusic";
 import { OpenShot, ShotThumb } from "./StripShot";
-import { BirdNews, type Bird } from "./StripNews";
+import BirdCard from "./BirdCard";
+import { BirdNews } from "./StripNews";
+import type { Bird } from "./useBird";
 import StripFooter from "./StripFooter";
 import { ICONS } from "./stripIcons";
 import { clock, levelOf, pillText } from "./stripModel";
@@ -54,9 +56,10 @@ export default function StripDay({ items, snap, focus, bird, now, code, privacy,
   const { next, completing, complete } = useCompleteNext(snap);
   const agenda = snap.agenda ?? [];
   const events = restOfDay(agenda, new Date(now));
-  const task = next && next.title !== focus?.title ? next : null;
+  const offered = bird?.tip?.mood === "letter" ? bird.tip.pick.id : null;
+  const task = next && next.title !== focus?.title && next.id !== offered ? next : null;
   const extras = items.filter((i) => !SAID.has(i) && pillText(i, snap) !== null);
-  const empty = !code && !snap.shot && !focus && events.length === 0 && !task && snap.tasks <= 1 && snap.reviews === 0;
+  const empty = !bird?.tip && !code && !snap.shot && !focus && events.length === 0 && !task && snap.tasks <= 1 && snap.reviews === 0;
   return (
     <div style={{ maxHeight }} className="flex w-[340px] flex-col gap-1 p-1.5">
       {empty && <p className="px-2 py-1.5 text-xs text-muted">{t("strip.freeDay")}</p>}
@@ -79,6 +82,7 @@ export default function StripDay({ items, snap, focus, bird, now, code, privacy,
           </li>
         )}
         {bird && <BirdNews bird={bird} privacy={privacy} onOpen={onOpen} />}
+        {bird && <BirdCard bird={bird} privacy={privacy} />}
         {focus && (
           <Row
             lead={<FocusRing focus={focus} secs={focusSecs(focus, now)} />}

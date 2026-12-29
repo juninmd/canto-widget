@@ -4,6 +4,9 @@ import { api, type StripItem } from "./lib/api";
 import { OPEN_TAB_EVENT } from "./features/alerts/alertEvents";
 import StripGlance from "./features/strip/StripGlance";
 import StripRow from "./features/strip/StripRow";
+import { useBird } from "./features/strip/useBird";
+import { useBirdDrop } from "./features/strip/useBirdDrop";
+import { useSharedFocus } from "./features/strip/sharedFocus";
 import { usePillAlerts } from "./features/strip/usePillAlerts";
 import { takesAlerts } from "./features/strip/useStripConfig";
 import { useStripData } from "./features/strip/useStripData";
@@ -18,6 +21,9 @@ const CLOSE_MS = 250;
 /** The mini-dashboard's own window: a pill on the screen edge, with the day a hover or a click away. */
 export default function StripWindow() {
   const { cfg, snap } = useStripData();
+  const focus = useSharedFocus();
+  const bird = useBird(cfg, snap, focus !== null);
+  const catcher = useBirdDrop(bird, cfg?.helper?.drop ?? true);
   const [hover, setHover] = useState(false);
   const [pinned, setPinned] = useState(false);
   const content = useRef<HTMLDivElement>(null);
@@ -135,18 +141,19 @@ export default function StripWindow() {
   if (!cfg || !snap) return null;
   const bottom = cfg.edge === "bottom";
   const actions = { onOpen: openItem, onAgents: openAgents, onCustomize: customize, onHide: hide };
-  const shared = { cfg, snap, open, content, drag: dragProps, alerts: alerts.parts(open, toggle), onToggle: toggle, ...actions };
+  const shared = { cfg, snap, bird: catcher.over && bird ? { ...bird, mood: "eat" as const } : bird, focus, open, content, drag: dragProps, alerts: alerts.parts(open, toggle), onToggle: toggle, ...actions };
   // The window keeps the side it is anchored to, so the room for the growth must open away from it.
   const side = cfg.pos == null ? SIDE[cfg.align ?? "center"] : SIDE.center;
   return (
     <div className={`flex h-screen ${side} ${bottom ? "items-end" : "items-start"}`}>
       <div
         ref={content}
+        {...catcher.handlers}
         onMouseEnter={() => native.current || enter()}
         onMouseLeave={() => native.current || leave()}
         // Faded while nobody looks; a hover or a pin brings it to full strength.
-        style={{ opacity: open || alerts.fresh ? 1 : (cfg.opacity ?? 100) / 100, zoom: (cfg.scale ?? 100) / 100 }}
-        className={`flex w-max flex-col items-center gap-1.5 p-0.5 transition-opacity duration-200 ${bottom ? "flex-col-reverse" : ""}`}
+        style={{ opacity: open || alerts.fresh || catcher.over ? 1 : (cfg.opacity ?? 100) / 100, zoom: (cfg.scale ?? 100) / 100 }}
+        className={`flex w-max flex-col items-center gap-1.5 p-0.5 transition-opacity duration-200 ${catcher.over ? "rounded-[20px] outline-2 outline-accent" : ""} ${bottom ? "flex-col-reverse" : ""}`}
       >
         {cfg.mode === "all" ? <StripRow {...shared} /> : <StripGlance {...shared} />}
       </div>

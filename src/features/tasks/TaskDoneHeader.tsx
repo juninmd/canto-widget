@@ -1,12 +1,14 @@
 import { t } from "../../i18n";
 import { ChevronIcon } from "../../components/Icons";
+import Mascot from "../canary/Mascot";
 
-type Props = { n: number; open: boolean; onToggle: () => void };
+type Props = { n: number; allDone: boolean; open: boolean; onToggle: () => void };
 
 /** The "Concluídas · n" header: finished tasks stay folded until asked for. */
-export default function TaskDoneHeader({ n, open, onToggle }: Props) {
+export default function TaskDoneHeader({ n, allDone, open, onToggle }: Props) {
   return (
     <li className="pt-1.5">
+      {allDone && <Mascot mood="party" says="mascot.allDone" className="justify-center pb-3 pt-2" />}
       <button
         type="button"
         onClick={onToggle}
