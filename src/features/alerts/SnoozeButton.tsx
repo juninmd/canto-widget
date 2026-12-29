@@ -59,7 +59,7 @@ export default function SnoozeButton({ onSnooze }: { onSnooze: (minutes: number)
         className="inline-flex h-8 items-center gap-1.5 whitespace-nowrap rounded-l-lg bg-edge px-2.5 text-[13px] text-fg hover:brightness-125"
       >
         <ClockIcon />
-        {t("alert.snoozeShort", { minutes })}
+        <span className="@max-[360px]:hidden">{t("alert.snoozeShort", { minutes })}</span>
       </button>
       <button
         ref={trigger}
