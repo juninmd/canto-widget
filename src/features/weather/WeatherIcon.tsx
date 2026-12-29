@@ -1,5 +1,6 @@
 import type { CSSProperties } from "react";
 import type { WeatherCondition } from "../../lib/api";
+import { markAway } from "../../lib/onScreen";
 
 const after = (d: string) => ({ "--d": d }) as CSSProperties;
 
@@ -140,7 +141,7 @@ export default function WeatherIcon({
       break;
   }
   return (
-    <svg viewBox="0 0 64 64" className={`wx-icon ${className}`} aria-hidden="true" focusable="false">
+    <svg ref={markAway} viewBox="0 0 64 64" className={`wx-icon ${className}`} aria-hidden="true" focusable="false">
       {art}
     </svg>
   );

@@ -3,10 +3,12 @@ import type { WeatherCondition } from "../../lib/api";
 import { Sky } from "./sky";
 import { subscribeWindowShown, windowShown } from "../../lib/windowShown";
 import { canvasDpr } from "../../lib/canvasDpr";
+import { watchOnScreen } from "../../lib/onScreen";
 
 const moving = () => typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: no-preference)").matches;
 
-/** The weather behind the card's text, on a canvas. Still when the system asks for less motion or the window hides. */
+/** The weather behind the card's text, on a canvas. Still when the system asks for less motion, the window hides or it is
+ *  scrolled away. */
 export default function WeatherSky({ condition, night }: { condition: WeatherCondition; night: boolean }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const flash = useRef<HTMLSpanElement>(null);
@@ -20,13 +22,14 @@ export default function WeatherSky({ condition, night }: { condition: WeatherCon
     );
     sky.set(condition, night);
     let frame = 0;
+    let seen = true;
     const loop = (now: number) => {
       sky.draw(now);
       frame = requestAnimationFrame(loop);
     };
     const start = () => {
       cancelAnimationFrame(frame);
-      if (moving() && windowShown()) frame = requestAnimationFrame(loop);
+      if (moving() && windowShown() && seen) frame = requestAnimationFrame(loop);
       else sky.draw(performance.now(), true);
     };
     const fit = () => {
@@ -39,8 +42,14 @@ export default function WeatherSky({ condition, night }: { condition: WeatherCon
     observer?.observe(el);
     fit();
     const stopWatching = subscribeWindowShown(start);
+    const stopSeeing = watchOnScreen(el, (next) => {
+      if (next === seen) return;
+      seen = next;
+      start();
+    });
     return () => {
       stopWatching();
+      stopSeeing();
       cancelAnimationFrame(frame);
       observer?.disconnect();
     };

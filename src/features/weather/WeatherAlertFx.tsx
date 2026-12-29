@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 import { weatherAlertKind, type WeatherFxKind } from "./weatherFx";
-import { subscribeWindowShown, windowShown } from "../../lib/windowShown";
+import { playFx } from "../../lib/fxLoop";
 import { canvasDpr } from "../../lib/canvasDpr";
 
 type Particle = { x: number; y: number; v: number; r: number; a: number; s: number };
@@ -39,7 +39,6 @@ export default function WeatherAlertFx({ id, severe }: { id: string; severe: boo
     let t = 0;
     let nextBolt = 60;
     let bolt: { life: number; pts: [number, number][] } | null = null;
-    let raf = 0;
 
     const flood = () => {
       // The water rises to about 40% of the card, with two waves and rings where the rain lands.
@@ -232,17 +231,10 @@ export default function WeatherAlertFx({ id, severe }: { id: string; severe: boo
           ctx.fillRect(p.x - radius, p.y - radius, radius * 2, radius * 2);
         }
       }
-      raf = requestAnimationFrame(frame);
     };
-    const restart = () => {
-      cancelAnimationFrame(raf);
-      if (windowShown()) frame();
-    };
-    const stopWatching = subscribeWindowShown(restart);
-    frame();
+    const stop = playFx(frame);
     return () => {
-      stopWatching();
-      cancelAnimationFrame(raf);
+      stop();
       observer?.disconnect();
     };
   }, [kind, severe]);

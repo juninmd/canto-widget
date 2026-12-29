@@ -23,7 +23,9 @@ export default function ContactBirthdays({ people, photos, today, onOpen, onShow
           return (
             <li key={contact.id} className="canto-pop flex items-center gap-2.5" style={{ "--i": i } as CSSProperties}>
               <button type="button" onClick={() => onShow(contact.id)} className="canto-hit flex min-w-0 flex-1 items-center gap-2.5 text-left">
-                <ContactAvatar contact={contact} photos={photos} className="canto-glow size-8 ring-2 ring-warn/60" />
+                <span className="canto-glow relative shrink-0">
+                  <ContactAvatar contact={contact} photos={photos} className="size-8 ring-2 ring-warn/60" />
+                </span>
                 <span className="flex min-w-0 flex-col">
                   <span className="truncate text-xs font-semibold text-fg">{contact.name}</span>
                   {age !== null && <span className="text-[11px] text-muted">{ageText(age)}</span>}
