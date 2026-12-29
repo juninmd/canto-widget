@@ -61,6 +61,10 @@ pub fn create(state: &AppState) -> Result<()> {
     // A secret already there may still seal the copies of a vault whose file went missing.
     let secret = stored(&state.dir)?.unwrap_or_else(new_secret);
     write(&state.dir, &secret)?;
+    // Left by a vault whose file went missing: the first save would replace the shared copy with one nobody opens.
+    if crate::sync::folder(&state.dir).is_some() {
+        crate::sync::clear_folder(&state.dir)?;
+    }
     state.create(&secret)
 }
 
@@ -118,6 +122,8 @@ pub fn set_password(state: &AppState, new: &str) -> Result<PasswordChanged> {
     let changed = state.change_password(&secret, new)?;
     // A leftover opens nothing any more: the vault and its copies are sealed with the new password.
     forget(&state.dir);
+    // The idle clock sleeps with no deadline while there is no password: without this it would never start.
+    crate::resilient::wake_watchers();
     Ok(changed)
 }
 

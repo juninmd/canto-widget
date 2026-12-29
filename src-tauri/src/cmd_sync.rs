@@ -22,6 +22,8 @@ pub fn sync_set_folder(app: tauri::AppHandle, state: State<'_, AppState>) -> Res
     let Some(folder) = pick_folder(&app)? else {
         return Ok(None);
     };
+    // Again: the password may have gone while the dialog was open.
+    crate::unlock::passwordless::refuse_leaving(&state)?;
     sync::set_folder(&state, folder.clone())?;
     Ok(Some(folder.display().to_string()))
 }

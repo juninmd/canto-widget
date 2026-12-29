@@ -172,6 +172,30 @@ fn without_a_password_the_idle_clock_is_off() {
     cleanup(&st);
 }
 
+#[test]
+fn setting_a_password_wakes_the_idle_clock() {
+    let st = empty("wake");
+    create(&st).unwrap();
+    let seen = crate::resilient::wake_revision();
+    set_password(&st, PASSWORD).unwrap();
+    assert_ne!(crate::resilient::wake_revision(), seen, "auto-lock would stay asleep until the next restart");
+    cleanup(&st);
+}
+
+#[test]
+fn creating_without_a_password_never_overwrites_the_shared_copy() {
+    let old = with_password("shared");
+    let folder = old.dir.join("nuvem");
+    std::fs::create_dir_all(&folder).unwrap();
+    crate::sync::set_folder(&old, folder.clone()).unwrap();
+    let shared = || std::fs::read(folder.join("canto.canto")).unwrap();
+    let before = shared();
+    std::fs::remove_file(store::vault_path(&old.dir)).unwrap();
+    create(&restarted(&old)).unwrap();
+    assert_eq!(shared(), before);
+    cleanup(&old);
+}
+
 #[cfg(unix)]
 #[test]
 fn the_secret_is_readable_by_its_owner_only() {
