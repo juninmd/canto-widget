@@ -16,6 +16,8 @@ const keyOf = (view: PillView): string => {
       return `agent:${view.notice.state}:${view.notice.project}:${view.notice.who}:${view.notice.count}`;
     case "focus":
       return `focus:${view.focus.title}:${view.focus.flushedAt}`;
+    case "bird":
+      return `bird:${view.key}`;
     case "music":
       return `music:${view.track.title}:${view.track.artist}`;
     case "calm":
@@ -24,8 +26,8 @@ const keyOf = (view: PillView): string => {
 };
 
 /** Walks the queue of things the pill could show, returning to the start when its contents change or the day opens. */
-export function usePillQueue(snap: StripSnapshot | null, focus: SharedFocus | null, now: number) {
-  const queue = pillQueue(snap, focus, now);
+export function usePillQueue(snap: StripSnapshot | null, focus: SharedFocus | null, now: number, line: string | null = null) {
+  const queue = pillQueue(snap, focus, now, line);
   const signature = queue.map(keyOf).join("|");
   const [state, setState] = useState({ signature, index: 0 });
   const total = queue.length;

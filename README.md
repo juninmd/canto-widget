@@ -120,7 +120,9 @@ anywhere, on any monitor, above or behind the other windows, as a card or a pill
 
 A pill that shows what matters now and grows into the summary of the day. It steps through what is waiting: the next
 meeting, the task in focus, a sign-in code from Gmail, an image you just copied, the music playing or an agent asking for
-approval. The canary faints when a main branch breaks.
+approval. Tori, the canary that lives in it, says what to do
+now, turns a dropped text or link into a task or a note, reminds you to take a break, warns of rain over an appointment, and
+faints when a main branch breaks. Each job has its own switch.
 
 <table>
 <tr>
@@ -131,7 +133,12 @@ approval. The canary faints when a main branch breaks.
 <tr>
 <td align="center"><img src="docs/prints/app/176-pilula-captura.png" alt="Pill with the thumbnail of a copied screenshot and an open button" width="230"><br><sub>copied image, ready to drag</sub></td>
 <td align="center"><img src="docs/prints/app/176-pilula-musica.png" alt="Pill with the track playing and the pause and next buttons" width="230"><br><sub>music (Windows and Linux)</sub></td>
-<td align="center"><img src="docs/prints/app/176-canario-humores.gif" alt="The six moods of the canary, animated: all calm, CI passed, main broke, service down, PR unreviewed and focus time" width="230"><br><sub>the canary</sub></td>
+<td align="center"><img src="docs/prints/app/176-canario-humores.gif" alt="The twelve moods of the canary, animated: what to do now, something kept, a break, rain, a birthday, the end of the day, CI, services, PRs and focus time" width="230"><br><sub>the canary</sub></td>
+</tr>
+<tr>
+<td align="center"><img src="docs/prints/app/214-tori-proxima-cartao.png" alt="Open pill where Tori suggests a task that fits before the next event, with buttons to focus, suggest another or complete" width="230"><br><sub>what to do now</sub></td>
+<td align="center"><img src="docs/prints/app/214-tori-guardou.png" alt="Pill saying that a dropped text became a task, with its day and time and an undo button" width="230"><br><sub>dropped text becomes a task</sub></td>
+<td align="center"><img src="docs/prints/app/214-tori-chuva-cartao.png" alt="Open pill where Tori warns that rain will catch an appointment with an address" width="230"><br><sub>rain over an appointment</sub></td>
 </tr>
 </table>
 

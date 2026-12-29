@@ -14,7 +14,7 @@ mock.module("@tauri-apps/api/core", () => ({
     return Promise.resolve(null);
   },
 }));
-mock.module("@tauri-apps/api/event", () => ({ listen: () => Promise.resolve(() => {}) }));
+mock.module("@tauri-apps/api/event", () => ({ emit: () => Promise.resolve(), listen: () => Promise.resolve(() => {}) }));
 
 const { default: StripDetails } = await import("./StripDetails");
 

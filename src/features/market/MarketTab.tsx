@@ -11,6 +11,7 @@ import MarketRow from "./MarketRow";
 import MarketWallet from "./MarketWallet";
 import Skeleton from "../../components/Skeleton";
 import EmptyRetry from "../../components/EmptyRetry";
+import { MascotIcon } from "../canary/Mascot";
 import { PulseIcon } from "../../components/Icons";
 import SearchField from "../../components/SearchField";
 import ViewSwitch from "../../components/ViewSwitch";
@@ -64,7 +65,7 @@ export default function MarketTab() {
   if (view === null || view.quotes.length === 0) {
     if (failure) return <ErrorBanner message={failure} busy={loading} onRetry={() => void load(true)} />;
     // An answer with no quotes and no error would otherwise leave the skeleton up forever.
-    if (view !== null && !loading) return <EmptyRetry icon={<PulseIcon />} message={t("protos.market.empty")} busy={loading} onRetry={() => void load(true)} />;
+    if (view !== null && !loading) return <EmptyRetry icon={<MascotIcon mood="helmet"><PulseIcon /></MascotIcon>} message={t("protos.market.empty")} busy={loading} onRetry={() => void load(true)} />;
     return <Skeleton label={t("protos.market.loading")} rows={4} />;
   }
 

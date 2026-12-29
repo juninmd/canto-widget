@@ -150,7 +150,7 @@ pub fn watch(app: AppHandle) {
             let on = crate::widgets::shows(&app, "main")
                 || app.try_state::<StripState>().is_some_and(|s| {
                     let cfg = s.cfg();
-                    cfg.enabled && cfg.canary
+                    cfg.enabled && cfg.canary && cfg.helper.ci
                 });
             let nest = app.state::<Nest>();
             let state = app.state::<AppState>();

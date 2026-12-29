@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { listen } from "@tauri-apps/api/event";
 import { focusStore } from "../tasks/focus";
 import { announce, useAnnounced } from "../../lib/crossWindow";
 import { useWindowVisible } from "../../lib/useWindowVisible";
@@ -7,6 +8,10 @@ import { useWindowVisible } from "../../lib/useWindowVisible";
 export type SharedFocus = { title: string; estimateMin: number | null; savedSecs: number; flushedAt: number };
 
 const FOCUS_EVENT = "canto://focus-running";
+
+/** The pill asks the widget, which owns the timer, to start on this task. */
+export const FOCUS_START_EVENT = "canto://focus-start";
+export type FocusAsk = Parameters<typeof focusStore.start>[0];
 
 export const focusSecs = (f: SharedFocus, now: number) => f.savedSecs + Math.max(0, Math.floor((now - f.flushedAt) / 1000));
 
@@ -17,8 +22,10 @@ export function shareFocus(): () => void {
     return r && { title: r.title, estimateMin: r.estimateMin, savedSecs: r.savedSecs, flushedAt: r.flushedAt };
   });
   const off = focusStore.subscribe(say);
+  const asked = listen<FocusAsk>(FOCUS_START_EVENT, (e) => void focusStore.start(e.payload));
   return () => {
     off();
+    void asked.then((f) => f(), () => {});
     stop();
   };
 }

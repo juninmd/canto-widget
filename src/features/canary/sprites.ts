@@ -17,6 +17,9 @@ export const COLORS: Record<string, string> = {
   h: "#f4f6fa",
   r: "#e5484d",
   n: "var(--color-accent)",
+  u: "#4aa3ff",
+  v: "#2f78d0",
+  g: "#a9b4c4",
 };
 
 const BODY = ["....yyyyyyyl....", "...ddddyyyll....", "..dddkddyyll....", ".dddkddyylll....", "kkddyyyylll.....", "kk...f..f.......", "....ff.ff......."];
@@ -52,7 +55,23 @@ const FAINT = [
   ".....llllll.....", ".b.yyllllllldd..", "bbyyyyllllldddk.", ".yeeyyyllyyddkkk", ".ycyyyyyyyyydd.k", "..yyyyyyyyyy....",
 ];
 
-export type Mood = "idle" | "sing" | "faint" | "helmet" | "peck" | "sleep";
+const WINGS = [
+  "kk..............", "kkd...yyyy......", ".kdd.yyyyyy.....", ".kdddyyyeybb....", "..dddyyyycyb....", "..kdddyyyyyl....",
+  "...dddyyyyll....", "....dyyyyyll....", "...yyyyyylll....", "kkyyyyyylll.....", "kk...f..f.......", "....ff.ff.......",
+];
+const UMBRELLA = [
+  "......uuuu......", "....uuuuuuuu....", "...uuvuuuuvuu...", ".......g........", "......yyyy......", ".....yyyeybb....",
+  ".....yyycyb.....", "...ddyyyyyl.....", ".dddkddyyll.....", "kkddkdyyyll.....", "kk.yyyyylll.....", "....ff.ff.......",
+];
+const DRIPS = swap(UMBRELLA, { 4: "..u...yyyy...u..", 6: ".....yyycyb...u.", 7: "u..ddyyyyyl....." });
+const mug = (rows: readonly string[]) => rows.map((row, i) => (i < 8 ? row : row.slice(0, 12) + ["hhg.", "hhgg", "hhg.", "ggg."][i - 8]));
+const COFFEE = mug(swap(STAND, { 3: ".....yyydybb..g.", 6: "...ddddyyyll..g." }));
+const COFFEE_STEAM = mug(swap(STAND, { 4: ".....yyyycyb.g..", 5: "....yyyyyyyl.g.." }));
+const PARTY_HAT = { 0: ".......nr.......", 1: "......rrnr......" };
+const LETTER = swap(STAND, { 4: ".....yyyycybhhhh", 5: "....yyyyyyylhrrh", 6: "...ddddyyyllhhhh" });
+const EAT = swap(SING_OPEN, { 0: "......yyyy......", 1: ".....yyyyyy.....", 2: ".....yyyeybb.hhh", 3: ".....yyyycy..hhh" });
+
+export type Mood = "idle" | "sing" | "faint" | "helmet" | "peck" | "sleep" | "letter" | "rain" | "pause" | "party" | "eat" | "wave";
 
 /** The frames of each mood, in the order `canary.css` walks through. */
 export const FRAMES: Record<Mood, string[][]> = {
@@ -62,6 +81,12 @@ export const FRAMES: Record<Mood, string[][]> = {
   helmet: [swap(STAND, HELMET), swap(BLINK, HELMET)],
   peck: [STAND, PECK],
   sleep: [DOZE, SNORE],
+  letter: [LETTER, swap(LETTER, { 3: ".....yyydybb...." })],
+  rain: [UMBRELLA, DRIPS],
+  pause: [COFFEE, COFFEE_STEAM],
+  party: [swap(STAND, PARTY_HAT), swap(BLINK, PARTY_HAT)],
+  eat: [EAT, STAND],
+  wave: [STAND, WINGS],
 };
 
 /** One path per color, its pixels joined into horizontal runs; the frames sit side by side. */

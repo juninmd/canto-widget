@@ -140,3 +140,38 @@ test("with reduced motion the canary keeps still in the pose that says what happ
   await expect(pose(page)).toHaveCSS("transform", "matrix(1, 0, 0, 1, -96, 0)");
   expect(await pose(page).evaluate((el) => el.getAnimations().length)).toBe(0);
 });
+
+const HELPER = { day: "2026-10-09", next: [], free_until: null, pause_since: null, rain: null, birthdays: [], close: null };
+const PICK = { id: "t1", title: "Responder sobre a estimativa", left_min: 20, estimate_min: 25, tracked_secs: 300, high: false, late: false };
+
+test("the bird's line fits the closed pill and its card answers with the keyboard", async ({ page }) => {
+  const pill = await open(page, {}, { canary: { ...BIRD, broken: [] }, helper: { ...HELPER, next: [PICK], free_until: at(10, 30) } });
+  await expect(pill).toContainText("Que tal Responder sobre a estimativa?");
+  const spill = () => shell(page).evaluate((el) => (el.getAnimations().length ? null : el.scrollWidth - el.clientWidth));
+  await expect.poll(spill).toBe(0);
+  expect((await shell(page).boundingBox())!.width).toBeLessThanOrEqual(420);
+  await pill.click();
+  await expect(page.getByText("Tori sugere agora")).toBeVisible();
+  // One row for the task, not the suggestion and the next task saying the same.
+  await expect(page.getByText("Responder sobre a estimativa")).toHaveCount(1);
+  const focus = page.getByRole("button", { name: "Focar agora" });
+  for (let i = 0; i < 6 && !(await focus.evaluate((el) => el === document.activeElement)); i++) await page.keyboard.press("ArrowDown");
+  await expect(focus).toBeFocused();
+});
+
+test("text dragged onto the pill becomes a task that can be taken back", async ({ page }) => {
+  const pill = await open(page, {}, { canary: { ...BIRD, broken: [] }, helper: HELPER });
+  const data = await page.evaluateHandle(() => {
+    const d = new DataTransfer();
+    d.setData("text/plain", "Ligar para a gráfica às 15h");
+    return d;
+  });
+  await pill.dispatchEvent("dragover", { dataTransfer: data });
+  await expect(pill.locator(".canto-canary")).toHaveAttribute("data-mood", "eat");
+  await pill.dispatchEvent("drop", { dataTransfer: data });
+  await expect(pill).toContainText("Virou tarefa: Ligar para a gráfica");
+  const ran = async (cmd: string) => (await calls(page)).filter((c) => c.cmd === cmd).map((c) => c.args);
+  expect(await ran("task_set_schedule")).toHaveLength(1);
+  await page.getByRole("button", { name: "Desfazer" }).click();
+  await expect.poll(async () => (await ran("item_delete")).length).toBe(1);
+});

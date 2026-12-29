@@ -14,14 +14,15 @@ export type PillView =
   | { kind: "meeting"; event: StripDayEvent; joinable: boolean }
   | { kind: "agent"; notice: AgentNotice }
   | { kind: "focus"; focus: SharedFocus }
+  | { kind: "bird"; key: string }
   | { kind: "music"; track: StripTrack }
   | { kind: "calm" };
 
 /** The join action opens the first event with a link, so only that one may offer the button. */
 export const joinable = (event: StripDayEvent, agenda: readonly StripDayEvent[]) => event.meet && agenda.find((e) => e.meet) === event;
 
-/** Every option the pill could show right now, in the order it matters: a sign-in code, a screenshot, meetings about to start, a waiting agent, the focus task, and music only when nothing else is on. */
-export function pillQueue(snap: StripSnapshot | null, focus: SharedFocus | null, now: number): PillView[] {
+/** Every option the pill could show right now, in the order it matters: a sign-in code, a screenshot, meetings about to start, a waiting agent, the focus task, what the bird says, and music only when nothing else is on. */
+export function pillQueue(snap: StripSnapshot | null, focus: SharedFocus | null, now: number, line: string | null = null): PillView[] {
   const queue: PillView[] = [];
   if (snap?.code) queue.push({ kind: "code", code: snap.code });
   if (snap?.shot) queue.push({ kind: "shot", shot: snap.shot });
@@ -32,6 +33,7 @@ export function pillQueue(snap: StripSnapshot | null, focus: SharedFocus | null,
   const notice = noticeOf(snap?.agents);
   if (notice) queue.push({ kind: "agent", notice });
   if (focus) queue.push({ kind: "focus", focus });
+  if (line) queue.push({ kind: "bird", key: line });
   if (queue.length === 0 && snap?.music) queue.push({ kind: "music", track: snap.music });
   return queue.length ? queue : [{ kind: "calm" }];
 }

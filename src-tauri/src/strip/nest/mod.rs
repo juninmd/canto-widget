@@ -183,10 +183,12 @@ impl Nest {
     }
 }
 
-/// The bird as the pill draws it. Behind a locked vault it knows no names, even before the watcher clears them.
-pub fn bird(app: &AppHandle, down: u32) -> Canary {
+/// The bird as the pill draws it; with `ci` off it only knows whether to be quiet. Behind a locked vault it knows no names, even before the watcher clears them.
+pub fn bird(app: &AppHandle, ci: bool, down: u32) -> Canary {
     let quiet = crate::do_not_disturb::quiet(app);
-    if app.state::<crate::vault::AppState>().is_unlocked() {
+    if !ci {
+        Canary { quiet, ..Default::default() }
+    } else if app.state::<crate::vault::AppState>().is_unlocked() {
         app.state::<Nest>().view(crate::model::now_ms(), quiet, down)
     } else {
         Canary { quiet, down, ..Default::default() }

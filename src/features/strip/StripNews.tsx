@@ -1,28 +1,11 @@
-import { useState } from "react";
-import { api, type StripItem, type StripSnapshot } from "../../lib/api";
+import { api, type StripItem } from "../../lib/api";
 import { t } from "../../i18n";
-import { fallKey, moodOf, newsOf, type News } from "../canary/mood";
-import type { Mood } from "../canary/sprites";
-
-/** More than this and the bird would crowd the day out. */
-const NEWS_MAX = 3;
-
-export type Bird = { mood: Mood; news: News[]; look: (n: News) => void };
-
-/** The bird of this snapshot, or `null` with it switched off. What was looked at is forgotten with the window. */
-export function useBird(snap: StripSnapshot | null, focused: boolean): Bird | null {
-  const [seen, setSeen] = useState<ReadonlySet<string>>(new Set());
-  const canary = snap?.canary;
-  if (!canary) return null;
-  const look = (n: News) => {
-    if (n.mood === "faint") setSeen((s) => new Set(s).add(fallKey(n.broken)));
-  };
-  return { mood: moodOf(canary, canary.quiet || focused, seen), news: newsOf(canary, seen).slice(0, NEWS_MAX), look };
-}
+import { fallKey, type News } from "../canary/mood";
+import type { Bird } from "./useBird";
 
 const shortRepo = (path: string) => path.slice(path.lastIndexOf("/") + 1);
 
-function said(n: News): { title: string; detail?: string } {
+export function said(n: News): { title: string; detail?: string } {
   switch (n.mood) {
     case "faint":
       return { title: t("strip.canary.faint"), detail: `${shortRepo(n.broken.repo)} · ${n.broken.job}` };
@@ -35,8 +18,8 @@ function said(n: News): { title: string; detail?: string } {
   }
 }
 
-const DOT: Record<Mood, string> = { idle: "bg-edge", sleep: "bg-edge", sing: "bg-ok", faint: "bg-danger", helmet: "bg-danger", peck: "bg-warn" };
-const Dot = ({ mood }: { mood: Mood }) => (
+const DOT = { sleep: "bg-edge", sing: "bg-ok", faint: "bg-danger", helmet: "bg-danger", peck: "bg-warn" };
+const Dot = ({ mood }: { mood: keyof typeof DOT }) => (
   <span className="grid w-9 shrink-0 place-items-center">
     <span aria-hidden className={`h-2 w-2 rounded-full ${DOT[mood]}`} />
   </span>
@@ -45,7 +28,7 @@ const Dot = ({ mood }: { mood: Mood }) => (
 /** Why the bird looks the way it does, each reason a click away from its place. */
 export function BirdNews({ bird, privacy, onOpen }: { bird: Bird; privacy: boolean; onOpen: (item: StripItem) => void }) {
   if (bird.news.length === 0) {
-    return bird.mood === "sleep" ? (
+    return bird.mood === "sleep" && !bird.tip ? (
       <li className="flex min-h-[30px] items-center gap-2 px-2 text-xs text-muted">
         <Dot mood="sleep" />
         {t("strip.canary.sleep")}

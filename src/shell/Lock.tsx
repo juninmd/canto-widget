@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { api, errText, type BiometricStatus } from "../lib/api";
 import { t } from "../i18n";
+import Mascot from "../features/canary/Mascot";
 
 type Props = { exists: boolean; onOpen: (justCreated?: boolean) => void };
 
@@ -99,6 +100,7 @@ export default function Lock({ exists, onOpen }: Props) {
       onSubmit={submit}
       className="flex h-full flex-col justify-center gap-3 px-6 motion-safe:animate-surgir motion-reduce:animate-fade"
     >
+      {exists && <Mascot mood="sleep" says="mascot.locked" />}
       <div>
         <h2 className="text-sm font-semibold text-fg">
           {exists ? t("lock.title.locked") : t("lock.title.create")}

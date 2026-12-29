@@ -10,11 +10,12 @@ import { CodeValue, CopyCode, useCode } from "./StripCode";
 import { MusicControls, MusicTitle } from "./StripMusic";
 import { OpenShot, ShotThumb } from "./StripShot";
 import StripDay from "./StripDay";
-import { useBird } from "./StripNews";
+import type { Bird } from "./useBird";
+import { BirdLine, NoticeUndo } from "./BirdLine";
 import { PillItems, pillSize, SURFACE, type PillDrag } from "./StripPill";
 import { calmItems } from "./pillView";
 import { PillQueueChip, usePillQueue } from "./PillQueue";
-import { focusSecs, useSeconds, useSharedFocus } from "./sharedFocus";
+import { focusSecs, useSeconds, type SharedFocus } from "./sharedFocus";
 import { clock, inLabel, shortTitle } from "./stripModel";
 import { maxSize, useScreenRoom } from "../../lib/screenRoom";
 import { useGrow } from "./useGrow";
@@ -37,6 +38,8 @@ type Props = {
   cfg: StripConfig;
   snap: StripSnapshot | null;
   open: boolean;
+  bird: Bird | null;
+  focus: SharedFocus | null;
   content: RefObject<HTMLDivElement | null>;
   drag: PillDrag;
   alerts: PillAlertParts;
@@ -49,18 +52,17 @@ type Props = {
 };
 
 /** One surface that shows a single thing and grows into the day, instead of a pill with a card hanging from it. */
-export default function StripGlance({ cfg, snap: read, open, content, drag, alerts, onToggle, ...actions }: Props) {
+export default function StripGlance({ cfg, snap: read, bird, focus, open, content, drag, alerts, onToggle, ...actions }: Props) {
   const shell = useRef<HTMLDivElement>(null);
   const inner = useRef<HTMLDivElement>(null);
   useGrow(content, shell, inner, cfg.scale ?? 100);
   const screen = useScreenRoom();
-  const focus = useSharedFocus();
   const privacy = useSharedPrivacy();
   const { snap, copied, copy } = useCode(read);
   const now = useSeconds(open || focus !== null);
-  const { view, index, total, next, reset } = usePillQueue(snap, focus, now);
-  const bird = useBird(snap, focus !== null);
-  const busy = open || !!alerts.headline;
+  const { view, index, total, next, reset } = usePillQueue(snap, focus, now, bird?.line?.key);
+  const said = alerts.headline ? null : bird?.notice;
+  const busy = open || !!alerts.headline || !!said;
   const bottom = cfg.edge === "bottom";
   const minutes = view.kind === "meeting" ? Math.ceil((view.event.start_ms - now) / 60_000) : 0;
   return (
@@ -95,6 +97,8 @@ export default function StripGlance({ cfg, snap: read, open, content, drag, aler
               </>
             ) : alerts.headline ? (
               alerts.headline
+            ) : bird && (said || view.kind === "bird") ? (
+              <BirdLine bird={bird} privacy={privacy} />
             ) : view.kind === "code" ? (
               <>
                 <span aria-hidden className="h-2 w-2 shrink-0 rounded-full bg-accent" />
@@ -139,6 +143,7 @@ export default function StripGlance({ cfg, snap: read, open, content, drag, aler
               {t("strip.join")}
             </button>
           )}
+          {!open && said && <NoticeUndo notice={said} className={ACTION} />}
           {!busy && <PillQueueChip index={index} total={total} onNext={next} />}
           {alerts.chip}
         </div>

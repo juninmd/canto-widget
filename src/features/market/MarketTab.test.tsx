@@ -142,7 +142,7 @@ test("an answer with no quotes and no error says so with a retry instead of an e
   view = LIVE;
   fireEvent.click(screen.getByText("tentar de novo"));
   await screen.findByText("Abertura");
-  expect(calls.map((c) => c.args.force)).toEqual([false, true]);
+  expect(calls.filter((c) => c.cmd === "market_get").map((c) => c.args.force)).toEqual([false, true]);
 });
 
 test("the search narrows the watchlist by name or ticker and the table view keeps picking the spotlight", async () => {
