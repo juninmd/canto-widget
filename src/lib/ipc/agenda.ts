@@ -13,8 +13,12 @@ export type AgendaItem = {
   link: string;
   // Only Google Calendar events carry these; task reminders leave them out.
   organizer?: string;
+  /** For the organizer's photo: they are not always on the guest list. */
+  organizer_email?: string;
   creator?: string;
   description?: string;
+  /** The description with Google's tags, unfiltered: only `EventText` may draw it. Absent when it has none. */
+  description_html?: string;
   guests?: number;
   attachments?: Attachment[];
   response?: Rsvp | "";

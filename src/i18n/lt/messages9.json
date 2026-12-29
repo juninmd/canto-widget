@@ -2213,5 +2213,21 @@
   "forge.md.tip": "Tip",
   "forge.md.important": "Important",
   "forge.md.warning": "Warning",
-  "forge.md.caution": "Caution"
+  "forge.md.caution": "Caution",
+  "alert.event.inSeconds": "in {n} s",
+  "alert.event.justStarted": "just started",
+  "alert.event.started": "started {n} min ago",
+  "alert.event.range": "{start} to {end}",
+  "alert.event.organizes": "{name} organizes",
+  "alert.event.invitedYou": "{name} invited you",
+  "alert.event.mine": "you organize",
+  "alert.event.clash": "You already have {title} from {start} to {end}",
+  "alert.event.clashMore": "and {n} more",
+  "alert.event.map": "view on map",
+  "alert.event.agenda": "agenda",
+  "alert.event.last": "Last time, on {date}",
+  "alert.event.note": "create note",
+  "alert.event.openNote": "open note",
+  "alert.event.moreGuests": "show {n} more guests",
+  "alert.event.byAnswer": "filter by answer"
 }

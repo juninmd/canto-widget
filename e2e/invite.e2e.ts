@@ -50,7 +50,7 @@ test("a new invite rings its own pop-up with accept and decline", async ({ page 
   await fullCard(page);
   await page.goto("/?alert");
   await expect(page.getByRole("alertdialog")).toBeVisible();
-  await expect(page.getByText("novo convite").first()).toBeVisible();
+  await expect(page.getByText("Ana Exemplo convidou você")).toBeVisible();
   await page.emulateMedia({ reducedMotion: "reduce", colorScheme: "dark" });
   await page.waitForTimeout(1500);
   if (process.env.SHOT_DIR) await page.getByRole("alertdialog").screenshot({ path: `${process.env.SHOT_DIR}/alerta-convite.png` });

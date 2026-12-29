@@ -31,10 +31,16 @@ pub struct AgendaItem {
     // Defaults keep task reminders and snoozed alerts, built without these, deserializable.
     #[serde(default)]
     pub organizer: String,
+    /// The organizer's address, for their photo: they are not always on the guest list.
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub organizer_email: String,
     #[serde(default)]
     pub creator: String,
     #[serde(default)]
     pub description: String,
+    /// The description as Google keeps it, for a view that filters its tags (`eventHtml.tsx`); empty when it has none.
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub description_html: String,
     #[serde(default)]
     pub guests: u32,
     #[serde(default)]

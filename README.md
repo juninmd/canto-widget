@@ -155,9 +155,14 @@ that open each job. One button widens it for reading.
 
 <img src="docs/prints/app/218-aviso-pr-ampliado.png" alt="Pull request alert widened for reading: title, branches, the description with a table and a diff, and the checks as chips, beside the pending alerts" width="720">
 
+A meeting opens with who called it on top, photo included, then the agenda as written in Google, how the last one went
+and everyone invited, one or hundreds, narrowed by answer. An invite says what already takes that time.
+
+<img src="docs/prints/app/220-aviso-reuniao.png" alt="Meeting alert: countdown, title, organizer with photo and place on top, then the agenda, attachments, notes of the last meeting and the guests as chips with their answers" width="720">
+
 <table>
 <tr>
-<td align="center"><img src="docs/prints/readme/alert-meeting.webp" alt="Meeting alert: agenda, organizer, guests with their answers, and the join Meet and snooze buttons" width="240"><br><sub>meeting, as a full card</sub></td>
+<td align="center"><img src="docs/prints/readme/alert-meeting.webp" alt="Meeting alert: organizer on top, agenda, guests with their answers, and the join Meet, snooze and note buttons" width="240"><br><sub>meeting, as a full card</sub></td>
 <td align="center"><img src="docs/prints/app/192-aviso-aniversario.png" alt="Birthday alert with a button that opens WhatsApp with the greeting" width="240"><br><sub>birthday, with the greeting ready</sub></td>
 <td align="center"><img src="docs/prints/app/205-avisos-borda.png" alt="Alerts as icons on the screen edge, one of them with its details open" width="240"><br><sub>icons on the edge</sub></td>
 </tr>

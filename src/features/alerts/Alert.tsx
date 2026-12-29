@@ -92,7 +92,7 @@ export default function Alert({ events, onDismiss, onCompleted, onOpenModels, on
         onFocusCapture={(e) => e.target instanceof HTMLElement && e.target.matches("textarea, input") && setPaused(true)}
         onBlurCapture={(e) => e.target instanceof HTMLElement && e.target.matches("textarea, input") && setPaused(false)}
         style={{ "--wx-sky": fx.sky } as CSSProperties}
-        className={`relative isolate flex w-full flex-col gap-2 overflow-hidden rounded-2xl border bg-panel p-3 text-fg shadow-2xl ${tone.border} has-[[data-quick-actions]]:min-h-80 ${fx.enter} ${severe ? "wx-severe" : ""}`}
+        className={`relative isolate flex w-full flex-col gap-2 overflow-hidden rounded-2xl border bg-panel p-3 text-fg shadow-2xl ${tone.border} has-[[data-quick-actions]]:min-h-80 has-[[data-snooze-menu]]:min-h-48 has-[[data-event-alert]]:[&>canvas]:opacity-40 ${fx.enter} ${severe ? "wx-severe" : ""}`}
       >
         <span aria-hidden="true" className="wx-sky pointer-events-none absolute inset-0 -z-20" />
         {fx.scene === "weather" ? (

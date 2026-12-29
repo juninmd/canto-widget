@@ -1,6 +1,7 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useMemo, useState } from "react";
 import { api, type PrJob } from "../../lib/api";
-import { fitRows, groupChecks, shortCheck, type CheckGroup } from "./checkGroups";
+import { groupChecks, shortCheck, type CheckGroup } from "./checkGroups";
+import { useFitRows } from "./useFitRows";
 import { CheckIcon, CrossIcon } from "../../components/Icons";
 import { t } from "../../i18n";
 
@@ -51,29 +52,8 @@ function Chip({ check, onSplit }: { check: CheckGroup; onSplit: () => void }) {
 export default function PrChecks({ jobs }: { jobs: PrJob[] }) {
   const [split, setSplit] = useState(false);
   const [all, setAll] = useState(false);
-  const [width, setWidth] = useState(0);
-  const row = useRef<HTMLDivElement>(null);
   const checks = useMemo(() => groupChecks(jobs, split), [jobs, split]);
-  // A new width or list starts over from every chip; the measure below runs before anything is painted.
-  const key = `${width}|${split}|${checks.map((c) => `${c.state}${c.name}`).join()}`;
-  const [fit, setFit] = useState({ key: "", shown: 0 });
-  const shown = all || fit.key !== key ? checks.length : fit.shown;
-
-  useEffect(() => {
-    const el = row.current;
-    if (!el || typeof ResizeObserver === "undefined") return;
-    const observer = new ResizeObserver(() => setWidth(el.offsetWidth));
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, []);
-
-  useLayoutEffect(() => {
-    if (all || !row.current) return;
-    const tops = [...row.current.children].map((el) => (el as HTMLElement).offsetTop);
-    const cut = fitRows(tops, ROWS);
-    // The "+N" itself may be what wrapped: then one more chip gives it the place.
-    if (cut < tops.length) setFit({ key, shown: Math.max(1, shown < checks.length ? shown - 1 : cut) });
-  }, [all, key, shown, checks.length]);
+  const { row, shown } = useFitRows({ rows: ROWS, count: checks.length, id: `${split}|${checks.map((c) => `${c.state}${c.name}`).join()}`, all });
 
   const failed = jobs.filter((j) => j.state === "failure").length;
   const rest = checks.slice(shown).reduce((n, c) => n + c.times, 0);

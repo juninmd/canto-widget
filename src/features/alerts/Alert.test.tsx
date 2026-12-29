@@ -170,10 +170,10 @@ test("the meeting alert brings who organized, the agenda and the attached notes"
     attachments: [{ title: "Anotações do Gemini", url: "https://docs.google.com/document/d/abc", mime: "" }],
   };
   await show([detailed]);
-  expect(screen.getByText("organizado por Ana Souza · 4 convidados")).toBeTruthy();
+  expect(screen.getByText("Ana Souza organiza")).toBeTruthy();
   expect(screen.getByText(/Roadmap do trimestre/)).toBeTruthy();
   await act(async () => {
-    fireEvent.click(screen.getByRole("button", { name: "📄 Anotações do Gemini" }));
+    fireEvent.click(screen.getByRole("button", { name: "Anotações do Gemini" }));
   });
   expect(args[calls.indexOf("open_link")]).toEqual({ url: "https://docs.google.com/document/d/abc" });
   expect(document.activeElement).toBe(screen.getByRole("button", { name: "entrar no Meet" }));
@@ -186,9 +186,10 @@ test("the meeting alert shows the organizer's photo and name", async () => {
     attendees: [{ name: "Ana Souza", email: "ana@ex.com", response: "accepted", organizer: true, optional: false, me: false }],
   };
   await show([organized]);
-  const box = document.querySelector("[data-organizer]") as HTMLElement;
-  expect(box.textContent).toContain("Ana Souza");
-  expect(box.querySelector("img")?.getAttribute("src")).toBe("data:image/png;base64,AAAA");
+  const top = document.querySelector("[data-event-alert] header") as HTMLElement;
+  expect(top.textContent).toContain("Ana Souza organiza");
+  expect(screen.queryByRole("listitem") === null).toBe(true);
+  expect(top.querySelector("img")?.getAttribute("src")).toBe("data:image/png;base64,AAAA");
 });
 
 test("a recent transcript of the meeting is shown, an old one is not", async () => {
@@ -243,7 +244,7 @@ test("a meeting alert lists earlier notes with the same title and starts today's
     ],
   };
   await show([{ ...event, attendees: [{ name: "Ana", email: "a@ex.com", response: "accepted", organizer: false, optional: false, me: false }], description: "Pauta do dia" }]);
-  expect(await screen.findByText("📝 Daily · 02/09")).toBeTruthy();
+  expect(await screen.findByText("Daily · 02/09")).toBeTruthy();
   expect(screen.queryByText(/Compras/)).toBeNull();
   await act(async () => {
     fireEvent.click(screen.getByRole("button", { name: /criar nota da reunião/ }));
@@ -253,7 +254,7 @@ test("a meeting alert lists earlier notes with the same title and starts today's
   expect(saved.body).toContain("## Convidados\n\n- Ana");
   expect(saved.body).toContain("## Pauta\n\nPauta do dia");
   expect(saved.tags).toEqual(["reunião"]);
-  expect(await screen.findByText(/nota criada: Daily · /)).toBeTruthy();
+  expect(await screen.findByRole("button", { name: /nota criada: Daily · / })).toBeTruthy();
 });
 
 test("with the vault locked the meeting alert shows no note prep at all", async () => {

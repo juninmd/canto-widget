@@ -73,7 +73,7 @@ export default function SnoozeButton({ onSnooze }: { onSnooze: (minutes: number)
         <span aria-hidden="true">▾</span>
       </button>
       {open && (
-        <div ref={menu} role="menu" className="absolute bottom-full right-0 z-10 mb-1 flex flex-col overflow-hidden rounded-lg border border-line bg-panel shadow-lg">
+        <div ref={menu} role="menu" data-snooze-menu className="absolute bottom-full right-0 z-10 mb-1 flex flex-col overflow-hidden rounded-lg border border-line bg-panel shadow-lg">
           {SNOOZE_OPTIONS.map((m) => (
             <button
               key={m}

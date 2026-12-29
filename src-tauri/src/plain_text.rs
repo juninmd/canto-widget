@@ -1,4 +1,4 @@
-//! Google Calendar descriptions arrive as HTML; the webview only ever gets plain text.
+//! Google Calendar descriptions arrive as HTML: plain text for most views, bounded markup for the alert that filters it.
 
 const BREAKS: [&str; 6] = ["<br>", "<br/>", "<br />", "</p>", "</li>", "</div>"];
 const ENTITIES: [(&str, &str); 6] =
@@ -35,6 +35,22 @@ pub fn plain_text(html: &str, max: usize) -> String {
     }
 }
 
+/// The markup itself, cut at `max` characters and never inside a tag; empty when there is no tag worth keeping.
+pub fn rich_text(html: &str, max: usize) -> String {
+    let tagged =
+        html.char_indices().any(|(i, c)| c == '<' && html[i + 1..].starts_with(|n: char| n.is_ascii_alphabetic()));
+    if !tagged {
+        return String::new();
+    }
+    let Some((end, _)) = html.char_indices().nth(max) else { return html.to_string() };
+    let cut = &html[..end];
+    let whole = match (cut.rfind('<'), cut.rfind('>')) {
+        (Some(open), close) if close.is_none_or(|c| c < open) => &cut[..open],
+        _ => cut,
+    };
+    format!("{}…", whole.trim_end())
+}
+
 /// A text any program can set, made fit for one line: no control characters, no line breaks, cut at `max` characters.
 pub fn one_line(s: &str, max: usize) -> String {
     let words = s.split(|c: char| c.is_whitespace() || c.is_control()).filter(|w| !w.is_empty());
@@ -56,7 +72,7 @@ fn replace_ci(s: &str, pat: &str, to: &str) -> String {
 
 #[cfg(test)]
 mod tests {
-    use super::plain_text;
+    use super::{plain_text, rich_text};
 
     #[test]
     fn markup_from_calendar_becomes_readable_lines() {
@@ -80,6 +96,18 @@ mod tests {
     fn long_text_is_cut_on_a_character_boundary() {
         let out = plain_text(&"ç".repeat(50), 10);
         assert_eq!(out, format!("{}…", "ç".repeat(10)));
+    }
+
+    #[test]
+    fn markup_is_only_kept_when_there_is_some() {
+        assert_eq!(rich_text("Pauta\n1 < 2 e 3 > 2", 500), "");
+        assert_eq!(rich_text("<b>Pauta</b>", 500), "<b>Pauta</b>");
+    }
+
+    #[test]
+    fn long_markup_is_never_cut_inside_a_tag() {
+        assert_eq!(rich_text("<b>çç</b> <a href=\"https://x.com\">doc</a>", 15), "<b>çç</b>…");
+        assert_eq!(rich_text("<p>abcdef</p>", 6), "<p>abc…");
     }
 
     #[test]

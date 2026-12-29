@@ -7,6 +7,7 @@ import { ProviderLogo, PROVIDER_COLOR, providerName, Watermark } from "./Provide
 import { barStyle } from "./autoClose";
 import AlertActions from "./AlertActions";
 import CardBody from "./CardBody";
+import { NoteButton, useMeetingPrep } from "./meetingPrep";
 import QuickMenu from "./QuickMenu";
 import { usePrInfo } from "./prInfo";
 import Avatar from "../agenda/Avatar";
@@ -157,10 +158,11 @@ export default function AlertStack({ cards, layout, left, autoClose, onClose, on
 
 function DetailOf({ card, onClose, onCompleted, onOpenModels, onOpenNotes }: { card: AlertCardData } & Pick<Props, "onClose" | "onCompleted" | "onOpenModels" | "onOpenNotes">) {
   const info = usePrInfo(card);
+  const prep = useMeetingPrep(kindOf(card.head) === "meeting" ? card.head : null);
   return (
     <>
-      <CardBody card={card} info={info} onOpenNotes={onOpenNotes} />
-      <AlertActions event={card.head} onDismiss={(o) => onClose(card, o)} onHide={() => onClose(card)} hideClose onCompleted={onCompleted} onOpenModels={onOpenModels} />
+      <CardBody card={card} info={info} prep={prep} onOpenNotes={onOpenNotes} />
+      <AlertActions event={card.head} onDismiss={(o) => onClose(card, o)} onHide={() => onClose(card)} hideClose onCompleted={onCompleted} onOpenModels={onOpenModels} extra={<NoteButton prep={prep} crowded={false} onOpenNotes={onOpenNotes} />} />
     </>
   );
 }

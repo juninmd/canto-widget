@@ -74,8 +74,6 @@
   "src-tauri/src/window/state.rs": 334,
   "src/App.tsx": 397,
   "src/components/Icons.tsx": 317,
-  "src/features/alerts/AlertActions.tsx": 242,
-  "src/features/alerts/AlertDetail.tsx": 251,
   "src/features/alerts/AlertFx.tsx": 217,
   "src/features/clipboard/ClipboardTab.tsx": 238,
   "src/features/contacts/ContactsTab.tsx": 233,

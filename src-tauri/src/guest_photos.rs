@@ -12,7 +12,7 @@ use crate::error::{AppError, Result};
 use crate::vault::AppState;
 
 const SEARCH_URL: &str = "https://people.googleapis.com/v1/people:searchDirectoryPeople";
-/// Same cap as the guest list Rust sends to the UI.
+/// One request goes out for each face, so the UI asks for the first ones of a long guest list.
 const MAX_EMAILS: usize = 50;
 const PARALLEL: usize = 6;
 /// Directory photos are served at any size by suffix; 96 px covers the 28 px avatar on a 3x display.

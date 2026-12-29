@@ -2,7 +2,7 @@ import { api } from "../../lib/api";
 import { block, useLexer, type Render } from "../../lib/markdown";
 
 /** What a mention or a service writes: rendered as markdown (bold, lists, code) with its links openable. */
-export default function AlertDescription({ text }: { text: string }) {
+export default function AlertDescription({ text, className = "space-y-1 text-xs" }: { text: string; className?: string }) {
   const lexer = useLexer("inline");
   const render: Render = {
     text: (plain) => plain,
@@ -22,7 +22,7 @@ export default function AlertDescription({ text }: { text: string }) {
       ),
   };
   return (
-    <div className="space-y-1 break-words text-xs text-fg">
+    <div className={`break-words text-fg ${className}`}>
       {lexer(text)
         .filter((tok) => tok.type !== "space")
         .map((tok, i) => block(tok, render, `d${i}`))}

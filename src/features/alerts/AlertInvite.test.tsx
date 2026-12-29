@@ -47,10 +47,10 @@ afterEach(cleanup);
 
 test("an invite shows the day of the event, not only the hour", async () => {
   await show();
-  const { whenLabel } = await import("../agenda/agenda");
-  const label = whenLabel(invite);
-  expect(label).toContain("·");
-  expect(screen.getByText(label)).toBeTruthy();
+  const { hour, whenLabel } = await import("../agenda/agenda");
+  const header = document.querySelector("[data-event-alert] header")!.textContent!;
+  expect(header).toContain(whenLabel(invite).split(" · ")[0]!);
+  expect(header).toContain(hour(invite));
 });
 
 test("an invite is its own kind, never the 'meeting starting' alert", () => {
@@ -60,13 +60,21 @@ test("an invite is its own kind, never the 'meeting starting' alert", () => {
 
 test("an invite names who invited and answers with the real event id, then closes", async () => {
   await show();
-  expect(screen.getAllByText("novo convite").length).toBeGreaterThan(0);
-  expect(screen.getByText("Ana Souza")).toBeTruthy();
+  expect(screen.getByText("Ana Souza convidou você")).toBeTruthy();
   expect(screen.queryByText(/adiar/)).toBeNull();
   await act(async () => {
     fireEvent.click(screen.getByRole("button", { name: "aceitar" }));
   });
   expect(sent.find((c) => c.cmd === "agenda_respond")?.args).toEqual({ eventId: "e9", answer: "accepted" });
+  expect(dismissed).toEqual(["invite:e9"]);
+});
+
+test("an invite can be answered with maybe in one click", async () => {
+  await show();
+  await act(async () => {
+    fireEvent.click(screen.getByRole("button", { name: "talvez" }));
+  });
+  expect(sent.find((c) => c.cmd === "agenda_respond")?.args).toEqual({ eventId: "e9", answer: "tentative" });
   expect(dismissed).toEqual(["invite:e9"]);
 });
 

@@ -127,3 +127,8 @@ export function splitStack(cards: AlertCardData[]): { shown: AlertCardData[]; qu
     gone: cards.filter((c) => c.open.length === 0),
   };
 }
+
+/** A calendar event, to join or to answer. */
+export const isEvent = (c: AlertCardData) => ["meeting", "invite"].includes(kindOf(c.head));
+/** Cards with a text to read get a wider pane and can be enlarged. */
+export const readsWide = (c: AlertCardData) => !!c.ref || isEvent(c);

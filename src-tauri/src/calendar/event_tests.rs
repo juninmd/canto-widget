@@ -130,13 +130,13 @@ fn event_without_the_user_on_the_list_has_no_rsvp() {
 
 #[test]
 fn huge_guest_lists_are_capped_but_still_counted() {
-    let many: Vec<String> = (0..80).map(|i| format!(r#"{{"email":"p{i}@x.com"}}"#)).collect();
+    let many: Vec<String> = (0..MAX_GUESTS + 30).map(|i| format!(r#"{{"email":"p{i}@x.com"}}"#)).collect();
     let item = parse(&format!(
         r#"{{"items":[{{"id":"e10","start":{{"date":"2026-09-09"}},"attendees":[{}]}}]}}"#,
         many.join(",")
     ))
     .unwrap();
-    assert_eq!((item.guests, item.attendees.len()), (80, MAX_GUESTS));
+    assert_eq!((item.guests, item.attendees.len()), (MAX_GUESTS as u32 + 30, MAX_GUESTS));
 }
 
 #[test]
@@ -146,4 +146,18 @@ fn a_meeting_the_user_declined_leaves_the_agenda_and_never_rings() {
     assert!(parse(declined).is_none());
     let accepted = declined.replace("declined", "accepted");
     assert_eq!(parse(&accepted).unwrap().guests, 2);
+}
+
+#[test]
+fn an_organizer_off_the_guest_list_still_brings_the_address_for_the_photo() {
+    let item = parse(r#"{"items":[{"id":"e11","start":{"date":"2026-09-09"},"organizer":{"email":"ana@x.com","displayName":"Ana"}}]}"#).unwrap();
+    assert_eq!((item.organizer.as_str(), item.organizer_email.as_str()), ("Ana", "ana@x.com"));
+}
+
+#[test]
+fn a_formatted_description_travels_as_text_and_as_markup() {
+    let item = parse(r#"{"items":[{"id":"e12","start":{"date":"2026-09-09"},"description":"<b>Pauta</b><br>Fila"}]}"#)
+        .unwrap();
+    assert_eq!(item.description, "Pauta\nFila");
+    assert_eq!(item.description_html, "<b>Pauta</b><br>Fila");
 }

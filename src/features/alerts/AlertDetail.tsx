@@ -1,30 +1,25 @@
 import type { ReactNode } from "react";
 import { api, type AgendaItem } from "../../lib/api";
-import { hour, people, whenLabel, status as agendaStatus, tally } from "../agenda/agenda";
+import { hour, whenLabel } from "../agenda/agenda";
 import { kindOf, levelLabel, prLabel, senderName, senderProfile, toneOf } from "./alerts";
 import { timeAgo } from "../../lib/time";
 import { clockOrDay } from "../../lib/clockLabel";
 import { t } from "../../i18n";
 import AlertBirthday from "./AlertBirthday";
 import AlertDescription from "./AlertDescription";
-import AlertGuests from "./AlertGuests";
 import AlertJobs from "./AlertJobs";
-import AlertPrep from "./AlertPrep";
 import Avatar from "../agenda/Avatar";
-import { useGuestPhotos } from "../agenda/useGuestPhotos";
-import AlertTranscript from "./AlertTranscript";
 import { KIND_ICON } from "./kindIcon";
 import { TONE } from "./AlertStrip";
 import WeatherIcon from "../weather/WeatherIcon";
 import { weatherAlertCondition } from "../weather/weather";
 
 /** A labeled box under the title; it scrolls on its own past `max-h-56`, so a long one never pushes the actions off. */
-function Box({ label, aside, children }: { label: string; aside?: ReactNode; children: ReactNode }) {
+function Box({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div className="max-h-56 min-w-0 overflow-y-auto rounded-lg border border-edge bg-ink px-2.5 py-2">
       <p className="mb-1 flex justify-between gap-2 text-[10px] font-semibold uppercase tracking-widest text-faint">
         <span>{label}</span>
-        {aside}
       </p>
       {children}
     </div>
@@ -89,21 +84,6 @@ function Badge({ event, kind, tone }: { event: AgendaItem; kind: string; tone: (
   );
 }
 
-/** Who organized the meeting: directory photo when Rust finds one, initials otherwise, and the name. */
-function Organizer({ event }: { event: AgendaItem }) {
-  const email = (event.attendees ?? []).find((g) => g.organizer)?.email ?? "";
-  const { photos } = useGuestPhotos(true, email ? [email] : []);
-  return (
-    <span data-organizer className="flex min-w-0 items-center gap-1.5">
-      <Avatar name={event.organizer ?? ""} email={email} size="md" photo={photos[email]} />
-      <span className="truncate">
-        <span className="text-faint">{t("agenda.guest.organizer")} · </span>
-        <b className="font-semibold text-fg">{event.organizer}</b>
-      </span>
-    </span>
-  );
-}
-
 /** Why the alert rang, in its tone, ahead of everything else it says. */
 function Reason({ tone, children }: { tone: (typeof TONE)[keyof typeof TONE]; children: ReactNode }) {
   return (
@@ -124,16 +104,13 @@ const startsToday = (e: AgendaItem) => {
   return Number.isNaN(d.getTime()) || d.toDateString() === new Date().toDateString();
 };
 
-export default function AlertDetail({ event, onOpenNotes }: { event: AgendaItem; onOpenNotes?: () => void }) {
+export default function AlertDetail({ event }: { event: AgendaItem }) {
   const kind = kindOf(event);
   const tone = TONE[toneOf(event)];
-  const attendees = event.attendees ?? [];
-  const guests = tally(attendees);
-  const soon = agendaStatus(event).label;
   const forge = kind === "pr" || kind === "mention";
-  // A box that would only hold its label is noise; meetings always keep theirs for the prep notes.
+  // A box that would only hold its label is noise; an event has its own layout (`EventAlert`).
   const detailed =
-    kind !== "birthday" && (kind === "meeting" || !!event.description || !!event.location || (event.attachments ?? []).length > 0);
+    kind !== "birthday" && (!!event.description || !!event.location || (event.attachments ?? []).length > 0);
 
   const sender = event.sender;
   const name = sender ? sender.name || sender.login : "";
@@ -193,14 +170,7 @@ export default function AlertDetail({ event, onOpenNotes }: { event: AgendaItem;
             {event.start && <Chip>{timeAgo(event.start)}</Chip>}
           </>
         )}
-        {(kind === "meeting" || kind === "invite" || kind === "task") && (
-          <>
-            <Chip tone={tone.text}>{kind === "invite" || !startsToday(event) ? whenLabel(event) : hour(event)}</Chip>
-            {kind === "meeting" && soon && <Chip>{soon}</Chip>}
-            {event.meet && <Chip>Meet</Chip>}
-            {(kind === "meeting" || kind === "invite") && event.organizer && <Organizer event={event} />}
-          </>
-        )}
+        {kind === "task" && <Chip tone={tone.text}>{startsToday(event) ? hour(event) : whenLabel(event)}</Chip>}
       </div>
       {kind === "birthday" && (
         <div className="col-start-2">
@@ -212,37 +182,7 @@ export default function AlertDetail({ event, onOpenNotes }: { event: AgendaItem;
           <Box label={kind === "status" ? t("alert.nowSituation") : t("alert.details")}>
             {event.description && <AlertDescription text={event.description} />}
             {event.location && <p className="mt-1 break-words text-xs text-muted">{event.location}</p>}
-            {(kind === "meeting" || kind === "invite") && people(event) && <p className="mt-1 text-xs text-muted">{people(event)}</p>}
-            {kind === "meeting" && <AlertTranscript event={event} />}
-            {kind === "meeting" && <AlertPrep event={event} onOpenNotes={onOpenNotes} />}
             {kind === "pr" && <AlertJobs jobs={event.attachments ?? []} />}
-          </Box>
-        </div>
-      )}
-      {(kind === "meeting" || kind === "invite") && (attendees.length > 0 || (event.attachments ?? []).length > 0) && (
-        <div className="col-start-2">
-          <Box
-            label={t("alert.guests")}
-            aside={
-              attendees.length > 0 && (
-                <span className="font-mono normal-case tracking-normal">
-                  ✔ {guests.yes} · ? {guests.maybe + guests.pending} · ✖ {guests.no}
-                </span>
-              )
-            }
-          >
-            {attendees.length > 0 && <AlertGuests guests={attendees} total={event.guests ?? 0} />}
-            {(event.attachments ?? []).map((a) => (
-              <button
-                key={a.url}
-                type="button"
-                onClick={() => void api.openLink(a.url)}
-                title={a.url}
-                className="mt-1 block w-full truncate rounded bg-edge px-2 py-1 text-left text-xs text-fg"
-              >
-                📄 {a.title}
-              </button>
-            ))}
           </Box>
         </div>
       )}

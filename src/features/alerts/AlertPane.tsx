@@ -1,5 +1,6 @@
 import { useState, type ComponentProps } from "react";
 import AlertCardDetail from "./AlertCardDetail";
+import { readsWide } from "./alertGroups";
 import { kindOf } from "./alerts";
 import { TONE } from "./AlertStrip";
 import type { Tone } from "./alerts";
@@ -9,7 +10,7 @@ import { t } from "../../i18n";
 type Props = Omit<ComponentProps<typeof AlertCardDetail>, "big" | "onBig" | "onCloseAll"> & {
   /** Tallest it may get; past it the pane scrolls. */
   maxHeight: number;
-  /** Widest the screen leaves beside the rows; a pull request takes up to `READING` of it. */
+  /** Widest the screen leaves beside the rows; a pull request or an event takes up to `READING` of it. */
   maxWidth?: number;
   /** Inside the pill's panel, which already draws the surface. */
   bare?: boolean;
@@ -22,9 +23,9 @@ type Props = Omit<ComponentProps<typeof AlertCardDetail>, "big" | "onBig" | "onC
   onHold: () => void;
 };
 
-/** Most alerts, a pull request, and a pull request enlarged to be read. */
+/** Most alerts, one with a text to read, and that one enlarged. */
 const PLAIN = 460;
-const PR = 520;
+const TEXT = 520;
 const READING = 760;
 /** Under this the enlarged pane would not be worth its button. */
 const WORTH = 600;
@@ -34,7 +35,7 @@ const SOFT: Record<Tone, string> = { danger: "border-danger/55", warn: "border-w
 export default function AlertPane({ card, maxHeight, maxWidth = READING, bare, up, onHold, ...actions }: Props) {
   const [wide, setWide] = useState("");
   const big = wide === card.id && maxWidth >= WORTH;
-  const width = Math.min(maxWidth, !card.ref ? PLAIN : big ? READING : PR);
+  const width = Math.min(maxWidth, !readsWide(card) ? PLAIN : big ? READING : TEXT);
   return (
     <div
       data-alert-pane
@@ -42,7 +43,7 @@ export default function AlertPane({ card, maxHeight, maxWidth = READING, bare, u
       aria-label={t("alert.dialogLabel", { kind: t(`alert.kind.${kindOf(card.head)}`), title: card.head.title })}
       onFocusCapture={(e) => e.target instanceof HTMLElement && e.target.matches("textarea, input") && onHold()}
       style={{ maxHeight, width }}
-      className={`relative flex max-w-full shrink-0 flex-col overflow-y-auto text-fg ${up ? "has-[[data-quick-actions]]:min-h-80" : "has-[[aria-haspopup=dialog]]:min-h-80"} ${bare ? "p-2 [--read-l:.5rem] [--read-r:.5rem]" : `rounded-2xl border bg-panel p-3 motion-safe:animate-[pane-in_.16s_ease-out] ${card.ref ? SOFT[card.tone] : TONE[card.tone].border}`}`}
+      className={`relative flex max-w-full shrink-0 flex-col overflow-y-auto text-fg has-[[data-snooze-menu]]:min-h-48 ${up ? "has-[[data-quick-actions]]:min-h-80" : "has-[[aria-haspopup=dialog]]:min-h-80"} ${bare ? "p-2 [--read-l:.5rem] [--read-r:.5rem]" : `rounded-2xl border bg-panel p-3 motion-safe:animate-[pane-in_.16s_ease-out] ${readsWide(card) ? SOFT[card.tone] : TONE[card.tone].border}`}`}
     >
       <button
         type="button"
