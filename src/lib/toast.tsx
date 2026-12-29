@@ -89,7 +89,7 @@ function ToastItem({ toast, close, durationMs }: { toast: ActiveToast; close: (i
       onMouseLeave={() => setPaused(false)}
       onFocus={() => setPaused(true)}
       onBlur={() => setPaused(false)}
-      className={`pointer-events-auto flex items-center gap-2 rounded-lg border bg-ink px-3 py-1.5 text-xs text-fg shadow-lg ${
+      className={`pointer-events-auto relative flex items-center gap-2 rounded-lg border bg-ink px-3 py-1.5 text-xs text-fg shadow-lg ${
         isError ? "border-danger" : "border-line"
       } ${leaving ? "pointer-events-none motion-safe:animate-baixar" : "motion-safe:animate-entrar motion-reduce:animate-fade"}`}
     >
@@ -114,6 +114,7 @@ function ToastItem({ toast, close, durationMs }: { toast: ActiveToast; close: (i
       >
         ×
       </button>
+      {durationMs !== null && !paused && !leaving && <span aria-hidden="true" className="canto-vida" style={{ animationDuration: `${durationMs}ms` }} />}
     </div>
   );
 }

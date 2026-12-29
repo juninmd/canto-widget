@@ -26,10 +26,10 @@ async function recenter(page: Page) {
   await page.evaluate(() => document.querySelectorAll("*").forEach((el) => void (el.scrollLeft = 0)));
 }
 
-async function png(page: Page): Promise<Buffer> {
+async function png(page: Page, animations: "disabled" | "allow" = "disabled"): Promise<Buffer> {
   await clearBackground(page);
   await recenter(page);
-  return page.screenshot({ omitBackground: true, animations: "disabled", caret: "initial" });
+  return page.screenshot({ omitBackground: true, animations, caret: "initial" });
 }
 
 /** Lossless WebP: a third of the PNG for flat UI colors, and it keeps the alpha of the rounded corners. */
@@ -66,7 +66,13 @@ export class Reel {
     this.frames.push({ data: await png(page), ms: holdMs });
   }
 
-  save(name: string, width = 420) {
+  /** A frame as it is, movement included; `slowmo.ts` holds the animations where it wants them. */
+  async live(page: Page, holdMs: number) {
+    this.frames.push({ data: await png(page, "allow"), ms: holdMs });
+  }
+
+  /** `dither` off keeps a long moving GIF of flat colors several times smaller. */
+  save(name: string, { width = 420, out = OUT, dither = "bayer:bayer_scale=5" } = {}) {
     const dir = mkdtempSync(join(tmpdir(), "canto-reel-"));
     try {
       const lines: string[] = [];
@@ -77,11 +83,11 @@ export class Reel {
       });
       lines.push(`file 'f${String(this.frames.length - 1).padStart(4, "0")}.png'`);
       writeFileSync(join(dir, "list.txt"), lines.join("\n"));
-      mkdirSync(OUT, { recursive: true });
+      mkdirSync(out, { recursive: true });
       const filter =
         `scale=${width}:-1:flags=lanczos,split[a][b];[a]palettegen=reserve_transparent=1:stats_mode=diff[p];` +
-        "[b][p]paletteuse=dither=bayer:bayer_scale=5:diff_mode=rectangle:alpha_threshold=128";
-      ffmpeg("-f", "concat", "-safe", "0", "-i", join(dir, "list.txt"), "-vf", filter, "-loop", "0", join(OUT, `${name}.gif`));
+        "[b][p]paletteuse=dither=" + `${dither}:diff_mode=rectangle:alpha_threshold=128`;
+      ffmpeg("-f", "concat", "-safe", "0", "-i", join(dir, "list.txt"), "-vf", filter, "-loop", "0", join(out, `${name}.gif`));
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }

@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { t } from "../i18n";
+import { useLeaveGhost } from "../lib/leaveGhost";
 import type { Mode } from "./windowMode";
 import { MODES } from "./windowMode";
 import { CheckIcon, DockIcon, EyeOffIcon, LayoutIcon, SplitIcon, WindowIcon } from "../components/Icons";
@@ -61,6 +62,8 @@ export default function ModeSwitcher({ mode, onPick, menuClassName = "absolute r
       window.removeEventListener("blur", blur);
     };
   }, [open, onOpenChange]);
+
+  useLeaveGhost(open, root, '[role="menu"]');
 
   function onKeyDown(e: React.KeyboardEvent) {
     if (!open) return;

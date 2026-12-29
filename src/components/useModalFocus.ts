@@ -1,4 +1,5 @@
 import { useEffect, useRef, type RefObject } from "react";
+import { useLeaveGhost } from "../lib/leaveGhost";
 
 type Options = {
   /** Runs when Escape is pressed inside the dialog, including from a text field unless ignored. */
@@ -79,6 +80,8 @@ export default function useModalFocus<T extends HTMLElement>(options: Options = 
       target?.focus?.();
     };
   }, [enabled]);
+
+  useLeaveGhost(enabled, ref);
 
   return ref;
 }

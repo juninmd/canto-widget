@@ -6,6 +6,7 @@ import type { Mode } from "./windowMode";
 import { t } from "../i18n";
 import DndIndicator from "../features/alerts/DndIndicator";
 import { BellIcon, ExpandIcon, EyeIcon, EyeOffIcon, HelpIcon, LockIcon, MinimizeIcon, SearchIcon, ShrinkIcon } from "../components/Icons";
+import RollingCount from "../components/RollingCount";
 import ModeSwitcher from "./ModeSwitcher";
 
 type Props = {
@@ -70,7 +71,7 @@ export default function AppHeader(p: Props) {
               <BellIcon on={p.pending > 0} />
               {p.pending > 0 && (
                 <span aria-hidden="true" className="absolute -right-0.5 -top-0.5 min-w-3.5 rounded-full bg-warn px-1 text-center text-[9px] font-semibold leading-3.5 text-on-warn">
-                  {p.pending}
+                  <RollingCount value={p.pending} />
                 </span>
               )}
             </button>

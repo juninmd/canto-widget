@@ -41,6 +41,7 @@ export default function TabIcon({ tab, size = 18 }: { tab: Tab; size?: number })
       strokeLinecap="round"
       strokeLinejoin="round"
       aria-hidden="true"
+      data-icon="tab"
       className="shrink-0"
     >
       <path d={PATHS[tab]} />
