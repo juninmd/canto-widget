@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/prints/readme/banner.webp" alt="Canto：将你一整天的安排收纳在屏幕角落。任务、GitHub 和会议提醒尽在小组件窗口中。" width="100%">
+<img src="../prints/readme/banner.webp" alt="Canto：将你一整天的安排收纳在屏幕角落。任务、GitHub 和会议提醒尽在小组件窗口中。" width="100%">
 
 <br><br>
 
@@ -21,7 +21,7 @@
 
 <div align="center">
 
-<img src="docs/prints/readme/hero.gif" alt="Canto in the dock layout with the Aurora skin: browsing the tabs and a meeting alert popping up" width="420">
+<img src="../prints/readme/hero.gif" alt="Canto in the dock layout with the Aurora skin: browsing the tabs and a meeting alert popping up" width="420">
 
 </div>
 
@@ -36,7 +36,7 @@
 
 <table>
 <tr>
-<td width="44%" align="center"><img src="docs/prints/readme/tour.gif" alt="浏览任务、笔记、剪贴板、日程和 GitHub 标签页、会议提醒以及皮肤" width="300"></td>
+<td width="44%" align="center"><img src="../prints/readme/tour.gif" alt="浏览任务、笔记、剪贴板、日程和 GitHub 标签页、会议提醒以及皮肤" width="300"></td>
 <td>
 
 如果你的生活在会议、PR 和各种琐碎待办事项之间来回切换,你最终会打开五六个应用。Canto 把这一切集中在一个地方。
@@ -63,7 +63,7 @@
 
 <table>
 <tr>
-<td width="36%"><img src="docs/prints/app/01-tarefas.png" alt="带时间和重复规则的今日任务"></td>
+<td width="36%"><img src="../prints/app/01-tarefas.png" alt="带时间和重复规则的今日任务"></td>
 <td>
 
 ### ✅ 会提醒你的任务
@@ -83,10 +83,10 @@
 点击事件即可查看组织者、议程、参会者和附件,例如 Gemini 的会议记录。
 
 </td>
-<td width="36%"><img src="docs/prints/app/22-agenda-detalhes-evento.png" alt="事件详情,含组织者、参会者和 Gemini 会议记录"></td>
+<td width="36%"><img src="../prints/app/22-agenda-detalhes-evento.png" alt="事件详情,含组织者、参会者和 Gemini 会议记录"></td>
 </tr>
 <tr>
-<td><img src="docs/prints/app/02-notas.png" alt="带标签的笔记卡片以及一条置顶笔记"></td>
+<td><img src="../prints/app/02-notas.png" alt="带标签的笔记卡片以及一条置顶笔记"></td>
 <td>
 
 ### 🗒️ 卡片形式的笔记
@@ -106,10 +106,10 @@
 都会自动跳过。
 
 </td>
-<td><img src="docs/prints/app/03-clipboard.png" alt="剪贴板历史,包含链接、大段日志和代码"></td>
+<td><img src="../prints/app/03-clipboard.png" alt="剪贴板历史,包含链接、大段日志和代码"></td>
 </tr>
 <tr>
-<td><img src="docs/prints/app/05-github.png" alt="GitHub 标签页,显示请求我审查、指派给我以及未关闭的 PR"></td>
+<td><img src="../prints/app/05-github.png" alt="GitHub 标签页,显示请求我审查、指派给我以及未关闭的 PR"></td>
 <td>
 
 ### 🐙 一目了然的 GitHub
@@ -131,7 +131,7 @@ OneDrive、Syncthing 等)、开机自启,以及**更新**栏目,并排显示**�
 **最新发布版本**,还有一键更新并重启的按钮。
 
 </td>
-<td><img src="docs/prints/app/18-atualizacoes.png" alt="设置页显示已安装版本、最新发布版本以及更新按钮"></td>
+<td><img src="../prints/app/18-atualizacoes.png" alt="设置页显示已安装版本、最新发布版本以及更新按钮"></td>
 </tr>
 </table>
 
@@ -145,10 +145,10 @@ OneDrive、Syncthing 等)、开机自启,以及**更新**栏目,并排显示**�
 
 <table>
 <tr>
-<td align="center"><img src="docs/prints/app/01-tarefas.png" alt="默认皮肤" width="200"><br><b>默认</b></td>
-<td align="center"><img src="docs/prints/app/17-skin-hueco-mundo.png" alt="虚圈皮肤" width="200"><br><b>虚圈</b></td>
-<td align="center"><img src="docs/prints/app/14-skin-dracula.png" alt="德古拉皮肤" width="200"><br><b>德古拉</b></td>
-<td align="center"><img src="docs/prints/app/11-skin-clara.png" alt="浅色皮肤" width="200"><br><b>浅色</b></td>
+<td align="center"><img src="../prints/app/01-tarefas.png" alt="默认皮肤" width="200"><br><b>默认</b></td>
+<td align="center"><img src="../prints/app/17-skin-hueco-mundo.png" alt="虚圈皮肤" width="200"><br><b>虚圈</b></td>
+<td align="center"><img src="../prints/app/14-skin-dracula.png" alt="德古拉皮肤" width="200"><br><b>德古拉</b></td>
+<td align="center"><img src="../prints/app/11-skin-clara.png" alt="浅色皮肤" width="200"><br><b>浅色</b></td>
 </tr>
 </table>
 

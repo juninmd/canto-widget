@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/prints/readme/banner.webp" alt="Canto: tutta la tua giornata nell'angolo dello schermo. Attività, GitHub e avvisi di riunione in finestre widget." width="100%">
+<img src="../prints/readme/banner.webp" alt="Canto: tutta la tua giornata nell'angolo dello schermo. Attività, GitHub e avvisi di riunione in finestre widget." width="100%">
 
 <br><br>
 
@@ -21,7 +21,7 @@
 
 <div align="center">
 
-<img src="docs/prints/readme/hero.gif" alt="Canto in the dock layout with the Aurora skin: browsing the tabs and a meeting alert popping up" width="420">
+<img src="../prints/readme/hero.gif" alt="Canto in the dock layout with the Aurora skin: browsing the tabs and a meeting alert popping up" width="420">
 
 </div>
 
@@ -36,7 +36,7 @@
 
 <table>
 <tr>
-<td width="44%" align="center"><img src="docs/prints/readme/tour.gif" alt="Tour tra le schede Attività, Note, Appunti, Agenda e GitHub, l'avviso di riunione e le skin" width="300"></td>
+<td width="44%" align="center"><img src="../prints/readme/tour.gif" alt="Tour tra le schede Attività, Note, Appunti, Agenda e GitHub, l'avviso di riunione e le skin" width="300"></td>
 <td>
 
 Se vivi tra riunioni, PR e piccole cose in sospeso, finisci per avere cinque app aperte. Canto mette tutto in un
@@ -65,7 +65,7 @@ del progetto.
 
 <table>
 <tr>
-<td width="36%"><img src="docs/prints/app/01-tarefas.png" alt="Le attività di oggi con orario e ricorrenza"></td>
+<td width="36%"><img src="../prints/app/01-tarefas.png" alt="Le attività di oggi con orario e ricorrenza"></td>
 <td>
 
 ### ✅ Attività che ti ricordano
@@ -87,10 +87,10 @@ se è nascosto. Clicca sull'evento per vedere chi lo ha organizzato, l'agenda, g
 note di Gemini.
 
 </td>
-<td width="36%"><img src="docs/prints/app/22-agenda-detalhes-evento.png" alt="Dettagli dell'evento con organizzatore, invitati e note di Gemini"></td>
+<td width="36%"><img src="../prints/app/22-agenda-detalhes-evento.png" alt="Dettagli dell'evento con organizzatore, invitati e note di Gemini"></td>
 </tr>
 <tr>
-<td><img src="docs/prints/app/02-notas.png" alt="Note in formato scheda con tag e una nota fissata"></td>
+<td><img src="../prints/app/02-notas.png" alt="Note in formato scheda con tag e una nota fissata"></td>
 <td>
 
 ### 🗒️ Note come schede
@@ -110,10 +110,10 @@ non blocca nulla: mantiene l'inizio e ti avvisa. Su Windows, salta tutto ciò ch
 come sensibile.
 
 </td>
-<td><img src="docs/prints/app/03-clipboard.png" alt="Cronologia degli appunti con un link, un log grande e del codice"></td>
+<td><img src="../prints/app/03-clipboard.png" alt="Cronologia degli appunti con un link, un log grande e del codice"></td>
 </tr>
 <tr>
-<td><img src="docs/prints/app/05-github.png" alt="Scheda GitHub con revisione richiesta, assegnate e PR aperte"></td>
+<td><img src="../prints/app/05-github.png" alt="Scheda GitHub con revisione richiesta, assegnate e PR aperte"></td>
 <td>
 
 ### 🐙 Il tuo GitHub a colpo d'occhio
@@ -135,7 +135,7 @@ Cambio della password principale, Windows Hello, backup `.canto`, una cartella s
 installata** e l'**ultima pubblicata** affiancate e un pulsante per aggiornare e riavviare.
 
 </td>
-<td><img src="docs/prints/app/18-atualizacoes.png" alt="Impostazioni con versione installata, ultima versione pubblicata e pulsante di aggiornamento"></td>
+<td><img src="../prints/app/18-atualizacoes.png" alt="Impostazioni con versione installata, ultima versione pubblicata e pulsante di aggiornamento"></td>
 </tr>
 </table>
 
@@ -149,10 +149,10 @@ blocca e `?` elenca le scorciatoie.
 
 <table>
 <tr>
-<td align="center"><img src="docs/prints/app/01-tarefas.png" alt="Skin predefinita" width="200"><br><b>Predefinita</b></td>
-<td align="center"><img src="docs/prints/app/17-skin-hueco-mundo.png" alt="Skin Hueco Mundo" width="200"><br><b>Hueco Mundo</b></td>
-<td align="center"><img src="docs/prints/app/14-skin-dracula.png" alt="Skin Dracula" width="200"><br><b>Dracula</b></td>
-<td align="center"><img src="docs/prints/app/11-skin-clara.png" alt="Skin chiara" width="200"><br><b>Chiara</b></td>
+<td align="center"><img src="../prints/app/01-tarefas.png" alt="Skin predefinita" width="200"><br><b>Predefinita</b></td>
+<td align="center"><img src="../prints/app/17-skin-hueco-mundo.png" alt="Skin Hueco Mundo" width="200"><br><b>Hueco Mundo</b></td>
+<td align="center"><img src="../prints/app/14-skin-dracula.png" alt="Skin Dracula" width="200"><br><b>Dracula</b></td>
+<td align="center"><img src="../prints/app/11-skin-clara.png" alt="Skin chiara" width="200"><br><b>Chiara</b></td>
 </tr>
 </table>
 

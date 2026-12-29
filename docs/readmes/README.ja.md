@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/prints/readme/banner.webp" alt="Canto: 画面の隅に一日をまるごと。タスク、GitHub、会議通知をウィジェットウィンドウで。" width="100%">
+<img src="../prints/readme/banner.webp" alt="Canto: 画面の隅に一日をまるごと。タスク、GitHub、会議通知をウィジェットウィンドウで。" width="100%">
 
 <br><br>
 
@@ -21,7 +21,7 @@
 
 <div align="center">
 
-<img src="docs/prints/readme/hero.gif" alt="Canto in the dock layout with the Aurora skin: browsing the tabs and a meeting alert popping up" width="420">
+<img src="../prints/readme/hero.gif" alt="Canto in the dock layout with the Aurora skin: browsing the tabs and a meeting alert popping up" width="420">
 
 </div>
 
@@ -36,7 +36,7 @@
 
 <table>
 <tr>
-<td width="44%" align="center"><img src="docs/prints/readme/tour.gif" alt="タスク、メモ、クリップボード、予定表、GitHubの各タブ、会議通知、スキンを巡るツアー" width="300"></td>
+<td width="44%" align="center"><img src="../prints/readme/tour.gif" alt="タスク、メモ、クリップボード、予定表、GitHubの各タブ、会議通知、スキンを巡るツアー" width="300"></td>
 <td>
 
 会議とPRと細々としたタスクの合間で生きていると、気づけば5つのアプリを開いていませんか。Canto はそれをすべて
@@ -64,7 +64,7 @@ Windows Hello はオプションで利用可能。
 
 <table>
 <tr>
-<td width="36%"><img src="docs/prints/app/01-tarefas.png" alt="時刻と繰り返し設定付きの今日のタスク"></td>
+<td width="36%"><img src="../prints/app/01-tarefas.png" alt="時刻と繰り返し設定付きの今日のタスク"></td>
 <td>
 
 ### ✅ リマインダー付きタスク
@@ -84,10 +84,10 @@ Windows Hello はオプションで利用可能。
 予定をクリックすると、主催者、議題、参加者、Gemini のメモなどの添付情報を確認できます。
 
 </td>
-<td width="36%"><img src="docs/prints/app/22-agenda-detalhes-evento.png" alt="主催者、参加者、Gemini のメモを含む予定の詳細"></td>
+<td width="36%"><img src="../prints/app/22-agenda-detalhes-evento.png" alt="主催者、参加者、Gemini のメモを含む予定の詳細"></td>
 </tr>
 <tr>
-<td><img src="docs/prints/app/02-notas.png" alt="タグ付きのメモカードとピン留めされたメモ"></td>
+<td><img src="../prints/app/02-notas.png" alt="タグ付きのメモカードとピン留めされたメモ"></td>
 <td>
 
 ### 🗒️ カード形式のメモ
@@ -107,10 +107,10 @@ Windows Hello はオプションで利用可能。
 機密扱いにした内容はスキップされます。
 
 </td>
-<td><img src="docs/prints/app/03-clipboard.png" alt="リンク、大きなログ、コードを含むクリップボード履歴"></td>
+<td><img src="../prints/app/03-clipboard.png" alt="リンク、大きなログ、コードを含むクリップボード履歴"></td>
 </tr>
 <tr>
-<td><img src="docs/prints/app/05-github.png" alt="レビュー依頼、アサイン、オープンPRを表示するGitHubタブ"></td>
+<td><img src="../prints/app/05-github.png" alt="レビュー依頼、アサイン、オープンPRを表示するGitHubタブ"></td>
 <td>
 
 ### 🐙 GitHub をひと目で
@@ -132,7 +132,7 @@ OneDrive、Syncthing など）、システム起動時の自動起動、そし�
 **最新公開バージョン**を並べて表示し、更新して再起動するボタンを備えた**アップデート**セクション。
 
 </td>
-<td><img src="docs/prints/app/18-atualizacoes.png" alt="インストール済みバージョン、最新公開バージョン、更新ボタンを表示する設定画面"></td>
+<td><img src="../prints/app/18-atualizacoes.png" alt="インストール済みバージョン、最新公開バージョン、更新ボタンを表示する設定画面"></td>
 </tr>
 </table>
 
@@ -146,10 +146,10 @@ OneDrive、Syncthing など）、システム起動時の自動起動、そし�
 
 <table>
 <tr>
-<td align="center"><img src="docs/prints/app/01-tarefas.png" alt="デフォルトスキン" width="200"><br><b>デフォルト</b></td>
-<td align="center"><img src="docs/prints/app/17-skin-hueco-mundo.png" alt="Hueco Mundo スキン" width="200"><br><b>Hueco Mundo</b></td>
-<td align="center"><img src="docs/prints/app/14-skin-dracula.png" alt="Dracula スキン" width="200"><br><b>Dracula</b></td>
-<td align="center"><img src="docs/prints/app/11-skin-clara.png" alt="ライトスキン" width="200"><br><b>ライト</b></td>
+<td align="center"><img src="../prints/app/01-tarefas.png" alt="デフォルトスキン" width="200"><br><b>デフォルト</b></td>
+<td align="center"><img src="../prints/app/17-skin-hueco-mundo.png" alt="Hueco Mundo スキン" width="200"><br><b>Hueco Mundo</b></td>
+<td align="center"><img src="../prints/app/14-skin-dracula.png" alt="Dracula スキン" width="200"><br><b>Dracula</b></td>
+<td align="center"><img src="../prints/app/11-skin-clara.png" alt="ライトスキン" width="200"><br><b>ライト</b></td>
 </tr>
 </table>
 

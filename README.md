@@ -10,7 +10,7 @@
 [![Tauri v2](https://img.shields.io/badge/Tauri-v2-24c8db?style=for-the-badge&logo=tauri&logoColor=white&labelColor=0f172a)](https://v2.tauri.app)
 [![Rust](https://img.shields.io/badge/Rust-encrypted%20core-f74c00?style=for-the-badge&logo=rust&logoColor=white&labelColor=0f172a)](src-tauri)
 
-**[Install](#%EF%B8%8F-install)** · **[Features](#-features)** · **[Skins](#-seven-skins)** · **[Security](#-security-at-a-glance)** · **[Documentation](#-documentation)**
+**[Install](#%EF%B8%8F-install)** · **[Tabs](#-main-tabs)** · **[Widgets and alerts](#-outside-the-window)** · **[Skins](#-seven-skins)** · **[Security](#-security-at-a-glance)** · **[Documentation](#-documentation)**
 
 <sub>**English** · [Português](docs/readmes/README.pt-BR.md) · [Español](docs/readmes/README.es.md) · [Français](docs/readmes/README.fr.md) · [Italiano](docs/readmes/README.it.md) · [日本語](docs/readmes/README.ja.md) · [中文](docs/readmes/README.zh.md) · [Deutsch](docs/readmes/README.de.md) · [Русский](docs/readmes/README.ru.md) · [Türkçe](docs/readmes/README.tr.md) · [हिन्दी](docs/readmes/README.hi.md) · [العربية](docs/readmes/README.ar.md) · [עברית](docs/readmes/README.he.md) · [فارسی](docs/readmes/README.fa.md) · [한국어](docs/readmes/README.ko.md) · [Nederlands](docs/readmes/README.nl.md) · [Polski](docs/readmes/README.pl.md) · [Українська](docs/readmes/README.uk.md) · [Čeština](docs/readmes/README.cs.md) · [Slovenčina](docs/readmes/README.sk.md) · [Română](docs/readmes/README.ro.md) · [Magyar](docs/readmes/README.hu.md) · [Svenska](docs/readmes/README.sv.md) · [Dansk](docs/readmes/README.da.md) · [Norsk bokmål](docs/readmes/README.nb.md) · [Suomi](docs/readmes/README.fi.md) · [Ελληνικά](docs/readmes/README.el.md) · [Български](docs/readmes/README.bg.md) · [Hrvatski](docs/readmes/README.hr.md) · [Српски](docs/readmes/README.sr.md) · [Slovenščina](docs/readmes/README.sl.md) · [Lietuvių](docs/readmes/README.lt.md) · [Latviešu](docs/readmes/README.lv.md) · [Eesti](docs/readmes/README.et.md) · [Bahasa Indonesia](docs/readmes/README.id.md) · [Bahasa Melayu](docs/readmes/README.ms.md) · [Tiếng Việt](docs/readmes/README.vi.md) · [ไทย](docs/readmes/README.th.md) · [বাংলা](docs/readmes/README.bn.md) · [தமிழ்](docs/readmes/README.ta.md) · [Kiswahili](docs/readmes/README.sw.md) · [Català](docs/readmes/README.ca.md)</sub>
 
@@ -18,38 +18,12 @@
 
 </div>
 
-> **Tasks with reminders, notes, clipboard history, your agenda with meeting alerts and your GitHub PRs, in one small
-> window pinned to the corner of the screen.** `Ctrl+Alt+C` shows it and hides it. Everything stays encrypted on your
-> machine, with no account and no server.
-
-## ✨ Why Canto
-
-<table>
-<tr>
-<td width="44%" align="center"><img src="docs/prints/readme/tour.gif" alt="Tour through the Tasks, Agenda, Notes, Clipboard, GitHub, Status API and AI models tabs, then the skins" width="300"></td>
-<td>
-
-If you live between meetings, PRs and small pending items, you end up with five apps open. Canto puts them in one place.
-
-🔒 **Encrypted by default.** Argon2id + AES-256-GCM behind a master password. The key only exists in RAM.
-
-🏠 **Your data stays with you.** No telemetry, no server, no account. A backup is a single encrypted `.canto` file.
-
-⏰ **You don't miss it.** One minute before a meeting, and at reminder time, the widget pops up, plays a sound and sends
-a notification you can snooze.
-
-🪶 **Light.** Tauri v2 (Rust and the system webview) instead of Electron: the Windows installer of v0.145.0 is 9.7 MB.
-[Measured numbers](docs/benchmark.md#footprint-medido).
-
-🔄 **Updates itself.** From inside the app, and only with packages signed by the project's own key.
-
-</td>
-</tr>
-</table>
+> **Your day in one small window, pinned to the corner of the screen:** tasks, agenda, notes, clipboard and pull requests.
+> `Ctrl+Alt+C` shows and hides it. Everything is encrypted on your machine, with no account, server or telemetry.
 
 ## ⬇️ Install
 
-Download the file for your system from the **[latest release](https://github.com/juninmd/canto-widget/releases/latest)**:
+Download the **[latest release](https://github.com/juninmd/canto-widget/releases/latest)**:
 
 | System | File |
 |---|---|
@@ -64,208 +38,139 @@ curl -fsSL https://raw.githubusercontent.com/juninmd/canto-widget/main/scripts/i
 ```
 
 > [!NOTE]
-> The installers aren't code-signed yet, so the system warns on first launch. On Windows, choose
-> **More info → Run anyway**. On macOS, if it says Canto "is damaged", that is the download quarantine flag: drag Canto
-> to Applications and run `xattr -cr /Applications/Canto.app` once. More in [the install guide](docs/instalacao.md).
+> The installers aren't code-signed yet, so the system warns on first launch. Windows: **More info → Run anyway**. macOS,
+> if it says Canto "is damaged": run `xattr -cr /Applications/Canto.app` once. More in [the install guide](docs/instalacao.md).
 
-### First five minutes
+Create the **master password** on first launch. There is no recovery: lose the password, lose the data.
+Or choose **Use without a password** (see [And also](#and-also)). Google, GitHub and
+GitLab are optional and connect in **Settings**.
 
-1. Create the **master password**. There is no recovery: lose the password, lose the data. Or choose **Use without a password**: Canto opens right away and never locks, and anyone who uses the computer sees everything.
-2. Type `Daily at 9:30am !high` in **Tasks**. The reminder and the priority are already set; a line right below the field previews the day, time and priority Canto understood before you press Enter.
-3. Press `Ctrl+Alt+C` (`Ctrl+Cmd+C` on macOS) to hide the widget, and again to bring it back.
-4. Open **Settings** to connect Google, GitHub or GitLab (all optional) and to turn on more tabs.
-
-## 🧰 Features
+## 🧰 Main tabs
 
 <table>
 <tr>
-<td width="36%"><img src="docs/prints/readme/tasks.webp" alt="Tasks tab: the next task with its focus timer, the day's progress and a pending task with priority, time and PR link"><br><img src="docs/prints/app/198-tarefas-busca-global.png" alt="Tasks tab with the query carried from the global search in the search field, filtering the day's tasks"><br><img src="docs/prints/app/200-captura-previa.png" alt="Tasks quick-add showing will create: sáb., 10/10 · 14:30 · alta" width="280"><br><img src="docs/prints/app/203-tarefas-por-que-combinou.png" alt="Tasks search with relat highlighted and subtarefa:/contexto: reason lines explaining which subtask or context matched"></td>
-<td>
-
-### ✅ Tasks that remind you
-
-Write the time in the title and the reminder is set. Repeat a task every day, on weekdays, weekly or monthly, split it
-into subtasks, or paste a list and get one task per line. A **focus timer** counts against your estimate under every tab.
-**Defer** one task, or the whole day, with undo. A task can also wait for an app to open or a Wi-Fi network to be
-joined. `Ctrl+Alt+N` captures one from anywhere. Starting from `Ctrl+K` global search, the query carries into the Tasks
-search field. Inside `Ctrl+K`, matches are highlighted and `Enter` opens the first result.
-
-<img src="docs/prints/app/201-busca-global-enter.png" alt="Global search with relat highlighted in every result and a keyboard hint at the bottom" width="280">
-
-Tasks with no time wait in the Agenda's **no time** tray showing the exact `HH:MM` one tap will book, and **schedule all**
-books every one into the next free slots.
-
-<img src="docs/prints/app/199-agenda-sem-horario.png" alt="Agenda tray with two unscheduled tasks showing 11:15 and 11:45 and a schedule all button" width="280">
-
-</td>
+<td align="center" width="25%"><img src="docs/prints/readme/home-today.webp" alt="Home tab: the numbers of the day, the meeting under way and the next one" width="200"><br><b>Home</b></td>
+<td align="center" width="25%"><img src="docs/prints/readme/tasks.webp" alt="Tasks tab: the next task with its focus timer and the day's pending tasks" width="200"><br><b>Tasks</b></td>
+<td align="center" width="25%"><img src="docs/prints/readme/agenda-today.webp" alt="Agenda tab: the current meeting, a conflict and the day in one line" width="200"><br><b>Agenda</b></td>
+<td align="center" width="25%"><img src="docs/prints/readme/github.webp" alt="GitHub tab: the PR to start with, counters and review requests with their CI state" width="200"><br><b>GitHub</b></td>
 </tr>
 <tr>
-<td>
-
-### 📅 Meeting starting? It tells you
-
-Google Calendar events with a pop-up one minute before, whatever tab you're on. **Join Meet** from the alert, the tray or
-`Ctrl+Alt+M`. The Agenda shows your next free slot, flags conflicts, answers invites and lists guests, attachments and
-Gemini notes. The **Meetings** view searches transcripts from a local folder.
-
-</td>
-<td width="36%"><img src="docs/prints/readme/alert-meeting.webp" alt="Meeting alert: agenda, organizer, guests with their answers, and the join Meet and snooze buttons"></td>
-</tr>
-<tr>
-<td><img src="docs/prints/readme/github.webp" alt="GitHub tab: the PR to start with, five counters and review requests as cards with their CI state"></td>
-<td>
-
-### 🐙 Your PRs, sorted by who is waiting
-
-Reviews requested from you, your own PRs and issues, each with its **CI state**. A *start here* card points at the PR that
-is stuck. Open a PR over the whole window to read the conversation, the diff and the pipeline, then approve, comment or
-merge. The **GitLab** tab does the same for GitLab.com and self-hosted instances.
-
-</td>
-</tr>
-<tr>
-<td>
-
-### 🗒️ Notes and clipboard, both searchable
-
-Notes are cards with `#tags`, a WYSIWYG editor and markdown underneath, with images and checklists. The **clipboard
-history** is encrypted, recognizes links, colors, JSON and code, and copies an item back rewritten (formatted JSON, one
-line, upper or lower case). Copied images and screenshots show up with a thumbnail, sealed like the text. On Windows it skips what password managers mark as sensitive.
-`Ctrl+Alt+H` opens it from any app in a small window with a preview: arrows choose, `Enter` copies.
-
-</td>
-<td width="36%"><img src="docs/prints/readme/clipboard.webp" alt="Clipboard tab: filters by type, a pinned link, a color and a JSON snippet"><br><img src="docs/prints/app/177-copiados.png" alt="Quick clips window: copied items on the left and the chosen JSON indented on the right"><br><img src="docs/prints/app/180-copiados-imagem-janela.png" alt="Quick clips window with a copied screenshot chosen: its thumbnail in the list and larger in the preview"></td>
-</tr>
-<tr>
-<td><img src="docs/prints/readme/routines.webp" alt="Routines tab: a routine as a track of steps, two done, a webhook that answered HTTP 503 and one step by hand, with four weeks of history"></td>
-<td>
-
-### 🔁 Routines that open what you need
-
-Group the steps you repeat and run them with one click, or alone at their time. A step can **open a page**, **open a
-program**, **call a webhook** or just be ticked by hand, and each one shows how it went. Running alone needs Canto open
-and unlocked; a missed time **never runs late**, the tab tells you instead. What a step opens is sealed on this computer.
-
-</td>
+<td align="center"><img src="docs/prints/readme/notes.webp" alt="Notes tab: tags, a pinned note with a checklist and recent notes" width="200"><br><b>Notes</b></td>
+<td align="center"><img src="docs/prints/readme/clipboard.webp" alt="Clipboard tab: filters by type, a pinned link, a color and a JSON snippet" width="200"><br><b>Clipboard</b></td>
+<td align="center"><img src="docs/prints/readme/routines.webp" alt="Routines tab: a routine as a track of steps, with a webhook that answered HTTP 503" width="200"><br><b>Routines</b></td>
+<td align="center"><img src="docs/prints/readme/models.webp" alt="AI models tab: models ranked by intelligence, with price and speed" width="200"><br><b>AI models</b></td>
 </tr>
 </table>
 
-### And 16 more tabs, off until you want them
+- **Home**: meetings, tasks, reviews and mail of the day on one screen, plus week and month reports to copy.
+- **Tasks**: type `Daily at 9:30am !high` and the reminder and priority are set, with a preview before you press Enter.
+  Repetition, subtasks, defer, focus timer, and reminders that wait for an app or a Wi-Fi network.
+- **Agenda**: Google Calendar and any `.ics` calendar, with an alert one minute before and **Join Meet** in one click.
+  Shows free slots and conflicts, fits tasks into them, answers invites and searches transcripts.
+- **GitHub**: reviews you owe, your PRs and issues, each with its CI state. Read the conversation, diff and pipeline, then
+  approve, comment or merge without leaving the window.
+- **Notes**: a WYSIWYG editor over markdown, with `#tags`, checklists and images. Imports Google Keep.
+- **Clipboard**: encrypted history of text, links, colors, code and images. Copies an item back as formatted JSON, one line,
+  upper or lower case. On Windows it skips what password managers mark as sensitive.
+- **Routines**: steps that open a page, open a program or call a webhook, with one click or on schedule. A missed time never
+  runs late.
+- **AI models**: LLMs ranked by the Artificial Analysis Intelligence Index, compared side by side.
 
-Turn each one on in **Settings → Visible tabs**.
+## 🧩 16 more tabs, off until you want them
 
-| | Tab | What you get |
-|---|---|---|
-| 🗓️ | **Planner** | the week ahead with tasks and events per day; move a task to another day |
-| ☑️ | **Google Tasks** | your Google list on its own tab; while the tab is off, it sits inside Tasks |
-| 📬 | **Gmail**, **Drive**, **Contacts** | important mail with bulk actions, files by name, birthdays; Drive contents are never read |
-| 🌤️ | **Weather** | an animated sky, rain in the next 2 hours and seven days, with no key |
-| 🗺️ | **Map** | live traffic, your trips and the best time to leave, with your own free TomTom key |
-| 📈 | **Market** | 24 quotes of currencies, indexes and crypto, plus a private wallet |
-| 🖥️ | **System** | CPU, GPU, memory, disk, network and battery, with optional alerts |
-| 🧑‍💻 | **Dev** | who holds each port, Docker containers, Git worktrees, crontab, and JSON, JWT and regex tools |
-| 🧩 | **Agents** | which coding-agent CLIs are installed, with their latest releases, plus the usage and notices of your accounts |
-| 📡 | **Status API** | public services by severity, and your own endpoints with latency and certificate days |
-| 🎮 | **Steam** | your library with a Play button, patch notes, and wishlist sales and target prices |
-| 📰 | **Reads**, **GitLab**, **Activity** | an RSS/Atom reader, merge requests, and time per app (kept on this machine) |
-
-**AI models** is on from the start: LLMs ranked by the Artificial Analysis Intelligence Index, compared side by side.
-What each tab needs and does is in [the tab guide](docs/abas.md).
+Turn each one on in **Settings → Tabs**. What each one needs and does is in [the tab guide](docs/abas.md).
 
 <table>
 <tr>
-<td align="center"><img src="docs/prints/app/92-clima.png" alt="Weather tab: a rainy sky at 20 °C and the rain expected in the next two hours" width="200"><br><b>Weather</b></td>
-<td align="center"><img src="docs/prints/app/123-sistema-geral.png" alt="System tab: CPU, memory, disk and GPU gauges with memory at 90% flagged" width="200"><br><b>System</b></td>
-<td align="center"><img src="docs/prints/app/132-dev-portas.png" alt="Dev tab: the processes holding each port, two of them exposed to the network" width="200"><br><b>Dev</b></td>
-<td align="center"><img src="docs/prints/app/119-steam-jogue-agora.png" alt="Steam tab: the last game played with a Play button and the library below" width="200"><br><b>Steam</b></td>
+<td align="center" valign="top" width="25%"><img src="docs/prints/readme/planner.webp" alt="Planner tab: the week with tasks and events per day" width="200"><br><b>Planner</b><br><sub>the week, day by day</sub></td>
+<td align="center" valign="top" width="25%"><img src="docs/prints/readme/gitlab.webp" alt="GitLab tab: the MR to start with, counters and requested reviews" width="200"><br><b>GitLab</b><br><sub>GitLab.com and self-hosted</sub></td>
+<td align="center" valign="top" width="25%"><img src="docs/prints/app/102-gmail.png" alt="Gmail tab: unread count and messages with quick actions" width="200"><br><b>Gmail</b><br><sub>important mail, bulk actions</sub></td>
+<td align="center" valign="top" width="25%"><img src="docs/prints/app/103-drive.png" alt="Drive tab: storage used, filters and recent files" width="200"><br><b>Drive</b><br><sub>finds files, never reads them</sub></td>
+</tr>
+<tr>
+<td align="center" valign="top"><img src="docs/prints/app/186-aba-google-tarefas.png" alt="Google Tasks tab: a list with due dates and notes" width="200"><br><b>Google Tasks</b><br><sub>your Google list on its own tab</sub></td>
+<td align="center" valign="top"><img src="docs/prints/app/115-contatos.png" alt="Contacts tab: today's birthday, the next ones and the contact search" width="200"><br><b>Contacts</b><br><sub>search and birthdays</sub></td>
+<td align="center" valign="top"><img src="docs/prints/app/190-agentes-contas.png" alt="Agents tab: agents at work and how much of each account's limit is used" width="200"><br><b>Agents</b><br><sub>usage limits and who waits for you</sub></td>
+<td align="center" valign="top"><img src="docs/prints/app/132-dev-portas.png" alt="Dev tab: the processes holding each port, two of them exposed to the network" width="200"><br><b>Dev</b><br><sub>ports, Docker, Git, crontab, JSON, JWT</sub></td>
+</tr>
+<tr>
+<td align="center" valign="top"><img src="docs/prints/app/123-sistema-geral.png" alt="System tab: CPU, memory, disk and GPU gauges with memory at 90% flagged" width="200"><br><b>System</b><br><sub>CPU, GPU, memory, disk, battery</sub></td>
+<td align="center" valign="top"><img src="docs/prints/readme/endpoints.webp" alt="Status API tab: your own endpoints with latency and uptime" width="200"><br><b>Status API</b><br><sub>public services and your endpoints</sub></td>
+<td align="center" valign="top"><img src="docs/prints/readme/activity.webp" alt="Activity tab: time per category today and the coding goal" width="200"><br><b>Activity</b><br><sub>time per app, kept on this machine</sub></td>
+<td align="center" valign="top"><img src="docs/prints/app/92-clima.png" alt="Weather tab: a rainy sky at 20 °C and the rain expected in the next two hours" width="200"><br><b>Weather</b><br><sub>rain in the next 2 hours, 7 days</sub></td>
+</tr>
+<tr>
+<td align="center" valign="top"><img src="docs/prints/readme/map.webp" alt="Map tab: live traffic around you, how slow it is and your trips" width="200"><br><b>Map</b><br><sub>live traffic and when to leave</sub></td>
+<td align="center" valign="top"><img src="docs/prints/app/94-mercado.png" alt="Market tab: the dollar quote with its chart of the day" width="200"><br><b>Market</b><br><sub>currencies, indexes, crypto, wallet</sub></td>
+<td align="center" valign="top"><img src="docs/prints/app/119-steam-jogue-agora.png" alt="Steam tab: the last game played with a Play button and the library below" width="200"><br><b>Steam</b><br><sub>library, patches, wishlist sales</sub></td>
+<td align="center" valign="top"><img src="docs/prints/app/96-leituras.png" alt="Reads tab: feeds, filters and unread articles" width="200"><br><b>Reads</b><br><sub>RSS and Atom</sub></td>
 </tr>
 </table>
 
-### Around the tabs
+## 🪟 Outside the window
 
-- **Home summary.** The numbers at the top of the day's summary jump to their block and open it first if it was folded;
-  meetings count unanswered invites and code counts failing CI too. Clicking a number never lands on an empty header,
-  and folded blocks keep their remembered state between sessions.
+### Widgets by context
 
-  <img src="docs/prints/app/202-resumo-atalhos-blocos.png" alt="Home summary with the tasks stat opened, revealing the task list, and the agenda and code counts including the invite and failing CI" width="280">
+Loose windows, one per subject: your day, code, agents, computer, messages, weather, music, quick notes. Put each one
+anywhere, on any monitor, above or behind the other windows, as a card or a pill. Named arrangements swap the whole set.
 
-- **One queue for alerts.** Meetings, reminders, CI, reviews and mentions share one pop-up, with one card per PR. **Do not
-  disturb** silences everything for a while.
-- **Quiet by default.** An alert is one small line in the corner; hover it and the details open beside it, with every
-  button. In Settings it can also shrink to an icon on the screen edge, live in the mini dashboard or stay the full card,
-  and you choose what arrives already open: nothing, meetings only (the default) or meetings and severe failures.
+<img src="docs/prints/app/202-widgets-area-de-trabalho.png" alt="Seven Canto widgets spread over a desktop: day, code, computer, agents, quick notes, music and weather" width="720">
 
-  <img src="docs/prints/app/203-avisos-linha-detalhes.png" alt="Three alerts as lines in the corner, with the details of the one under the mouse open beside them" width="560">
+### Mini dashboard
 
-  <img src="docs/prints/app/205-avisos-borda.png" alt="Alerts as icons on the screen edge, one of them with its details open" width="330"> <img src="docs/prints/app/206-avisos-pilula.png" alt="Mini dashboard open on the list of alerts, with the details of one of them" width="500">
+A pill that shows what matters now and grows into the summary of the day. It steps through what is waiting: the next
+meeting, the task in focus, a sign-in code from Gmail, an image you just copied, the music playing or an agent asking for
+approval. The canary faints when a main branch breaks.
 
-- **A sound for each kind.** Keep the beep, pick one of six soft sounds, use an audio file of your own or none at all.
-  Meetings, task reminders and severe failures can each ring differently, and the volume is yours to set.
+<table>
+<tr>
+<td align="center"><img src="docs/prints/app/176-pilula-reuniao.png" alt="Pill with the meeting about to start" width="230"><br><sub>next meeting</sub></td>
+<td align="center"><img src="docs/prints/app/176-pilula-codigo.png" alt="Pill with a sign-in code, who sent it and a copy button" width="230"><br><sub>sign-in code</sub></td>
+<td align="center"><img src="docs/prints/app/176-pilula-agente-espera.png" alt="Pill saying that an agent is waiting for an approval in a project" width="230"><br><sub>agent waiting</sub></td>
+</tr>
+<tr>
+<td align="center"><img src="docs/prints/app/176-pilula-captura.png" alt="Pill with the thumbnail of a copied screenshot and an open button" width="230"><br><sub>copied image, ready to drag</sub></td>
+<td align="center"><img src="docs/prints/app/176-pilula-musica.png" alt="Pill with the track playing and the pause and next buttons" width="230"><br><sub>music (Windows and Linux)</sub></td>
+<td align="center"><img src="docs/prints/app/176-canario-humores.gif" alt="The six moods of the canary, animated: all calm, CI passed, main broke, service down, PR unreviewed and focus time" width="230"><br><sub>the canary</sub></td>
+</tr>
+</table>
 
-  <img src="docs/prints/app/208-ajustes-som-avisos.png" alt="Alert sound settings: a sound for all alerts, meetings, task reminders and severe failures, the volume and an added sound file" width="280">
+### Alerts that don't get in the way
 
-- **Birthdays.** Whoever in your Google Contacts has a birthday today rings in the morning, with a WhatsApp greeting ready
-  to send, and tomorrow's ring at the end of the day.
+Meetings, reminders, CI, reviews, mentions, services and birthdays share one queue. Each alert is a line in the corner;
+hover it for the details and buttons. It can also be an icon on the screen edge, stay in the pill or open as a full card.
+Pick a sound for each kind, or silence everything with **do not disturb**.
 
-  <img src="docs/prints/app/192-aviso-aniversario.png" alt="Birthday alert: two people with a birthday today, one of them with a button that opens WhatsApp with the greeting" width="280">
+<img src="docs/prints/app/203-avisos-linha-detalhes.png" alt="Three alerts as lines in the corner, with the details of the one under the mouse open beside them" width="720">
 
-- **Mini dashboard.** An optional pill, on a screen edge or wherever you drop it, that shows one thing at a time (the meeting about to start, the task in focus, or the clock) and grows into a summary of the day. Or keep up to 15 items in a row. When more than one thing is waiting, a `1/3 ›` chip steps through them (code, image, meeting, agent, focus, music) with each one's action, without opening the summary.
-  Optionally, a sign-in code that just arrived in Gmail shows there, ready to copy.
+<table>
+<tr>
+<td align="center"><img src="docs/prints/readme/alert-meeting.webp" alt="Meeting alert: agenda, organizer, guests with their answers, and the join Meet and snooze buttons" width="240"><br><sub>meeting, as a full card</sub></td>
+<td align="center"><img src="docs/prints/app/192-aviso-aniversario.png" alt="Birthday alert with a button that opens WhatsApp with the greeting" width="240"><br><sub>birthday, with the greeting ready</sub></td>
+<td align="center"><img src="docs/prints/app/205-avisos-borda.png" alt="Alerts as icons on the screen edge, one of them with its details open" width="240"><br><sub>icons on the edge</sub></td>
+</tr>
+</table>
 
-  <img src="docs/prints/app/176-pilula-codigo.png" alt="Mini dashboard pill with a sign-in code, who sent it and a copy button" width="237">
-  <img src="docs/prints/app/197-pilula-fila.png" alt="Mini dashboard pill with a sign-in code, a copy button and a 1/3 queue chip" width="280">
+### Quick windows
 
-  An image you just copied shows there too: drag the thumbnail into a chat or an e-mail.
+`Ctrl+Alt+H` picks something you copied, with a preview, from any app. `Ctrl+Alt+N` captures a task or a note.
 
-  <img src="docs/prints/app/176-pilula-captura.png" alt="Mini dashboard pill with the thumbnail of a copied screenshot and an open button" width="237">
+<img src="docs/prints/app/177-copiados.png" alt="Quick clips window: copied items on the left and the chosen JSON indented on the right" width="560">
 
-  And with nothing more urgent, the track playing in another program (Windows and Linux), to pause or skip from there.
+### And also
 
-  <img src="docs/prints/app/176-pilula-musica.png" alt="Mini dashboard pill with the track playing and the pause and next buttons" width="280">
+- **Coding agents**: connect several Claude Code, Codex, OpenCode, LiteLLM and Antigravity accounts and see limits and notices.
+- **MCP server**: agents can read your tasks, agenda and PRs. Off by default, local only and behind a token; notes and
+  every write have their own switches.
+- **Profiles**: tabs, skin and do not disturb saved as *Work* or *Home*, switched by Wi-Fi network.
+- **No password, if you prefer**: Canto opens right away and never locks. Anyone who uses the computer or copies its folder
+  can read everything, and exporting a backup or syncing a folder needs a password first. Create one at any time.
+- **Synced folder**: merges the encrypted vault between machines through Dropbox, OneDrive or Syncthing.
+- **Any monitor**: from 800x600 to ultrawide, windows follow a change of resolution or an unplugged screen.
+- **Updates itself**, only with packages signed by the project's key. The Windows installer is about 10 MB (Tauri, not
+  Electron). [Measured numbers](docs/benchmark.md#footprint-medido).
 
-  And a canary lives on it: it sings when the CI passes, faints when a main branch breaks, puts a helmet on when a service is down, pecks at your PRs nobody reviews and sleeps while you focus.
-
-  <img src="docs/prints/app/176-pilula-canario-main.png" alt="Mini dashboard pill with a pixel art canary fainted because a main branch broke" width="237">
-
-  <img src="docs/prints/app/176-canario-humores.gif" alt="The six moods of the canary, animated: all calm, CI passed, main broke, service down, PR unreviewed and focus time" width="382">
-
-- **Widgets by context.** Loose windows, one per subject (your day, code, agents, computer, local dev, messages, weather and
-  market, music, quick notes, or a blank one), as many as you like. Put each one anywhere on any monitor, above the other
-  windows or behind them, as a card or as a pill that opens on hover. Named arrangements swap the whole set at once.
-
-  <img src="docs/prints/app/202-widgets-area-de-trabalho.png" alt="Seven Canto widgets spread over a desktop: day, code, computer, agents, quick notes, music and weather" width="640">
-
-- **At home on any monitor.** From an old 800x600 screen to an ultrawide, windows shrink to fit, follow a change of
-  resolution or an unplugged monitor, and take your own size and place back when the screen returns.
-
-  <img src="docs/prints/app/210-troca-de-resolucao.gif" alt="The same change of monitor resolution before and after: the window used to stay off screen, now it follows the screen" width="640">
-
-- **Coding agents on the pill.** Add your Claude Code, Codex, OpenCode, LiteLLM and Antigravity accounts, as many of each
-  as you have. The pill says when one is waiting for you or has finished, and shows how much of the limit is gone.
-
-  <img src="docs/prints/app/176-pilula-agente-espera.png" alt="Mini dashboard pill saying that an agent is waiting for an approval in a project" width="280">
-
-  <img src="docs/prints/app/190-agentes-contas.png" alt="Agents tab with five accounts, the usage of each and the agents at work" width="280">
-
-- **Other calendars.** Paste an `.ics` address (a shift roster, holidays, Outlook, iCloud) and its events join the Agenda
-  and its alerts, read only, with or without a Google account.
-
-  <img src="docs/prints/app/188-ajustes-outros-calendarios.png" alt="Settings with two other calendars, a switch for each and the field for a new address" width="280">
-
-- **Settings in six tabs.** Look, tabs, alerts, app, accounts and vault, with one search across all of them.
-
-  <img src="docs/prints/app/195-ajustes-abas.png" alt="Settings on the first of its six tabs, with the skins and the interface size" width="280"> <img src="docs/prints/app/196-ajustes-avisos-foco.png" alt="Alerts tab of the Settings, on the Focus page, with do not disturb and focus mode" width="280">
-
-- **No password, if you prefer.** Canto opens right away and never locks. Anyone who uses the computer or copies Canto's
-  folder can then read everything, and exporting a backup or syncing a folder asks for a password first. You can create
-  one at any time.
-
-  <img src="docs/prints/211-criar-sem-senha.png" alt="First run, with the master password fields and the button to use Canto without a password" width="280"> <img src="docs/prints/212-remover-senha.png" alt="Security settings explaining what is given up before the password is removed" width="280"> <img src="docs/prints/213-cofre-sem-senha.png" alt="Security settings of a vault without a password, with the button to create one" width="280">
-
-- **MCP server for coding agents.** Off by default, on `127.0.0.1` only and behind a token. Claude Code, Codex, Cursor and
-  others can read your tasks, agenda and PRs. Notes, running your routines and every write have their own switches.
-- **Profiles.** Save tabs, skin and do-not-disturb as *Work* or *Home* and switch when you join a Wi-Fi network.
-- **Synced folder.** Point Canto at Dropbox, OneDrive or Syncthing and it merges the encrypted vault between machines.
+<img src="docs/prints/211-criar-sem-senha.png" alt="First run, with the master password fields and the button to use Canto without a password" width="240"> <img src="docs/prints/212-remover-senha.png" alt="Security settings explaining what is given up before the password is removed" width="240"> <img src="docs/prints/213-cofre-sem-senha.png" alt="Security settings of a vault without a password, with the button to create one" width="240">
 
 ## 🎨 Seven skins
 
@@ -275,22 +180,16 @@ What each tab needs and does is in [the tab guide](docs/abas.md).
 <td align="center"><img src="docs/prints/readme/skin-hueco-mundo.webp" alt="Hueco Mundo skin" width="116"><br><b>Hueco Mundo</b></td>
 <td align="center"><img src="docs/prints/readme/skin-dracula.webp" alt="Dracula skin" width="116"><br><b>Dracula</b></td>
 <td align="center"><img src="docs/prints/readme/skin-glass.webp" alt="Glass skin" width="116"><br><b>Glass</b></td>
-<td align="center"><img src="docs/prints/readme/skin-glass-light.webp" alt="Glass skin on a light system, over a blue wallpaper" width="116"><br><b>Glass, light</b></td>
 <td align="center"><img src="docs/prints/readme/skin-aurora.webp" alt="Aurora skin" width="116"><br><b>Aurora</b></td>
 <td align="center"><img src="docs/prints/readme/skin-claro.webp" alt="Light skin" width="116"><br><b>Light</b></td>
 <td align="center"><img src="docs/prints/readme/skin-grafite.webp" alt="Graphite skin" width="116"><br><b>Graphite</b></td>
 </tr>
 </table>
 
-**Follow system** switches between light and dark with the OS. The tab bar can sit on top, on the side or in a floating
-dock, and the interface has three densities.
+**Follow system** switches between light and dark. Tabs go on top, on the side or in a floating dock, in three densities.
+Animations are short and stop when the system asks for less motion. Everything lives in **Settings**: six tabs, one search.
 
-Small movements answer what you do: icons react to the pointer, a tab enters from its side with its rows behind it, the
-underline slides to the new choice, counts roll, check marks draw themselves, and menus open with a light spring and
-fade when closed. All of them end within about half a second, and they are off when the system asks for less motion.
-
-<img src="docs/prints/app/209-microanimacoes.gif" alt="Icons reacting to the pointer, a menu opening and fading, tabs entering from their side, the underline sliding and a task being checked" width="382">
-<img src="docs/prints/app/178-menu-mola.png" alt="Four instants of a menu opening: it grows from its button, goes a little past its size and settles" width="640">
+<img src="docs/prints/app/209-microanimacoes.gif" alt="Icons reacting to the pointer, a menu opening and fading, tabs entering from their side, the underline sliding and a task being checked" width="320"> <img src="docs/prints/app/195-ajustes-abas.png" alt="Settings on the first of its six tabs, with the skins and the interface size" width="280">
 
 <sub>Screenshots come from the real interface, in Portuguese, with fictitious data.</sub>
 
@@ -349,7 +248,7 @@ Threat model, Google scopes and files on disk: [Security and data](docs/seguranc
 | Document (in Portuguese) | What's in it |
 |---|---|
 | ⬇️ [Installation](docs/instalacao.md) | each system, first run, updates and uninstalling |
-| 🗂️ [Tabs](docs/abas.md) | what each of the 23 tabs does and needs |
+| 🗂️ [Tabs](docs/abas.md) | what each of the 25 tabs does and needs |
 | 📖 [User guide](docs/uso.md) | tasks, alerts, reports, window, accessibility and start with the system |
 | ⚙️ [Settings](docs/ajustes.md) | every section of the Settings tab |
 | ⌨️ [Shortcuts](docs/atalhos.md) | global, in-app and per tab |

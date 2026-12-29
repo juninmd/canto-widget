@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/prints/readme/banner.webp" alt="Canto: todo tu día en la esquina de la pantalla. Tareas, GitHub y avisos de reuniones en ventanas widget." width="100%">
+<img src="../prints/readme/banner.webp" alt="Canto: todo tu día en la esquina de la pantalla. Tareas, GitHub y avisos de reuniones en ventanas widget." width="100%">
 
 <br><br>
 
@@ -21,7 +21,7 @@
 
 <div align="center">
 
-<img src="docs/prints/readme/hero.gif" alt="Canto con el diseño Dock y la skin Aurora: navegando entre pestañas y un aviso de reunión apareciendo" width="420">
+<img src="../prints/readme/hero.gif" alt="Canto con el diseño Dock y la skin Aurora: navegando entre pestañas y un aviso de reunión apareciendo" width="420">
 
 </div>
 
@@ -37,7 +37,7 @@
 
 <table>
 <tr>
-<td width="44%" align="center"><img src="docs/prints/readme/tour.gif" alt="Recorrido por las pestañas de Tareas, Notas, Portapapeles, Agenda y GitHub, el aviso de reunión y las skins" width="300"></td>
+<td width="44%" align="center"><img src="../prints/readme/tour.gif" alt="Recorrido por las pestañas de Tareas, Notas, Portapapeles, Agenda y GitHub, el aviso de reunión y las skins" width="300"></td>
 <td>
 
 Si vives entre reuniones, PR y pequeños pendientes, terminas con cinco apps abiertas. Canto lo pone todo en un
@@ -66,7 +66,7 @@ propia del proyecto.
 
 <table>
 <tr>
-<td width="36%"><img src="docs/prints/app/01-tarefas.png" alt="Tareas de hoy con hora y recurrencia"></td>
+<td width="36%"><img src="../prints/app/01-tarefas.png" alt="Tareas de hoy con hora y recurrencia"></td>
 <td>
 
 ### ✅ Tareas que te recuerdan
@@ -89,10 +89,10 @@ adjuntos, como las notas de Gemini.
 Otros calendarios entran por su dirección `.ics`, sin necesidad de cuenta de Google.
 
 </td>
-<td width="36%"><img src="docs/prints/app/22-agenda-detalhes-evento.png" alt="Detalles del evento con organizador, invitados y notas de Gemini"></td>
+<td width="36%"><img src="../prints/app/22-agenda-detalhes-evento.png" alt="Detalles del evento con organizador, invitados y notas de Gemini"></td>
 </tr>
 <tr>
-<td><img src="docs/prints/app/02-notas.png" alt="Tarjetas de notas con etiquetas y una nota fijada"></td>
+<td><img src="../prints/app/02-notas.png" alt="Tarjetas de notas con etiquetas y una nota fijada"></td>
 <td>
 
 ### 🗒️ Notas como tarjetas
@@ -112,10 +112,10 @@ MB) no congela nada: guarda el inicio y te avisa. En Windows, omite todo lo que 
 marcan como sensible.
 
 </td>
-<td><img src="docs/prints/app/03-clipboard.png" alt="Historial de portapapeles con un enlace, un log grande y código"></td>
+<td><img src="../prints/app/03-clipboard.png" alt="Historial de portapapeles con un enlace, un log grande y código"></td>
 </tr>
 <tr>
-<td><img src="docs/prints/app/05-github.png" alt="Pestaña de GitHub con revisión solicitada, asignados y PR abiertos"></td>
+<td><img src="../prints/app/05-github.png" alt="Pestaña de GitHub con revisión solicitada, asignados y PR abiertos"></td>
 <td>
 
 ### 🐙 Tu GitHub de un vistazo
@@ -138,7 +138,7 @@ Cambio de contraseña maestra, Windows Hello, backup `.canto`, una carpeta sincr
 instalada** y la **última publicada** una al lado de la otra y un botón para actualizar y reiniciar.
 
 </td>
-<td><img src="docs/prints/app/18-atualizacoes.png" alt="Ajustes mostrando la versión instalada, la última versión publicada y el botón de actualizar"></td>
+<td><img src="../prints/app/18-atualizacoes.png" alt="Ajustes mostrando la versión instalada, la última versión publicada y el botón de actualizar"></td>
 </tr>
 </table>
 
@@ -152,10 +152,10 @@ transcripciones `.vtt`, `.srt`, `.txt` y `.md` de una carpeta local, depuradas y
 
 <table>
 <tr>
-<td align="center"><img src="docs/prints/app/01-tarefas.png" alt="Skin por defecto" width="200"><br><b>Por defecto</b></td>
-<td align="center"><img src="docs/prints/app/17-skin-hueco-mundo.png" alt="Skin Hueco Mundo" width="200"><br><b>Hueco Mundo</b></td>
-<td align="center"><img src="docs/prints/app/14-skin-dracula.png" alt="Skin Dracula" width="200"><br><b>Dracula</b></td>
-<td align="center"><img src="docs/prints/app/11-skin-clara.png" alt="Skin claro" width="200"><br><b>Claro</b></td>
+<td align="center"><img src="../prints/app/01-tarefas.png" alt="Skin por defecto" width="200"><br><b>Por defecto</b></td>
+<td align="center"><img src="../prints/app/17-skin-hueco-mundo.png" alt="Skin Hueco Mundo" width="200"><br><b>Hueco Mundo</b></td>
+<td align="center"><img src="../prints/app/14-skin-dracula.png" alt="Skin Dracula" width="200"><br><b>Dracula</b></td>
+<td align="center"><img src="../prints/app/11-skin-clara.png" alt="Skin claro" width="200"><br><b>Claro</b></td>
 </tr>
 </table>
 
