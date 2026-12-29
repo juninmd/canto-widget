@@ -70,6 +70,13 @@ pub fn wait_watchers(seen: u64, timeout: Option<Duration>) -> u64 {
     WAKE.wait_since(seen, timeout)
 }
 
+/// Metadata fingerprint of a file on disk, used by watchers to skip re-decrypting unchanged configs.
+pub type FileStamp = Option<(Option<std::time::SystemTime>, u64)>;
+
+pub fn file_stamp(path: &std::path::Path) -> FileStamp {
+    std::fs::metadata(path).ok().map(|m| (m.modified().ok(), m.len()))
+}
+
 pub trait LockExt<T> {
     /// A panic while holding the lock poisons it; `lock().unwrap()` then panics in every later caller, turning one
     /// bad tick into a dead feature. The guarded data stays usable: each writer leaves it in a valid state.
@@ -156,5 +163,20 @@ mod tests {
         };
         assert_eq!(run("teste", &body, Duration::ZERO), 2);
         assert_eq!(calls.load(Ordering::SeqCst), 3);
+    }
+
+    #[test]
+    fn file_stamp_tracks_creation_and_content_change() {
+        let dir = std::env::temp_dir().join(format!("canto-stamp-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("cfg.json");
+        assert_eq!(file_stamp(&path), None);
+        std::fs::write(&path, "{}").unwrap();
+        let first = file_stamp(&path);
+        assert!(first.is_some());
+        std::fs::write(&path, r#"{"a":1}"#).unwrap();
+        assert_ne!(file_stamp(&path), first);
+        let _ = std::fs::remove_dir_all(&dir);
     }
 }

@@ -28,15 +28,21 @@ struct Birthdays {
     day: String,
     names: Vec<String>,
     failed: Option<Instant>,
+    drive_stamp: Option<crate::resilient::FileStamp>,
+    signed_in: bool,
 }
 
 impl Birthdays {
     fn of(&mut self, state: &AppState, now: NaiveDateTime) -> Vec<String> {
         let day = now.date().to_string();
-        let signed_in = || state.drive_config().is_ok_and(|c| c.tokens.is_some());
         if self.day != day && self.failed.is_none_or(|at| at.elapsed() >= RETRY) {
             self.names.clear();
-            if signed_in() {
+            let stamp = crate::resilient::file_stamp(&crate::store::drive_path(&state.dir));
+            if self.drive_stamp != Some(stamp) {
+                self.signed_in = state.drive_config().is_ok_and(|c| c.tokens.is_some());
+                self.drive_stamp = Some(stamp);
+            }
+            if self.signed_in {
                 match birthday_alert::read(state) {
                     Ok(all) => {
                         self.names = birthday::people_on(&all, now.date()).into_iter().map(|p| p.name).collect();
@@ -59,10 +65,10 @@ fn look(app: &AppHandle, cfg: &HelperConfig, stretch: &mut Stretch, birthdays: &
     if cfg.next || cfg.close {
         let free = rules::free(&items, now).filter(|_| cfg.next);
         (view.next, view.close) = state
-            .in_background(|d| {
+            .peek(|d| {
                 let next = free.map(|f| rules::picks(&d.tasks, &day, clock, now, f)).unwrap_or_default();
                 let close = cfg.close.then(|| rules::close(&d.tasks, &day, clock.hour(), cfg.day_end)).flatten();
-                ((next, close), false)
+                (next, close)
             })
             .ok()?;
         view.free_until = free.and_then(|f| f.until).filter(|u| local(*u).date() == clock.date());

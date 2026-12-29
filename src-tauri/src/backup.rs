@@ -56,7 +56,7 @@ pub fn import_bytes(state: &AppState, bytes: &[u8], automatic: bool) -> Result<I
         // Merging is idempotent: when the folder holds nothing new there is nothing to protect nor to write.
         // Background sync must never call `read`/`mutate`, which reset the auto-lock idle timer.
         let (unchanged, current) =
-            state.in_background(|local| ((local.clone().merge(incoming.clone()) == *local, summary(local)), false))?;
+            state.peek(|local| (local.clone().merge(incoming.clone()) == *local, summary(local)))?;
         if unchanged {
             return Ok(current);
         }

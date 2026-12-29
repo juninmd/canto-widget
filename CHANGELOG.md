@@ -71,6 +71,7 @@ versões em [SemVer](https://semver.org/lang/pt-BR/).
 
 ### Desempenho
 
+- **Leituras em segundo plano sem clonar nem decifrar o cofre inteiro**: o ajudante da pílula, a lista e o plano de rotinas, a soneca de avisos e a checagem de sincronização deixam de clonar todo o `VaultData` quando só precisam ler (`AppState::peek`), e os vigias do canário (`drive.json` e `github.json`) só relêem e decifram o arquivo quando ele muda no disco. No Planejador, abrir o período ou mover uma tarefa para o mesmo dia evita a comparação profunda inteira do cofre; na regra de chuva, os horários da previsão passam a ser interpretados uma vez só. Na pílula, `useTold` deixou de alocar um novo estado quando nada mudou.
 - **Menos CPU com o Canto parado**: na aba Clima, os ícones e a chuva que estão fora da vista param de se mexer, e o céu também quando você rola a página; o marcador de "agora" da Agenda e o anel de aniversário dos Contatos deixaram de redesenhar a tela a cada quadro. O fundo animado do cartão de aviso toca por 20 segundos e para: antes desenhava sem parar enquanto o aviso esperasse. Num monitor de 144 Hz ele também não corre mais rápido.
 - **O mini-dashboard só ocupa memória quando está ligado**: a janela dele era criada ao abrir o Canto mesmo desligada. Agora nasce quando você a liga.
 - **CSS 62% menor**: cada janela carregava as ~360 kB de estilo de todo o design system; agora só entram os componentes que o Canto usa (510 → 193 kB, 82 → 34 kB com gzip). Um teste avisa se um componente novo for importado sem o seu CSS.
@@ -104,6 +105,7 @@ versões em [SemVer](https://semver.org/lang/pt-BR/).
 
 ### Corrigido
 
+- **Menu de modos no dock fora da margem**: ao abrir o menu de modos no modo dock, a mola da animação de entrada partia do centro e empurrava a borda esquerda para além da margem de 8 px (`7,59 px`). A animação agora nasce no canto superior esquerdo (`origin-top-left`), mantendo o menu firme dentro da janela.
 - **Canto inteiro em qualquer monitor**: em telas baixas (800×600, 1024×600, ou 1366×768 com escala de 125% ou mais) a barra de título ficava acima da tela. Agora a janela encolhe até caber e volta ao tamanho que você escolheu quando houver espaço. O mini-dashboard e seus detalhes, os widgets com muitos itens e a fileira de avisos também passam a caber, e o que sobra rola.
 - **Trocar a resolução ou tirar um monitor não perde a janela**: o Canto, os avisos e o mini-dashboard se reposicionam em até 2 segundos, e a posição que você tinha escolhido volta junto com o monitor.
 - **Barra lateral entre dois monitores**: recolhida na borda que encosta no outro monitor, ela aparecia por cima dele. Agora fica só a faixa de 2 px.

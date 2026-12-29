@@ -143,6 +143,7 @@ fn login(state: &AppState) -> Option<String> {
 pub fn watch(app: AppHandle) {
     crate::resilient::supervise("canary", move || {
         let mut following: Option<String> = None;
+        let mut cached_stamp: Option<crate::resilient::FileStamp> = None;
         let mut last: Option<Instant> = None;
         let mut not_before = 0;
         let mut seen = crate::resilient::wake_revision();
@@ -154,7 +155,18 @@ pub fn watch(app: AppHandle) {
                 });
             let nest = app.state::<Nest>();
             let state = app.state::<AppState>();
-            let account = if on { login(&state) } else { None };
+            let account = if on && state.is_unlocked() {
+                let stamp = crate::resilient::file_stamp(&crate::store::github_path(&state.dir));
+                if cached_stamp != Some(stamp) {
+                    cached_stamp = Some(stamp);
+                    login(&state)
+                } else {
+                    following.clone()
+                }
+            } else {
+                cached_stamp = None;
+                None
+            };
             if account != following {
                 nest.clear();
                 (last, not_before) = (None, 0);

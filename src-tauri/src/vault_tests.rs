@@ -294,3 +294,18 @@ fn unlocking_makes_a_loose_vault_file_owner_only() {
     assert_eq!(std::fs::metadata(&st.dir).unwrap().permissions().mode() & 0o777, 0o700);
     let _ = std::fs::remove_dir_all(&st.dir);
 }
+
+#[test]
+fn peek_reads_without_touching_idle_clock() {
+    let st = state("peek");
+    st.create("senha-mestra").unwrap();
+    st.mutate(|d| d.tasks.push(crate::model::Task { id: "t1".into(), title: "Ler".into(), ..Default::default() }))
+        .unwrap();
+    let before = st.idle_ms();
+    std::thread::sleep(std::time::Duration::from_millis(25));
+    assert_eq!(st.peek(|d| d.tasks.len()).unwrap(), 1);
+    assert!(st.idle_ms() >= before + 20, "peek must not reset auto-lock");
+    st.lock();
+    assert!(matches!(st.peek(|d| d.tasks.len()), Err(AppError::Locked)));
+    let _ = std::fs::remove_dir_all(&st.dir);
+}

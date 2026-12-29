@@ -120,7 +120,7 @@ fn range_with_instances(data: &mut VaultData, from_day: &str, to_day: &str, now:
 }
 
 /// Moves one plain task to `day`, appending it to the target day's order. Recurring series stay untouched.
-fn move_task(data: &mut VaultData, id: &str, day: &str, now: i64) -> Result<()> {
+fn move_task(data: &mut VaultData, id: &str, day: &str, now: i64) -> Result<bool> {
     validate_day(day)?;
     let Some(index) = data.tasks.iter().position(|t| t.id == id) else {
         return Err(AppError::Config(tr("tarefa não encontrada", "task not found").into()));
@@ -136,7 +136,7 @@ fn move_task(data: &mut VaultData, id: &str, day: &str, now: i64) -> Result<()> 
         ));
     }
     if task.day == day {
-        return Ok(());
+        return Ok(false);
     }
     let next_order = data
         .tasks
@@ -149,22 +149,27 @@ fn move_task(data: &mut VaultData, id: &str, day: &str, now: i64) -> Result<()> 
     task.day = day.to_string();
     task.order = Some(next_order);
     task.updated_at = next_version(task.updated_at, now);
-    Ok(())
+    Ok(true)
 }
 
 #[tauri::command(async)]
 pub fn tasks_range(state: State<'_, AppState>, from_day: String, to_day: String) -> Result<Vec<DayTasks>> {
     range_days(&from_day, &to_day)?;
-    state.mutate(|d| {
-        let (groups, _) = range_with_instances(d, &from_day, &to_day, now_ms())?;
-        Ok(groups)
+    state.touch();
+    state.in_background(|d| match range_with_instances(d, &from_day, &to_day, now_ms()) {
+        Ok((groups, created)) => (Ok(groups), created),
+        Err(e) => (Err(e), false),
     })?
 }
 
 #[tauri::command(async)]
 pub fn task_move_day(state: State<'_, AppState>, id: String, day: String) -> Result<()> {
     validate_day(&day)?;
-    state.mutate(|d| move_task(d, &id, &day, now_ms()))?
+    state.touch();
+    state.in_background(|d| match move_task(d, &id, &day, now_ms()) {
+        Ok(changed) => (Ok(()), changed),
+        Err(e) => (Err(e), false),
+    })?
 }
 
 #[cfg(test)]
