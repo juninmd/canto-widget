@@ -119,7 +119,7 @@ pub fn run() {
     let Some(context) = boot::context() else { return };
     boot::builder()
         .invoke_handler(pill_commands::route(tauri::generate_handler![
-            commands::vault_status,
+            unlock::passwordless::vault_status,
             #[cfg(desktop)]
             capture::capture_close,
             commands::vault_create,

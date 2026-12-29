@@ -4,6 +4,7 @@ import { api, type BackupCopy } from "../../lib/api";
 import { LOCALE } from "../../i18n";
 import { useSectionError } from "./useSectionError";
 import { t } from "../../i18n";
+import { usePasswordless } from "../../lib/passwordless";
 import { SettingsSection } from "./SettingsSection";
 
 export default function BackupSection({ onError }: { onError: (m: string) => void }) {
@@ -12,6 +13,7 @@ export default function BackupSection({ onError }: { onError: (m: string) => voi
   const { error, fail, clear } = useSectionError(onError);
   const [lastExport, setLastExport] = useState(readLastExport);
   const age = backupAge(lastExport);
+  const passwordless = usePasswordless();
   const [copies, setCopies] = useState<BackupCopy[]>([]);
   const reloadCopies = () =>
     api
@@ -71,7 +73,7 @@ export default function BackupSection({ onError }: { onError: (m: string) => voi
       <div className="flex gap-2">
         <button
           type="button"
-          disabled={busy !== ""}
+          disabled={busy !== "" || passwordless === true}
           onClick={() => run("exp", doExport)}
           className="canto-hit flex-1 rounded-lg bg-accent px-3 py-1.5 text-xs font-semibold text-on-accent disabled:opacity-40"
         >
@@ -87,12 +89,12 @@ export default function BackupSection({ onError }: { onError: (m: string) => voi
         </button>
       </div>
       <p
-        role={age.kind === "ok" ? undefined : "status"}
+        role={age.kind === "ok" && !passwordless ? undefined : "status"}
         className={`rounded-lg border px-2.5 py-1.5 text-[11px] leading-snug ${
-          age.kind === "ok" ? "border-edge bg-ink/35 text-faint" : "border-warn/35 bg-warn/10 text-warn"
+          age.kind === "ok" && !passwordless ? "border-edge bg-ink/35 text-faint" : "border-warn/35 bg-warn/10 text-warn"
         }`}
       >
-        {age.kind === "never" ? t("settings.backup.never") : t(age.kind === "stale" ? "settings.backup.stale" : "settings.backup.last", { days: age.days })}
+        {passwordless ? t("settings.noPassword.backup") : age.kind === "never" ? t("settings.backup.never") : t(age.kind === "stale" ? "settings.backup.stale" : "settings.backup.last", { days: age.days })}
       </p>
       <p className="text-[11px] leading-snug text-faint">{t("settings.backup.auto")}</p>
       {copies.length > 0 && (

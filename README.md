@@ -70,7 +70,7 @@ curl -fsSL https://raw.githubusercontent.com/juninmd/canto-widget/main/scripts/i
 
 ### First five minutes
 
-1. Create the **master password**. There is no recovery: lose the password, lose the data.
+1. Create the **master password**. There is no recovery: lose the password, lose the data. Or choose **Use without a password**: Canto opens right away and never locks, and anyone who uses the computer sees everything.
 2. Type `Daily at 9:30am !high` in **Tasks**. The reminder and the priority are already set; a line right below the field previews the day, time and priority Canto understood before you press Enter.
 3. Press `Ctrl+Alt+C` (`Ctrl+Cmd+C` on macOS) to hide the widget, and again to bring it back.
 4. Open **Settings** to connect Google, GitHub or GitLab (all optional) and to turn on more tabs.
@@ -256,6 +256,12 @@ What each tab needs and does is in [the tab guide](docs/abas.md).
 
   <img src="docs/prints/app/195-ajustes-abas.png" alt="Settings on the first of its six tabs, with the skins and the interface size" width="280"> <img src="docs/prints/app/196-ajustes-avisos-foco.png" alt="Alerts tab of the Settings, on the Focus page, with do not disturb and focus mode" width="280">
 
+- **No password, if you prefer.** Canto opens right away and never locks. Anyone who uses the computer or copies Canto's
+  folder can then read everything, and exporting a backup or syncing a folder asks for a password first. You can create
+  one at any time.
+
+  <img src="docs/prints/211-criar-sem-senha.png" alt="First run, with the master password fields and the button to use Canto without a password" width="280"> <img src="docs/prints/212-remover-senha.png" alt="Security settings explaining what is given up before the password is removed" width="280"> <img src="docs/prints/213-cofre-sem-senha.png" alt="Security settings of a vault without a password, with the button to create one" width="280">
+
 - **MCP server for coding agents.** Off by default, on `127.0.0.1` only and behind a token. Claude Code, Codex, Cursor and
   others can read your tasks, agenda and PRs. Notes, running your routines and every write have their own switches.
 - **Profiles.** Save tabs, skin and do-not-disturb as *Work* or *Home* and switch when you join a Wi-Fi network.
@@ -322,7 +328,7 @@ Rust owns what must survive a closed window: the vault, tokens, network, timers 
 | Layer | Protection |
 |---|---|
 | Vault | Argon2id (19 MiB, t=2) → AES-256-GCM, a fresh nonce on every write, atomic write with `fsync` |
-| Key | RAM only, zeroed on lock; auto-lock after 15 idle minutes by default |
+| Key | RAM only, zeroed on lock; auto-lock after 15 idle minutes by default. Without a password, a random one stays in a plain file next to the vault |
 | Network | only the Rust process uses it; the webview has no remote origin (CSP) and never sees tokens |
 | Accounts | optional; tokens are encrypted with the vault key, and Google sign-in uses OAuth with PKCE |
 | Updates | a package not signed by the project's key is discarded before it runs |

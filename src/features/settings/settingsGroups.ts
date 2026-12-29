@@ -126,7 +126,7 @@ const SECTION_PREFIXES: Record<SectionId, readonly string[]> = {
   alertPlace: ["settings.alertPlace."],
   activity: ["activity.settings"],
   focus: ["focus.settings"],
-  security: ["settings.security.", "settings.password."],
+  security: ["settings.security.", "settings.password.", "settings.noPassword."],
   google: ["google."],
   calendars: ["calendars."],
   clipboard: ["clipui."],

@@ -152,3 +152,17 @@ test("with no refused attempts the lock screen says nothing", async () => {
   await act(async () => {});
   expect(screen.queryByRole("status")).toBeNull();
 });
+
+test("a first run can go without a password, after reading what that means", async () => {
+  let created = false;
+  render(<Lock exists={false} onOpen={(just) => { created = just === true; }} />);
+  expect(screen.getByText(/nunca tranca/)).toBeTruthy();
+  await act(async () => void fireEvent.click(screen.getByRole("button", { name: "Usar sem senha" })));
+  expect(calls).toEqual(["vault_create"]);
+  expect(created).toBe(true);
+});
+
+test("a locked vault never offers to go without its password", () => {
+  render(<Lock exists onOpen={() => {}} />);
+  expect(screen.queryByText("Usar sem senha") === null).toBe(true);
+});

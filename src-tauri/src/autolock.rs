@@ -36,6 +36,14 @@ pub fn minutes(dir: &Path) -> i64 {
     store::read_json::<Prefs>(&path(dir)).ok().flatten().unwrap_or_default().minutes
 }
 
+/// The minutes that apply to this vault: without a password there is nothing to lock.
+pub fn limit(state: &AppState) -> i64 {
+    if crate::unlock::passwordless::active(state) {
+        return NEVER;
+    }
+    minutes(&state.dir)
+}
+
 pub fn valid(minutes: i64) -> bool {
     OPTIONS.contains(&minutes)
 }

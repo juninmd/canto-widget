@@ -12,6 +12,7 @@ pub fn backup_export(app: tauri::AppHandle, state: State<'_, AppState>) -> Resul
     if !state.is_unlocked() {
         return Err(AppError::Locked);
     }
+    crate::unlock::passwordless::refuse_leaving(&state)?;
     let Some(chosen) = app
         .dialog()
         .file()

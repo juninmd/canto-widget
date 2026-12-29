@@ -33,6 +33,7 @@ title: Segurança e dados
 | Desfazer | remoções recentes ficam só em RAM (últimas 20) e somem ao trancar; a webview só conhece uma chave opaca, nunca reenvia o conteúdo |
 | Windows Hello | opcional. A senha mestra é cifrada (AES-256-GCM) com uma chave derivada da assinatura RSA de um desafio aleatório, feita por um par de chaves do Windows Hello preso ao TPM e liberado só por rosto, digital ou PIN. `biometria.json` não serve sem esse chip e esse gesto, e nunca entra em backup. A ativação assina, grava e reabre na hora (o Windows pede o gesto duas vezes): hardware com assinatura instável é recusado ali, não descoberto na tela de bloqueio. Cofre recriado com outra senha desliga a biometria sozinho. macOS/Linux: indisponível por enquanto |
 | Lembretes | o vigia de lembretes de tarefa roda em fundo e não adia o auto-lock nem regrava o cofre à toa |
+| Sem senha | opcional, ao criar o cofre ou em Ajustes (pede a senha atual). O cofre passa a ser selado com um segredo aleatório de 256 bits guardado **sem cifra** em `sem-senha.json`, na mesma pasta, só legível pelo seu usuário (no Windows, pela ACL do perfil). A cifra em disco deixa de proteger contra quem lê essa pasta: tarefas, notas, copiados e tokens das contas ficam ao alcance de qualquer programa ou pessoa com acesso ao seu usuário, ou de quem copiar a pasta. O Canto abre sozinho e não tranca. Exportar backup e configurar a pasta sincronizada são recusados até criar uma senha, porque o arquivo só abriria com esse segredo. Perder o `sem-senha.json` é perder os dados. Para importar um `.canto` feito com senha, crie antes essa mesma senha. Criar a senha regrava tudo e apaga o segredo |
 | Auto-lock | 15 min sem uso deliberado do cofre e o widget se tranca sozinho, avisando na tela. Polling de fundo (clipboard, agenda) não conta como uso |
 | Gravação | escrita em arquivo temporário com `fsync` antes do `rename`: queda de energia não deixa envelope pela metade |
 | Atualização | o app só instala o que foi assinado pela chave privada do projeto (minisign, chave pública embutida em `tauri.conf.json`); download adulterado ou de outra origem é recusado antes de rodar. O manifesto vem de `releases/latest` no GitHub por HTTPS. A webview não recebe permissão do plugin de atualização, só os comandos `update_check`/`update_install`, e no Windows o cofre é trancado antes de o instalador fechar o app |
@@ -103,6 +104,7 @@ Merge (coberto por `tests/merge.rs` e `tests/backup.rs`):
 - `note-images/*.json` — imagens anexadas às notas, uma por arquivo, cifradas com a mesma chave (fora do backup e da sincronização);
 - `settings.json` — preferências não sensíveis (pasta de transcrições, skin);
 - `janela.json` — posição, tamanho e "sempre no topo";
+- `sem-senha.json` — segredo que abre o cofre sem senha (só se você escolheu usar sem senha); nunca entra em backup;
 - `biometria.json` — senha mestra cifrada pela chave do Windows Hello (só se ativado);
 - `autostart.json` — marca que a escolha de iniciar com o sistema já foi feita;
 - `sincronizacao.json` — caminho da pasta sincronizada e hash do último envio, se configurada.

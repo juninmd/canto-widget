@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { api, errText, type VaultStatus } from "../lib/api";
+import { PASSWORD_EVENT } from "../lib/passwordless";
 
 /**
  * The vault state the whole shell hangs on. A failed read keeps the last known state and reports through
@@ -28,6 +29,9 @@ export function useVaultStatus(onError: (message: string) => void) {
 
   useEffect(() => {
     void refresh();
+    const reread = () => void refresh();
+    window.addEventListener(PASSWORD_EVENT, reread);
+    return () => window.removeEventListener(PASSWORD_EVENT, reread);
   }, [refresh]);
 
   return { status, error, checking, refresh };

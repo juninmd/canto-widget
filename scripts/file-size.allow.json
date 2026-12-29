@@ -8,7 +8,7 @@
   "src-tauri/src/bar_agenda/taskbar.rs": 223,
   "src-tauri/src/cmd_notes.rs": 202,
   "src-tauri/src/cmd_reads.rs": 300,
-  "src-tauri/src/commands.rs": 234,
+  "src-tauri/src/commands.rs": 230,
   "src-tauri/src/dev/cmd.rs": 221,
   "src-tauri/src/dev/cron.rs": 302,
   "src-tauri/src/dev/docker.rs": 299,

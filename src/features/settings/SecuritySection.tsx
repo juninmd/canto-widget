@@ -4,7 +4,9 @@ import { AUTOLOCK_OPTIONS } from "./autolock";
 import { timeAgo } from "../../lib/time";
 import { useSectionError } from "./useSectionError";
 import { useToast } from "../../lib/toast";
+import { usePasswordless } from "../../lib/passwordless";
 import ChangePassword from "./ChangePassword";
+import RemovePassword from "./RemovePassword";
 import { LOCALE, t } from "../../i18n";
 import { SettingsSection } from "./SettingsSection";
 import { Row, RowGroup, SwitchRow } from "./controls";
@@ -15,7 +17,7 @@ const METHOD_LABEL: Record<UnlockEntry["method"], string> = {
   touch_id: "Touch ID",
 };
 
-/** Master password change, auto-lock timeout, unlock history and, where the system offers it, biometric unlock. */
+/** Master password change or removal, auto-lock timeout, unlock history and, where the system offers it, biometric unlock. */
 export default function SecuritySection({ onError }: { onError: (m: string) => void }) {
   const [bio, setBio] = useState<BiometricStatus | null>(null);
   const [autolock, setAutolock] = useState<number | null>(null);
@@ -23,6 +25,7 @@ export default function SecuritySection({ onError }: { onError: (m: string) => v
   const [busy, setBusy] = useState(false);
   const autolockTurn = useRef(0);
   const autolockId = useId();
+  const passwordless = usePasswordless();
   const notify = useToast();
   const { error, fail, clear } = useSectionError(onError);
 
@@ -75,8 +78,14 @@ export default function SecuritySection({ onError }: { onError: (m: string) => v
 
   return (
     <SettingsSection title={t("settings.security.title")} error={error}>
-      <ChangePassword onChanged={() => void reload()} />
-      {(autolock !== null || bio?.available) && (
+      {passwordless && (
+        <p className="rounded-lg border border-warn/35 bg-warn/10 px-2.5 py-1.5 text-xs leading-relaxed text-warn">{t("settings.noPassword.active")}</p>
+      )}
+      <div className="flex flex-col gap-2">
+        <ChangePassword key={String(passwordless)} creating={passwordless === true} onChanged={() => void reload()} />
+        {passwordless === false && <RemovePassword onChanged={() => void reload()} />}
+      </div>
+      {!passwordless && (autolock !== null || bio?.available) && (
         <RowGroup>
           {autolock !== null && (
             <Row label={t("settings.security.autolock")} htmlFor={autolockId}>

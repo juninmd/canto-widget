@@ -15,7 +15,8 @@ export type PaletteContext = {
   focusNew: (tab: "tasks" | "notes") => void;
   searchTab: () => void;
   globalSearch: () => void;
-  lock: () => void;
+  /** Missing when the vault has no password. */
+  lock?: () => void;
   joinMeeting: (item: AgendaItem) => void;
   setSkin: (id: SkinId) => void;
   togglePrivacy: () => void;
@@ -83,7 +84,7 @@ export function buildCommands(ctx: PaletteContext): PaletteCommand[] {
     !IS_MOBILE && { id: "help.open", title: t("palette.help"), keys: ["?"], run: ctx.help },
     !IS_MOBILE && { id: "window.mini", title: t("palette.mini"), keywords: [t("palette.keywords.mini")], run: ctx.mini },
     !IS_MOBILE && { id: "window.hide", title: t("palette.hide"), run: ctx.hide },
-    { id: "vault.lock", title: t("palette.lock"), keys: ["Alt", "L"], run: ctx.lock },
+    !!ctx.lock && { id: "vault.lock", title: t("palette.lock"), keys: ["Alt", "L"], run: ctx.lock },
   ];
   return [...tabs, ...core.filter((c): c is PaletteCommand => !!c), ...PALETTE_PROVIDERS.flatMap((p) => p())];
 }
