@@ -1,4 +1,7 @@
 import type { Note } from "../lib/api";
+import { saveView } from "../features/agenda/agendaView";
+import { resolveNoteLink } from "../features/notes/noteLinkJump";
+import type { SectionId } from "../features/settings/settingsGroups";
 import type { Tab } from "./TabBar";
 
 /** Global-search destinations: tabs plus the two things that live inside another tab or window. */
@@ -46,4 +49,34 @@ export function nextJump(prev: TabJump, target: Tab | "transcripts", query: stri
     day: hit?.day,
     meet: hit?.meet,
   };
+}
+
+export type JumpNav = {
+  setJump: (update: (prev: TabJump) => TabJump) => void;
+  setSettingsFocus: (focus: SectionId | null) => void;
+  setTab: (tab: Tab) => void;
+  setAlertsOpen: (open: boolean) => void;
+};
+
+/** Sends a global-search hit to its tab; the caller closes the search overlay. */
+export function navigateHit(nav: JumpNav, target: SearchTarget, query: string, hit?: SearchHit) {
+  if (target === "alerts") nav.setAlertsOpen(true);
+  else {
+    const destination = target === "transcripts" ? "agenda" : target;
+    if (destination === "agenda") saveView(target === "transcripts" ? "meetings" : "today");
+    nav.setJump((prev) => nextJump(prev, target, query, hit));
+    nav.setSettingsFocus(null);
+    nav.setTab(destination);
+  }
+}
+
+/** One click on a note's link chip: the exact task, planner day or agenda event, falling back to the plain tab. */
+export function openNoteLink(nav: JumpNav, today: string, kind: "task" | "event", id: string) {
+  void resolveNoteLink(kind, id, today).then((jump) => {
+    const hit: SearchHit = { tab: jump.target, query: "", itemId: jump.itemId, day: jump.day };
+    if (jump.target === "agenda") saveView("today");
+    nav.setJump((prev) => nextJump(prev, jump.target, "", hit));
+    nav.setSettingsFocus(null);
+    nav.setTab(jump.target);
+  });
 }

@@ -88,6 +88,10 @@ Press `Ctrl+K` to jump anywhere: `Enter` opens the first result's exact item, an
 
 <img src="docs/prints/app/228-busca-global-fontes.png" alt="Global search with results from tasks, agenda, notes, routines, alerts and Gmail, each row opening its exact item" width="420">
 
+Each note card's task or agenda link chip opens that exact item: task details (including completed tasks and tasks moved to another day of the week in the Planner) or the agenda event card, instead of just switching tabs.
+
+<img src="docs/prints/app/230-notas-vinculo-exato.png" alt="Task details opened from a note's link chip, with the linked task's schedule, repeat, priority and estimate visible" width="420">
+
 ## 🧩 16 more tabs, off until you want them
 
 Turn each one on in **Settings → Tabs**. What each one needs and does is in [the tab guide](docs/abas.md).

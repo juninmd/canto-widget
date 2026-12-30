@@ -49,6 +49,7 @@ export interface TabContentProps {
   onNotice: (message: string) => void;
   onTasksChanged: () => void;
   onChangeTab: (id: Tab) => void;
+  onOpenLinkItem: (kind: "task" | "event", id: string) => void;
   onOpenSettingsAt: (section: SectionId) => void;
   onShowShortcuts: () => void;
 }
@@ -86,6 +87,7 @@ export default function TabContent(p: TabContentProps) {
           initialNote={p.jump.note}
           onOpenTasks={() => p.onChangeTab("tasks")}
           onOpenAgenda={() => p.onChangeTab("agenda")}
+          onOpenLinkItem={p.onOpenLinkItem}
           onError={onError}
           note={p.noteDraft}
         />

@@ -218,6 +218,63 @@ test("a pinned note shows the pin without depending on hover", async () => {
   expect(pin.className).not.toContain("opacity-0");
 });
 
+async function mountLinked(link: Record<string, unknown>, onOpenLinkItem?: (kind: string, id: string) => void) {
+  const callsToTabs: string[] = [];
+  notes = [{ id: "n1", title: "wifi", body: "senha", tags: [], created_at: 1, updated_at: 1, fixada: false, link }];
+  render(
+    <ToastProvider>
+      <NotesTab
+        today="2026-09-09"
+        privacy={false}
+        onOpenTasks={() => callsToTabs.push("tasks")}
+        onOpenAgenda={() => callsToTabs.push("agenda")}
+        onOpenLinkItem={onOpenLinkItem}
+        onError={() => {}}
+      />
+    </ToastProvider>,
+  );
+  await act(async () => {
+    await new Promise((ready) => setTimeout(ready, 250));
+  });
+  return callsToTabs;
+}
+
+test("clicking a task link asks the shell for the exact task instead of just the Tasks tab", async () => {
+  const jumps: string[] = [];
+  await mountLinked({ kind: "task", id: "t1", label: "pagar conta" }, (kind, id) => jumps.push(`${kind}:${id}`));
+  await act(async () => {
+    fireEvent.click(screen.getByRole("button", { name: "pagar conta" }));
+  });
+  expect(jumps).toEqual(["task:t1"]);
+});
+
+test("clicking an event link asks the shell for the exact agenda event", async () => {
+  const jumps: string[] = [];
+  const tabs = await mountLinked({ kind: "event", id: "e1", label: "Daily" }, (kind, id) => jumps.push(`${kind}:${id}`));
+  await act(async () => {
+    fireEvent.click(screen.getByRole("button", { name: "Daily" }));
+  });
+  expect(jumps).toEqual(["event:e1"]);
+  expect(tabs).toEqual([]);
+});
+
+test("a link without an id or without an exact handler falls back to the plain tab", async () => {
+  const jumps: string[] = [];
+  let tabs = await mountLinked({ kind: "task", id: "", label: "sem alvo" }, (kind, id) => jumps.push(`${kind}:${id}`));
+  await act(async () => {
+    fireEvent.click(screen.getByRole("button", { name: "sem alvo" }));
+  });
+  expect(jumps).toEqual([]);
+  expect(tabs).toEqual(["tasks"]);
+  cleanup();
+
+  tabs = await mountLinked({ kind: "event", id: "e1", label: "Daily" });
+  await act(async () => {
+    fireEvent.click(screen.getByRole("button", { name: "Daily" }));
+  });
+  expect(tabs).toEqual(["agenda"]);
+});
+
 test("a large vault renders one page and loads the rest on demand", async () => {
   notes = Array.from({ length: 120 }, (_, i) => ({ id: `n${i}`, title: `nota ${i}`, body: "", tags: [], created_at: i, updated_at: i }));
   render(
