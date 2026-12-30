@@ -152,9 +152,10 @@ Escolha um som para cada tipo, ou silencie tudo com **não perturbe**.
 <img src="../prints/app/203-avisos-linha-detalhes.png" alt="Três avisos em linha no canto, com os detalhes do que está sob o mouse abertos ao lado" width="720">
 
 O pull request abre com a descrição como o GitHub mostra, com tabelas, trechos recolhíveis e diffs, e os checks em chips
-que abrem cada job. Um botão alarga a janela para ler.
+que abrem cada job. Um botão amplia para quase a tela toda, com conversa, commits, diff dos arquivos, revisores e
+etiquetas. A foto de quem abriu fica à esquerda ou à direita do aviso, ou não aparece.
 
-<img src="../prints/app/218-aviso-pr-ampliado.png" alt="Aviso de pull request ampliado para ler: título, branches, a descrição com tabela e diff e os checks em chips, ao lado dos avisos pendentes" width="720">
+<img src="../prints/app/218-aviso-pr-ampliado.png" alt="Aviso de pull request ampliado: autor, branches, abas de descrição, conversa, commits e arquivos, e uma coluna com revisores, etiquetas e todos os checks" width="720">
 
 A reunião abre com quem chamou no topo, com a foto, depois a pauta como foi escrita no Google, como foi a última e todos
 os convidados, um ou centenas, com filtro por resposta. O convite diz o que você já tem naquela hora.

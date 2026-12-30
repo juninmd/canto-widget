@@ -31,6 +31,7 @@ export const CI_FAILED: AgendaItem = {
   start: iso(13, 50),
   link: "https://github.com/acme/atlas/pull/479",
   tag: "ci",
+  author: { name: "Ana Exemplo", login: "ana-exemplo", avatar: "" },
   description: "1 falhou: lint.",
   attachments: [{ title: "lint", url: "https://github.com/acme/atlas/actions/runs/1", mime: "" }],
 };

@@ -3,6 +3,7 @@
 use std::collections::HashMap;
 
 use crate::calendar::{AgendaItem, Sender};
+use crate::forge::alert::event;
 use crate::forge::{ForgeItem, ForgeList};
 use crate::gitlab::todos::Mention;
 use crate::notification::PR_PREFIX;
@@ -26,17 +27,6 @@ fn summary(tag: &str, title: String, lines: Vec<String>) -> AgendaItem {
     }
 }
 
-fn base(item: &ForgeItem, tag: &str) -> AgendaItem {
-    AgendaItem {
-        id: format!("{PR_PREFIX}{tag}:{}", item.reference),
-        title: item.title.clone(),
-        organizer: item.reference.clone(),
-        link: item.url.clone(),
-        tag: tag.into(),
-        ..Default::default()
-    }
-}
-
 pub fn assigned_events(fresh: &[&ForgeItem], en: bool) -> Vec<AgendaItem> {
     if fresh.len() > MAX_EACH {
         let title = if en {
@@ -55,7 +45,7 @@ pub fn assigned_events(fresh: &[&ForgeItem], en: bool) -> Vec<AgendaItem> {
         .iter()
         .map(|i| {
             let sender = (!i.author.is_empty()).then(|| Sender { login: i.author.clone(), ..Default::default() });
-            AgendaItem { sender, start: i.created_at.clone(), ..base(i, "assigned") }
+            AgendaItem { sender, start: i.created_at.clone(), ..event(i, "assigned", "assigned") }
         })
         .collect()
 }
@@ -94,7 +84,7 @@ pub fn reply_events(found: &[(&ForgeItem, Said)], en: bool) -> Vec<AgendaItem> {
                 (a, "") => format!("@{a}"),
                 (a, t) => format!("@{a}: {t}"),
             };
-            AgendaItem { description, sender: said.sender.clone(), ..base(i, "reply") }
+            AgendaItem { description, sender: said.sender.clone(), ..event(i, "reply", "reply") }
         })
         .collect()
 }
@@ -119,7 +109,7 @@ pub fn others_pr_events(fresh: &[&ForgeItem], en: bool) -> Vec<AgendaItem> {
                 (a, false) => format!("@{a} abriu este PR em {}.", i.repo),
             };
             let sender = (!i.author.is_empty()).then(|| Sender { login: i.author.clone(), ..Default::default() });
-            AgendaItem { description, sender, start: i.created_at.clone(), ..base(i, "others") }
+            AgendaItem { description, sender, start: i.created_at.clone(), ..event(i, "others", "others") }
         })
         .collect()
 }

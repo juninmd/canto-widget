@@ -9,14 +9,16 @@ describe("parseDisplay", () => {
     expect(parseDisplay(JSON.stringify({ mode: "stack", layout: "v" }))).toMatchObject({ style: "line", arrive: "meeting", mode: "stack" });
   });
   test("keeps a valid choice", () => {
-    expect(parseDisplay(JSON.stringify({ style: "card", arrive: "none", mode: "stack", layout: "v", autoClose: true, seconds: 30 }))).toEqual({
+    expect(parseDisplay(JSON.stringify({ style: "card", arrive: "none", mode: "stack", layout: "v", autoClose: true, seconds: 30, avatar: "right" }))).toEqual({
       style: "card",
       arrive: "none",
       mode: "stack",
       layout: "v",
       autoClose: true,
       seconds: 30,
+      avatar: "right",
     });
+    expect(parseDisplay(JSON.stringify({ avatar: "top" })).avatar).toBe("left");
   });
   test("rejects a time outside the offered list and broken JSON", () => {
     expect(parseDisplay(JSON.stringify({ seconds: 7 })).seconds).toBe(DEFAULT_DISPLAY.seconds);

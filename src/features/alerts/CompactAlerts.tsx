@@ -4,6 +4,7 @@ import { opensOnArrival, ROWS_SHOWN } from "./alertRows";
 import type { DetailActions } from "./AlertCardDetail";
 import AlertPane from "./AlertPane";
 import AlertRow from "./AlertRow";
+import { prRoom, useEnlarged, WORTH } from "./enlarge";
 import { useAlertCards } from "./useAlertCards";
 import { useAlertHover } from "./useAlertHover";
 import { useAlertSide } from "./useAlertSide";
@@ -28,7 +29,7 @@ const FOOT = "inline-flex h-8 items-center gap-1.5 rounded-lg px-2.5 text-xs tex
 
 /** The pop-up at its quietest: small rows in the corner, and the details beside the one under the cursor. */
 export default function CompactAlerts({ events, onDismiss, edge, ...openers }: Props) {
-  const { display, cards, left, setPaused, hide, closeCard, closeAll } = useAlertCards(events, onDismiss);
+  const { display, cards, left, setPaused, setReading, hide, closeCard, closeAll } = useAlertCards(events, onDismiss);
   const { open, pinned, pin, toggle, hover, arrive, pointer } = useAlertHover(cards.map((c) => c.id), setPaused);
   const fresh = useArrivals(cards, (arrived) => {
     const first = arrived.find((c) => opensOnArrival(c, display.arrive));
@@ -64,12 +65,17 @@ export default function CompactAlerts({ events, onDismiss, edge, ...openers }: P
     if (wanted) root.current?.querySelector<HTMLElement>("[data-actions] button")?.focus();
   }, [open, pinned]);
 
+  const card = cards.find((c) => c.id === open);
+  const { big: wanted, toggle: enlarge } = useEnlarged(card?.id, setReading);
   if (!some) return null;
   const shown = edge || all ? cards : cards.slice(0, ROWS_SHOWN);
-  const card = cards.find((c) => c.id === open);
   const stacked = screen.width > 0 && screen.width < WIDE_PX;
   const room = Math.min(TALLEST, Math.max(240, (screen.height || TALLEST) - 130));
   const beside = screen.width > 0 ? screen.width - (stacked ? 32 : ROWS_PX) : undefined;
+  const full = prRoom(screen, { x: 32, y: 48 });
+  const roomy = (card?.ref ? full.width : (beside ?? WORTH)) >= WORTH;
+  const big = wanted && roomy;
+  const alone = big && !!card?.ref;
   const start = side === "left";
   return (
     <section
@@ -79,11 +85,12 @@ export default function CompactAlerts({ events, onDismiss, edge, ...openers }: P
       {...pointer}
       className={`absolute bottom-0 flex w-max gap-2 ${start ? "left-0" : "right-0"} ${stacked ? `flex-col-reverse ${start ? "items-start" : "items-end"}` : `items-end ${start ? "" : "flex-row-reverse"}`}`}
     >
-      <div className={`flex min-h-0 flex-col gap-1.5 overflow-y-auto ${start ? "items-start" : "items-end"}`} style={{ maxHeight: stacked ? room / 2 : room }}>
+      <div hidden={alone} className={`flex min-h-0 flex-col gap-1.5 overflow-y-auto ${start ? "items-start" : "items-end"}`} style={{ maxHeight: stacked ? room / 2 : room }}>
         {shown.map((c) => (
           <AlertRow
             key={c.id}
             card={c}
+            avatar={display.avatar}
             open={c.id === open}
             icon={edge && !fresh.has(c.id)}
             left={display.autoClose ? (left[c.id] ?? 1) : undefined}
@@ -110,7 +117,7 @@ export default function CompactAlerts({ events, onDismiss, edge, ...openers }: P
           </div>
         )}
       </div>
-      {card && <AlertPane up card={card} count={cards.length} maxHeight={stacked ? room / 2 : room} maxWidth={beside} onHold={() => pin(card.id)} onClose={closeCard} onHide={hide} {...openers} />}
+      {card && <AlertPane up card={card} count={cards.length} big={big} onBig={roomy ? enlarge : undefined} maxHeight={alone ? full.height : stacked ? room / 2 : room} maxWidth={alone ? full.width : beside} onHold={() => pin(card.id)} onClose={closeCard} onHide={hide} {...openers} />}
       <p role="status" className="sr-only">
         {cards.filter((c) => fresh.has(c.id)).map((c) => c.head.title).join(", ")}
       </p>

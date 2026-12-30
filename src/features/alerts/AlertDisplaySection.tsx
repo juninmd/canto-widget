@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ALERT_STYLES, ARRIVES_OPEN, AUTO_CLOSE_CHOICES, saveDisplay, secondsLabel, useAlertDisplay, type AlertDisplay, type AlertStyle } from "./alertPrefs";
+import { ALERT_STYLES, ARRIVES_OPEN, AUTO_CLOSE_CHOICES, AVATAR_SIDES, saveDisplay, secondsLabel, useAlertDisplay, type AlertDisplay, type AlertStyle } from "./alertPrefs";
 import { api, errText } from "../../lib/api";
 import { useStripConfig } from "../strip/useStripConfig";
 import { SettingsSection } from "../settings/SettingsSection";
@@ -95,6 +95,15 @@ export default function AlertDisplaySection() {
             </div>
           </div>
         )}
+        <Row label={t("settings.alertDisplay.avatar")}>
+          <div role="radiogroup" aria-label={t("settings.alertDisplay.avatar")} className="flex flex-wrap items-center gap-1.5">
+            {AVATAR_SIDES.map((avatar) => (
+              <button key={avatar} type="button" role="radio" aria-checked={d.avatar === avatar} onClick={() => set({ avatar })} className={`${BTN} ${on(d.avatar === avatar)}`}>
+                {t(`settings.alertDisplay.avatar.${avatar}`)}
+              </button>
+            ))}
+          </div>
+        </Row>
         <SwitchRow checked={d.autoClose} onChange={(autoClose) => set({ autoClose })} label={t("settings.alertDisplay.autoClose")} />
         <Row label={t("settings.alertDisplay.after")}>
           <div role="radiogroup" aria-label={t("settings.alertDisplay.after")} className="flex flex-wrap items-center gap-1">

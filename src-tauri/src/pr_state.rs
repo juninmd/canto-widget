@@ -181,16 +181,7 @@ fn event(item: &ForgeItem, c: Change, said: &Said, ready_too: bool, en: bool) ->
     if !said.text.is_empty() {
         description = format!("{description}\n{}", said.text);
     }
-    AgendaItem {
-        id: format!("{PR_PREFIX}{}:{}", c.tag(), item.reference),
-        title: item.title.clone(),
-        organizer: item.reference.clone(),
-        link: item.url.clone(),
-        tag: c.tag().into(),
-        description,
-        sender: said.sender.clone(),
-        ..Default::default()
-    }
+    AgendaItem { description, sender: said.sender.clone(), ..crate::forge::alert::event(item, c.tag(), c.tag()) }
 }
 
 fn label(c: Change, en: bool) -> &'static str {

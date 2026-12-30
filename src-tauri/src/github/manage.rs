@@ -1,6 +1,7 @@
 //! A PR as a whole, for the full view: its state, labels and reactions (reads), and what a user does to them from the
 //! widget (merge, close, draft, labels, reactions). A write is planned and validated before the token is read.
 use reqwest::blocking::RequestBuilder;
+use reqwest::header::ACCEPT;
 use serde::Deserialize;
 use serde_json::{json, Value};
 
@@ -9,8 +10,12 @@ use crate::forge::pr_meta::{
     clean_color, emoji_name, emoji_of, encode_segment, valid_label, valid_method, valid_target, PrAction, PrLabel,
     PrMeta, PrQueue, PrReaction, MAX_DESCRIPTION, MAX_LABELS,
 };
+use crate::forge::signed::{sign, FULL};
 use crate::github::detail::{check_target, clip};
 use crate::github::{client, network, response, API};
+use queue::queue_info;
+
+mod queue;
 
 #[derive(Deserialize)]
 struct User {
@@ -50,6 +55,8 @@ struct Pull {
     created_at: String,
     #[serde(default)]
     body: Option<String>,
+    #[serde(default)]
+    body_html: Option<String>,
     #[serde(default)]
     labels: Vec<RawLabel>,
     #[serde(default)]
@@ -109,7 +116,7 @@ fn convert(p: Pull, rules: RepoRules, reactions: Vec<RawReaction>, queue: (bool,
         author,
         author_avatar: if crate::forge::image::allowed("github", "", &avatar) { avatar } else { String::new() },
         created_at: p.created_at,
-        body: clip(p.body.as_deref().unwrap_or(""), MAX_DESCRIPTION),
+        body: sign(&clip(p.body.as_deref().unwrap_or(""), MAX_DESCRIPTION), p.body_html.as_deref().unwrap_or("")),
         labels: labels_of(p.labels),
         assignees: p.assignees.into_iter().map(|u| u.login).collect(),
         milestone: p.milestone.map(|m| m.title).unwrap_or_default(),
@@ -128,39 +135,13 @@ fn convert(p: Pull, rules: RepoRules, reactions: Vec<RawReaction>, queue: (bool,
 pub fn fetch_meta(token: &str, repo: &str, number: u64) -> Result<PrMeta> {
     check_target(repo, number)?;
     let http = client()?;
-    let get = |url: String| http.get(url).bearer_auth(token).send().map_err(network);
+    let get = |url: String| http.get(url).header(ACCEPT, FULL).bearer_auth(token).send().map_err(network);
     let pull: Pull = response(get(format!("{API}/repos/{repo}/pulls/{number}"))?)?;
     let rules: RepoRules = response(get(format!("{API}/repos/{repo}"))?)?;
     let reactions: Vec<RawReaction> =
         response(get(format!("{API}/repos/{repo}/issues/{number}/reactions?per_page=100"))?)?;
     let queue = queue_info(&http, token, repo, number);
     Ok(convert(pull, rules, reactions, queue))
-}
-
-/// Whether the base branch merges through a queue, and the PR's place in it. Best effort: a GraphQL refusal (a token
-/// without access, a GitHub Enterprise without queues) just means no queue.
-fn queue_info(http: &reqwest::blocking::Client, token: &str, repo: &str, number: u64) -> (bool, Option<PrQueue>) {
-    let Some((owner, name)) = repo.split_once('/') else { return (false, None) };
-    let query = "query($o: String!, $n: String!, $num: Int!) { repository(owner: $o, name: $n) { pullRequest(number: $num) { mergeQueue { id } mergeQueueEntry { position state } } } }";
-    let sent = http
-        .post(format!("{API}/graphql"))
-        .bearer_auth(token)
-        .json(&json!({ "query": query, "variables": { "o": owner, "n": name, "num": number } }))
-        .send();
-    let Ok(res) = sent else { return (false, None) };
-    let Ok(answer) = response::<Value>(res) else { return (false, None) };
-    parse_queue(&answer)
-}
-
-pub fn parse_queue(answer: &Value) -> (bool, Option<PrQueue>) {
-    let pull = &answer["data"]["repository"]["pullRequest"];
-    let queueable = pull["mergeQueue"].is_object();
-    let entry = &pull["mergeQueueEntry"];
-    let queue = entry.is_object().then(|| PrQueue {
-        position: entry["position"].as_u64().unwrap_or(0) as u32,
-        state: entry["state"].as_str().unwrap_or("queued").to_lowercase(),
-    });
-    (queueable || queue.is_some(), queue)
 }
 
 /// Every label the repository has, for the picker.

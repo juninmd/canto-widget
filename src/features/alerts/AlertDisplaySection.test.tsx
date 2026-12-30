@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, expect, mock, test } from "bun:test";
 import { act } from "react";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 
 let strip: Record<string, unknown> = {};
 let refuse = false;
@@ -95,10 +95,20 @@ test("the time choices only work once auto close is on, and offer 5s to 5min", (
   expect(loadDisplay()).toMatchObject({ autoClose: true, seconds: 60 });
 });
 
+test("the photo of the author starts on the left and can move or leave", () => {
+  render(<AlertDisplaySection />);
+  const group = within(screen.getByRole("radiogroup", { name: "Foto do autor do PR" }));
+  expect(group.getByRole("radio", { name: "À esquerda" }).getAttribute("aria-checked")).toBe("true");
+  fireEvent.click(group.getByRole("radio", { name: "À direita" }));
+  expect(loadDisplay().avatar).toBe("right");
+  fireEvent.click(group.getByRole("radio", { name: "Não mostrar" }));
+  expect(loadDisplay().avatar).toBe("none");
+});
+
 test("external alert display updates reflect immediately in the section", () => {
   render(<AlertDisplaySection />);
   act(() => {
-    saveDisplay({ style: "card", arrive: "none", mode: "stack", layout: "v", autoClose: true, seconds: 30 });
+    saveDisplay({ style: "card", arrive: "none", mode: "stack", layout: "v", autoClose: true, seconds: 30, avatar: "right" });
   });
   expect(screen.getByRole("radio", { name: /Pilha com limite/ }).getAttribute("aria-checked")).toBe("true");
   expect((screen.getByLabelText("Fechar avisos sozinhos") as HTMLInputElement).checked).toBe(true);

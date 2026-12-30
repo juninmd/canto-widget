@@ -180,10 +180,6 @@ pub fn run() {
             cmd_extras::clip_clear,
             cmd_extras::clip_prefs_set,
             clipboard::picture::clip_thumb,
-            #[cfg(desktop)]
-            clipboard::fresh::clip_fresh_open,
-            #[cfg(desktop)]
-            clipboard::drag_out::clip_drag,
             cmd_extras::transcripts_dir,
             cmd_extras::transcripts_set_dir,
             cmd_extras::transcripts_list,
@@ -286,6 +282,8 @@ pub fn run() {
             gitlab::manage::gitlab_mr_act,
             gitlab::manage::gitlab_project_labels,
             forge::image::forge_image,
+            forge::commits::github_pr_commits,
+            forge::commits::gitlab_mr_commits,
             forge::blob::pr_blob_image,
             gitlab::review::gitlab_mr_detail,
             gitlab::review::gitlab_mr_conversation,

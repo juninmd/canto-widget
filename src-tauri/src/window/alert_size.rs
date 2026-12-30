@@ -8,10 +8,11 @@ use super::{anchor_bottom_right_sized, bottom_gap, ALERT_WINDOW, MARGIN};
 
 /// The card's width in `tauri.conf.json`; the discreet styles send their own.
 const ALERT_WIDTH: f64 = 520.0;
-/// A one-line alert still fits; a meeting with its agenda and guests can grow until here, then its boxes scroll.
-pub const ALERT_HEIGHT: (f64, f64) = (96.0, 640.0);
-/// From one icon on the edge to a row of alerts beside a pull request enlarged to be read (420 + 8 + 760).
-const COMPACT_WIDTH: (f64, f64) = (40.0, 1200.0);
+/// A one-line alert still fits; a pull request enlarged with its files and comments can grow until here. The page
+/// keeps everything else shorter, and both stop at the work area.
+pub const ALERT_HEIGHT: (f64, f64) = (96.0, 1100.0);
+/// From one icon on the edge to a pull request enlarged with everything about it (`PR_WIDE` in `enlarge.ts`).
+const COMPACT_WIDTH: (f64, f64) = (40.0, 1360.0);
 const COMPACT_HEIGHT: f64 = 40.0;
 
 /// Whether the pop-up touches the side of the screen (the icons) or keeps the margin. Managed on first use.
