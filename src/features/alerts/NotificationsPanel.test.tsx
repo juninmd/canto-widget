@@ -173,3 +173,13 @@ test("with nothing resolved yet it says so", () => {
   render(<NotificationsPanel alerts={[daily]} log={[]} {...handlers().props} />);
   expect(screen.getByText("nada resolvido ainda hoje")).toBeDefined();
 });
+
+test("focusId highlights and focuses the exact pending alert card", () => {
+  const other = { ...daily, id: "e0", title: "Outro aviso" };
+  render(<NotificationsPanel alerts={[other, daily]} log={[]} focusId="e1" {...handlers().props} />);
+  const card = document.querySelector<HTMLElement>('[data-alert-id="e1"]')!;
+  expect(card.getAttribute("data-focused")).toBe("true");
+  expect(card.className).toContain("ring-accent");
+  expect(document.activeElement).toBe(card);
+  expect(document.querySelector('[data-alert-id="e0"]')?.getAttribute("data-focused")).toBeNull();
+});

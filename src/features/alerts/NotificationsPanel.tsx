@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { api, type AgendaItem, type ResolvedAlert } from "../../lib/api";
 import { outcomeLabel, resolvedToday, toneOf } from "./alerts";
 import { LOCALE, t } from "../../i18n";
@@ -18,6 +18,8 @@ const card = "rounded-xl border border-edge bg-ink/60 p-3";
 type Props = {
   alerts: AgendaItem[];
   log: ResolvedAlert[];
+  /** The alert picked in global search: brought into view and focused when the panel opens. */
+  focusId?: string | null;
   onGone: (id: string) => void;
   /** Re-reads the alerts and the log after Rust handled a close or a snooze. */
   onRefresh: () => void;
@@ -30,6 +32,7 @@ type Props = {
 export default function NotificationsPanel({
   alerts,
   log,
+  focusId,
   onGone,
   onRefresh,
   onCompleted,
@@ -43,6 +46,13 @@ export default function NotificationsPanel({
   const backButton = useRef<HTMLButtonElement>(null);
   // The screen covers the window but the bar behind it is not inert: Tab must run through here and come back.
   const root = useModalFocus<HTMLDivElement>({ onClose, initialFocus: backButton });
+  useEffect(() => {
+    if (!focusId) return;
+    const item = Array.from(root.current?.querySelectorAll<HTMLElement>("[data-alert-id]") ?? []).find((el) => el.dataset.alertId === focusId);
+    if (!item) return;
+    item.scrollIntoView?.({ block: "nearest" });
+    item.focus?.();
+  }, [focusId, alerts, root]);
 
   // One reread once every close has answered; the ones that failed stay in the list.
   async function dismissAll() {
@@ -112,11 +122,20 @@ export default function NotificationsPanel({
           </div>
         ) : (
           <ul aria-label={t("notif.pending")} className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
-            {alerts.map((e) => (
-              <li key={e.id} className="motion-safe:animate-surgir motion-reduce:animate-fade">
-                <AlertCard event={e} onGone={onGone} onSettled={onRefresh} onCompleted={onCompleted} onOpenModels={onOpenModels} />
-              </li>
-            ))}
+            {alerts.map((e) => {
+              const focused = e.id === focusId;
+              return (
+                <li
+                  key={e.id}
+                  data-alert-id={e.id}
+                  data-focused={focused || undefined}
+                  tabIndex={focused ? -1 : undefined}
+                  className={`scroll-mt-1 rounded-xl outline-none motion-safe:animate-surgir motion-reduce:animate-fade ${focused ? "ring-2 ring-accent/60" : ""}`}
+                >
+                  <AlertCard event={e} onGone={onGone} onSettled={onRefresh} onCompleted={onCompleted} onOpenModels={onOpenModels} />
+                </li>
+              );
+            })}
           </ul>
         )}
 

@@ -13,6 +13,7 @@ type Props = {
   routine: Routine;
   running: boolean;
   startOpen: boolean;
+  highlight?: boolean;
   onRun: (step: string | null) => void;
   onCheck: (step: string | null, done: boolean) => void;
   onEdit: () => void;
@@ -29,7 +30,7 @@ function status(r: Routine): string {
 }
 
 /** One routine: its track of steps, the button that runs them and four weeks of history. */
-export default function RoutineCard({ routine: r, running, startOpen, onRun, onCheck, onEdit, onPause, onEnd }: Props) {
+export default function RoutineCard({ routine: r, running, startOpen, highlight = false, onRun, onCheck, onEdit, onPause, onEnd }: Props) {
   const [open, setOpen] = useState(startOpen);
   const steps = r.today?.subtasks ?? r.steps;
   const finished = r.today !== null && (r.today.done || (steps.length > 0 && steps.every((s) => s.done)));
@@ -44,7 +45,7 @@ export default function RoutineCard({ routine: r, running, startOpen, onRun, onC
         ? t("routines.runLeft", { n: left })
         : t("routines.run");
   return (
-    <li data-routine={r.title} className={`flex flex-col rounded-2xl border bg-ink/40 ${finished ? "border-accent/45" : "border-edge"} ${r.paused ? "opacity-75" : ""}`}>
+    <li data-routine={r.title} data-routine-id={r.series} data-highlighted={highlight || undefined} className={`flex flex-col rounded-2xl border bg-ink/40 ${highlight ? "ring-1 ring-accent/50" : ""} ${finished ? "border-accent/45" : "border-edge"} ${r.paused ? "opacity-75" : ""}`}>
       <div className="flex items-center gap-2 p-3">
         <button type="button" aria-expanded={open} onClick={() => setOpen(!open)} className="flex min-w-0 flex-1 items-center gap-2.5 text-left">
           <span className={`shrink-0 text-faint transition-transform ${open ? "rotate-90" : ""}`}>

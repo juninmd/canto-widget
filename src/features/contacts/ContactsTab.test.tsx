@@ -214,3 +214,23 @@ test("the birthday block folds to its title with the names beside it, and the co
   expect(screen.getByRole("button", { name: /^aniversariantes de hoje.*Marina Lopes/ }).getAttribute("aria-expanded")).toBe("false");
   expect(screen.getByText("Ana Souza")).toBeTruthy();
 });
+
+test("initialItem opens the exact contact, clearing a search that hid it, and a new seq reopens it", async () => {
+  const ui = (seq: number, item: string) => <ContactsTab onNotice={() => {}} initialQuery="zzz" querySeq={seq} initialItem={item} />;
+  const { rerender } = render(ui(1, "c2"));
+  const row = await waitFor(() => {
+    const found = document.querySelector('[data-contact="c2"]');
+    if (!found) throw new Error("contato ainda oculto");
+    return found;
+  });
+  expect(row.querySelector("button")?.getAttribute("aria-expanded")).toBe("true");
+  expect(row.textContent).toContain("rafael@exemplo.com");
+  expect((screen.getByLabelText("buscar contato") as HTMLInputElement).value).toBe("");
+  fireEvent.click(row.querySelector("button")!);
+  expect(row.querySelector("button")?.getAttribute("aria-expanded")).toBe("false");
+  rerender(ui(2, "c2"));
+  await waitFor(() => expect(document.querySelector('[data-contact="c2"] button')?.getAttribute("aria-expanded")).toBe("true"));
+  rerender(ui(3, "c1"));
+  await waitFor(() => expect(document.querySelector('[data-contact="c1"] button')?.getAttribute("aria-expanded")).toBe("true"));
+  expect(document.querySelector('[data-contact="c2"] button')?.getAttribute("aria-expanded")).toBe("false");
+});

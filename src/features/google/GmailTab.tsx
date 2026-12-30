@@ -18,8 +18,9 @@ import CompactToggle from "../../components/CompactToggle";
 import { useCompact } from "../../lib/useCompact";
 import FoldBlock from "../../components/FoldBlock";
 import { useQuerySeed } from "../../lib/useQuerySeed";
+import { useGmailJump } from "./useGmailJump";
 
-type Props = { onNotice: (message: string) => void; initialQuery?: string; querySeq?: number };
+type Props = { onNotice: (message: string) => void; initialQuery?: string; querySeq?: number; initialItem?: string };
 
 const VIEWS: GmailView[] = ["inbox", "important", "unread", "starred"];
 const INBOX = "https://mail.google.com/mail/u/0/#inbox";
@@ -33,7 +34,7 @@ const DONE: Partial<Record<GmailAction, "gmail.done.read" | "gmail.done.archive"
 };
 
 /** The inbox's unread count and one view of it (important, unread, starred, all), searchable, with single and batch actions. */
-export default function GmailTab({ onNotice, initialQuery, querySeq }: Props) {
+export default function GmailTab({ onNotice, initialQuery, querySeq, initialItem }: Props) {
   const [view, setView] = useState<GmailView>("inbox");
   const [compact, setCompact] = useCompact("gmail");
   const [search, setSearch] = useState(initialQuery ?? "");
@@ -75,13 +76,12 @@ export default function GmailTab({ onNotice, initialQuery, querySeq }: Props) {
     return () => clearTimeout(timer);
   }, [load, view, search]);
   useRefreshEvent("gmail", () => void load(view, search));
-
+  useGmailJump({ item: initialItem, query: initialQuery, seq: querySeq, summary, view, search, shownFor, setView, setSelected });
   const gate = googleGate(error);
   if (gate) return <GoogleGate kind={gate} onConnected={() => void load(view, search)} />;
   if (summary === null) {
     return error ? <ErrorBanner message={error} busy={loading} onRetry={() => void load(view, search)} /> : <Skeleton label={t("google.fetching")} rows={4} />;
   }
-
   const openLink = (url: string) => void api.openLink(url).catch((e) => setError(errText(e)));
   // A mail that leaves the view is swept out its own way first, then the list closes the gap; a failure puts it back.
   const act = (all: string[], action: GmailAction, extra?: () => Promise<unknown>, notice?: string) => {

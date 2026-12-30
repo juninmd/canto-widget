@@ -22,8 +22,9 @@ import ViewSwitch from "../../components/ViewSwitch";
 import { useViewPref } from "../../lib/useViewPref";
 import { ContactGrid, ContactTable } from "./ContactViews";
 import { useQuerySeed } from "../../lib/useQuerySeed";
+import { useContactJump } from "./useContactJump";
 
-type Props = { onNotice: (message: string) => void; initialQuery?: string; querySeq?: number };
+type Props = { onNotice: (message: string) => void; initialQuery?: string; querySeq?: number; initialItem?: string };
 const VIEWS = ["list", "grid", "table"] as const;
 const FILTERS: ContactFilter[] = ["all", "starred", "email", "phone", "birthday"];
 const UPCOMING_DAYS = 30;
@@ -32,7 +33,7 @@ const APP = "https://contacts.google.com/";
 const NEW = "https://contacts.google.com/new";
 
 /** The Google address book: today's and the next birthdays, search as you type, filters with counts, an A to Z index and every detail Google keeps, with WhatsApp and Gmail one click away. */
-export default function ContactsTab({ onNotice, initialQuery, querySeq }: Props) {
+export default function ContactsTab({ onNotice, initialQuery, querySeq, initialItem }: Props) {
   const [view, setView] = useState<ContactsView | null>(null);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
@@ -65,6 +66,7 @@ export default function ContactsTab({ onNotice, initialQuery, querySeq }: Props)
   useRefreshEvent("contacts", () => void load());
 
   const items = useMemo(() => view?.items ?? [], [view]);
+  useContactJump({ item: initialItem, query: initialQuery, seq: querySeq, ready: view !== null, items, setFilter, setSearch, setOpen });
   const photos = useContactPhotos(items);
   const counts = useMemo<Record<ContactFilter, number>>(
     () => ({
@@ -95,9 +97,7 @@ export default function ContactsTab({ onNotice, initialQuery, querySeq }: Props)
     try {
       await navigator.clipboard.writeText(value);
       onNotice(t("contacts.copied"));
-    } catch (e) {
-      setError(errText(e));
-    }
+    } catch (e) { setError(errText(e)); }
   };
   const openLink = (url: string) => void api.openLink(url).catch((e) => setError(errText(e)));
   const show = (id: string) => {
