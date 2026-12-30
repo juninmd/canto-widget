@@ -11,6 +11,7 @@ import TaskProgress from "../tasks/TaskProgress";
 import { daySummary } from "../tasks/summary";
 import PlannerDay from "./PlannerDay";
 import WeekStrip from "./WeekStrip";
+import { usePlannerJump } from "./usePlannerJump";
 import {
   addDays,
   dayStats,
@@ -27,13 +28,13 @@ type Props = {
   version?: number;
   agenda?: AgendaItem[];
   onError: (message: string) => void;
+  initialItem?: string; jumpDay?: string; querySeq?: number;
 };
 
 const NO_AGENDA: AgendaItem[] = [];
 const NO_TASKS: Task[] = [];
-
 /** Weekly planner: distribute tasks across the next days and see each day's load and agenda. */
-export default function PlannerTab({ today, version, agenda = NO_AGENDA, onError }: Props) {
+export default function PlannerTab({ today, version, agenda = NO_AGENDA, onError, initialItem, jumpDay, querySeq }: Props) {
   const [weekStart, setWeekStart] = useState(() => mondayOf(today));
   const [selected, setSelected] = useState(today);
   const [groups, setGroups] = useState<DayTasks[] | null>(null);
@@ -42,10 +43,8 @@ export default function PlannerTab({ today, version, agenda = NO_AGENDA, onError
   const [loading, setLoading] = useState(false);
   const [copied, flashCopied] = useCopied();
   const { bump, isLatest } = useLatestRequest();
-
   const days = useMemo(() => weekDays(weekStart), [weekStart]);
   const bounds = useMemo(() => weekBounds(weekStart), [weekStart]);
-
   const reload = useCallback(async () => {
     const id = bump();
     setLoading(true);
@@ -103,7 +102,6 @@ export default function PlannerTab({ today, version, agenda = NO_AGENDA, onError
     if (!days.includes(day)) setWeekStart(mondayOf(day));
     setSelected(day);
   }
-
   function shiftWeek(delta: -1 | 1) {
     const nextStart = addDays(weekStart, delta * 7);
     setWeekStart(nextStart);
@@ -114,6 +112,7 @@ export default function PlannerTab({ today, version, agenda = NO_AGENDA, onError
     setWeekStart(mondayOf(today));
     setSelected(today);
   }
+  usePlannerJump({ item: initialItem, day: jumpDay, seq: querySeq, pick: pickDay });
 
   function reorder(ids: string[]) {
     const day = selected;
@@ -194,6 +193,7 @@ export default function PlannerTab({ today, version, agenda = NO_AGENDA, onError
             onError={onError}
             onReload={reload}
             onReorder={reorder}
+            initialItem={initialItem} querySeq={querySeq}
           />
         </>
       )}

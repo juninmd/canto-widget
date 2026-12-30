@@ -17,8 +17,9 @@ import Skeleton from "../../components/Skeleton";
 import CompactToggle from "../../components/CompactToggle";
 import { useCompact } from "../../lib/useCompact";
 import FoldBlock from "../../components/FoldBlock";
+import { useQuerySeed } from "../../lib/useQuerySeed";
 
-type Props = { onNotice: (message: string) => void };
+type Props = { onNotice: (message: string) => void; initialQuery?: string; querySeq?: number };
 
 const VIEWS: GmailView[] = ["inbox", "important", "unread", "starred"];
 const INBOX = "https://mail.google.com/mail/u/0/#inbox";
@@ -32,10 +33,11 @@ const DONE: Partial<Record<GmailAction, "gmail.done.read" | "gmail.done.archive"
 };
 
 /** The inbox's unread count and one view of it (important, unread, starred, all), searchable, with single and batch actions. */
-export default function GmailTab({ onNotice }: Props) {
+export default function GmailTab({ onNotice, initialQuery, querySeq }: Props) {
   const [view, setView] = useState<GmailView>("inbox");
   const [compact, setCompact] = useCompact("gmail");
-  const [search, setSearch] = useState("");
+  const [search, setSearch] = useState(initialQuery ?? "");
+  useQuerySeed(initialQuery, querySeq, setSearch);
   const [summary, setSummary] = useState<GmailSummary | null>(null);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
@@ -47,11 +49,9 @@ export default function GmailTab({ onNotice }: Props) {
   const { leaving, leave } = useExit();
   const list = useRef<HTMLUListElement>(null);
   useFlip(list, summary?.important.map((m) => m.id).join());
-
   const latest = useRef(0);
   const taskBusy = useRef(new Set<string>());
   const [shownFor, setShownFor] = useState("");
-
   // Only the newest request lands: a slow answer for an earlier view or search must not replace the current one.
   const load = useCallback(async (which: GmailView, query: string) => {
     const ticket = ++latest.current;

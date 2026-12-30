@@ -65,7 +65,7 @@ test("Enter with an empty query or no results does not navigate", async () => {
   expect(jumps).toEqual([]);
 });
 
-test("arrows still walk the searchbox and rows, and a focused row keeps its own action", async () => {
+test("arrows walk only the results, skipping group headers, and a focused row keeps its own action", async () => {
   const jumps: [string, string][] = [];
   const input = mount((target, query) => jumps.push([target, query]), [
     meeting("e1", "Reunião A"),
@@ -75,12 +75,15 @@ test("arrows still walk the searchbox and rows, and a focused row keeps its own 
   await wait(200);
   input.focus();
   fireEvent.keyDown(input, { key: "ArrowDown" });
-  expect(document.activeElement).toBe(screen.getByRole("button", { name: "agenda de hoje →" }));
-  fireEvent.keyDown(document.activeElement!, { key: "ArrowDown" });
-  const second = screen.getByRole("button", { name: "Reunião A" });
+  const first = screen.getByRole("button", { name: "Reunião A" });
+  expect(document.activeElement).toBe(first);
+  fireEvent.keyDown(first, { key: "ArrowDown" });
+  const second = screen.getByRole("button", { name: "Reunião B" });
   expect(document.activeElement).toBe(second);
-  fireEvent.keyDown(second, { key: "Enter" });
-  fireEvent.click(second);
+  fireEvent.keyDown(second, { key: "ArrowUp" });
+  expect(document.activeElement).toBe(first);
+  fireEvent.keyDown(first, { key: "Enter" });
+  fireEvent.click(first);
   expect(jumps).toEqual([["agenda", "reuniao"]]);
 });
 
@@ -104,7 +107,7 @@ test("matches are highlighted ignoring accents and case, while #tag queries are 
 
 test("nada encontrado lives in a status region only after settling, and the key hint stays visible", async () => {
   const input = mount();
-  const hint = "↑↓ escolhe, Enter abre o primeiro resultado, Esc fecha";
+  const hint = "↑↓ escolhe um resultado, Enter abre, Esc fecha";
   expect(screen.getByText(hint)).toBeTruthy();
   expect(screen.getByRole("status").textContent).toBe("");
 

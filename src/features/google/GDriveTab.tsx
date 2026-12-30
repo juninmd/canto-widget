@@ -15,8 +15,9 @@ import Skeleton from "../../components/Skeleton";
 import ViewSwitch from "../../components/ViewSwitch";
 import { useViewPref } from "../../lib/useViewPref";
 import { GDriveGrid, GDriveTable } from "./GDriveViews";
+import { useQuerySeed } from "../../lib/useQuerySeed";
 
-type Props = { onNotice: (message: string) => void };
+type Props = { onNotice: (message: string) => void; initialQuery?: string; querySeq?: number };
 
 const FILTERS: DriveFilter[] = ["all", "recent", "starred", "shared", "mine"];
 const KINDS: DriveKind[] = ["", "doc", "sheet", "slide", "pdf"];
@@ -30,10 +31,11 @@ type Crumb = { id: string; name: string };
 
 /** All of Drive, a page at a time: My Drive's folders to walk into, or recent, starred, shared or owned files by day,
  * of a kind, plus the storage in use and blank documents one click away. */
-export default function GDriveTab({ onNotice }: Props) {
+export default function GDriveTab({ onNotice, initialQuery, querySeq }: Props) {
   const [filter, setFilter] = useState<DriveFilter>("all");
   const [kind, setKind] = useState<DriveKind>("");
-  const [search, setSearch] = useState("");
+  const [search, setSearch] = useState(initialQuery ?? "");
+  useQuerySeed(initialQuery, querySeq, setSearch);
   const [path, setPath] = useState<Crumb[]>([]);
   const [layout, setLayout] = useViewPref("gdrive", VIEWS);
   const [quota, setQuota] = useState<DriveQuota | null>(null);
@@ -42,13 +44,11 @@ export default function GDriveTab({ onNotice }: Props) {
   const { files, stale, next, error: listError, loading, reload, more } = useDrivePages(filter, kind, search, folder);
   const error = failure || listError;
   const browsing = folder !== "" || filter === "all";
-
   useEffect(() => {
     api.gdriveQuota().then(setQuota, () => {});
   }, []);
   useRefreshEvent("gdrive", reload);
   const groups = useMemo(() => (browsing ? [] : groupByDay(files ?? [], new Date())), [files, browsing]);
-
   const gate = googleGate(error);
   if (gate) return <GoogleGate kind={gate} onConnected={reload} />;
 

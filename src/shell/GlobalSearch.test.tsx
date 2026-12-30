@@ -37,7 +37,7 @@ async function wait(ms: number) {
 
 function mount(onError: (m: string) => void = () => {}) {
   render(<GlobalSearch today="2026-09-20" privacy={false} onNavigate={() => {}} onClose={() => {}} onError={onError} />);
-  return screen.getByPlaceholderText("buscar em tarefas de hoje, agenda, notas, transcrições e clipboard");
+  return screen.getByPlaceholderText("buscar em tarefas, agenda, notas, transcrições, clipboard e mais");
 }
 
 test("a stale search response never overwrites a newer query's results", async () => {

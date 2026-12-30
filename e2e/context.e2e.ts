@@ -98,11 +98,10 @@ test("global search: tasks, agenda, notes, transcripts and clipboard answer toge
   await shot(page, "busca-global-fontes");
 
   await search.press("ArrowDown");
-  await expect(page.getByRole("button", { name: "tarefas de hoje →" })).toBeFocused();
+  await expect(page.getByRole("button", { name: "Preparar a retro", exact: true })).toBeFocused();
 
   await page.getByRole("button", { name: "retro-da-sprint.md" }).click();
   await expect(page.getByRole("tab", { name: "Agenda" })).toHaveAttribute("aria-selected", "true");
-  await expect(page.getByLabel("buscar nas transcrições")).toHaveValue("retro");
-  await expect(page.getByText("retro-da-sprint.md")).toBeVisible();
+  await expect(page.getByRole("tabpanel").getByText("retro-da-sprint.md", { exact: true })).toBeVisible();
   await shot(page, "busca-global-transcricao");
 });

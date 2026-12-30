@@ -34,6 +34,7 @@ export default function ClipCard({ item: i, copied, className, privacy, onCopy, 
 
   return (
     <li
+      data-clip-id={i.id}
       data-flip={i.id}
       className={`group relative rounded-xl border bg-ink/60 p-2.5 transition-colors hover:bg-ink focus-within:border-line ${i.pinned ? "border-accent/60" : "border-edge hover:border-line"} ${className}`}
     >

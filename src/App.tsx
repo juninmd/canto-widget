@@ -46,6 +46,7 @@ import { useWifiProfile } from "./features/profiles/useWifiProfile";
 import { useFocusSummary } from "./features/alerts/focusMode";
 import { LANGUAGE, t } from "./i18n";
 import { saveView } from "./features/agenda/agendaView";
+import { clearJump, NO_JUMP, nextJump } from "./shell/globalSearchHit";
 import { useDayBriefEvents } from "./features/brief/useDayBriefOpen";
 
 export default function App() {
@@ -62,14 +63,12 @@ function Canto() {
   const tabs = orderTabs(visibleTabs(hiddenTabs), tabOrder);
   const { layout, setLayout, pinned, setPinned } = useTabLayout();
   const [tab, setTab] = useState<Tab>(() => tabs[0].id);
-  // Cleared on every manual tab switch so a stale jump doesn't re-seed a tab's search later.
-  const [jumpQuery, setJumpQuery] = useState("");
-  // Bumped per global-search jump so an already-open tab re-seeds, even with the same query.
-  const [jumpSeq, setJumpSeq] = useState(0);
+  // Global-search jump; `seq` bumps so an already-open tab wakes even on the same query.
+  const [jump, setJump] = useState(NO_JUMP);
   // An empty state's "configure" button lands on its section, not on the top of Ajustes; any other switch forgets it.
   const [settingsFocus, setSettingsFocus] = useState<SectionId | null>(null);
   const changeTab = useCallback((id: Tab) => {
-    setJumpQuery("");
+    setJump(clearJump);
     setSettingsFocus(null);
     setTab(id);
   }, []);
@@ -275,13 +274,15 @@ function Canto() {
             agenda={agenda.items}
             onError={setError}
             onClose={() => setSearchOpen(false)}
-            onNavigate={(target, q) => {
-              const destination = target === "transcripts" ? "agenda" : target;
-              if (destination === "agenda") saveView(target === "transcripts" ? "meetings" : "today");
-              setJumpQuery(target === "agenda" ? "" : q);
-              setJumpSeq((n) => n + 1);
-              setSettingsFocus(null);
-              setTab(destination);
+            onNavigate={(target, q, hit) => {
+              if (target === "alerts") setAlertsOpen(true);
+              else {
+                const destination = target === "transcripts" ? "agenda" : target;
+                if (destination === "agenda") saveView(target === "transcripts" ? "meetings" : "today");
+                setJump((prev) => nextJump(prev, target, q, hit));
+                setSettingsFocus(null);
+                setTab(destination);
+              }
               setSearchOpen(false);
             }}
           />
@@ -363,8 +364,7 @@ function Canto() {
                 agenda={agenda}
                 noteDraft={noteDraft}
                 privacy={privacy}
-                jumpQuery={jumpQuery}
-                jumpSeq={jumpSeq}
+                jump={jump}
                 settingsFocus={settingsFocus}
                 settings={{
                   hiddenTabs,

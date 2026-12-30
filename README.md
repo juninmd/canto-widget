@@ -80,6 +80,10 @@ Tab bars count what is waiting on each tab (overdue reviews and failing CI, unre
 
 <img src="docs/prints/app/227-abas-pendencias.png" alt="Tab bar with pending counters on Agenda, Gmail, GitHub and GitLab and a dot on the more menu" width="420">
 
+Press `Ctrl+K` to jump anywhere: `Enter` opens the first result's exact item, and every row opens the right task details, note editor, transcript with the match highlighted, clipboard card, agenda event (and its Meet link), routine, alert, reading, e-mail, Drive file or contact. Local sources are capped at five and a failing one stays quiet.
+
+<img src="docs/prints/app/228-busca-global-fontes.png" alt="Global search with results from tasks, agenda, notes, routines, alerts and Gmail, each row opening its exact item" width="420">
+
 ## 🧩 16 more tabs, off until you want them
 
 Turn each one on in **Settings → Tabs**. What each one needs and does is in [the tab guide](docs/abas.md).
@@ -222,7 +226,7 @@ Animations are short and stop when the system asks for less motion. Everything l
 | `Ctrl+Alt+N` | quick capture of a task or a note |
 | `Ctrl+Alt+H` | pick something you copied, with a preview beside it |
 | `Ctrl+Alt+M` | join the next meeting |
-| `Ctrl+K` | search tasks, notes, agenda, transcripts and clipboard |
+| `Ctrl+K` | global search across tasks, agenda, notes, transcripts, clipboard, routines, reads, Gmail, Drive and contacts |
 | `Ctrl+Shift+P` | command palette: every action by name |
 | `Alt+1` to `Alt+9` | switch tabs |
 | `Alt+L` / `Alt+P` | lock the vault / blur notes and clipboard |

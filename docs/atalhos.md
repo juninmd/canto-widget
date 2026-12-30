@@ -28,7 +28,7 @@ Troque a combinação de mostrar/esconder em **Ajustes → Atalhos**: aperte a n
 | Atalho | O que faz |
 |---|---|
 | `Alt+1` … `Alt+9` | troca para a 1ª…9ª aba visível (segue a ordem da barra) |
-| `Ctrl+K` | busca global em tarefas, notas, agenda, transcrições e clipboard |
+| `Ctrl+K` | busca global em tarefas, agenda, notas, transcrições, clipboard, rotinas, leituras, Gmail, Drive e contatos |
 | `Ctrl+Shift+P` (`Cmd+Shift+P`) | paleta de comandos: todas as ações pelo nome (busca aproximada, sem acento) |
 | `N` | cria tarefa ou nota na aba atual |
 | `/` | busca na aba atual |

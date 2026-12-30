@@ -71,14 +71,14 @@ test("every task search result shows why it matched", async ({ page }) => {
 
   await page.keyboard.press("ControlOrMeta+K");
   await page.getByRole("searchbox", { name: "busca global" }).fill("relat");
-  const result = page
+  const header = page
     .getByRole("dialog", { name: "busca global" })
-    .getByRole("button", { name: "Revisar o PR do filtro de relatórios", exact: true });
-  await expect(result).toBeVisible();
+    .getByRole("button", { name: "tarefas de hoje →" });
+  await expect(header).toBeVisible();
   const callsBefore = await page.evaluate(() =>
     ((window as unknown as { __E2E_CALLS__: { cmd: string }[] }).__E2E_CALLS__ ?? []).length,
   );
-  await result.click();
+  await header.click();
   await expect(search).toHaveValue("relat");
   await expect(page.getByRole("checkbox", { name: "Responder o time sobre a estimativa da migração" })).toBeVisible();
   await expect(page.getByText("subtarefa:")).toBeVisible();

@@ -8,6 +8,7 @@ import { useUndo } from "../../lib/useUndo";
 import { useReorder } from "../tasks/useReorder";
 import { focusStore } from "../tasks/focus";
 import TaskRow from "../tasks/TaskRow";
+import { useJumpTarget } from "../../lib/useJumpTarget";
 import { hour } from "../agenda/agenda";
 import { eventTimeOn } from "./plannerView";
 
@@ -18,13 +19,15 @@ type Props = {
   onError: (message: string) => void;
   onReload: () => Promise<void>;
   onReorder: (ids: string[]) => void;
+  initialItem?: string; querySeq?: number;
 };
 
 /** The selected day: its agenda events and the reorderable task rows, reusing TaskRow. */
-export default function PlannerDay({ day, tasks, events, onError, onReload, onReorder }: Props) {
+export default function PlannerDay({ day, tasks, events, onError, onReload, onReorder, initialItem, querySeq }: Props) {
   const [editing, setEditing] = useState<{ id: string; title: string } | null>(null);
   const [details, setDetails] = useState("");
   const [checking, setChecking] = useState("");
+  useJumpTarget(initialItem, querySeq, !!initialItem && tasks.some((t) => t.id === initialItem), setDetails);
   const editEnded = useRef(false);
   const { leaving, leave } = useExit();
   const undoable = useUndo(onError, onReload);

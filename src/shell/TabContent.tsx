@@ -3,6 +3,7 @@ import type { useAgenda } from "../features/agenda/useAgenda";
 import type { useNoteDraft } from "../features/notes/useNoteDraft";
 import type { SectionId } from "../features/settings/settingsGroups";
 import { TABS, type Tab } from "./TabBar";
+import type { TabJump } from "./globalSearchHit";
 import Skeleton from "../components/Skeleton";
 import TasksTab from "../features/tasks/TasksTab";
 import HomeTab from "../features/brief/HomeTab";
@@ -41,8 +42,7 @@ export interface TabContentProps {
   agenda: ReturnType<typeof useAgenda>;
   noteDraft: ReturnType<typeof useNoteDraft>;
   privacy: boolean;
-  jumpQuery: string;
-  jumpSeq: number;
+  jump: TabJump;
   settingsFocus: SectionId | null;
   settings: Pick<SettingsProps, "hiddenTabs" | "onHiddenTabs" | "tabOrder" | "onTabOrder" | "layout" | "onLayout" | "pinned" | "onPinned" | "reminderLead" | "onReminderLead">;
   onError: (message: string) => void;
@@ -65,36 +65,45 @@ export default function TabContent(p: TabContentProps) {
           version={p.tasksVersion}
           agenda={agenda.items}
           googleTasks={p.settings.hiddenTabs.includes("gtasks")}
-          initialQuery={p.jumpQuery}
-          querySeq={p.jumpSeq}
+          initialQuery={p.jump.query}
+          querySeq={p.jump.seq}
+          initialItem={p.jump.itemId}
           onError={onError}
         />
       )}
       {tab === "gtasks" && <GoogleTasksTab today={today} onError={onError} />}
       {tab === "routines" && <RoutinesTab today={today} version={p.tasksVersion} onError={onError} />}
-      {tab === "planner" && <PlannerTab today={today} version={p.tasksVersion} agenda={agenda.items} onError={onError} />}
+      {tab === "planner" && (
+        <PlannerTab today={today} version={p.tasksVersion} agenda={agenda.items} onError={onError} initialItem={p.jump.itemId} jumpDay={p.jump.day} querySeq={p.jump.seq} />
+      )}
       {tab === "notes" && (
         <NotesTab
           today={today}
           agenda={agenda.items}
           privacy={privacy}
-          initialQuery={p.jumpQuery}
-          querySeq={p.jumpSeq}
+          initialQuery={p.jump.query}
+          querySeq={p.jump.seq}
+          initialNote={p.jump.note}
           onOpenTasks={() => p.onChangeTab("tasks")}
           onOpenAgenda={() => p.onChangeTab("agenda")}
           onError={onError}
           note={p.noteDraft}
         />
       )}
-      {tab === "clipboard" && <ClipboardTab privacy={privacy} initialQuery={p.jumpQuery} querySeq={p.jumpSeq} onError={onError} />}
+      {tab === "clipboard" && (
+        <ClipboardTab privacy={privacy} initialQuery={p.jump.query} querySeq={p.jump.seq} initialItem={p.jump.itemId} onError={onError} />
+      )}
       {tab === "agenda" && (
         <AgendaTab
           agenda={agenda}
           today={today}
           version={p.tasksVersion}
           privacy={privacy}
-          initialQuery={p.jumpQuery}
-          querySeq={p.jumpSeq}
+          initialQuery={p.jump.query}
+          querySeq={p.jump.seq}
+          initialEvent={p.jump.target === "agenda" ? p.jump.itemId : undefined}
+          initialMeet={p.jump.target === "agenda" ? p.jump.meet : undefined}
+          initialFile={p.jump.target === "transcripts" ? p.jump.itemId : undefined}
           onError={onError}
           onOpenSettings={() => p.onOpenSettingsAt("google")}
           onBooked={onNotice}
@@ -111,10 +120,10 @@ export default function TabContent(p: TabContentProps) {
       {tab === "market" && <MarketTab />}
       {tab === "system" && <SystemTab />}
       {tab === "dev" && <DevTab />}
-      {tab === "gmail" && <GmailTab onNotice={onNotice} />}
-      {tab === "gdrive" && <GDriveTab onNotice={onNotice} />}
-      {tab === "contacts" && <ContactsTab onNotice={onNotice} />}
-      {tab === "reads" && <ReadsTab onError={onError} />}
+      {tab === "gmail" && <GmailTab onNotice={onNotice} initialQuery={p.jump.query} querySeq={p.jump.seq} />}
+      {tab === "gdrive" && <GDriveTab onNotice={onNotice} initialQuery={p.jump.query} querySeq={p.jump.seq} />}
+      {tab === "contacts" && <ContactsTab onNotice={onNotice} initialQuery={p.jump.query} querySeq={p.jump.seq} />}
+      {tab === "reads" && <ReadsTab onError={onError} initialQuery={p.jump.query} querySeq={p.jump.seq} />}
       {tab === "activity" && <ActivityTab today={today} onError={onError} />}
       {tab === "settings" && <SettingsTab onError={onError} {...p.settings} onShowShortcuts={p.onShowShortcuts} focus={p.settingsFocus} />}
     </Suspense>

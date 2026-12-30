@@ -60,6 +60,8 @@ mock.module("@tauri-apps/api/core", () => ({
         return Promise.resolve(
           args?.query === "retro" ? [{ name: "retro-da-sprint.md", modified_at: 1, size: 10, preview: "" }] : [],
         );
+      case "transcript_read":
+        return Promise.resolve("Retro da sprint 42");
       case "clip_list":
         return Promise.resolve({ items: [], max_pinned: 100 });
       case "drive_status":
@@ -306,7 +308,7 @@ test("Ctrl+K opens the global search; picking a note result jumps to Notes with 
   const dialog = screen.getByRole("dialog", { name: "busca global" });
 
   await act(async () => {
-    fireEvent.change(screen.getByPlaceholderText("buscar em tarefas de hoje, agenda, notas, transcrições e clipboard"), {
+    fireEvent.change(screen.getByPlaceholderText("buscar em tarefas, agenda, notas, transcrições, clipboard e mais"), {
       target: { value: "reuniao" },
     });
     jest.advanceTimersByTime(150);
@@ -322,7 +324,7 @@ test("Ctrl+K opens the global search; picking a note result jumps to Notes with 
   expect((screen.getByLabelText("buscar notas") as HTMLInputElement).value).toBe("reuniao");
 });
 
-test("picking a today task result jumps to Tasks with the query seeded", async () => {
+test("picking a today task result opens its details instead of filtering the list", async () => {
   dayTasks = [{ id: "t1", title: "Enviar relatório semanal", done: false, day: "2026-09-09", created_at: 1, updated_at: 1 }];
   render(<App />);
   await settle();
@@ -344,10 +346,11 @@ test("picking a today task result jumps to Tasks with the query seeded", async (
   await settle();
 
   expect(screen.getByRole("tab", { name: "Tarefas" }).getAttribute("aria-selected")).toBe("true");
-  expect((screen.getByLabelText("buscar tarefas") as HTMLInputElement).value).toBe("relat");
+  expect(screen.getByLabelText("horário do lembrete de Enviar relatório semanal")).toBeTruthy();
+  expect((screen.getByLabelText("buscar tarefas") as HTMLInputElement).value).toBe("");
 });
 
-test("a transcript result jumps to the Agenda tab, on the meetings view, with the query seeded", async () => {
+test("a transcript result jumps to the Agenda tab, on the meetings view, and opens the file with the query highlighted", async () => {
   localStorage.setItem("canto.agendaView", "today");
   render(<App />);
   await settle();
@@ -356,7 +359,7 @@ test("a transcript result jumps to the Agenda tab, on the meetings view, with th
     fireEvent.keyDown(document.body, { key: "k", code: "KeyK", ctrlKey: true });
   });
   await act(async () => {
-    fireEvent.change(screen.getByPlaceholderText("buscar em tarefas de hoje, agenda, notas, transcrições e clipboard"), {
+    fireEvent.change(screen.getByPlaceholderText("buscar em tarefas, agenda, notas, transcrições, clipboard e mais"), {
       target: { value: "retro" },
     });
     jest.advanceTimersByTime(150);
@@ -368,7 +371,9 @@ test("a transcript result jumps to the Agenda tab, on the meetings view, with th
   await settle();
 
   expect(screen.getByRole("tab", { name: "Agenda" }).getAttribute("aria-selected")).toBe("true");
-  expect((screen.getByLabelText("buscar nas transcrições") as HTMLInputElement).value).toBe("retro");
+  expect(screen.getByText("retro-da-sprint.md")).toBeTruthy();
+  expect(screen.getByText("Retro").tagName).toBe("MARK");
+  expect(screen.queryByLabelText("buscar nas transcrições")).toBeNull();
 });
 
 test("creating the vault shows onboarding once; a later unlock never shows it again", async () => {

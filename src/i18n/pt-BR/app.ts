@@ -399,7 +399,7 @@ export const app = {
   "shortcuts.tabs": "trocar de aba, na ordem da barra (fora de campos de texto)",
   "shortcuts.tabsTyping": "trocar de aba, mesmo digitando",
   "shortcuts.search": "buscar na aba atual",
-  "shortcuts.globalSearch": "busca global em tarefas de hoje, notas e clipboard",
+  "shortcuts.globalSearch": "busca global em tarefas, agenda, notas, transcrições, clipboard, rotinas, leituras, Gmail, Drive e contatos",
   "shortcuts.escape": "fechar os avisos, a ajuda, os detalhes, a edição, a busca global ou a paleta",
   "shortcuts.help": "abrir ou fechar esta ajuda",
   "shortcuts.new": "nova tarefa ou novo card",

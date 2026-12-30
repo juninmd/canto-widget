@@ -11,7 +11,7 @@ const task = (id: string, title: string, extra: Record<string, unknown> = {}) =>
   ...extra,
 });
 
-test("the global search carries the query into the Tasks search field", async ({ page }) => {
+test("a group header jump still carries the query into the Tasks search field", async ({ page }) => {
   await mockTauri(page, {
     fixed: {
       tasks_for_day: [
@@ -29,7 +29,7 @@ test("the global search carries the query into the Tasks search field", async ({
   await page.getByRole("searchbox", { name: "busca global" }).fill("relat");
   await page
     .getByRole("dialog", { name: "busca global" })
-    .getByRole("button", { name: "Revisar o PR do filtro de relatórios", exact: true })
+    .getByRole("button", { name: "tarefas de hoje →" })
     .click();
 
   const search = page.getByRole("searchbox", { name: "buscar tarefas" });
