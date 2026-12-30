@@ -6,14 +6,14 @@ import type { AgendaItem } from "../lib/api";
 let transcripts: unknown = [];
 let repoPages: Record<string, unknown> = {};
 let clips: unknown[] = [];
-let weekTasks: { day: string; tasks: unknown[] }[] = [];
+let foundTasks: unknown[] = [];
 
 mock.module("@tauri-apps/api/core", () => ({
   invoke: function (cmd: string) {
     if (cmd === "notes_search") return Promise.resolve({ total: 0, items: [] });
     if (cmd === "clip_list") return Promise.resolve({ items: clips, max_pinned: 0 });
     if (cmd === "tasks_for_day") return Promise.resolve([]);
-    if (cmd === "tasks_range") return Promise.resolve(weekTasks);
+    if (cmd === "task_find") return Promise.resolve(foundTasks);
     if (cmd === "transcripts_list") return transcripts instanceof Error ? Promise.reject(transcripts) : Promise.resolve(transcripts);
     if (cmd === "repos_cached") {
       const forge = (arguments[1] as { forge: string }).forge;
@@ -29,7 +29,7 @@ afterEach(() => {
   cleanup();
   transcripts = [];
   repoPages = {};
-  weekTasks = [];
+  foundTasks = [];
   clips = [];
 });
 
@@ -119,9 +119,9 @@ test("cached repositories match by name or description and a click opens their f
   expect(errors).toEqual([]);
 });
 
-test("tasks from other days in the current week jump to the planner", async () => {
-  const other = { id: "p1", title: "Preparar a retro", done: false, day: "2026-09-16", created_at: 1, updated_at: 1 };
-  weekTasks = [{ day: "2026-09-16", tasks: [other] }];
+test("tasks from any other day, even months away, jump to the planner", async () => {
+  const other = { id: "p1", title: "Preparar a retro", done: false, day: "2026-12-18", created_at: 1, updated_at: 1 };
+  foundTasks = [other];
   const { jumps } = await search("retro", { today: "2026-09-20" });
   expect(screen.getByText("tarefas de outros dias →")).toBeTruthy();
   fireEvent.click(screen.getByRole("button", { name: "Preparar a retro" }));

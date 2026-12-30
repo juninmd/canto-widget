@@ -28,7 +28,7 @@ const note = (id: string, title: string, body = ""): Note => ({ id, title, body,
 
 const EMPTY: Record<string, unknown> = {
   tasks_for_day: [],
-  tasks_range: [],
+  task_find: [],
   notes_search: { total: 0, items: [] },
   clip_list: { items: [], max_pinned: 100 },
   transcripts_list: [],
@@ -168,9 +168,18 @@ test("widened local sources show five rows each and jump to their tab or panel",
 
 test("clicking a task from another day opens its details in the planner", async ({ page }) => {
   const other = task("p1", "Preparar a retro", { day: "2026-10-07" });
-  await open(page, { tasks_range: [{ day: "2026-10-07", tasks: [other] }] });
+  await open(page, { task_find: [other], tasks_range: [{ day: other.day, tasks: [other] }] });
   const dialog = await searchFor(page, "retro");
   await dialog.getByRole("button", { name: "Preparar a retro", exact: true }).click();
   await expect(page.getByRole("tab", { name: "Planejador" })).toHaveAttribute("aria-selected", "true");
   await expect(page.locator('[data-task-details="p1"]')).toBeVisible();
+});
+
+test("clicking a task deferred to another month opens its details in the planner", async ({ page }) => {
+  const other = task("p2", "Renovar o certificado", { day: "2026-12-18" });
+  await open(page, { task_find: [other], tasks_range: [{ day: other.day, tasks: [other] }] });
+  const dialog = await searchFor(page, "certificado");
+  await dialog.getByRole("button", { name: "Renovar o certificado", exact: true }).click();
+  await expect(page.getByRole("tab", { name: "Planejador" })).toHaveAttribute("aria-selected", "true");
+  await expect(page.locator('[data-task-details="p2"]')).toBeVisible();
 });

@@ -1,21 +1,10 @@
 import type { Page } from "@playwright/test";
 
-export type MockTask = { id: string; title: string; done: boolean; day: string; created_at: number; updated_at: number; hora?: string | null; repetir?: unknown; estimate_min?: number };
-export type MockStatus = {
-  id: string;
-  label: string;
-  items: { title: string; link: string; published_at: number }[];
-  error: string | null;
-};
+export type MockTask = { id: string; title: string; done: boolean; day: string; created_at: number; updated_at: number; hora?: string | null; repetir?: unknown; estimate_min?: number; paused?: boolean };
+export type MockStatus = { id: string; label: string; items: { title: string; link: string; published_at: number }[]; error: string | null };
 export type MockNote = {
-  id: string;
-  title: string;
-  body: string;
-  tags: string[];
-  created_at: number;
-  updated_at: number;
-  fixada?: boolean;
-  link?: { kind: "task" | "event"; id: string; label: string } | null;
+  id: string; title: string; body: string; tags: string[]; created_at: number; updated_at: number;
+  fixada?: boolean; link?: { kind: "task" | "event"; id: string; label: string } | null;
 };
 export type MockOptions = {
   unlocked?: boolean;
@@ -47,8 +36,7 @@ export async function mockTauri(page: Page, opts: MockOptions = {}) {
     }
     if (o.hiddenTabs) localStorage.setItem("canto.hiddenTabs", JSON.stringify(o.hiddenTabs));
     if (o.knownTabs) localStorage.setItem("canto.knownTabs", JSON.stringify(o.knownTabs));
-    const calls: Call[] = [];
-    const tasks = (): MockTask[] => JSON.parse(sessionStorage.getItem("e2e.tasks") ?? "[]");
+    const calls: Call[] = [], tasks = (): MockTask[] => JSON.parse(sessionStorage.getItem("e2e.tasks") ?? "[]");
     const save = (list: MockTask[]) => sessionStorage.setItem("e2e.tasks", JSON.stringify(list));
     const noteList = (o.notes ?? []).map((note) => ({ ...note }));
     const fixed: Record<string, unknown> = {
@@ -139,6 +127,14 @@ export async function mockTauri(page: Page, opts: MockOptions = {}) {
         if (cmd === "note_image_get") return o.images?.[String(args.id)] ?? Promise.reject("imagem indisponível");
         if (cmd === "note_image_save") return "e2e0";
         if (cmd === "tasks_for_day") return tasks().filter((t) => t.day === args.day);
+        if (cmd === "task_find") {
+          const q = String(args.query ?? "").trim(), lim = Math.min(Number(args.limit ?? 5), 25);
+          const f = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+          if (!q || lim <= 0) return [];
+          return tasks().filter((t) => !(t.paused && !t.done) && (t.id === q || f(t.title).includes(f(q))))
+            .sort((a, b) => Number(b.id === q) - Number(a.id === q) || a.day.localeCompare(b.day) || a.created_at - b.created_at)
+            .slice(0, lim);
+        }
         if (cmd === "tasks_range") {
           const from = String(args.fromDay ?? "");
           const to = String(args.toDay ?? "");

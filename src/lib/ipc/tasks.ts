@@ -36,6 +36,8 @@ export type DayTasks = { day: string; tasks: Task[] };
 export const tasksApi = {
   tasksForDay: (day: string) => invoke<Task[]>("tasks_for_day", { day }),
   tasksRange: (fromDay: string, toDay: string) => invoke<DayTasks[]>("tasks_range", { fromDay, toDay }),
+  /** Bounded lookup across every day: exact id first, then title ignoring case and accents (default 5, max 25). */
+  taskFind: (query: string, limit?: number) => invoke<Task[]>("task_find", { query, limit }),
   taskMoveDay: (id: string, day: string) => invoke<void>("task_move_day", { id, day }),
   taskAdd: (title: string, day: string) => invoke<Task>("task_add", { title, day }),
   taskToggle: (id: string) => invoke<void>("task_toggle", { id }),

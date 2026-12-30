@@ -84,13 +84,17 @@ Tab bars count what is waiting on each tab (overdue reviews and failing CI, unre
 
 <img src="docs/prints/app/227-abas-pendencias.png" alt="Tab bar with pending counters on Agenda, Gmail, GitHub and GitLab and a dot on the more menu" width="420">
 
-Press `Ctrl+K` to jump anywhere: `Enter` opens the first result's exact item, and every row opens the right task details, note editor, transcript with the match highlighted, clipboard card, agenda event (and its Meet link), routine, alert, reading, e-mail, Drive file or contact. Local sources are capped at five and a failing one stays quiet.
+Press `Ctrl+K` to jump anywhere: `Enter` opens the first result's exact item, and every row opens the right task details, note editor, transcript with the match highlighted, clipboard card, agenda event (and its Meet link), routine, alert, reading, e-mail, Drive file or contact. Tasks from any day, including ones deferred months ahead, show up in the Planner group. Local sources are capped at five and a failing one stays quiet.
 
 <img src="docs/prints/app/228-busca-global-fontes.png" alt="Global search with results from tasks, agenda, notes, routines, alerts and Gmail, each row opening its exact item" width="420">
 
-Each note card's task or agenda link chip opens that exact item: task details (including completed tasks and tasks moved to another day of the week in the Planner) or the agenda event card, instead of just switching tabs.
+Each note card's task or agenda link chip opens that exact item: task details (including completed tasks and tasks deferred to any day, which open in the Planner on their day with details expanded) or the agenda event card, instead of just switching tabs.
 
 <img src="docs/prints/app/230-notas-vinculo-exato.png" alt="Task details opened from a note's link chip, with the linked task's schedule, repeat, priority and estimate visible" width="420">
+
+A task deferred to another month opens on its Planner day from both the note link chip and `Ctrl+K`.
+
+<img src="docs/prints/app/233-tarefa-qualquer-dia.png" alt="Task deferred to December 18 opened in the Planner from a note link, with its schedule, priority, estimate and subtasks expanded" width="420">
 
 Stopping a repeat turns the task back into a plain one: it can be deferred to tomorrow, moved in the Planner and carried over with the rest of the day's pending tasks instead of failing as a recurring series.
 
