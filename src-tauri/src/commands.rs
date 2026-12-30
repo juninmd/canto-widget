@@ -159,19 +159,7 @@ pub fn vault_touch(state: State<'_, AppState>) {
 /// Brings to `day` the open tasks from earlier days, without duplicating anything.
 #[tauri::command(async)]
 pub fn tasks_carry_over(state: State<'_, AppState>, day: String) -> Result<usize> {
-    state.mutate(|d| {
-        let now = now_ms();
-        let mut moved = 0;
-        for t in d.tasks.iter_mut() {
-            // A recurring series gets its own instance for the day; carrying it over would duplicate the task.
-            if !t.done && t.day < day && t.series.is_none() {
-                t.day = day.clone();
-                t.updated_at = next_version(t.updated_at, now);
-                moved += 1;
-            }
-        }
-        moved
-    })
+    state.mutate(|d| crate::planner::carry_over(d, &day, now_ms()))
 }
 
 #[tauri::command(async)]
