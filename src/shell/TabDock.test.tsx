@@ -30,3 +30,12 @@ test("Escape closes the grid", () => {
   fireEvent.keyDown(window, { key: "Escape" });
   expect(screen.queryByRole("dialog")).toBeNull();
 });
+
+test("pending counts show on the dock icons and in the grid, named for screen readers", () => {
+  render(<TabDock current="tasks" onChange={() => {}} tabs={TABS} attention={{ tasks: 2, gmail: 27 }} />);
+  expect(screen.getByRole("tab", { name: "Tarefas pendências: 2" })).toBeDefined();
+  expect(screen.getByRole("tab", { name: "Notas" })).toBeDefined();
+  fireEvent.click(screen.getByRole("button", { name: "todas as abas" }));
+  expect(screen.getByRole("button", { name: "Gmail pendências: 27" })).toBeDefined();
+  expect(screen.getByRole("button", { name: "Ajustes" })).toBeDefined();
+});

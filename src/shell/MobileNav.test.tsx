@@ -35,6 +35,14 @@ test("a tab outside the bar opens from the sheet and takes the menu button's pla
   expect(menu.id).toBe("aba-settings");
 });
 
+test("pending counts show on the bottom bar and inside the sheet", () => {
+  render(<MobileNav current="tasks" onChange={() => {}} tabs={TABS} attention={{ tasks: 2, gmail: 27 }} />);
+  expect(screen.getByRole("tab", { name: "Tarefas pendências: 2" })).toBeDefined();
+  expect(screen.getByRole("tab", { name: "Notas" })).toBeDefined();
+  fireEvent.click(screen.getByRole("button", { name: /mais/ }));
+  expect(screen.getByRole("button", { name: "Gmail pendências: 27" })).toBeDefined();
+});
+
 test("Escape and a tap on the backdrop close the sheet", () => {
   render(<Harness />);
   fireEvent.click(screen.getByRole("button", { name: /mais/ }));

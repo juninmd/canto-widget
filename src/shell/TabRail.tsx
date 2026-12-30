@@ -5,6 +5,7 @@ import { groupsContiguous } from "./tabOrder";
 import { t } from "../i18n";
 import { panelId, tabId, type Tab, type TABS } from "./TabBar";
 import TabIcon from "./TabIcon";
+import { TabBadge } from "./TabMore";
 
 type Props = {
   current: Tab;
@@ -12,6 +13,7 @@ type Props = {
   tabs: typeof TABS;
   pinned: boolean;
   onPinned: (pinned: boolean) => void;
+  attention?: Partial<Record<Tab, number>>;
 };
 
 // The rail opens over the content on hover or focus, so the labels cost no width until someone wants them.
@@ -19,7 +21,7 @@ const OPEN = "group-hover/rail:w-[178px] group-has-[:focus-visible]/rail:w-[178p
 const SHOWN = "hidden group-hover/rail:inline group-has-[:focus-visible]/rail:inline group-data-[pinned=true]/rail:inline";
 
 /** The vertical twin of TabBar: the same WAI-ARIA tabs pattern with up/down arrows, and every tab always in reach. */
-export default function TabRail({ current, onChange, tabs, pinned, onPinned }: Props) {
+export default function TabRail({ current, onChange, tabs, pinned, onPinned, attention = {} }: Props) {
   const refs = useRef<Record<string, HTMLButtonElement | null>>({});
   const focusCurrent = useRef(false);
   const list = useRef<HTMLElement>(null);
@@ -52,6 +54,7 @@ export default function TabRail({ current, onChange, tabs, pinned, onPinned }: P
   const tabButton = (tab: (typeof TABS)[number]) => {
     const i = tabs.indexOf(tab);
     const on = current === tab.id;
+    const n = attention[tab.id] ?? 0;
     return (
       <button
         key={tab.id}
@@ -62,7 +65,7 @@ export default function TabRail({ current, onChange, tabs, pinned, onPinned }: P
         type="button"
         role="tab"
         aria-selected={on}
-        aria-label={tab.label}
+        aria-label={n > 0 ? `${tab.label} ${t("tabs.attention", { n })}` : tab.label}
         aria-controls={on ? panelId(tab.id) : undefined}
         aria-keyshortcuts={i < 9 ? `Alt+${i + 1}` : undefined}
         tabIndex={on ? 0 : -1}
@@ -80,6 +83,7 @@ export default function TabRail({ current, onChange, tabs, pinned, onPinned }: P
         <span aria-hidden="true" className={`${SHOWN} truncate`}>
           {tab.label}
         </span>
+        <TabBadge n={n} className="absolute right-1 top-0.5 ml-0" />
       </button>
     );
   };

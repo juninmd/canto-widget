@@ -5,8 +5,8 @@ import { api, errText, type AgentsView } from "../../lib/api";
 const AGENTS_EVENT = "canto://agents";
 const NONE: AgentsView = { accounts: [], sessions: [] };
 
-/** The accounts and their sessions, asked again whenever a tool says something. */
-export function useAgents() {
+/** The accounts and their sessions, asked again whenever a tool says something; `active` false keeps everything off while locked. */
+export function useAgents(active = true) {
   const [view, setView] = useState<AgentsView | null>(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -22,6 +22,10 @@ export function useAgents() {
   }, []);
 
   useEffect(() => {
+    if (!active) {
+      setView(null);
+      return;
+    }
     live.current = true;
     void load();
     const off = listen(AGENTS_EVENT, () => void load()).catch(() => () => {});
@@ -29,7 +33,7 @@ export function useAgents() {
       live.current = false;
       void off.then((fn) => fn());
     };
-  }, [load]);
+  }, [active, load]);
 
   const run = useCallback(async (change: () => Promise<AgentsView>): Promise<boolean> => {
     setBusy(true);

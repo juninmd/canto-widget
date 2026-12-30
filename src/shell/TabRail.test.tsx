@@ -6,10 +6,10 @@ import TabRail from "./TabRail";
 
 afterEach(cleanup);
 
-function Harness({ tabs = TABS }: { tabs?: typeof TABS }) {
+function Harness({ tabs = TABS, attention = {} }: { tabs?: typeof TABS; attention?: Partial<Record<Tab, number>> }) {
   const [current, setCurrent] = useState<Tab>("tasks");
   const [pinned, setPinned] = useState(false);
-  return <TabRail current={current} onChange={setCurrent} tabs={tabs} pinned={pinned} onPinned={setPinned} />;
+  return <TabRail current={current} onChange={setCurrent} tabs={tabs} pinned={pinned} onPinned={setPinned} attention={attention} />;
 }
 
 const selected = () => screen.getAllByRole("tab").find((t) => t.getAttribute("aria-selected") === "true");
@@ -65,6 +65,13 @@ test("the pin button toggles and says what it will do", () => {
 test("hidden tabs leave the rail", () => {
   render(<Harness tabs={TABS.filter((t) => t.id === "tasks" || t.id === "settings")} />);
   expect(screen.getAllByRole("tab")).toHaveLength(2);
+});
+
+test("pending counts are drawn and named on the rail", () => {
+  render(<Harness attention={{ github: 4, tasks: 0 }} />);
+  expect(screen.getByRole("tab", { name: "GitHub pendências: 4" })).toBeDefined();
+  expect(screen.getByLabelText("pendências: 4")).toBeDefined();
+  expect(screen.getByRole("tab", { name: "Tarefas" })).toBeDefined();
 });
 
 test("the expanded rail paints above the sticky search of Ajustes (z-10)", () => {

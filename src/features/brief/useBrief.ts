@@ -1,8 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { api, todayLocal, type GmailSummary, type MarketQuote, type Task, type WeatherView } from "../../lib/api";
 import { useWindowVisible } from "../../lib/useWindowVisible";
-import type { ForgeFilter, ForgeItem, ForgeLists } from "../forge/forgeTypes";
+import type { ForgeFilter, ForgeItem, ForgeList, ForgeLists, ForgeSection } from "../forge/forgeTypes";
+import { applyChecks, applyConflicts, applyReviews } from "../forge/forgeChecks";
+import type { Signals } from "../forge/forgeAttention";
 import { dayStart } from "../tasks/summary";
+
+export type BriefForges = { github: ForgeLists | null; gitlab: ForgeLists | null; githubSignals: Signals };
 
 export type BriefData = {
   tasks: Task[];
@@ -14,9 +18,25 @@ export type BriefData = {
   ciFailing: ForgeItem[];
   mentions: number;
   market: MarketQuote[];
+  forges: BriefForges;
 };
 
-export const EMPTY_BRIEF: BriefData = { tasks: [], yesterday: [], weather: null, mail: null, reviews: [], mine: [], ciFailing: [], mentions: 0, market: [] };
+const NO_FORGES: BriefForges = { github: null, gitlab: null, githubSignals: {} };
+export const EMPTY_BRIEF: BriefData = { tasks: [], yesterday: [], weather: null, mail: null, reviews: [], mine: [], ciFailing: [], mentions: 0, market: [], forges: NO_FORGES };
+
+const SECTIONS: ForgeSection[] = ["review_requested", "others_prs", "assigned", "my_prs", "my_issues"];
+
+/** Rust always sends every section; an older or partial answer still has to count without crashing. */
+function asLists(raw: unknown): ForgeLists | null {
+  if (!raw || typeof raw !== "object") return null;
+  const value = raw as Partial<Record<ForgeSection, ForgeList>>;
+  const out = {} as ForgeLists;
+  for (const key of SECTIONS) {
+    const list = value[key];
+    out[key] = list && Array.isArray(list.items) ? list : { total: 0, items: [] };
+  }
+  return out;
+}
 
 const FILTER: ForgeFilter = { text: "", kind: "pr", sort: "updated", order: "desc" };
 const TTL_MS = 5 * 60_000;
@@ -83,21 +103,24 @@ function load(day: string, force: boolean): void {
   // Both forges at once; one that is not connected rejects and adds nothing.
   land(
     Promise.allSettled([api.githubLists(FILTER), api.gitlabLists(FILTER)]).then(async (results) => {
-      const lists = results.filter((r): r is PromiseFulfilledResult<ForgeLists> => r.status === "fulfilled").map((r) => r.value);
-      const reviews = lists.flatMap((l) => l.review_requested?.items ?? []);
-      const own = lists.flatMap((l) => l.my_prs?.items ?? []);
-      const github = results[0].status === "fulfilled" ? (results[0].value.my_prs?.items ?? []) : [];
+      const github = asLists(results[0].status === "fulfilled" ? results[0].value : null);
+      const gitlab = asLists(results[1].status === "fulfilled" ? results[1].value : null);
+      const reviews = [github, gitlab].flatMap((l) => l?.review_requested.items ?? []);
+      const own = [github, gitlab].flatMap((l) => l?.my_prs.items ?? []);
+      const prs = github?.my_prs.items ?? [];
       let ciFailing: ForgeItem[] = [];
-      if (github.length > 0) {
+      let githubSignals: Signals = {};
+      if (prs.length > 0) {
         try {
-          const checks = await api.githubPrsChecks(github.map((i) => ({ repo: i.repo, number: i.number })));
+          const checks = await api.githubPrsChecks(prs.map((i) => ({ repo: i.repo, number: i.number })));
           const failing = new Set(checks.filter((c) => c.status === "failure").map((c) => `${c.repo}#${c.number}`));
-          ciFailing = github.filter((i) => failing.has(`${i.repo}#${i.number}`));
+          ciFailing = prs.filter((i) => failing.has(`${i.repo}#${i.number}`));
+          githubSignals = { ci: applyChecks({}, checks), conflicts: applyConflicts({}, checks), reviews: applyReviews({}, checks) };
         } catch {
           // checks are a bonus on top of the lists
         }
       }
-      return { reviews, mine: own, ciFailing };
+      return { reviews, mine: own, ciFailing, forges: { github, gitlab, githubSignals } };
     }),
     (patch) => put(patch),
   );
@@ -108,7 +131,7 @@ function load(day: string, force: boolean): void {
  * source that fails, just leaves its block out. Cached across mounts for a few minutes and only fetched while the
  * window is visible; `reload` bypasses the cache.
  */
-export function useBrief(day: string): { data: BriefData; ready: boolean; reload: () => void } {
+export function useBrief(day: string, active = true): { data: BriefData; ready: boolean; reload: () => void } {
   const visible = useWindowVisible();
   const [, setTick] = useState(0);
   const [seq, setSeq] = useState(0);
@@ -123,17 +146,17 @@ export function useBrief(day: string): { data: BriefData; ready: boolean; reload
   }, []);
 
   useEffect(() => {
-    if (!visible) return;
+    if (!visible || !active) return;
     const force = forced.current;
     forced.current = false;
     load(day, force);
-  }, [day, visible, seq]);
+  }, [day, visible, active, seq]);
 
   const reload = useCallback(() => {
     forced.current = true;
     setSeq((n) => n + 1);
   }, []);
 
-  const current = cache?.day === day ? cache : null;
+  const current = active && cache?.day === day ? cache : null;
   return { data: current?.data ?? EMPTY_BRIEF, ready: current?.ready ?? false, reload };
 }
