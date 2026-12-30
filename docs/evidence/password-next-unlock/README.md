@@ -37,7 +37,7 @@ Os testes Rust de regressão no mesmo PR cobrem os três caminhos:
 ```bash
 cd src-tauri
 PATH="$HOME/.cargo/bin:$PATH" cargo test --locked --lib -- password::tests
-PATH="$HOME/.cargo/bin:$PATH" cargo test --locked --lib -- unlock::passwordless_tests
+PATH="$HOME/.cargo/bin:$PATH" cargo test --locked --lib -- unlock::passwordless::tests
 PATH="$HOME/.cargo/bin:$PATH" cargo test --locked --lib -- vault_tests
 ```
 
