@@ -202,6 +202,17 @@ test("a tab with pending items shows a badge that says how many", () => {
   expect(screen.getByRole("tab", { name: "Notas" })).toBeDefined();
 });
 
+test("a pending tab hidden in 'mais' keeps its badge in the menu and dots the button", () => {
+  withLayout(() => {
+    render(<TabBar current="tasks" onChange={() => {}} attention={{ github: 3, gmail: 27 }} />);
+    const more = screen.getByRole("button", { name: /mais/ });
+    expect(more.querySelector("span.rounded-full")).toBeTruthy();
+    fireEvent.click(more);
+    expect(screen.getByRole("menuitem", { name: /GitHub pendências: 3/ })).toBeDefined();
+    expect(screen.getByRole("menuitem", { name: /Gmail pendências: 27/ })).toBeDefined();
+  });
+});
+
 test("hiding tabs in Ajustes keeps the bar on screen instead of crashing the whole window", () => {
   const { rerender } = render(<TabBar current="settings" onChange={() => {}} tabs={TABS} />);
   const fewer = TABS.filter((tab) => tab.id === "tasks" || tab.id === "settings");

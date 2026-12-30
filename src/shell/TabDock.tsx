@@ -54,21 +54,25 @@ export default function TabDock({ current, onChange, tabs, attention = {} }: Pro
           aria-label={t("tabs.all")}
           className="absolute bottom-full left-3 right-3 z-30 mb-1 grid max-h-[60vh] grid-cols-4 gap-1.5 overflow-y-auto rounded-2xl border border-edge bg-panel p-2 shadow-2xl motion-safe:animate-aba motion-reduce:animate-fade"
         >
-          {tabs.map((tab) => (
-            <button
-              key={tab.id}
-              type="button"
-              aria-current={current === tab.id ? "page" : undefined}
-              onClick={() => pick(tab.id)}
-              className={`canto-hit relative flex min-h-14 flex-col items-center justify-center gap-1 rounded-xl border px-1 text-[11px] transition-colors hover:bg-hover active:bg-active ${
-                current === tab.id ? "border-accent font-semibold text-fg" : "border-edge text-muted"
-              }`}
-            >
-              <TabIcon tab={tab.id} size={20} />
-              <span className="max-w-full truncate">{tab.label}</span>
-              <TabBadge n={attention[tab.id] ?? 0} />
-            </button>
-          ))}
+          {tabs.map((tab) => {
+            const n = attention[tab.id] ?? 0;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                aria-current={current === tab.id ? "page" : undefined}
+                aria-label={n > 0 ? `${tab.label} ${t("tabs.attention", { n })}` : tab.label}
+                onClick={() => pick(tab.id)}
+                className={`canto-hit relative flex min-h-14 flex-col items-center justify-center gap-1 rounded-xl border px-1 text-[11px] transition-colors hover:bg-hover active:bg-active ${
+                  current === tab.id ? "border-accent font-semibold text-fg" : "border-edge text-muted"
+                }`}
+              >
+                <TabIcon tab={tab.id} size={20} />
+                <span className="max-w-full truncate">{tab.label}</span>
+                <TabBadge n={n} className="absolute right-1 top-1 ml-0" />
+              </button>
+            );
+          })}
         </div>
       )}
       <nav
@@ -76,26 +80,29 @@ export default function TabDock({ current, onChange, tabs, attention = {} }: Pro
         aria-label={t("tabs.label")}
         className="flex gap-1 rounded-2xl border border-edge bg-panel/95 p-1 shadow-2xl"
       >
-        {shown.map((tab) => (
-          <button
-            key={tab.id}
-            id={tabId(tab.id)}
-            type="button"
-            role="tab"
-            title={tab.label}
-            aria-label={tab.label}
-            aria-selected={current === tab.id}
-            aria-controls={current === tab.id ? panelId(tab.id) : undefined}
-            tabIndex={current === tab.id ? 0 : -1}
-            onClick={() => pick(tab.id)}
-            className={`${BUTTON} ${
-              current === tab.id ? "bg-accent text-on-accent" : "text-muted hover:bg-hover hover:text-fg"
-            }`}
-          >
-            <TabIcon tab={tab.id} />
-            <TabBadge n={attention[tab.id] ?? 0} />
-          </button>
-        ))}
+        {shown.map((tab) => {
+          const n = attention[tab.id] ?? 0;
+          return (
+            <button
+              key={tab.id}
+              id={tabId(tab.id)}
+              type="button"
+              role="tab"
+              title={tab.label}
+              aria-label={n > 0 ? `${tab.label} ${t("tabs.attention", { n })}` : tab.label}
+              aria-selected={current === tab.id}
+              aria-controls={current === tab.id ? panelId(tab.id) : undefined}
+              tabIndex={current === tab.id ? 0 : -1}
+              onClick={() => pick(tab.id)}
+              className={`${BUTTON} ${
+                current === tab.id ? "bg-accent text-on-accent" : "text-muted hover:bg-hover hover:text-fg"
+              }`}
+            >
+              <TabIcon tab={tab.id} />
+              <TabBadge n={n} className="absolute -right-0.5 -top-0.5 ml-0" />
+            </button>
+          );
+        })}
         <button
           ref={trigger}
           type="button"

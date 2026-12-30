@@ -41,4 +41,4 @@ export function usePrInfo(card: AlertCardData | null): PrInfo {
   return info;
 }
 
-export const dropPrInfo = (key: string) => void cache.delete(key);
+export const clearPrInfo = () => void cache.clear();

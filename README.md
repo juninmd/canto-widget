@@ -76,6 +76,10 @@ GitLab are optional and connect in **Settings**.
   runs late.
 - **AI models**: LLMs ranked by the Artificial Analysis Intelligence Index, compared side by side.
 
+Tab bars count what is waiting on each tab (overdue reviews and failing CI, unread mail, pending invites, waiting agents), and hide the counts when the vault is locked or privacy mode is on.
+
+<img src="docs/prints/app/227-abas-pendencias.png" alt="Tab bar with pending counters on Agenda, Gmail, GitHub and GitLab and a dot on the more menu" width="420">
+
 ## 🧩 16 more tabs, off until you want them
 
 Turn each one on in **Settings → Tabs**. What each one needs and does is in [the tab guide](docs/abas.md).

@@ -2,11 +2,13 @@ import { useRef, useState } from "react";
 import { t } from "../i18n";
 import { panelId, tabId, type Tab, type TABS } from "./TabBar";
 import useModalFocus from "../components/useModalFocus";
+import { TabBadge } from "./TabMore";
 
 type Props = {
   current: Tab;
   onChange: (tab: Tab) => void;
   tabs: typeof TABS;
+  attention?: Partial<Record<Tab, number>>;
 };
 
 /** Slots on the bar besides "mais": the thumb reaches five targets, and the rest wait in the sheet. */
@@ -16,7 +18,7 @@ const ITEM = "canto-hit flex min-h-12 flex-1 items-center justify-center rounded
 
 /** The phone's tab bar: it sits at the bottom, where a thumb reaches, and the other tabs open in a sheet.
  *  The sheet opens on the current tab, keeps Tab inside it, and closing hands focus back to "mais". */
-export default function MobileNav({ current, onChange, tabs }: Props) {
+export default function MobileNav({ current, onChange, tabs, attention = {} }: Props) {
   const [open, setOpen] = useState(false);
   const trigger = useRef<HTMLButtonElement>(null);
   const onBar = tabs.slice(0, SLOTS);
@@ -58,6 +60,7 @@ export default function MobileNav({ current, onChange, tabs }: Props) {
                 }`}
               >
                 {tab.label}
+                <TabBadge n={attention[tab.id] ?? 0} />
               </button>
             ))}
           </div>
@@ -76,6 +79,7 @@ export default function MobileNav({ current, onChange, tabs }: Props) {
             className={`${ITEM} ${current === tab.id ? "bg-active font-semibold text-fg" : "text-muted"}`}
           >
             {tab.label}
+            <TabBadge n={attention[tab.id] ?? 0} />
           </button>
         ))}
         <button

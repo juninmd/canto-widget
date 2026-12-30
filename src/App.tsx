@@ -1,5 +1,6 @@
 import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { useClearOnLock } from "./shell/useClearOnLock";
+import { useTabAttention } from "./shell/useTabAttention";
 import { IS_MOBILE, MOD_KEY } from "./lib/platform";
 import { hideWindow } from "./lib/windowShown";
 import { api, errText } from "./lib/api";
@@ -110,6 +111,7 @@ function Canto() {
   const pickMode = (next: Parameters<typeof setMode>[0]) => void setMode(next).catch((e) => setError(errText(e)));
   const toggleFullscreen = () => pickMode(mode === "max" ? "normal" : "max");
   const { alerts, log, drop, refresh: refreshAlerts } = useAlertList(true);
+  const attention = useTabAttention({ unlocked: status?.unlocked === true, privacy, today, alerts });
   // The bell in the header is the only way in: the alerts take the whole window instead of a column beside the tabs.
   const [alertsOpen, setAlertsOpen] = useState(false);
   // The morning summary lives on Home: Rust rings it, and "ver o resumo agora" in Ajustes asks for it.
@@ -138,7 +140,6 @@ function Canto() {
   }, [mode]);
   // Completing from the toast changes the task outside the tab: the list needs to reread.
   const [tasksVersion, setTasksVersion] = useState(0);
-
   // The bar and the rows show the run; saving happens in the store, and a reload picks up the saved time.
   useEffect(() => {
     focusStore.setHandlers({
@@ -146,7 +147,6 @@ function Canto() {
       onError: (e) => setError(t("focus.saveFailed", { error: errText(e) })),
     });
   }, [setError]);
-
   useShortcuts(status?.unlocked === true, (action) => {
     if (action.type === "fullscreen") return toggleFullscreen();
     if (action.type === "privacy") return togglePrivacy();
@@ -172,7 +172,6 @@ function Canto() {
     },
     [refresh],
   );
-
   const bumpTasks = useCallback(() => setTasksVersion((v) => v + 1), []);
   useAppEvents({ unlocked: status?.unlocked === true, notify, refresh, changeTab, onTasksChanged: bumpTasks, openNormal: setModeRef });
 
@@ -239,6 +238,7 @@ function Canto() {
     return (
       <MiniRail
         alerts={alerts}
+        attention={attention}
         mode={mode}
         onOpen={(id) => {
           setFocusId(id);
@@ -341,9 +341,9 @@ function Canto() {
       ) : (
         <div className={`flex min-h-0 min-w-0 flex-1 ${layout === "vertical" && !IS_MOBILE ? "flex-row" : "flex-col"}`}>
           {IS_MOBILE || layout === "dock" ? null : layout === "vertical" ? (
-            <TabRail current={tab} onChange={changeTab} tabs={tabs} pinned={pinned} onPinned={setPinned} />
+            <TabRail current={tab} onChange={changeTab} tabs={tabs} pinned={pinned} onPinned={setPinned} attention={attention} />
           ) : (
-            <TabBar current={tab} onChange={changeTab} tabs={tabs} />
+            <TabBar current={tab} onChange={changeTab} tabs={tabs} attention={attention} />
           )}
           <div className="flex min-h-0 min-w-0 flex-1 flex-col">
             {focused && (
@@ -388,8 +388,8 @@ function Canto() {
             </TabPanel>
             <FocusBar onDone={() => setTasksVersion((v) => v + 1)} onError={setError} />
           </div>
-          {IS_MOBILE && <MobileNav current={tab} onChange={changeTab} tabs={tabs} />}
-          {!IS_MOBILE && layout === "dock" && <TabDock current={tab} onChange={changeTab} tabs={tabs} />}
+          {IS_MOBILE && <MobileNav current={tab} onChange={changeTab} tabs={tabs} attention={attention} />}
+          {!IS_MOBILE && layout === "dock" && <TabDock current={tab} onChange={changeTab} tabs={tabs} attention={attention} />}
         </div>
       )}
     </div>

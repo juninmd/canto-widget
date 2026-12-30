@@ -62,6 +62,8 @@ export default function TabBar({ current, onChange, tabs = TABS, attention = {} 
   const [shown, setShown] = useState<number[]>(() => tabs.map((_, i) => i));
   const alt = useAltHeld();
   const active = Math.max(0, tabs.findIndex((tab) => tab.id === current));
+  const count = (id: Tab) => attention[id] ?? 0;
+  const counts = tabs.map((tab) => count(tab.id)).join(",");
 
   // Measures every tab (bold, the widest case) in a hidden copy of the bar, so the choice doesn't depend on which tab is open.
   useLayoutEffect(() => {
@@ -81,7 +83,7 @@ export default function TabBar({ current, onChange, tabs = TABS, attention = {} 
     const observer = new ResizeObserver(measure);
     observer.observe(row.current);
     return () => observer.disconnect();
-  }, [tabs, active]);
+  }, [tabs, active, counts]);
 
   // A tab picked with the arrows may have just come out of the menu: it only exists after the render.
   useEffect(() => {
@@ -105,11 +107,10 @@ export default function TabBar({ current, onChange, tabs = TABS, attention = {} 
     onChange(tabs[target].id);
   }
 
-  const count = (id: Tab) => attention[id] ?? 0;
   // `shown` holds indices of the previous list until the layout effect re-measures: one past the end crashes the window.
   const kept = shown.filter((i) => i < tabs.length);
   const hidden = tabs.map((tab, i) => ({ tab, i })).filter(({ i }) => !kept.includes(i));
-  const box = useIndicator(list, () => refs.current[current], `${current}|${kept.join()}`);
+  const box = useIndicator(list, () => refs.current[current], `${current}|${kept.join()}|${counts}`);
 
   return (
     <div ref={row} className="relative flex shrink-0 items-center gap-0.5 px-3 pb-1 pt-1.5 text-xs">
@@ -173,9 +174,15 @@ export default function TabBar({ current, onChange, tabs = TABS, attention = {} 
             <span
               key={tab.id}
               data-ruler
-              data-label={count(tab.id) > 0 ? `${tab.label} ${count(tab.id)}` : tab.label}
+              data-label={tab.label}
               className={`${TAB} inline-flex items-center font-semibold before:content-[attr(data-label)]`}
-            />
+            >
+              {count(tab.id) > 0 && (
+                <span className="ml-1 inline-flex h-4 min-w-4 items-center justify-center rounded-md px-1 text-[10px] tabular-nums">
+                  {count(tab.id)}
+                </span>
+              )}
+            </span>
           ))}
           <span
             data-ruler

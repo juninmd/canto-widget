@@ -111,6 +111,12 @@ test("clicking another app closes the mode menu so the wide dock window shrinks 
   expect(last().width).toBe(24);
 });
 
+test("pending tab attention appears as a count in the expanded dock", () => {
+  render(<MiniRail alerts={[daily]} mode="mini" onOpen={() => {}} onMode={() => {}} attention={{ gmail: 27, github: 2 }} />);
+  fireEvent.pointerEnter(rail());
+  expect(screen.getByLabelText("pendências: 29").textContent).toBe("29");
+});
+
 test("the pointer leaving the window collapses the dock even without a pointerleave on it", () => {
   render(<MiniRail alerts={[daily, ci]} mode="mini" onOpen={() => {}} onMode={() => {}} />);
   fireEvent.pointerEnter(screen.getByRole("button", { name: "abrir Daily" }));

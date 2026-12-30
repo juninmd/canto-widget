@@ -7,6 +7,7 @@ import { summary } from "../features/alerts/AlertStrip";
 import { CakeIcon } from "../components/CakeIcon";
 import { BellIcon, ChecklistIcon, ClockIcon, NoteIcon, PullIcon } from "../components/Icons";
 import ModeSwitcher from "./ModeSwitcher";
+import type { Tab } from "./TabBar";
 
 const ICON: Record<AlertKind, () => React.JSX.Element> = {
   meeting: ClockIcon,
@@ -33,10 +34,16 @@ const PEEK_MS = 2600;
 /** Moving between two rows passes through the gap; without this the window would shrink and grow again. */
 const LEAVE_MS = 250;
 
-type Props = { alerts: AgendaItem[]; mode: Mode; onOpen: (id: string) => void; onMode: (mode: Mode) => void };
+type Props = {
+  alerts: AgendaItem[];
+  mode: Mode;
+  onOpen: (id: string) => void;
+  onMode: (mode: Mode) => void;
+  attention?: Partial<Record<Tab, number>>;
+};
 
 /** Mini mode: the whole window is this edge dock, one bar per pending alert. The window resizes to what is showing. */
-export default function MiniRail({ alerts, mode, onOpen, onMode }: Props) {
+export default function MiniRail({ alerts, mode, onOpen, onMode, attention = {} }: Props) {
   const [hover, setHover] = useState(false);
   const [row, setRow] = useState<string | null>(null);
   const [menu, setMenu] = useState(false);
@@ -57,6 +64,7 @@ export default function MiniRail({ alerts, mode, onOpen, onMode }: Props) {
   useEffect(() => () => clearTimeout(peekTimer.current), []);
 
   const view: MiniView = menu ? "menu" : row ? "label" : hover || peek ? "icons" : "bars";
+  const pending = Object.values(attention).reduce((n, v) => n + (v ?? 0), 0);
   const { width, height } = miniSize(view, alerts.length);
   useEffect(() => {
     void api.windowMiniResize(width, height).catch(() => {});
@@ -104,7 +112,7 @@ export default function MiniRail({ alerts, mode, onOpen, onMode }: Props) {
       <div
         onFocus={() => enter(null)}
         onBlur={exit}
-        className={`mr-1.5 transition-opacity duration-150 ${expanded ? "opacity-100" : "opacity-0"}`}
+        className={`mr-1.5 flex items-center gap-1.5 transition-opacity duration-150 ${expanded ? "opacity-100" : "opacity-0"}`}
       >
         <ModeSwitcher
           mode={mode}
@@ -113,6 +121,11 @@ export default function MiniRail({ alerts, mode, onOpen, onMode }: Props) {
           buttonClassName="rounded-full border border-edge bg-panel/95 text-muted backdrop-blur"
           menuClassName="fixed left-2 top-2 origin-top-left"
         />
+        {pending > 0 && (
+          <span aria-label={t("tabs.attention", { n: pending })} className="inline-flex h-4 min-w-4 items-center justify-center rounded-md bg-accent/20 px-1 text-[10px] tabular-nums text-accent-text">
+            {pending > 99 ? 99 : pending}
+          </span>
+        )}
       </div>
       {alerts.length === 0 && (
         <span role="status" aria-label={t("app.mini.empty")} className="h-7 w-1.5 rounded-l-full bg-line" />

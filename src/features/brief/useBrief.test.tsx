@@ -15,12 +15,14 @@ mock.module("@tauri-apps/api/core", () => ({
 const { useBrief, clearBriefCache } = await import("./useBrief");
 const { setWindowShown } = await import("../../lib/windowShown");
 
-function Host({ day = "2026-12-14" }: { day?: string }) {
-  const { data, ready, reload } = useBrief(day);
+function Host({ day = "2026-12-14", active = true }: { day?: string; active?: boolean }) {
+  const { data, ready, reload } = useBrief(day, active);
   return (
     <div>
       <span data-testid="ready">{String(ready)}</span>
       <span data-testid="tasks">{data.tasks.map((t) => t.title).join(",")}</span>
+      <span data-testid="github">{data.forges.github ? data.forges.github.my_prs.items.length : "none"}</span>
+      <span data-testid="signals">{data.forges.githubSignals.ci ? JSON.stringify(data.forges.githubSignals.ci) : "none"}</span>
       <button type="button" onClick={reload}>
         recarregar
       </button>
@@ -80,4 +82,28 @@ test("remounting within the cache window reuses the brief, and manual reload fet
   await settle();
   expect(calls.length).toBeGreaterThan(filled);
   expect(calls.filter((c) => c === "tasks_for_day")).toHaveLength(4);
+});
+
+test("inactive reads nothing and never exposes a cached brief", async () => {
+  const first = render(<Host />);
+  await settle();
+  expect(calls.length).toBeGreaterThan(0);
+  first.unmount();
+
+  calls.length = 0;
+  render(<Host active={false} />);
+  await settle();
+  expect(calls).toEqual([]);
+  expect(screen.getByTestId("tasks").textContent).toBe("");
+  expect(screen.getByTestId("ready").textContent).toBe("false");
+});
+
+test("the brief keeps both forge lists and the GitHub check signals for the tab badges", async () => {
+  const pr = { id: "p", repo: "acme/atlas", number: 7, reference: "acme/atlas#7", title: "fix", url: "https://github.com/acme/atlas/pull/7", created_at: "", updated_at: "", comments: 0, is_pr: true, draft: false, author: "eu" };
+  replies.github_lists = () => Promise.resolve({ my_prs: { total: 1, items: [pr] } });
+  replies.github_prs_checks = () => Promise.resolve([{ repo: "acme/atlas", number: 7, status: "failure", conflict: true, changes_requested: true, additions: 2, deletions: 0, approvals: 0 }]);
+  render(<Host />);
+  await settle();
+  expect(screen.getByTestId("github").textContent).toBe("1");
+  expect(screen.getByTestId("signals").textContent).toContain('"acme/atlas#7":"failure"');
 });

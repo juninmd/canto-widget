@@ -183,12 +183,11 @@ export async function mockTauri(page: Page, opts: MockOptions = {}) {
 /** Opens a tab by name: straight from the bar, or from the "mais" menu when the window is too narrow for it. */
 export async function goTab(page: Page, name: string) {
   await page.getByRole("tablist").first().waitFor();
-  const tab = page.getByRole("tab", { name, exact: true });
+  const escaped = name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), tab = page.getByRole("tab", { name: new RegExp(`^${escaped}(?: pendências: \\d+)?$`) });
   if ((await tab.count()) > 0) return tab.click();
-  await page.getByRole("button", { name: "mais", exact: true }).click();
-  await page.getByRole("menuitem", { name: new RegExp(`^${name}`) }).click();
+  await page.getByRole("button", { name: /^mais/ }).click();
+  await page.getByRole("menuitem", { name: new RegExp(`^${escaped}`) }).click();
 }
-
 export async function calls(page: Page): Promise<Call[]> {
   return page.evaluate(() => (window as unknown as { __E2E_CALLS__: Call[] }).__E2E_CALLS__);
 }
