@@ -88,6 +88,10 @@ Privacy mode (`Alt+P`) blurs private titles across Home, Agenda, Notes and the m
 
 <img src="docs/prints/app/235-privacidade-todo-app.png" alt="Home with privacy mode on: meeting titles and places blurred, times and counters sharp" width="420">
 
+When Google revokes the refresh token or a grant expires, Gmail, Agenda, Drive, Contacts and Google Tasks offer **Reconnect Google** instead of a raw `invalid_grant` error, with the recovery login in one click.
+
+<img src="docs/prints/app/237-google-reconectar.png" alt="Gmail showing the Reconnect Google card after the Google refresh token was revoked" width="420">
+
 Press `Ctrl+K` to jump anywhere: `Enter` opens the first result's exact item, and every row opens the right task details, note editor, transcript with the match highlighted, clipboard card, agenda event (and its Meet link), routine, alert, reading, e-mail, Drive file or contact. The contact expands, the e-mail is selected, the routine opens, the reading and Drive file are highlighted and the alert card is focused. Tasks from any day, including ones deferred months ahead, show up in the Planner group. Local sources are capped at five and a failing one stays quiet.
 
 <img src="docs/prints/app/228-busca-global-fontes.png" alt="Global search with results from tasks, agenda, notes, routines, alerts and Gmail, each row opening its exact item" width="420">
