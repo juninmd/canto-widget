@@ -68,7 +68,7 @@ test("Semana fetches Monday through Sunday, shows the seven columns and skips th
   expect(document.querySelectorAll("[data-week-day]").length).toBe(7);
   const tuesday = document.querySelector<HTMLElement>('[data-week-column="2026-10-06"]')!;
   expect(within(tuesday).getByText("Reunião de produto")).toBeTruthy();
-  expect(document.querySelectorAll('[data-week-column="2026-10-07"] [data-event-id]').length).toBe(0);
+  expect(within(document.querySelector<HTMLElement>('[data-week-column="2026-10-07"]')!).queryByText("Reunião de produto")).toBeNull();
   const taskCalls = () => calls.filter((c) => c.cmd === "tasks_for_day").length;
   await act(async () => {
     fireEvent.click(screen.getByRole("button", { name: "Hoje" }));
@@ -105,6 +105,31 @@ test("clicking an event in the week opens its details on its own day", async () 
   expect(card.getAttribute("aria-expanded")).toBe("true");
   expect(screen.getByText("Sala Atlas")).toBeTruthy();
   expect(screen.getByRole("button", { name: "abrir no Calendar" })).toBeTruthy();
+});
+
+test("arrows step from a mid-week today and return to the current week unpinned so J still joins it", async () => {
+  events = [...week(), ev("wed", "Alinhamento", 7, [10, 0], [11, 0], { meet: "https://meet.example.com/wed" })];
+  render(<AgendaTab agenda={{ ...live, items: [events[3]!] }} today="2026-10-07" now={() => new Date(2026, 9, 7, 10, 6)} onError={() => {}} />);
+  await settle();
+  await act(async () => {
+    fireEvent.click(screen.getByRole("button", { name: "Semana" }));
+  });
+  await settle();
+  await act(async () => {
+    fireEvent.click(screen.getByRole("button", { name: "próxima semana" }));
+  });
+  await settle();
+  expect(ranges().at(-1)).toEqual([new Date(2026, 9, 12, 0, 0, 0).toISOString(), new Date(2026, 9, 18, 23, 59, 59).toISOString()]);
+  await act(async () => {
+    fireEvent.click(screen.getByRole("button", { name: "semana anterior" }));
+  });
+  await settle();
+  expect(ranges().at(-1)).toEqual([new Date(2026, 9, 5, 0, 0, 0).toISOString(), new Date(2026, 9, 11, 23, 59, 59).toISOString()]);
+  expect(screen.queryByRole("button", { name: "hoje" })).toBeNull();
+  await act(async () => {
+    fireEvent.keyDown(window, { key: "j" });
+  });
+  expect(calls.filter((c) => c.cmd === "open_link").map((c) => c.args?.url)).toEqual(["https://meet.example.com/wed"]);
 });
 
 test("the week arrows and keys step seven days and hoje comes back, keeping the view across remounts", async () => {

@@ -71,6 +71,7 @@ export async function seedAgenda(page: Page, events: AgendaItem[] = EVENTS) {
     const base = w.__TAURI_INTERNALS__.invoke;
     w.__TAURI_INTERNALS__.invoke = async (cmd, args = {}) => {
       if (cmd === "agenda_today") {
+        await base(cmd, args);
         const [from, to] = [Date.parse(args.timeMin!), Date.parse(args.timeMax!)];
         return list.filter((e) => Date.parse(e.start) < to && Date.parse(e.end) > from);
       }

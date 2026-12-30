@@ -137,7 +137,7 @@ export default function AgendaTab({
   return (
     <div className="flex h-full flex-col gap-2">
       <AgendaControlRow
-        view={view} onPickView={pick} day={day} weekStart={weekStart} today={today} onPickDay={pickDay}
+        view={view} onPickView={pick} day={day} today={today} onPickDay={pickDay}
         loading={loading} fetchedAt={fetchedAt} onRefresh={refresh} onTestAlert={() => void api.alertOpen(testEvent()).catch((e) => onError(errText(e)))}
       />
 

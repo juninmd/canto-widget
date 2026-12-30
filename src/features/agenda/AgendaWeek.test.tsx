@@ -43,7 +43,7 @@ test("an all-day chip comes before the timed events, and a multi-day event shows
   const night = item("night", "Plantão da noite", 5, [23, 0], [25, 0]);
   render(<AgendaWeek {...base} items={[night, allDay]} />);
   const monday = within(document.querySelector<HTMLElement>('[data-week-column="2026-10-05"]')!);
-  const mondayList = monday.getByRole("list", { name: /segunda/ });
+  const mondayList = monday.getByRole("list", { name: "eventos do dia" });
   expect([...mondayList.querySelectorAll("li")].map((li) => li.textContent)).toEqual(["Home office", "23:00Plantão da noite"]);
   const tuesday = within(document.querySelector<HTMLElement>('[data-week-column="2026-10-06"]')!);
   expect(tuesday.getByText("Plantão da noite")).toBeTruthy();
@@ -71,8 +71,8 @@ test("clicking a day header picks that day and clicking an event opens it on its
 test("the now line appears only on today, between its timed events", () => {
   render(<AgendaWeek {...base} items={[item("fri", "Almoço", 9, [12, 0], [13, 0])]} />);
   const friday = within(document.querySelector<HTMLElement>('[data-week-column="2026-10-09"]')!);
-  expect(friday.getByLabelText("agora").textContent).toContain("10:06");
-  expect(document.querySelectorAll('[aria-label="agora"]').length).toBe(1);
+  expect(friday.getByLabelText("agora 10:06").textContent).toContain("10:06");
+  expect(document.querySelectorAll('[aria-label^="agora "]').length).toBe(1);
 });
 
 test("privacy blurs titles and locations, keeps times sharp and hides the title from tooltips and screen readers", () => {

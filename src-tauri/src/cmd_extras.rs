@@ -163,9 +163,17 @@ pub fn transcript_read(state: State<'_, AppState>, name: String) -> Result<Strin
     transcripts::read(&transcript_dir(&state), &name)
 }
 
+/// Two of Google's largest pages: a busy week fits without paging forever.
+const MAX_AGENDA_EVENTS: usize = 500;
+
 #[tauri::command]
 pub async fn agenda_today(app: tauri::AppHandle, time_min: String, time_max: String) -> Result<Vec<AgendaItem>> {
-    crate::blocking::run(move || calendar::follow::agenda(&app, &time_min, &time_max, 50)).await
+    crate::blocking::run(move || {
+        calendar::follow::with_others(&app, &time_min, &time_max, |state| {
+            calendar::events_all(&google_token(state)?, &time_min, &time_max, MAX_AGENDA_EVENTS)
+        })
+    })
+    .await
 }
 
 /// The Google account alone; `calendar::follow::agenda` adds the other calendars.

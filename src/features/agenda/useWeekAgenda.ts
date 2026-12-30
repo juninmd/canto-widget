@@ -12,7 +12,7 @@ export function weekWindow(weekStart: string): { timeMin: string; timeMax: strin
   return { timeMin: windowOf(weekStart).timeMin, timeMax: windowOf(addDays(weekStart, 6)).timeMax };
 }
 
-/** Fetches the whole visible week once per `weekStart`; only while the Semana view is on. */
+/** Fetches the whole visible week while the Semana view is on, again on refocus or calendar changes. */
 export function useWeekAgenda(weekStart: string, active: boolean): Agenda {
   const [items, setItems] = useState<AgendaItem[]>([]);
   const [loading, setLoading] = useState(false);
@@ -42,6 +42,9 @@ export function useWeekAgenda(weekStart: string, active: boolean): Agenda {
   useEffect(() => {
     if (!active) {
       bump();
+      setItems([]);
+      setFetchedAt(null);
+      setError("");
       setLoading(false);
       return;
     }

@@ -61,7 +61,7 @@ export default function AgendaWeek({ weekStart, today, selected, now, items, loa
         const isToday = day === today;
         const nextAt = isToday ? timed.findIndex((e) => Date.parse(e.start) > nowMs) : -1;
         const nowLine = (
-          <li aria-label={t("plan.nowLine")} className="flex items-center gap-0.5">
+          <li aria-label={`${t("plan.nowLine")} ${nowTime}`} className="flex items-center gap-0.5">
             <span className="h-0.5 flex-1 rounded-full bg-danger" />
             <span className="font-mono text-[8px] font-bold tabular-nums text-danger">{nowTime}</span>
           </li>
@@ -76,7 +76,7 @@ export default function AgendaWeek({ weekStart, today, selected, now, items, loa
               type="button"
               data-week-day={day}
               aria-pressed={day === selected}
-              aria-label={longDayLabel(day)}
+              aria-label={events.length > 0 ? `${longDayLabel(day)} · ${events.length}` : longDayLabel(day)}
               onClick={() => onPickDay(day)}
               className={`flex min-w-0 flex-col items-center gap-0.5 rounded-lg border px-0.5 py-0.5 transition-colors ${
                 isToday ? "border-accent/60 bg-accent/10" : "border-transparent hover:border-edge hover:bg-hover/60"
@@ -88,14 +88,14 @@ export default function AgendaWeek({ weekStart, today, selected, now, items, loa
               </span>
               {events.length > 0 && <span className="text-[8px] font-medium tabular-nums text-muted">{events.length}</span>}
             </button>
-            <ul aria-label={longDayLabel(day)} className="flex min-h-[120px] min-w-0 flex-col gap-1">
+            <ul aria-label={t("planner.events")} className="flex min-h-[120px] min-w-0 flex-col gap-1">
               {allDay.map((item) => (
                 <li key={`${item.id}-all`}>
                   <button
                     type="button"
                     onClick={() => onOpenEvent(item.id, day)}
                     title={privacy ? undefined : item.title}
-                    aria-label={privacy ? t("agenda.allDay") : item.title}
+                    aria-label={privacy ? t("agenda.allDay") : `${t("agenda.allDay")} ${item.title}`}
                     className={`${CHIP} border-l-cat-meet bg-cat-meet/15`}
                   >
                     <span className={`line-clamp-3 break-words block text-[10px] font-semibold leading-tight text-fg ${privacy ? "blur-sm select-none" : ""}`}>{item.title}</span>
