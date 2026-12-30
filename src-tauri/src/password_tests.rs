@@ -226,16 +226,45 @@ fn a_change_cut_short_after_the_vault_write_finishes_on_the_next_unlock() {
     cleanup(&st);
 }
 #[test]
-fn a_leftover_that_cannot_be_settled_does_not_report_the_committed_change_as_failed() {
+fn a_leftover_that_cannot_be_settled_does_not_block_the_next_unlock() {
     let st = state("pendente");
+    st.mutate(|d| d.tasks.push(Default::default())).unwrap();
     // A stale staged copy that can't be removed: the vault is already sealed with the new password by then.
-    std::fs::create_dir_all(staged(&store::drive_path(&st.dir))).unwrap();
+    let stuck = staged(&store::drive_path(&st.dir));
+    std::fs::create_dir_all(&stuck).unwrap();
     let changed =
         st.change_password("senha-velha-forte", "senha-nova-forte").expect("the new password is already in effect");
     assert!(changed.pending, "the user must hear that a file is still waiting");
-    std::fs::remove_dir_all(staged(&store::drive_path(&st.dir))).unwrap();
+    st.lock();
+    st.unlock("senha-nova-forte").expect("a stuck leftover must not reject the correct new password");
+    assert_eq!(st.read(|d| d.tasks.len()).unwrap(), 1, "the vault opened but lost its data");
+    assert!(stuck.exists(), "the leftover is still there for a later retry");
+    std::fs::remove_dir_all(&stuck).unwrap();
+    cleanup(&st);
+}
+
+#[test]
+fn a_staged_copy_whose_swap_fails_is_reported_and_retried_on_a_later_unlock() {
+    let st = state("troca");
+    st.save_drive_config(&DriveConfig { email: "voce@exemplo.com".into(), ..Default::default() }).unwrap();
+    st.change_password("senha-velha-forte", "senha-nova-forte").unwrap();
+    let drive = store::drive_path(&st.dir);
+    let sealed_new = std::fs::read(&drive).unwrap();
+    // A valid staged copy that can't replace its target yet (non-empty directory stands in for an OS file lock).
+    std::fs::remove_file(&drive).unwrap();
+    std::fs::create_dir_all(&drive).unwrap();
+    std::fs::write(drive.join("lock"), b"x").unwrap();
+    std::fs::write(staged(&drive), &sealed_new).unwrap();
+
+    st.lock();
+    st.unlock("senha-nova-forte").expect("a failed swap must not reject the new password");
+    assert!(staged(&drive).exists(), "a valid staged copy is kept for the next unlock");
+
+    std::fs::remove_dir_all(&drive).unwrap();
     st.lock();
     st.unlock("senha-nova-forte").unwrap();
+    assert!(!staged(&drive).exists(), "the next unlock swaps the staged copy");
+    assert_eq!(st.drive_config().unwrap().email, "voce@exemplo.com");
     cleanup(&st);
 }
 

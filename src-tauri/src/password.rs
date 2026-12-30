@@ -70,7 +70,7 @@ impl AppState {
         let blob = SealedBlob::seal(&key, &salt, &plain, VAULT_AAD, now_ms())?;
         store::write_json_atomic(&store::vault_path(&self.dir), &blob)?;
         // The vault is sealed with the new password from here on: a leftover is settled on the next unlock, not an error.
-        let pending = finish_interrupted(&self.dir, &salt).is_err();
+        let pending = finish_interrupted(&self.dir, &salt) > 0;
         session.key = key;
         session.salt = salt;
         session.password = Zeroizing::new(new_password.to_string());
@@ -115,17 +115,23 @@ fn peripherals(dir: &Path) -> Vec<(PathBuf, &'static [u8], bool)> {
 }
 
 /// Settles staged copies left by a change: same salt as the vault means it was written, so swap; anything else is stale.
-pub(crate) fn finish_interrupted(dir: &Path, vault_salt: &[u8]) -> Result<()> {
+/// Best effort per file: one the OS still holds back is retried on the next unlock.
+pub(crate) fn finish_interrupted(dir: &Path, vault_salt: &[u8]) -> usize {
+    let mut pending = 0;
     let paths = peripherals(dir).into_iter().map(|(path, _, _)| path);
     for path in paths.chain(backup_files(dir)).chain(note_images::files(dir)).chain(picture::files(dir)) {
         let next = staged(&path);
-        match store::read_json::<SealedBlob>(&next) {
-            Ok(None) => {}
-            Ok(Some(b)) if b.salt_bytes().ok().as_deref() == Some(vault_salt) => std::fs::rename(&next, &path)?,
-            _ => std::fs::remove_file(&next)?,
+        let settled = match store::read_json::<SealedBlob>(&next) {
+            Ok(None) => Ok(()),
+            Ok(Some(b)) if b.salt_bytes().ok().as_deref() == Some(vault_salt) => std::fs::rename(&next, &path),
+            _ => std::fs::remove_file(&next),
+        };
+        if let Err(e) = settled {
+            pending += 1;
+            eprintln!("canto: could not settle {}: {e}", next.display());
         }
     }
-    Ok(())
+    pending
 }
 
 fn backup_files(dir: &Path) -> Vec<PathBuf> {
