@@ -77,7 +77,7 @@ impl AppState {
         drop(guard);
         self.touch();
         // The synced folder still holds the vault sealed with the old password until this export; a failure lands in the sync status.
-        let _ = crate::sync::export_tracked(self);
+        let _ = crate::sync::export_replacing(self);
         Ok(PasswordChanged { biometric_disabled: biometric, pending })
     }
 }

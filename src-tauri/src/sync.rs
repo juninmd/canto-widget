@@ -23,7 +23,7 @@ const FILE_NAME: &str = "canto.canto";
 /// one machine's `ultimo_hash` update to the other's. Not the session mutex on purpose: a
 /// `poll_and_merge` that finds a change calls back into `AppState::mutate`, which calls
 /// `export_now` again — reusing the session lock here would deadlock on that reentry.
-static EXPORT_LOCK: Mutex<()> = Mutex::new(());
+pub(crate) static EXPORT_LOCK: Mutex<()> = Mutex::new(());
 
 /// What the last export and the last merge did, for the Settings screen. Messages come from
 /// `AppError::text` and never carry anything read from the synced file.
@@ -42,9 +42,9 @@ pub struct SyncStatus {
 pub struct SyncTracker {
     status: Mutex<SyncStatus>,
     /// Hash of a folder file that could not be opened (another master password, bad format), skipped until it changes.
-    failed_hash: Mutex<Option<String>>,
+    pub(crate) failed_hash: Mutex<Option<String>>,
     /// Hash of a remote folder file already merged or found unchanged: avoids re-running Argon2id every 5 min.
-    seen_hash: Mutex<Option<String>>,
+    pub(crate) seen_hash: Mutex<Option<String>>,
 }
 
 impl SyncTracker {
@@ -52,7 +52,7 @@ impl SyncTracker {
         self.status.lock_safe().clone()
     }
 
-    fn record(&self, export: bool, err: Option<&AppError>) {
+    pub(crate) fn record(&self, export: bool, err: Option<&AppError>) {
         let mut s = self.status.lock_safe();
         match err {
             None => {
@@ -101,28 +101,28 @@ pub fn poll_interval(failures: u32) -> Duration {
 }
 
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
-struct Prefs {
+pub(crate) struct Prefs {
     #[serde(default)]
-    pasta: Option<String>,
+    pub(crate) pasta: Option<String>,
     /// Hash of the bytes this machine itself last wrote to the folder; tells "someone else changed
     /// it" apart from "that's just our own last export" without needing deterministic encryption.
     #[serde(default)]
-    ultimo_hash: Option<String>,
+    pub(crate) ultimo_hash: Option<String>,
 }
 
-fn path(dir: &Path) -> PathBuf {
+pub(crate) fn path(dir: &Path) -> PathBuf {
     dir.join("sincronizacao.json")
 }
 
-fn load(dir: &Path) -> Prefs {
+pub(crate) fn load(dir: &Path) -> Prefs {
     store::read_json(&path(dir)).ok().flatten().unwrap_or_default()
 }
 
-fn target(folder: &Path) -> PathBuf {
+pub(crate) fn target(folder: &Path) -> PathBuf {
     folder.join(FILE_NAME)
 }
 
-fn hash(bytes: &[u8]) -> String {
+pub(crate) fn hash(bytes: &[u8]) -> String {
     B64.encode(Sha256::digest(bytes))
 }
 
@@ -152,28 +152,9 @@ pub fn clear_folder(dir: &Path) -> Result<()> {
     Ok(())
 }
 
-/// Copies the current encrypted vault into the synced folder, if one is configured, and remembers
-/// what was written so the next poll can tell it apart from someone else's change.
-pub fn export_now(dir: &Path) -> Result<()> {
-    let Some(folder) = folder(dir) else { return Ok(()) };
-    let _guard = EXPORT_LOCK.lock_safe();
-    let dest = target(&folder);
-    // The hash is of the bytes this machine wrote, never of a read-back: the sync client may have swapped the file already.
-    let bytes = backup::export(dir, &dest)?;
-    let mut prefs = load(dir);
-    prefs.ultimo_hash = Some(hash(&bytes));
-    store::write_json_atomic(&path(dir), &prefs)
-}
-
-/// `export_now` plus the result in the status; used wherever an `AppState` is at hand.
-pub fn export_tracked(state: &AppState) -> Result<()> {
-    if folder(&state.dir).is_none() {
-        return Ok(());
-    }
-    let r = export_now(&state.dir);
-    state.sync.record(true, r.as_ref().err());
-    r
-}
+#[path = "sync_export.rs"]
+mod export;
+pub use export::{export_now, export_replacing, export_tracked};
 
 /// Merges in the folder's content only if it's not just this machine's own last export. A no-op
 /// without a configured folder, an unlocked vault, or anything new to see.

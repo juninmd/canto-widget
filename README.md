@@ -106,6 +106,10 @@ Stopping a repeat turns the task back into a plain one: it can be deferred to to
 
 <img src="docs/prints/app/231-series-adiar.png" alt="Task deferred to tomorrow after its repeat was stopped, with the undo toast" width="420">
 
+Saving on one computer never erases what another computer wrote to the synced folder: the folder's vault is merged before the export, and a folder file that cannot be opened makes the save refuse instead of overwriting it, showing the reason in Settings → Synced folder.
+
+<img src="docs/prints/app/236-sync-mesclar.png" alt="Tasks tab after saving on machine A: both Revisar contrato, saved by machine B in the synced folder, and Enviar relatório are listed" width="420">
+
 ## 🧩 16 more tabs, off until you want them
 
 Turn each one on in **Settings → Tabs**. What each one needs and does is in [the tab guide](docs/abas.md).
