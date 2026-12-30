@@ -59,7 +59,7 @@ export default function TabContent(p: TabContentProps) {
   const { tab, today, agenda, privacy, onError, onNotice } = p;
   return (
     <Suspense fallback={<Skeleton label={TABS.find((item) => item.id === tab)?.label ?? tab} />}>
-      {tab === "home" && <HomeTab today={today} agenda={agenda.items} onError={onError} onTasksChanged={p.onTasksChanged} />}
+      {tab === "home" && <HomeTab today={today} agenda={agenda.items} privacy={privacy} onError={onError} onTasksChanged={p.onTasksChanged} />}
       {tab === "tasks" && (
         <TasksTab
           today={today}

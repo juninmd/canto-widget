@@ -10,10 +10,11 @@ import { LOCALE } from "../../i18n";
 // The halo starts when there is still time to wrap up and join, not one minute before.
 const SOON_MS = 15 * 60_000;
 
-type Props = { items: AgendaItem[]; now: Date; /** False on other days: "in 1h30" would be measured from a made-up clock. */ relative?: boolean; clashes: Map<string, string[]>; onDetails: (id: string) => void; onOpen: (url: string) => void };
+type Props = { items: AgendaItem[]; now: Date; /** False on other days: "in 1h30" would be measured from a made-up clock. */ relative?: boolean; clashes: Map<string, string[]>; privacy?: boolean; onDetails: (id: string) => void; onOpen: (url: string) => void };
 
 /** The one thing to look at: the meeting in progress, else the next one, else how the day went. */
-export default function AgendaHero({ items, now, relative = true, clashes, onDetails, onOpen }: Props) {
+export default function AgendaHero({ items, now, relative = true, clashes, privacy = false, onDetails, onOpen }: Props) {
+  const mask = privacy ? "blur-sm select-none" : "";
   const hero = heroOf(items, now);
   const next = hero?.kind === "next" ? hero.item : null;
   const leave = useLeaveEstimate(next, relative);
@@ -49,10 +50,10 @@ export default function AgendaHero({ items, now, relative = true, clashes, onDet
             <span>{live ? t("agenda.hero.now") : t("agenda.hero.next")}</span>
             <span>{live ? endsIn : relative ? status(e, now).label : ""}</span>
           </p>
-          <h2 className="mt-1 text-base font-semibold leading-tight text-fg">{e.title}</h2>
+          <h2 className={`mt-1 text-base font-semibold leading-tight text-fg ${mask}`}>{e.title}</h2>
           <p className="flex flex-wrap gap-x-2 text-xs text-muted">
             <span className="font-mono tabular-nums">{hour(e)}</span>
-            {e.location && <span className="truncate">{e.location}</span>}
+            {e.location && <span className={`truncate ${mask}`}>{e.location}</span>}
             {guests > 0 && <span>{guests === 1 ? t("agenda.guests.one") : t("agenda.guests.other", { n: guests })}</span>}
           </p>
         </div>
@@ -69,7 +70,7 @@ export default function AgendaHero({ items, now, relative = true, clashes, onDet
       {other && (
         <p role="alert" className="mt-2 inline-flex max-w-full items-center gap-1 rounded-full bg-danger/15 px-2.5 py-0.5 text-xs text-danger">
           <span aria-hidden="true">⚠</span>
-          <span className="truncate">{t("agenda.conflictWith", { titles: other })}</span>
+          <span className={`truncate ${mask}`}>{t("agenda.conflictWith", { titles: other })}</span>
         </p>
       )}
       <div className="mt-2 flex flex-wrap items-center gap-2">

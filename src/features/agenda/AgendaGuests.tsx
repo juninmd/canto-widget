@@ -12,12 +12,13 @@ const TONE: Record<string, { card: string; text: string }> = {
 };
 const PENDING = { card: "border-edge bg-ink/60", text: "text-muted" };
 
-type Props = { guests: Guest[]; total: number; photos?: Record<string, string>; needsConsent?: boolean };
+type Props = { guests: Guest[]; total: number; photos?: Record<string, string>; needsConsent?: boolean; privacy?: boolean };
 
 /** Who's invited and how each one answered, as mini cards; `total` counts guests Rust left off the capped list. */
-export default function AgendaGuests({ guests, total, photos = {}, needsConsent = false }: Props) {
+export default function AgendaGuests({ guests, total, photos = {}, needsConsent = false, privacy = false }: Props) {
   if (guests.length === 0) return null;
   const hidden = total - guests.length;
+  const mask = privacy ? "blur-sm select-none" : "";
   return (
     <section aria-label={t("agenda.guestList")} className="space-y-1.5">
       <p className="text-faint">{t("agenda.guestTally", tally(guests))}</p>
@@ -33,13 +34,13 @@ export default function AgendaGuests({ guests, total, photos = {}, needsConsent 
           return (
             <li
               key={g.email || g.name}
-              title={g.email}
+              title={privacy ? undefined : g.email}
               data-response={g.response || "needsAction"}
               className={`flex min-w-0 items-center gap-2 rounded-lg border p-1.5 ${tone.card}`}
             >
-              <Avatar name={g.name} email={g.email} size="md" photo={photos[g.email]} />
+              <Avatar name={g.name} email={g.email} size="md" photo={privacy ? undefined : photos[g.email]} />
               <span className="flex min-w-0 flex-col">
-                <span className={`truncate text-[11px] font-semibold ${g.response === "declined" ? "text-faint line-through" : "text-fg"}`}>
+                <span className={`truncate text-[11px] font-semibold ${g.response === "declined" ? "text-faint line-through" : "text-fg"} ${mask}`}>
                   {g.name}
                 </span>
                 <span className={`truncate text-[10px] font-medium ${tone.text}`}>

@@ -5,13 +5,14 @@ import { copyTitle } from "./copyTitle";
 type Announce = (message: string) => void;
 
 /** Card-level actions that touch one note; none of them mutates the original card. */
-export function useNoteActions(reload: () => Promise<void>, announce: Announce, onError: (m: string) => void) {
+export function useNoteActions(reload: () => Promise<void>, announce: Announce, onError: (m: string) => void, privacy = false) {
+  const say: Announce = privacy ? () => {} : announce;
   async function pin(n: Note) {
     try {
       const pinned = await api.notePin(n.id);
       await reload();
       // Without an announcement the note "jumps" to the top or vanishes with no explanation.
-      announce(pinned ? t("notes.pinnedAnnouncement", { title: n.title }) : t("notes.unpinnedAnnouncement", { title: n.title }));
+      say(pinned ? t("notes.pinnedAnnouncement", { title: n.title }) : t("notes.unpinnedAnnouncement", { title: n.title }));
     } catch (e) {
       onError(errText(e));
     }
@@ -20,7 +21,7 @@ export function useNoteActions(reload: () => Promise<void>, announce: Announce, 
   async function exportMd(n: Note) {
     try {
       const where = await api.noteExportMd(n.id);
-      if (where) announce(t("notes.exportedAnnouncement", { title: n.title, where }));
+      if (where) say(t("notes.exportedAnnouncement", { title: n.title, where }));
     } catch (e) {
       onError(errText(e));
     }
@@ -35,7 +36,7 @@ export function useNoteActions(reload: () => Promise<void>, announce: Announce, 
         link: n.link ?? null,
       });
       await reload();
-      announce(t("notes.duplicatedAnnouncement", { title: copy.title }));
+      say(t("notes.duplicatedAnnouncement", { title: copy.title }));
     } catch (e) {
       onError(errText(e));
     }

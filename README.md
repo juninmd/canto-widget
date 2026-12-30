@@ -82,7 +82,11 @@ Changing the master password keeps working when a file is briefly held by antivi
 
 Tab bars count what is waiting on each tab (overdue reviews and failing CI, unread mail, pending invites, waiting agents), and hide the counts when the vault is locked or privacy mode is on.
 
+Privacy mode (`Alt+P`) blurs private titles across Home, Agenda, Notes and the mini-dashboard — meetings, places, invites, tasks, PRs, mail, tags and event cards — while times, counts, weather and actions stay readable.
+
 <img src="docs/prints/app/227-abas-pendencias.png" alt="Tab bar with pending counters on Agenda, Gmail, GitHub and GitLab and a dot on the more menu" width="420">
+
+<img src="docs/prints/app/235-privacidade-todo-app.png" alt="Home with privacy mode on: meeting titles and places blurred, times and counters sharp" width="420">
 
 Press `Ctrl+K` to jump anywhere: `Enter` opens the first result's exact item, and every row opens the right task details, note editor, transcript with the match highlighted, clipboard card, agenda event (and its Meet link), routine, alert, reading, e-mail, Drive file or contact. The contact expands, the e-mail is selected, the routine opens, the reading and Drive file are highlighted and the alert card is focused. Tasks from any day, including ones deferred months ahead, show up in the Planner group. Local sources are capped at five and a failing one stays quiet.
 

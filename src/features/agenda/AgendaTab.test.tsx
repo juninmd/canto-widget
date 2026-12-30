@@ -7,6 +7,7 @@ import type { Agenda } from "./useAgenda";
 const opened: string[] = [];
 const windows: string[] = [];
 let dayItems: unknown[] = [];
+let dayTasks: unknown[] = [];
 const dayResponses: Array<Promise<unknown[]>> = [];
 const photoCalls: string[][] = [];
 let photos: unknown = null;
@@ -18,6 +19,7 @@ mock.module("@tauri-apps/api/core", () => ({
       return dayResponses.shift() ?? Promise.resolve(dayItems);
     }
     if (cmd === "open_link" && a?.url) opened.push(a.url);
+    if (cmd === "tasks_for_day") return Promise.resolve(dayTasks);
     if (cmd === "guest_photos") {
       photoCalls.push(a?.emails ?? []);
       return Promise.resolve(photos);
@@ -61,6 +63,7 @@ beforeEach(() => {
   opened.length = 0;
   windows.length = 0;
   dayItems = [];
+  dayTasks = [];
   dayResponses.length = 0;
   photoCalls.length = 0;
   photos = null;
@@ -172,6 +175,40 @@ test("the top line shows the next free time and overlapping cards carry a confli
   expect(daily.textContent).toContain("conflito: conflita com: 1:1 com Ana");
   expect(daily.querySelector('[title="conflita com: 1:1 com Ana"]')).toBeTruthy();
   expect(screen.getByRole("button", { name: /^Revisão/ }).textContent).not.toContain("conflito");
+});
+
+test("privacy mode blurs event, task, place, conflict and all-day text while keeping times and counts", async () => {
+  dayTasks = [{ id: "t9", title: "Enviar relatório", done: false, day: "2026-09-09", created_at: 0, updated_at: 0 }];
+  const at = (hm: string) => new Date(`2026-09-09T${hm}:00`).toISOString();
+  const ev = (id: string, title: string, start: string, end: string, extra: Partial<AgendaItem> = {}): AgendaItem => ({
+    ...planning,
+    id,
+    title,
+    start: at(start),
+    end: at(end),
+    response: "accepted",
+    attendees: [],
+    ...extra,
+  });
+  const items = [
+    ev("a", "Daily", "09:00", "10:00", { location: "Sala Orion" }),
+    ev("b", "1:1 com Ana", "09:30", "10:30"),
+    { ...ev("c", "Home office", "00:00", "23:59"), all_day: true, start: "2026-09-09", end: "2026-09-10" },
+  ];
+  render(<AgendaTab agenda={agenda({ items })} privacy today="2026-09-09" onError={() => {}} now={() => new Date(at("09:15"))} />);
+  await act(async () => {});
+  expect(screen.getByRole("heading", { name: "Daily" }).className).toContain("blur-sm");
+  expect(screen.getAllByText("09:00").every((el) => !el.className.includes("blur-sm"))).toBe(true);
+  expect(screen.getAllByText("Sala Orion").every((el) => el.className.includes("blur-sm"))).toBe(true);
+  expect(screen.getByText("Home office").className).toContain("blur-sm");
+  expect(screen.getByText(/dia inteiro/).textContent).toContain("Home office");
+  const daily = screen.getByRole("button", { name: /^Daily/ });
+  expect(daily.textContent).not.toContain("conflita com");
+  expect(daily.querySelector("[title]")).toBeNull();
+  const taskEls = screen.getAllByText("Enviar relatório");
+  expect(taskEls.length).toBeGreaterThan(0);
+  expect(taskEls.every((el) => el.className.includes("blur-sm"))).toBe(true);
+  expect(taskEls.every((el) => el.closest("button")?.getAttribute("title") == null)).toBe(true);
 });
 
 test("stepping back loads yesterday's events and hides the live-only bits", async () => {

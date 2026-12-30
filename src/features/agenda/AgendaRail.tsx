@@ -20,6 +20,7 @@ type Props = {
   onRespond?: (id: string, answer: RsvpAnswer) => void;
   /** Id of the event whose answer is on its way. */
   answering?: string | null;
+  privacy?: boolean;
 };
 
 const DOT = "absolute left-[1px] top-3 h-3 w-3 rounded-full border-2 bg-panel";
@@ -35,7 +36,8 @@ function Row({ tone, dot, children }: { tone?: string; dot?: string; children: R
 }
 
 /** Reuniões, tarefas com horário e janelas livres numa linha só; o que já passou fica recolhido. */
-export default function AgendaRail({ items, tasks, now, live = true, clashes, open, onToggle, onSchedule, onOpen, onRespond, answering }: Props) {
+export default function AgendaRail({ items, tasks, now, live = true, clashes, open, onToggle, onSchedule, onOpen, onRespond, answering, privacy = false }: Props) {
+  const mask = privacy ? "blur-sm select-none" : "";
   const { past, upcoming } = railEntries(items, tasks, now);
   const [showPast, setShowPast] = useState<boolean | null>(null);
   // Nothing left to look at: the finished meetings are the whole answer, so they start open.
@@ -50,7 +52,7 @@ export default function AgendaRail({ items, tasks, now, live = true, clashes, op
       const live = e.start <= at && at < e.end;
       return (
         <Row key={e.id} tone={`${ended ? "opacity-60" : ""} ${clashes.has(e.id) ? "before:bg-danger" : ""}`} dot={live ? "border-accent bg-accent" : "border-cat-meet"}>
-          <AgendaCard event={e.item} conflicts={clashes.get(e.id)} open={open === e.id} onToggle={() => onToggle(e.id)} onOpen={onOpen} onRespond={onRespond} answering={answering === e.item.id} />
+          <AgendaCard event={e.item} conflicts={clashes.get(e.id)} open={open === e.id} privacy={privacy} onToggle={() => onToggle(e.id)} onOpen={onOpen} onRespond={onRespond} answering={answering === e.item.id} />
         </Row>
       );
     }
@@ -59,7 +61,7 @@ export default function AgendaRail({ items, tasks, now, live = true, clashes, op
         <Row key={`task-${e.id}`} tone={ended ? "opacity-60" : ""} dot="border-dashed border-accent">
           <div className="rounded-xl border border-dashed border-line px-3 py-2">
             <span className="flex items-baseline justify-between gap-2">
-              <span className="truncate text-sm text-fg">{e.task.title}</span>
+              <span className={`truncate text-sm text-fg ${mask}`}>{e.task.title}</span>
               <span className="shrink-0 rounded-full border border-line px-1.5 text-[10px] text-muted">{t("agenda.rail.task")}</span>
             </span>
             <span className="font-mono text-[11px] tabular-nums text-muted">
@@ -78,10 +80,10 @@ export default function AgendaRail({ items, tasks, now, live = true, clashes, op
             <button
               type="button"
               onClick={() => onSchedule(fit.task, hhmm(fit.slot!))}
-              title={t("agenda.rail.bookIn", { title: fit.task.title, time: hhmm(fit.slot!) })}
+              title={privacy ? undefined : t("agenda.rail.bookIn", { title: fit.task.title, time: hhmm(fit.slot!) })}
               className="canto-hit min-h-[24px] max-w-[45%] shrink-0 truncate rounded-md px-1.5 font-bold underline underline-offset-2 hover:bg-hover"
             >
-              + {fit.task.title}
+              + <span className={mask}>{fit.task.title}</span>
             </button>
           )}
         </div>

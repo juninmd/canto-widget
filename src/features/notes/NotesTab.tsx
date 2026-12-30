@@ -66,8 +66,7 @@ export default function NotesTab({ today, agenda = [], privacy, initialQuery, qu
       setNotes(page.items);
       setTotal(page.total);
       if (!q.trim()) setCensus(censusOf(page.items, page.total));
-      setLoadedFor(`${q}
-${lim}`);
+      setLoadedFor(`${q}\n${lim}`);
     } catch (e) {
       onError(errText(e));
     }
@@ -86,14 +85,14 @@ ${lim}`);
 
   async function remove(n: Note) {
     try {
-      undoable(await api.itemDelete(n.id), t("notes.deleted", { title: n.title }));
+      undoable(await api.itemDelete(n.id), t("notes.deleted", { title: privacy ? "•••" : n.title }));
       await reload();
     } catch (e) {
       onError(errText(e));
     }
   }
 
-  const actions = useNoteActions(reload, setAnnouncement, onError);
+  const actions = useNoteActions(reload, setAnnouncement, onError, privacy);
 
   async function importKeep() {
     try {
@@ -132,7 +131,7 @@ ${lim}`);
       });
       close();
       await reload();
-      setAnnouncement(t("notes.savedAnnouncement", { title: draft.title.trim() || t("notes.untitledDefault") }));
+      if (!privacy) setAnnouncement(t("notes.savedAnnouncement", { title: draft.title.trim() || t("notes.untitledDefault") }));
     } catch (e) {
       onError(errText(e));
     }
@@ -177,19 +176,20 @@ ${lim}`);
           census={tagCensus}
           active={activeTag(query)}
           unfiltered={query.trim() === ""}
+          privacy={privacy}
           onTag={(tag) => setQuery(`#${tag}`)}
           onAll={() => setQuery("")}
         />
         </FoldBlock>
       )}
-      <NoteFilterChip query={query} total={total} onClear={() => setQuery("")} />
+      <NoteFilterChip query={query} total={total} privacy={privacy} onClear={() => setQuery("")} />
       <p
         role="status"
-        title={announcement}
+        title={privacy ? undefined : announcement}
         key={announcement}
-        className={announcement ? "truncate rounded-md bg-edge px-2 py-1 text-[11px] text-fg motion-safe:animate-surgir" : "sr-only"}
+        className={announcement && !privacy ? "truncate rounded-md bg-edge px-2 py-1 text-[11px] text-fg motion-safe:animate-surgir" : "sr-only"}
       >
-        {announcement}
+        {privacy ? "" : announcement}
       </p>
       <NoteList
         notes={notes}

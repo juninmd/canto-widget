@@ -15,8 +15,9 @@ const shortDay = (day: string, weekday = false) =>
   new Date(dayStart(day)).toLocaleDateString(LOCALE, { day: "2-digit", month: "2-digit", ...(weekday && { weekday: "short" }) });
 
 /** The same flat layout as the day's brief, looking back over the week or the month. */
-export default function PeriodBrief({ period, today, onError }: { period: "week" | "month"; today: string; onError: (m: string) => void }) {
+export default function PeriodBrief({ period, today, privacy = false, onError }: { period: "week" | "month"; today: string; privacy?: boolean; onError: (m: string) => void }) {
   const { bounds, vault, agenda, forges } = usePeriodData(period, today, onError);
+  const mask = privacy ? "blur-sm select-none" : "";
   const v = vault ?? EMPTY_PERIOD;
   const meetings = useMemo(() => attended(agenda?.items ?? []), [agenda]);
   const minutes = meetingMinutes(meetings);
@@ -65,7 +66,7 @@ export default function PeriodBrief({ period, today, onError }: { period: "week"
           <ul>
             {groups.map((g) => (
               <li key={g.title} className={rowCls}>
-                <span className="min-w-0 flex-1 truncate text-[13px]">{g.title}</span>
+                <span className={`min-w-0 flex-1 truncate text-[13px] ${mask}`}>{g.title}</span>
                 <span className="text-[11.5px] tabular-nums text-faint">{t("report.meetingGroup", { title: "", count: g.count, time: duration(g.minutes) }).trim()}</span>
               </li>
             ))}
@@ -77,7 +78,7 @@ export default function PeriodBrief({ period, today, onError }: { period: "week"
           <ul>
             {v.done.map((task, i) => (
               <li key={`${task.day}-${i}`} className={rowCls}>
-                <span className="min-w-0 flex-1 text-[13px]">{task.title}</span>
+                <span className={`min-w-0 flex-1 text-[13px] ${mask}`}>{task.title}</span>
                 <span className="text-[11px] text-faint">{shortDay(task.day)}</span>
               </li>
             ))}
@@ -92,7 +93,7 @@ export default function PeriodBrief({ period, today, onError }: { period: "week"
               {list.map((i) => (
                 <li key={i.url} className={rowCls}>
                   <button type="button" onClick={() => open(i.url)} className="min-w-0 flex-1 truncate text-left text-[13px] hover:underline">
-                    <span className="text-accent-text">{i.reference}</span> {i.title}
+                    <span className={`text-accent-text ${mask}`}>{i.reference}</span> <span className={mask}>{i.title}</span>
                   </button>
                 </li>
               ))}
@@ -106,7 +107,7 @@ export default function PeriodBrief({ period, today, onError }: { period: "week"
           <ul>
             {v.notes.map((n, i) => (
               <li key={i} className={rowCls}>
-                <span className="min-w-0 flex-1 truncate text-[13px]">{n.title || "—"}</span>
+                <span className={`min-w-0 flex-1 truncate text-[13px] ${mask}`}>{n.title || "—"}</span>
                 <span className="text-[11px] text-faint">{t(n.created ? "report.noteCreated" : "report.noteEdited")}</span>
               </li>
             ))}

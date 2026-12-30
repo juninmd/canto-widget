@@ -2,7 +2,7 @@ import { Fragment, type ReactNode } from "react";
 import { t } from "../../i18n";
 import type { StripConfig, StripItem, StripSnapshot } from "../../lib/api";
 import { ICONS } from "./stripIcons";
-import { levelOf, pillText, type Level } from "./stripModel";
+import { inLabel, levelOf, pillText, shortTitle, type Level } from "./stripModel";
 
 const TONE: Record<Level, string> = { "": "text-fg", warn: "text-warn", danger: "text-danger" };
 
@@ -28,10 +28,12 @@ type Props = {
   now?: Date;
   /** Drawn before the numbers. */
   lead?: ReactNode;
+  privacy?: boolean;
 };
 
 /** The numbers themselves, without the pill around them. */
-export function PillItems({ items, snap, look, now }: Pick<Props, "items" | "snap" | "look" | "now">) {
+export function PillItems({ items, snap, look, now, privacy = false }: Pick<Props, "items" | "snap" | "look" | "now" | "privacy">) {
+  const mask = privacy ? "blur-sm select-none" : "";
   const shown = snap ? items.flatMap((item) => {
     const text = pillText(item, snap, now);
     return text === null ? [] : [{ item, text }];
@@ -44,7 +46,9 @@ export function PillItems({ items, snap, look, now }: Pick<Props, "items" | "sna
           <span className={`tnum flex items-center gap-1 ${TONE[levelOf(item, snap!)]}`}>
             {look.icons && <span className="text-muted">{ICONS[item]}</span>}
             {look.labels && <span className="text-faint">{t(`strip.short.${item}`)}</span>}
-            {text}
+            {item === "event" && privacy && snap?.event ? (
+              <span><span className={mask}>{shortTitle(snap.event.title)} · </span>{inLabel(snap.event.in_min)}</span>
+            ) : text}
           </span>
         </Fragment>
       ))}
@@ -56,7 +60,7 @@ export function PillItems({ items, snap, look, now }: Pick<Props, "items" | "sna
 export const pillSize = (look: PillLook) => (look.density === "compact" ? "min-h-6 gap-2 px-2.5 text-[11px]" : "min-h-8 gap-2.5 px-3.5 text-xs");
 
 /** One line of a few numbers; the whole pill is the button, so the target is as big as the pill. */
-export default function StripPill({ items, snap, look, open = false, onToggle, drag, now, lead }: Props) {
+export default function StripPill({ items, snap, look, open = false, onToggle, drag, now, lead, privacy = false }: Props) {
   return (
     <button
       type="button"
@@ -67,7 +71,7 @@ export default function StripPill({ items, snap, look, open = false, onToggle, d
       className={`canto-hit flex flex-wrap items-center gap-y-0 whitespace-nowrap rounded-[17px] border font-medium ${SURFACE[look.surface ?? "solid"]} ${pillSize(look)} ${open ? "border-accent" : "border-edge"}`}
     >
       {lead}
-      <PillItems items={items} snap={snap} look={look} now={now} />
+      <PillItems items={items} snap={snap} look={look} now={now} privacy={privacy} />
     </button>
   );
 }
