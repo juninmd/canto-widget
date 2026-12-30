@@ -27,6 +27,7 @@ import { useRefreshEvent } from "../../lib/useRefreshEvent";
 import { useQuerySeed } from "../../lib/useQuerySeed";
 import { readPicked, savePicked } from "./agendaPicked";
 import { googleGate } from "../google/google";
+import GoogleGate from "../google/GoogleGate";
 import { testEvent } from "./agendaTestEvent";
 import { clockLabel } from "../../lib/clockLabel";
 import FoldBlock from "../../components/FoldBlock";
@@ -124,7 +125,7 @@ export default function AgendaTab({
     setReloadTasks((n) => n + 1);
   };
   useRefreshEvent("agenda", refresh);
-  const disconnected = googleGate(error) === "connect";
+  const gate = googleGate(error), disconnected = gate === "connect";
   const stale = fetchedAt && items.length > 0 ? t("common.staleFailed", { time: clockLabel(fetchedAt), error }) : t("common.loadFailed", { error });
 
   return (
@@ -144,13 +145,12 @@ export default function AgendaTab({
         )}
       </div>
 
-      {view !== "meetings" && error && !disconnected && <ErrorBanner message={stale} onRetry={() => void reload()} busy={loading} />}
+      {view !== "meetings" && error && !gate && <ErrorBanner message={stale} onRetry={() => void reload()} busy={loading} />}
+      {view !== "meetings" && gate === "reconnect" && <GoogleGate kind="reconnect" onConnected={refresh} />}
       {view !== "meetings" && tasksError && <ErrorBanner message={t("agenda.tasksFailed", { error: tasksError })} onRetry={() => setReloadTasks((n) => n + 1)} />}
 
       {view === "today" && isToday && items.length > 0 && (
-        <p role="status" className="rounded-md bg-edge/60 px-2 py-1 text-[11px] font-medium text-muted">
-          {freeLabel(nextFree(items, at), at)}
-        </p>
+        <p role="status" className="rounded-md bg-edge/60 px-2 py-1 text-[11px] font-medium text-muted">{freeLabel(nextFree(items, at), at)}</p>
       )}
 
       {view === "meetings" ? (

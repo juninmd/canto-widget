@@ -5,6 +5,9 @@ test("the gate tells a missing login from a login without the new scopes", () =>
   expect(googleGate("entre com o Google para ver a agenda")).toBe("connect");
   expect(googleGate("reconecte o Google em Ajustes para liberar Gmail, Tarefas e Drive")).toBe("reconnect");
   expect(googleGate("reconnect Google in Settings to allow Gmail, Tasks and Drive")).toBe("reconnect");
+  expect(googleGate('token endpoint respondeu 400: {"error":"invalid_grant"}')).toBe("reconnect");
+  expect(googleGate('calendar respondeu 401: {"error":"invalid_token"}')).toBe("reconnect");
+  expect(googleGate('token endpoint respondeu 400: {"error":"deleted_client"}')).toBe("reconnect");
   expect(googleGate("google: gmail respondeu 500")).toBeNull();
   expect(googleGate("")).toBeNull();
 });

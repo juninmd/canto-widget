@@ -39,11 +39,20 @@ fn client() -> Result<reqwest::blocking::Client> {
     crate::google::api::client()
 }
 
+fn token_refusal(status: u16, body: &str) -> AppError {
+    if crate::google::api::grant_refused(status, body) {
+        return crate::google::api::reconnect_error();
+    }
+    let detail: String = crate::google::api::without_secrets(body).chars().take(200).collect();
+    AppError::Drive(format!("token endpoint respondeu {status}: {detail}"))
+}
+
 fn post_token(form: &[(&str, &str)]) -> Result<TokenResponse> {
     let res = client()?.post(TOKEN_URL).form(form).send().map_err(|e| AppError::Drive(net_text(e)))?;
     if !res.status().is_success() {
-        let status = res.status();
-        return Err(AppError::Drive(format!("token endpoint respondeu {status}: {}", res.text().unwrap_or_default())));
+        let status = res.status().as_u16();
+        let body = res.text().unwrap_or_default();
+        return Err(token_refusal(status, &body));
     }
     res.json().map_err(|e| AppError::Drive(net_text(e)))
 }
@@ -127,5 +136,31 @@ mod tests {
         let shown = format!("{t:?}");
         assert!(!shown.contains("1//refresh") && !shown.contains("ya29"), "{shown}");
         assert!(shown.contains("expires_at: 9"), "{shown}");
+    }
+
+    #[test]
+    fn a_revoked_refresh_token_asks_for_a_reconnect() {
+        for body in [r#"{"error":"invalid_grant"}"#, r#"{"error":"invalid_token"}"#, r#"{"error":"deleted_client"}"#] {
+            for status in [400, 401] {
+                let text = super::token_refusal(status, body).text("pt-BR");
+                assert_eq!(
+                    text,
+                    "reconecte o Google em Ajustes para liberar Gmail, Tarefas, Drive, Contatos e as respostas da Agenda"
+                );
+            }
+        }
+        assert!(super::token_refusal(500, r#"{"error":"invalid_grant"}"#)
+            .text("pt-BR")
+            .contains("token endpoint respondeu 500"));
+    }
+
+    #[test]
+    fn other_token_refusals_are_bounded_and_never_echo_a_credential() {
+        let body =
+            format!(r#"{{"error":"invalid_request","refresh_token":"1//segredo","detail":"{}"}}"#, "x".repeat(400));
+        let text = super::token_refusal(400, &body).text("pt-BR");
+        assert!(text.contains("token endpoint respondeu 400: "), "{text}");
+        assert!(!text.contains("1//segredo"), "{text}");
+        assert!(text.len() <= "google: token endpoint respondeu 400: ".len() + 200, "{text}");
     }
 }

@@ -53,6 +53,23 @@ test("a failed refresh keeps the events on screen under an alert with a retry", 
   expect(reloads).toBe(1);
 });
 
+test("a revoked Google grant offers Reconectar Google in place of a raw error", async () => {
+  let reloads = 0;
+  const live = agenda({
+    error: 'token endpoint respondeu 400: {"error":"invalid_grant"}',
+    reload: () => ((reloads += 1), Promise.resolve()),
+  });
+  render(<AgendaTab agenda={live} today={TODAY} onError={() => {}} />);
+  await settle();
+  expect(screen.queryByRole("alert")).toBeNull();
+  expect(screen.getByText("Falta uma permissão")).toBeTruthy();
+  await act(async () => {
+    fireEvent.click(screen.getByRole("button", { name: "Reconectar Google" }));
+  });
+  expect(count("drive_connect")).toBe(1);
+  expect(reloads).toBe(1);
+});
+
 test("without a Google account the empty state offers Ajustes; with one it just says there are no events", async () => {
   let opened = 0;
   const { unmount } = render(<AgendaTab agenda={agenda({ error: "entre com o Google para ver a agenda" })} today={TODAY} onError={() => {}} onOpenSettings={() => (opened += 1)} />);

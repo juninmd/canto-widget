@@ -12,7 +12,7 @@ pub mod rsvp;
 
 use serde::{Deserialize, Serialize};
 
-use crate::error::{AppError, Result};
+use crate::error::Result;
 use event::{EventList, RawEvent};
 
 const API: &str = "https://www.googleapis.com/calendar/v3/calendars/primary/events";
@@ -141,17 +141,8 @@ fn page(
     if let Some(t) = page_token {
         query.push(("pageToken", t.to_string()));
     }
-    let res = crate::google::api::client()?
-        .get(API)
-        .bearer_auth(token)
-        .query(&query)
-        .send()
-        .map_err(|e| AppError::Drive(crate::error::net_text(e)))?;
-    if !res.status().is_success() {
-        let status = res.status();
-        return Err(AppError::Drive(format!("calendar respondeu {status}: {}", res.text().unwrap_or_default())));
-    }
-    let list: EventList = res.json().map_err(|e| AppError::Drive(crate::error::net_text(e)))?;
+    let request = crate::google::api::client()?.get(API).bearer_auth(token).query(&query);
+    let list: EventList = crate::google::api::send("calendar", request)?;
     Ok((list.items.into_iter().filter_map(RawEvent::into_item).collect(), list.next_page_token))
 }
 
@@ -186,10 +177,16 @@ mod tests {
     }
 
     #[test]
+    fn a_revoked_calendar_grant_asks_for_a_reconnect() {
+        let text = crate::google::api::refusal("calendar", 400, r#"{"error":"invalid_grant"}"#).text("pt-BR");
+        assert!(text.starts_with("reconecte o Google em Ajustes"), "{text}");
+    }
+
+    #[test]
     fn a_failed_page_fails_the_whole_list_rather_than_returning_a_silent_part() {
         let r = collect_pages(100, |next| match next {
             None => Ok((vec![1], Some("p2".to_string()))),
-            _ => Err(AppError::Drive("calendar respondeu 500".into())),
+            _ => Err(crate::error::AppError::Drive("calendar respondeu 500".into())),
         });
         assert!(r.is_err());
     }
