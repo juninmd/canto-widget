@@ -15,7 +15,7 @@ type Props = {
 /** Tabs kept on the bar; the open tab takes one more slot when it is not among them, so it never disappears. */
 const SLOTS = 4;
 
-const BUTTON = "canto-hit relative grid h-10 w-11 place-items-center rounded-xl transition-colors active:bg-active";
+const BUTTON = "canto-hit relative grid h-10 w-11 place-items-center rounded-xl transition-[background-color,color,transform] active:bg-active motion-safe:active:scale-[0.96]";
 
 /** The floating bar at the bottom: the main tabs as icons, and a grid with every tab behind the last button. */
 export default function TabDock({ current, onChange, tabs, attention = {} }: Props) {
@@ -52,7 +52,7 @@ export default function TabDock({ current, onChange, tabs, attention = {} }: Pro
           role="dialog"
           aria-modal="true"
           aria-label={t("tabs.all")}
-          className="absolute bottom-full left-3 right-3 z-30 mb-1 grid max-h-[60vh] grid-cols-4 gap-1.5 overflow-y-auto rounded-2xl border border-edge bg-panel p-2 shadow-2xl motion-safe:animate-aba motion-reduce:animate-fade"
+          className="absolute bottom-full left-3 right-3 z-30 mb-1 grid max-h-[60dvh] origin-bottom grid-cols-3 gap-1.5 overflow-y-auto rounded-2xl border border-edge bg-panel p-2 shadow-2xl min-[360px]:grid-cols-4 motion-safe:animate-aba motion-reduce:animate-fade"
         >
           {tabs.map((tab) => {
             const n = attention[tab.id] ?? 0;
