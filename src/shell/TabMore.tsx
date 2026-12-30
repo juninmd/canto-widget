@@ -9,7 +9,7 @@ const BADGE = "inline-flex h-4 min-w-4 items-center justify-center rounded-md bg
 export function TabBadge({ n, className = "ml-1" }: { n: number; className?: string }) {
   if (n <= 0) return null;
   return (
-    <span aria-label={t("tabs.attention", { n })} className={`${className} ${BADGE}`}>
+    <span aria-label={t("tabs.attention", { n })} className={`${className} ${BADGE} canto-badge-in`}>
       <RollingCount value={n} />
     </span>
   );
@@ -88,7 +88,7 @@ export default function TabMore({ hidden, attention, onPick }: Props) {
           role="menu"
           aria-label={title}
           onKeyDown={onMenuKeyDown}
-          className="absolute right-0 top-full z-40 mt-1 max-h-[calc(100vh-5.75rem)] w-44 overflow-y-auto rounded-xl border border-edge bg-panel p-1.5 shadow-2xl motion-safe:animate-surgir motion-reduce:animate-fade"
+          className="absolute right-0 top-full z-40 mt-1 max-h-[calc(100dvh-5.75rem)] w-44 overflow-y-auto rounded-xl border border-edge bg-panel p-1.5 shadow-2xl motion-safe:animate-surgir motion-reduce:animate-fade"
         >
           {hidden.map(({ tab, i }, at) => (
             <button

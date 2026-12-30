@@ -38,16 +38,22 @@ export default function EventGuests({ guests, unlisted }: { guests: Guest[]; unl
   const [only, setOnly] = useState<Rsvp | null>(null);
   const list = useMemo(() => (all && only ? guests.filter((g) => answerOf(g) === only) : guests), [guests, all, only]);
   const { row, shown } = useFitRows({ rows: ROWS, count: list.length, id: list.map((g) => g.email || g.name).join(), all, spare: true });
-  const { photos } = useGuestPhotos(true, (all ? list : list.slice(0, FACES)).map((g) => g.email).filter(Boolean));
+  const photoEmails = useMemo(() => (all ? list : list.slice(0, FACES)).map((g) => g.email).filter(Boolean), [all, list]);
+  const counts = useMemo(() => {
+    const map: Record<Rsvp, number> = { accepted: 0, tentative: 0, needsAction: 0, declined: 0 };
+    for (const g of guests) map[answerOf(g)]++;
+    return map;
+  }, [guests]);
+  const { photos } = useGuestPhotos(true, photoEmails);
   const rest = list.length - shown;
   return (
     <section aria-label={t("alert.guests")} data-guests className="shrink-0 pt-2.5">
       {all && guests.length > MANY && (
-        <div role="group" aria-label={t("alert.event.byAnswer")} className="mb-2 flex flex-wrap gap-1.5">
+        <div role="group" aria-label={t("alert.event.byAnswer")} className="mb-2 flex flex-wrap gap-1.5 motion-safe:animate-aba motion-reduce:animate-fade">
           {ANSWERS.map((a) => {
-            const n = guests.filter((g) => answerOf(g) === a).length;
+            const n = counts[a];
             return n > 0 && (
-              <button key={a} type="button" aria-pressed={only === a} onClick={() => setOnly(only === a ? null : a)} className="inline-flex h-7 items-center gap-1.5 rounded-lg px-2 text-xs text-muted transition hover:bg-edge hover:text-fg aria-pressed:bg-edge aria-pressed:font-semibold aria-pressed:text-fg">
+              <button key={a} type="button" aria-pressed={only === a} onClick={() => setOnly(only === a ? null : a)} className="inline-flex h-7 items-center gap-1.5 rounded-lg px-2 text-xs text-muted transition-[background-color,color,transform] hover:bg-edge hover:text-fg active:scale-95 aria-pressed:bg-edge aria-pressed:font-semibold aria-pressed:text-fg">
                 <span aria-hidden="true" className={`font-bold ${TONE[a]}`}>{GUEST_ICON[a]}</span>
                 {t(`agenda.guest.${a}`)} <span className="tnum">{n}</span>
               </button>
@@ -58,7 +64,7 @@ export default function EventGuests({ guests, unlisted }: { guests: Guest[]; unl
       <div ref={row} role="list" tabIndex={all ? 0 : undefined} className={`relative flex flex-wrap items-center gap-1.5 ${all ? "max-h-40 overflow-y-auto" : ""}`}>
         {list.slice(0, shown).map((g, i) => <Chip key={`${g.email || g.name}|${i}`} guest={g} photo={photos[g.email]} />)}
         {rest > 0 && (
-          <button type="button" aria-expanded={false} aria-label={t("alert.event.moreGuests", { n: rest + unlisted })} onClick={() => setAll(true)} className={`${CHIP} tnum px-3 text-muted transition hover:bg-edge hover:text-fg`}>
+          <button type="button" aria-expanded={false} aria-label={t("alert.event.moreGuests", { n: rest + unlisted })} onClick={() => setAll(true)} className={`${CHIP} tnum px-3 text-muted transition-[background-color,color,transform] hover:bg-edge hover:text-fg active:scale-95`}>
             +{rest + unlisted}
           </button>
         )}
