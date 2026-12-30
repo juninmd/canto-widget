@@ -119,6 +119,28 @@ fn range_with_instances(data: &mut VaultData, from_day: &str, to_day: &str, now:
     Ok((group_tasks(&data.tasks, &days), created))
 }
 
+/// A series still repeats while the task has a rule or its template with that id still has one.
+pub fn series_is_active(data: &VaultData, t: &Task) -> bool {
+    let live = |o: &Task| o.until.is_none() && (o.repeat.is_some() || o.extended_repeat.is_some());
+    t.repeat.is_some()
+        || t.extended_repeat.is_some()
+        || t.series.as_deref().is_some_and(|s| data.tasks.iter().any(|o| o.id == s && live(o)))
+}
+
+/// Brings open tasks from earlier days to `day`, skipping live series that get their own instance.
+pub fn carry_over(data: &mut VaultData, day: &str, now: i64) -> usize {
+    let active: Vec<bool> = data.tasks.iter().map(|t| series_is_active(data, t)).collect();
+    let mut moved = 0;
+    for (t, active) in data.tasks.iter_mut().zip(active) {
+        if !t.done && t.day.as_str() < day && !active {
+            t.day = day.to_string();
+            t.updated_at = next_version(t.updated_at, now);
+            moved += 1;
+        }
+    }
+    moved
+}
+
 /// Moves one plain task to `day`, appending it to the target day's order. Recurring series stay untouched.
 fn move_task(data: &mut VaultData, id: &str, day: &str, now: i64) -> Result<bool> {
     validate_day(day)?;
@@ -126,7 +148,7 @@ fn move_task(data: &mut VaultData, id: &str, day: &str, now: i64) -> Result<bool
         return Err(AppError::Config(tr("tarefa não encontrada", "task not found").into()));
     };
     let task = &data.tasks[index];
-    if task.series.is_some() || task.repeat.is_some() || task.extended_repeat.is_some() {
+    if series_is_active(data, task) {
         return Err(AppError::Config(
             tr(
                 "tarefas de série recorrente não podem ser movidas de dia",

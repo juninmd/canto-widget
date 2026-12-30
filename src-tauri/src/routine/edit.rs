@@ -98,15 +98,22 @@ fn drop_untouched(d: &mut VaultData, series: &str, today: &str, now: i64, keep: 
 pub fn follow(d: &mut VaultData, old: &Task, now: i64) {
     let Some(new) = d.tasks.iter().find(|t| t.id == old.id).cloned() else { return };
     let Some(series) = old.series.as_deref() else { return };
+    let stopped = new.rule().is_none();
     for t in d.tasks.iter_mut().filter(|t| in_series(t, series) && t.day > old.day && !touched(t)) {
         t.reminder_time.clone_from(&new.reminder_time);
         (t.repeat, t.extended_repeat) = (new.repeat, new.extended_repeat.clone());
         t.updated_at = next_version(t.updated_at, now);
     }
-    drop_untouched(d, series, &old.day, now, |t| {
-        t.id == old.id || (!t.rule().is_none() && t.rule().applies_on(&t.day))
-    });
-    revive(d, old, &new, series, &old.day, now);
+    let keep = |t: &Task| t.id == old.id || (!t.rule().is_none() && t.rule().applies_on(&t.day));
+    drop_untouched(d, series, &old.day, now, keep);
+    if stopped {
+        close_past(d, series, &old.day, now);
+        for t in d.tasks.iter_mut().filter(|t| in_series(t, series) && t.rule().is_none()) {
+            (t.series, t.updated_at) = (None, next_version(t.updated_at, now));
+        }
+    } else {
+        revive(d, old, &new, series, &old.day, now);
+    }
 }
 
 /// Steps the routine has now, for whoever keeps something else by step id.
@@ -182,7 +189,7 @@ pub fn end(d: &mut VaultData, series: &str, today: &str, now: i64) -> Result<()>
     close_past(d, series, today, now);
     drop_untouched(d, series, today, now, |_| false);
     for t in d.tasks.iter_mut().filter(|t| in_series(t, series) && t.day.as_str() >= today) {
-        (t.repeat, t.extended_repeat, t.paused) = (None, None, false);
+        (t.repeat, t.extended_repeat, t.paused, t.series) = (None, None, false, None);
         t.updated_at = next_version(t.updated_at, now);
     }
     Ok(())

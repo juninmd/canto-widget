@@ -92,6 +92,10 @@ Each note card's task or agenda link chip opens that exact item: task details (i
 
 <img src="docs/prints/app/230-notas-vinculo-exato.png" alt="Task details opened from a note's link chip, with the linked task's schedule, repeat, priority and estimate visible" width="420">
 
+Stopping a repeat turns the task back into a plain one: it can be deferred to tomorrow, moved in the Planner and carried over with the rest of the day's pending tasks instead of failing as a recurring series.
+
+<img src="docs/prints/app/231-series-adiar.png" alt="Task deferred to tomorrow after its repeat was stopped, with the undo toast" width="420">
+
 ## 🧩 16 more tabs, off until you want them
 
 Turn each one on in **Settings → Tabs**. What each one needs and does is in [the tab guide](docs/abas.md).

@@ -157,3 +157,30 @@ fn recurring_series_and_their_instances_cannot_be_moved() {
     assert_eq!(data.tasks[1].day, "2026-09-10");
     assert_eq!(data.tasks[2].day, "2026-09-09");
 }
+
+#[test]
+fn a_stopped_series_is_movable_and_carried_but_a_live_template_still_protects_its_instances() {
+    let mut orphan = task("orphan", "2026-09-09");
+    orphan.series = Some("gone".into());
+    let mut stopped = task("gone", "2026-09-08");
+    stopped.repeat = Some(Repeat::Daily);
+    stopped.series = Some("gone".into());
+    stopped.until = Some("2026-09-09".into());
+    let mut legacy = task("gone-2026-09-09", "2026-09-09");
+    legacy.series = Some("gone".into());
+    let mut data = VaultData { tasks: vec![orphan, stopped, legacy], ..Default::default() };
+
+    assert!(move_task(&mut data, "orphan", "2026-09-10", 100).unwrap());
+    assert!(move_task(&mut data, "gone-2026-09-09", "2026-09-10", 100).unwrap());
+    assert_eq!(carry_over(&mut data, "2026-09-11", 200), 2);
+
+    let mut base = task("live", "2026-09-09");
+    base.repeat = Some(Repeat::Daily);
+    base.series = Some("live".into());
+    let mut instance = task("live-2026-09-10", "2026-09-10");
+    instance.series = Some("live".into());
+    let mut live = VaultData { tasks: vec![base, instance], ..Default::default() };
+    assert!(move_task(&mut live, "live-2026-09-10", "2026-09-11", 100).is_err());
+    assert_eq!(carry_over(&mut live, "2026-09-12", 200), 0);
+    assert_eq!(live.tasks[1].day, "2026-09-10");
+}

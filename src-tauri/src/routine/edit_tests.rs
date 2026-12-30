@@ -216,3 +216,16 @@ fn on_a_merge_an_edit_or_a_pause_beats_the_copy_another_machine_made_by_itself()
         assert_eq!(merged.tasks.iter().find(|t| t.day == THU).unwrap().title, "Bom dia");
     }
 }
+
+#[test]
+fn ending_a_routine_clears_the_series_of_the_day_it_kept() {
+    let (mut d, series) = routine(Repeat::Daily, WED);
+    materialize(&mut d, THU, 20);
+    let id = on(&d, THU)[0].id.clone();
+    d.tasks.iter_mut().find(|t| t.id == id).unwrap().subtasks[0].done = true;
+    end(&mut d, &series, THU, 30).unwrap();
+    let kept = d.tasks.iter().find(|t| t.id == id).unwrap();
+    assert_eq!((kept.repeat, kept.extended_repeat.as_ref(), kept.series.as_deref()), (None, None, None));
+    assert_eq!(crate::planner::carry_over(&mut d, FRI, 40), 1);
+    assert_eq!(d.tasks.iter().find(|t| t.id == id).unwrap().day, FRI);
+}

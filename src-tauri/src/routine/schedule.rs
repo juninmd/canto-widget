@@ -17,6 +17,18 @@ pub fn validate_time(time: &str) -> Result<String> {
     Ok(time.to_string())
 }
 
+fn sync_series(t: &mut Task) {
+    // An instance keeps its series until `edit::follow` closes the past, or materialization would revive it.
+    let template = t.series.as_deref() == Some(t.id.as_str());
+    if t.repeat.is_none() && t.extended_repeat.is_none() {
+        if t.series.is_none() || template {
+            t.series = None;
+        }
+    } else if t.series.is_none() {
+        t.series = Some(t.id.clone());
+    }
+}
+
 pub fn set_schedule(t: &mut Task, time: Option<String>, repeat: Option<Repeat>, now: i64) -> Result<()> {
     if let Some(Repeat::Weekly { weekday }) = repeat {
         if weekday > 6 {
@@ -29,9 +41,7 @@ pub fn set_schedule(t: &mut Task, time: Option<String>, repeat: Option<Repeat>, 
     if repeat.is_some() {
         t.extended_repeat = None;
     }
-    if repeat.is_some() && t.series.is_none() {
-        t.series = Some(t.id.clone());
-    }
+    sync_series(t);
     t.updated_at = next_version(t.updated_at, now);
     Ok(())
 }
@@ -55,10 +65,8 @@ pub fn set_extended_repeat(t: &mut Task, repeat: Option<ExtendedRepeat>, now: i6
     t.extended_repeat = repeat;
     if t.extended_repeat.is_some() {
         t.repeat = None;
-        if t.series.is_none() {
-            t.series = Some(t.id.clone());
-        }
     }
+    sync_series(t);
     t.updated_at = next_version(t.updated_at, now);
     Ok(())
 }
