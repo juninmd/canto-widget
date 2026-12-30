@@ -108,6 +108,7 @@ versões em [SemVer](https://semver.org/lang/pt-BR/).
 
 ### Corrigido
 
+- **Senha mestra trocada continua abrindo mesmo com um arquivo preso**: se um arquivo já regravado com a senha nova ficar preso em `.next` (antivírus ou pasta sincronizada segurando o arquivo), o Canto abre com a senha nova em vez de recusá-la, e termina a troca no próximo destrancar; vale também para o cofre sem senha.
 - **Trocar a senha mestra não derruba mais o MCP nem a pasta sincronizada**: os tokens do servidor MCP (o compartilhado e os de cada agente) são regravados com a nova chave em vez de serem revogados, e a pasta sincronizada recebe na hora o `canto.canto` selado com a nova senha — a outra máquina consegue puxar e o aviso vermelho de sincronização some.
 - **Dados do cofre anterior ao trancar**: as abas deixam de reaproveitar o resumo do dia, os detalhes de PR e as pastas do Drive em memória depois de trancar; ao desbloquear outro cofre, nada da sessão anterior aparece nem nos contadores de pendências.
 - **Botões do aviso de reunião em janela estreita**: com letras um pouco mais largas, o botão do Calendar passava da borda. Nessa largura, **adiar** mostra só o ícone.

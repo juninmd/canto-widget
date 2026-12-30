@@ -45,6 +45,10 @@ Create the **master password** on first launch. There is no recovery: lose the p
 Or choose **Use without a password** (see [And also](#and-also)). Google, GitHub and
 GitLab are optional and connect in **Settings**.
 
+Changing the master password keeps working when a file is briefly held by antivirus or a synced folder: the correct new password still opens the vault, and the leftover swap finishes on the next unlock.
+
+<img src="docs/prints/app/229-senha-arquivo-pendente.png" alt="Tasks visible again after unlocking with the new master password while a staged file is still pending" width="240">
+
 ## 🧰 Main tabs
 
 <table>
