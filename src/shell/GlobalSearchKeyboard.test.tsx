@@ -10,7 +10,7 @@ let clips: unknown[] = [];
 mock.module("@tauri-apps/api/core", () => ({
   invoke: (cmd: string) => {
     if (cmd === "tasks_for_day") return Promise.resolve(tasks);
-    if (cmd === "tasks_range") return Promise.resolve([]);
+    if (cmd === "task_find") return Promise.resolve([]);
     if (cmd === "notes_search") return Promise.resolve({ total: notes.length, items: notes });
     if (cmd === "clip_list") return Promise.resolve({ items: clips, max_pinned: 0 });
     if (cmd === "transcripts_list") return Promise.resolve([]);

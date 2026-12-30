@@ -113,7 +113,6 @@ pub mod widgets;
 pub mod wifi_os;
 pub mod window;
 pub mod work_events;
-
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     let Some(context) = boot::context() else { return };
@@ -130,6 +129,7 @@ pub fn run() {
             commands::vault_touch,
             password::vault_change_password,
             commands::tasks_for_day,
+            task::find::task_find,
             planner::tasks_range,
             planner::task_move_day,
             commands::task_add,

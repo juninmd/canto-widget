@@ -64,7 +64,7 @@ function mount(props: Partial<React.ComponentProps<typeof GlobalSearch>> = {}) {
 function seedAll() {
   data = {
     tasks_for_day: [task("t1", "Tarefa teste")],
-    tasks_range: [{ day: "2026-09-18", tasks: [task("t2", "Tarefa teste na semana", { day: "2026-09-18" })] }],
+    task_find: [task("t2", "Tarefa teste na semana", { day: "2026-12-18" })],
     notes_search: { total: 1, items: [note("n1", "Nota teste")] },
     clip_list: { items: [{ id: "c1", preview: "clip teste", chars: 9, kept: 9, truncated: false, copied_at: 1, pinned: false }], max_pinned: 100 },
     transcripts_list: [{ name: "teste.md", modified_at: 1, size: 1, preview: "" }],
@@ -123,7 +123,7 @@ test("every source row carries its exact target and item metadata", async () => 
     ["github", "teste", null],
     ["notes", "teste", null],
   ]);
-  expect(navs[1].hit?.day).toBe("2026-09-18");
+  expect(navs[1].hit?.day).toBe("2026-12-18");
   expect(navs[2].hit?.meet).toBe("https://meet.example.com/teste");
   expect((navs[3].hit?.note as { title: string }).title).toBe("Nota teste");
   expect(navs[13].hit).toBeUndefined();

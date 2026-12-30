@@ -41,7 +41,7 @@ const KNOWN = [
 const EMPTY = {
   notes_search: { total: 0, items: [] },
   tasks_for_day: [],
-  tasks_range: [],
+  task_find: [],
   agenda_today: [],
   clip_list: { items: [], max_pinned: 100 },
   transcripts_list: [],
@@ -109,13 +109,26 @@ test("a task moved to another day opens on the Planner at that day", async ({ pa
   const moved = task("p1", "Preparar a retro", { day: "2026-09-10" });
   await open(
     page,
-    { tasks_range: [{ day: "2026-09-10", tasks: [moved] }] },
+    { task_find: [moved], tasks_range: [{ day: moved.day, tasks: [moved] }] },
     [note("n1", "Retro", { kind: "task", id: "p1", label: "Preparar a retro" })],
   );
   await goTab(page, "Notas");
   await page.getByRole("button", { name: "Preparar a retro", exact: true }).click();
   await expect(page.getByRole("tab", { name: "Planejador" })).toHaveAttribute("aria-selected", "true");
   await expect(page.locator('[data-task-details="p1"]')).toBeVisible();
+});
+
+test("a task deferred to another month opens on the Planner at that day", async ({ page }) => {
+  const deferred = task("far", "Renovar o certificado", { day: "2026-12-18" });
+  await open(
+    page,
+    { task_find: [deferred], tasks_range: [{ day: deferred.day, tasks: [deferred] }] },
+    [note("n1", "Certificados", { kind: "task", id: "far", label: "Renovar o certificado" })],
+  );
+  await goTab(page, "Notas");
+  await page.getByRole("button", { name: "Renovar o certificado", exact: true }).click();
+  await expect(page.getByRole("tab", { name: "Planejador" })).toHaveAttribute("aria-selected", "true");
+  await expect(page.locator('[data-task-details="far"]')).toBeVisible();
 });
 
 test("a deleted link degrades to the plain tab without crashing", async ({ page }) => {

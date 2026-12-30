@@ -2,7 +2,6 @@ import { useEffect, useState } from "react";
 import { api, errText } from "../lib/api";
 import { useLatestRequest } from "../lib/useLatestRequest";
 import { fold, foldIncludes } from "../lib/fold";
-import { addDays, mondayOf } from "../features/planner/plannerView";
 import { cachedRepos } from "./globalSearchRepos";
 import { EMPTY_RESULTS, searchExtras, type SearchResults } from "./globalSearchSources";
 
@@ -31,11 +30,14 @@ export function useGlobalSearch(today: string, onError: (message: string) => voi
       setSettled("");
       const core = [
         api.tasksForDay(today).then((all) => put({ tasks: (all ?? []).filter((x) => foldIncludes(x.title, low)) })),
-        api.tasksRange(mondayOf(today), addDays(mondayOf(today), 6)).then((groups) =>
-          put({
-            otherTasks: (groups ?? []).flatMap((g) => g.tasks).filter((x) => x.day !== today && foldIncludes(x.title, low)),
-          }),
-        ),
+        api
+          .taskFind(q, CAP)
+          .then((all) =>
+            put({
+              otherTasks: (all ?? []).filter((x) => x.day !== today && foldIncludes(x.title, low)).slice(0, CAP),
+            }),
+          )
+          .catch(() => put({ otherTasks: [] })),
         api.notesSearch(q, CAP).then((page) => put({ notes: page?.items ?? [], notesTotal: page?.total ?? 0 })),
         api.clipList(q).then((list) => put({ clips: (list?.items ?? []).filter((c) => !c.image) })),
       ];

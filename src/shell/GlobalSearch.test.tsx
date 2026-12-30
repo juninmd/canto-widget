@@ -6,6 +6,8 @@ type Deferred = { resolve: (v: unknown) => void };
 let notesQueue: Deferred[] = [];
 let notesArgs: unknown[] = [];
 let failAll = false;
+let failTaskFind = false;
+let foundTasks: unknown[] = [];
 
 mock.module("@tauri-apps/api/core", () => ({
   invoke: (cmd: string, args?: Record<string, unknown>) => {
@@ -15,6 +17,7 @@ mock.module("@tauri-apps/api/core", () => ({
       return new Promise((resolve) => notesQueue.push({ resolve }));
     }
     if (cmd === "tasks_for_day" || cmd === "transcripts_list") return Promise.resolve([]);
+    if (cmd === "task_find") return failTaskFind ? Promise.reject("falhou") : Promise.resolve(foundTasks);
     if (cmd === "clip_list") return Promise.resolve({ items: [], max_pinned: 0 });
     return Promise.resolve(null);
   },
@@ -27,6 +30,8 @@ afterEach(() => {
   notesQueue = [];
   notesArgs = [];
   failAll = false;
+  failTaskFind = false;
+  foundTasks = [];
 });
 
 async function wait(ms: number) {
@@ -110,6 +115,50 @@ test("a failing search reports one error, not one per lookup", async () => {
   await wait(200);
 
   expect(errors).toEqual(["cofre bloqueado"]);
+});
+
+test("a task deferred to another month shows and opens on the planner at that day", async () => {
+  foundTasks = [
+    {
+      id: "far",
+      title: "Renovar o certificado",
+      done: false,
+      day: "2026-12-18",
+      created_at: 1,
+      updated_at: 1,
+    },
+  ];
+  const jumps: Array<{ target: string; query: string; hit?: Record<string, unknown> }> = [];
+  render(
+    <GlobalSearch
+      today="2026-10-09"
+      privacy={false}
+      onNavigate={(target, query, hit) => jumps.push({ target, query, hit: hit as Record<string, unknown> })}
+      onClose={() => {}}
+      onError={() => {}}
+    />,
+  );
+  fireEvent.change(screen.getByRole("searchbox"), { target: { value: "certificado" } });
+  await wait(200);
+  expect(screen.getByText("tarefas de outros dias →")).toBeTruthy();
+  fireEvent.click(screen.getByRole("button", { name: "Renovar o certificado" }));
+  expect(jumps).toEqual([
+    { target: "planner", query: "certificado", hit: { tab: "planner", query: "certificado", itemId: "far", day: "2026-12-18" } },
+  ]);
+});
+
+test("a failing cross-day task lookup stays silent instead of blocking results", async () => {
+  failTaskFind = true;
+  const errors: string[] = [];
+  const input = mount((m) => errors.push(m));
+  fireEvent.change(input, { target: { value: "sem resultado" } });
+  await wait(200);
+  await act(async () => {
+    notesQueue[0].resolve({ total: 0, items: [] });
+  });
+  await wait(10);
+  expect(errors).toEqual([]);
+  expect(screen.getByText("nada encontrado")).toBeTruthy();
 });
 
 test("closing the search hands focus back to where it was", () => {
