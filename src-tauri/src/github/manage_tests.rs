@@ -1,3 +1,4 @@
+use super::queue::parse_queue;
 use super::*;
 
 fn act(json: &str) -> PrAction {
@@ -76,7 +77,9 @@ fn the_meta_reads_state_conflict_methods_and_drops_unknown_reactions() {
         "title": "feat: x", "state": "closed", "merged": true, "draft": false, "mergeable_state": "dirty",
         "user": { "login": "ana", "avatar_url": "https://avatars.githubusercontent.com/u/1" },
         "labels": [{ "name": "bug", "color": "D73A4A" }, { "name": "odd", "color": "zz;x" }],
-        "assignees": [{ "login": "bia" }], "milestone": { "title": "v1" }, "body": "oi"
+        "assignees": [{ "login": "bia" }], "milestone": { "title": "v1" },
+        "body": "![a](https://github.com/user-attachments/assets/0b9fcb4a-1111-4222-8333-444455556666)",
+        "body_html": "<img src=\"https://private-user-images.githubusercontent.com/1/2-0b9fcb4a-1111-4222-8333-444455556666.png?jwt=x\">"
     }))
     .unwrap();
     let rules: RepoRules = serde_json::from_value(json!({ "allow_rebase_merge": false })).unwrap();
@@ -92,6 +95,7 @@ fn the_meta_reads_state_conflict_methods_and_drops_unknown_reactions() {
         m.labels,
         [PrLabel { name: "bug".into(), color: "d73a4a".into() }, PrLabel { name: "odd".into(), color: String::new() }]
     );
+    assert!(m.body.starts_with("![a](https://private-user-images."), "a private picture only opens signed: {}", m.body);
     assert_eq!(m.reactions.len(), 1);
     assert_eq!(m.reactions[0].emoji, "👍");
     assert!(m.author_avatar.starts_with("https://avatars.githubusercontent.com/"));

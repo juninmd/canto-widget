@@ -9,8 +9,8 @@ use crate::window::state::Area;
 /// Pill only; the UI asks for more room while the details are open.
 pub const DEFAULT: (f64, f64) = (240.0, 32.0);
 const MIN: (f64, f64) = (48.0, 20.0);
-/// Wide enough for the list of alerts beside the one being read, at the largest zoom.
-const MAX: (f64, f64) = (1520.0, 1100.0);
+/// Room for an enlarged pull request at the largest zoom; `held` keeps it inside the screen.
+const MAX: (f64, f64) = (2160.0, 1700.0);
 
 /// The webview picks the size (it measures its content); a bad value must not make a giant or invisible window.
 pub fn clamp(size: (f64, f64)) -> (f64, f64) {

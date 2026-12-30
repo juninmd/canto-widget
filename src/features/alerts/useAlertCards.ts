@@ -22,7 +22,10 @@ export function useAlertCards(events: AgendaItem[], onDismiss: (id: string) => v
     return buildCards(events).sort((a, b) => TONES.indexOf(a.tone) - TONES.indexOf(b.tone) || at(a) - at(b));
   }, [events, items]);
   const seen = useRef(new Set<string>());
-  const [paused, setPaused] = useState(false);
+  const [inside, setPaused] = useState(false);
+  // An enlarged alert is being read, wherever the cursor is.
+  const [reading, setReading] = useState(false);
+  const paused = inside || reading;
 
   // Forgetting it lets the same id ring again (a snooze firing, a service getting worse) with a sound.
   const hide = useCallback(
@@ -77,5 +80,5 @@ export function useAlertCards(events: AgendaItem[], onDismiss: (id: string) => v
     if (fresh.length > 0) void playAlert(fresh, sound.current);
   }, [items]);
 
-  return { display, cards, left, setPaused, hide, closeCard, closeAll };
+  return { display, cards, left, setPaused, setReading, hide, closeCard, closeAll };
 }

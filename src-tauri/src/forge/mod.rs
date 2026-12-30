@@ -1,10 +1,14 @@
 //! Issue and PR/MR lists as the UI shows them, whichever forge they came from.
+pub mod alert;
 pub mod blob;
 pub mod cache;
 pub mod cmd;
+pub mod commits;
 pub mod filter;
 pub mod image;
 pub mod pr_meta;
+pub mod signed;
+mod snippet;
 
 use serde::Serialize;
 
@@ -12,6 +16,7 @@ use crate::error::Result;
 use crate::forge::cache::{ForgeCache, Quota};
 use crate::forge::filter::{cache_key, Activity, ForgeFilter, Order, Section, Sort, Window};
 use crate::model::now_ms;
+pub(crate) use snippet::snippet;
 
 #[derive(Debug, Clone, Serialize, PartialEq)]
 pub struct ForgeItem {
@@ -40,17 +45,6 @@ pub struct ForgeItem {
 }
 
 pub(crate) const MAX_LABELS: usize = 3;
-const SNIPPET_CHARS: usize = 200;
-
-/// The description squeezed to one line and cut at `SNIPPET_CHARS` (with an ellipsis), so lists stay small.
-pub(crate) fn snippet(text: Option<&str>) -> String {
-    let flat = text.unwrap_or_default().split_whitespace().collect::<Vec<_>>().join(" ");
-    if flat.chars().count() <= SNIPPET_CHARS {
-        return flat;
-    }
-    let cut: String = flat.chars().take(SNIPPET_CHARS).collect();
-    format!("{}…", cut.trim_end())
-}
 
 pub(crate) fn first_labels<I: IntoIterator<Item = String>>(names: I) -> Vec<String> {
     names.into_iter().filter(|n| !n.is_empty()).take(MAX_LABELS).collect()

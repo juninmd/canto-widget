@@ -6,7 +6,8 @@ import { useGuestPhotos } from "../agenda/useGuestPhotos";
 import { CalendarIcon } from "../../components/Icons";
 import { LOCALE, t } from "../../i18n";
 import { kindOf } from "./alerts";
-import { ClashIcon, PlaceIcon, ReadingSizeIcon } from "./alertIcons";
+import { ClashIcon, PlaceIcon } from "./alertIcons";
+import EnlargeButton from "./EnlargeButton";
 import EventGuests from "./EventGuests";
 import EventText from "./EventText";
 import { eventRange, placeUrl, useStartsIn } from "./eventTime";
@@ -42,7 +43,6 @@ export default function EventAlert({ event, prep, onOpenNotes, big, onBig }: Pro
   const files = event.attachments ?? [];
   const text = event.description ?? "";
   const reads = !!(text || event.description_html || files.length || prep.last || prep.notes?.length);
-  const bigLabel = t(big ? "alert.desc.collapse" : "alert.desc.expand");
   const place = event.location.trim();
   const byLink = /^https?:/i.test(place);
   return (
@@ -60,11 +60,7 @@ export default function EventAlert({ event, prep, onOpenNotes, big, onBig }: Pro
               <Countdown event={event} />
             )}
             <span data-range className="tnum min-w-0 flex-1 truncate">{eventRange(event)}</span>
-            {onBig && reads && (
-              <button type="button" aria-pressed={!!big} aria-label={bigLabel} title={bigLabel} onClick={onBig} className="grid size-7 shrink-0 place-items-center rounded-lg text-faint transition hover:bg-edge hover:text-fg">
-                <ReadingSizeIcon open={!!big} />
-              </button>
-            )}
+            {onBig && reads && <EnlargeButton big={big} onBig={onBig} />}
           </div>
           <h1 className={`mt-0.5 line-clamp-3 font-semibold leading-snug [text-wrap:pretty] ${big ? "text-[19px]" : "text-[17px]"}`}>{event.title}</h1>
           <div className="mt-1 flex min-w-0 flex-wrap items-center gap-x-3 gap-y-0.5 text-muted empty:hidden">

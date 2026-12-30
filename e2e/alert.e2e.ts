@@ -376,7 +376,7 @@ test("Settings choose how piled-up alerts look and the choice reaches the pop-up
   await section.getByLabel("Fechar avisos sozinhos").check();
   await section.getByRole("radio", { name: "30s" }).click();
   const saved = await page.evaluate(() => JSON.parse(localStorage.getItem("canto.alerts.display") ?? "{}"));
-  expect(saved).toEqual({ style: "card", arrive: "meeting", mode: "stack", layout: "v", autoClose: true, seconds: 30 });
+  expect(saved).toEqual({ style: "card", arrive: "meeting", mode: "stack", layout: "v", autoClose: true, seconds: 30, avatar: "left" });
   if (process.env.SHOT_SET) await section.screenshot({ path: process.env.SHOT_SET });
 });
 
@@ -386,7 +386,7 @@ test("a mermaid flowchart in the PR description is drawn, with the expanded desc
   await ring(page);
   const dialog = page.getByRole("alertdialog");
   await dialog.getByRole("button", { name: "Ampliar para ler" }).click();
-  await expect(dialog.locator('[data-desc-box] svg[role="img"] text', { hasText: "Mesmo PR?" })).toBeVisible();
-  const box = dialog.locator("[data-desc-box]");
+  await expect(dialog.locator('[data-pr-body] svg[role="img"] text', { hasText: "Mesmo PR?" })).toBeVisible();
+  const box = dialog.locator("[data-pr-body]");
   expect(await box.evaluate((el) => el.scrollHeight > el.clientHeight)).toBe(true);
 });

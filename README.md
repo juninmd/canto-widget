@@ -189,9 +189,10 @@ Pick a sound for each kind, or silence everything with **do not disturb**.
 <img src="docs/prints/app/203-avisos-linha-detalhes.png" alt="Three alerts as lines in the corner, with the details of the one under the mouse open beside them" width="720">
 
 A pull request opens with its description as GitHub shows it, tables, folds and diffs included, and its checks as chips
-that open each job. One button widens it for reading.
+that open each job. One button enlarges it to almost the whole screen, with the conversation, commits, file diffs,
+reviewers and labels too. The photo of whoever opened it goes on the left or right of the alert, or nowhere.
 
-<img src="docs/prints/app/218-aviso-pr-ampliado.png" alt="Pull request alert widened for reading: title, branches, the description with a table and a diff, and the checks as chips, beside the pending alerts" width="720">
+<img src="docs/prints/app/218-aviso-pr-ampliado.png" alt="Enlarged pull request alert: author, branches, tabs for the description, conversation, commits and files, and a side column with reviewers, labels and every check" width="720">
 
 A meeting opens with who called it on top, photo included, then the agenda as written in Google, how the last one went
 and everyone invited, one or hundreds, narrowed by answer. An invite says what already takes that time.

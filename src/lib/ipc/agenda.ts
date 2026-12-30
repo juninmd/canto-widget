@@ -27,6 +27,8 @@ export type AgendaItem = {
   tag?: string;
   /** Who mentioned the user (GitHub/GitLab); `avatar` is a `data:` URL or empty. */
   sender?: Sender | null;
+  /** Who opened the PR/MR the alert is about; here `avatar` is the forge's URL, to trade through `repoAvatars`. */
+  author?: Sender | null;
   /** Name of the `.ics` calendar it came from; empty for the Google account. */
   calendar?: string;
   /** Who a birthday alert is about; Rust leaves it out of everything else. */

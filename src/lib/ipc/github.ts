@@ -60,6 +60,8 @@ export type PrDetail = { body: string; head_branch: string; base_branch: string;
 export type PrConvEntry = { id: number; author: string; bot: boolean; body: string; created_at: string; url: string; path: string; line: number; hunk: string; reply: boolean; thread: string; resolved: boolean; resolvable: boolean; reactions?: { emoji: string; count: number }[] };
 /** One changed file with its capped unified patch (empty for binaries). */
 export type PrFile = { name: string; status: "added" | "removed" | "renamed" | "modified"; additions: number; deletions: number; patch: string; truncated: boolean };
+/** One commit of a PR/MR; `author` is the account, or the name in the commit when there is none. */
+export type PrCommit = { sha: string; title: string; author: string; created_at: string; url: string };
 export type PrLabel = { name: string; color: string };
 export type PrReaction = { id: number; emoji: string; user: string };
 /** State, labels and reactions of one PR/MR for the full view; `body` is the whole description. */
@@ -121,6 +123,8 @@ export const githubApi = {
   githubPrConversation: (repo: string, number: number) => invoke<PrConvEntry[]>("github_pr_conversation", { repo, number }),
   githubPrReview: (repo: string, number: number, action: PrReviewAction, body?: string) => invoke<void>("github_pr_review", { repo, number, action, body: body ?? null }),
   githubPrFiles: (repo: string, number: number) => invoke<PrFile[]>("github_pr_files", { repo, number }),
+  githubPrCommits: (repo: string, number: number) => invoke<PrCommit[]>("github_pr_commits", { repo, number }),
+  gitlabMrCommits: (project: string, iid: number) => invoke<PrCommit[]>("gitlab_mr_commits", { project, iid }),
   /** Reply inside an inline thread; `comment` is the thread's first comment. */
   githubPrReply: (repo: string, number: number, comment: number, body: string) => invoke<void>("github_pr_reply", { repo, number, comment, body }),
   gitlabMrDetail: (project: string, iid: number) => invoke<PrDetail>("gitlab_mr_detail", { project, iid }),

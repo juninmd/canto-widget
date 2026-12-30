@@ -2235,5 +2235,14 @@
   "search.groupReads": "readings",
   "search.groupGmail": "Gmail",
   "search.groupDrive": "Drive",
-  "search.groupContacts": "contacts"
+  "search.groupContacts": "contacts",
+  "alert.pr.author": "opened by {name}",
+  "alert.pr.commits": "Commits",
+  "alert.pr.commitsLoading": "loading the commits…",
+  "alert.pr.commitsEmpty": "no commits",
+  "alert.pr.commitOpen": "open commit {sha}",
+  "settings.alertDisplay.avatar": "Photo of the PR author",
+  "settings.alertDisplay.avatar.none": "Don't show",
+  "settings.alertDisplay.avatar.left": "On the left",
+  "settings.alertDisplay.avatar.right": "On the right"
 }

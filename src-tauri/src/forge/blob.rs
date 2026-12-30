@@ -49,7 +49,7 @@ fn read(res: reqwest::blocking::Response, kind: &str) -> Result<String> {
     })?;
     if bytes.is_empty() || bytes.len() > MAX_BYTES {
         return Err(AppError::Format(
-            crate::lang::tr("a imagem está vazia ou passa de 4 MB", "the image is empty or larger than 4 MB").into(),
+            crate::lang::tr("a imagem está vazia ou passa de 10 MB", "the image is empty or larger than 10 MB").into(),
         ));
     }
     Ok(format!("data:{kind};base64,{}", B64.encode(bytes)))

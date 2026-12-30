@@ -1,5 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { alertOpeners } from "../alerts/alertOpeners";
+import AuthorFace from "../alerts/AuthorFace";
+import { prRoom, useEnlarged, WORTH } from "../alerts/enlarge";
+import { usePrAuthor } from "../alerts/prAuthor";
 import AlertPane from "../alerts/AlertPane";
 import AlertRow from "../alerts/AlertRow";
 import { TONE } from "../alerts/AlertStrip";
@@ -22,7 +25,7 @@ const MARGINS = 50;
 /** The pending alerts on the pill: the title as one arrives, then a counter, and the list with the details on demand. */
 export function usePillAlerts(on: boolean, pinned: boolean, up: boolean, scale = 100) {
   const { alerts, drop } = useAlertFeed({ active: on });
-  const { display, cards, left, setPaused, hide, closeCard, closeAll } = useAlertCards(alerts, drop);
+  const { display, cards, left, setPaused, setReading, hide, closeCard, closeAll } = useAlertCards(alerts, drop);
   const hover = useAlertHover(cards.map((c) => c.id), setPaused);
   const screen = useScreenRoom();
   const [arrived, setArrived] = useState(false);
@@ -47,7 +50,10 @@ export function usePillAlerts(on: boolean, pinned: boolean, up: boolean, scale =
     setDay(false);
   }, [count]);
 
+  const current = cards.find((c) => c.id === hover.open) ?? cards[0];
+  const { big: wanted, toggle: enlarge } = useEnlarged(current?.id, setReading);
   const headline = cards.find((c) => fresh.has(c.id));
+  const face = usePrAuthor(headline, display.avatar !== "none");
   const parts = (open: boolean, onToggle: () => void): PillAlertParts => {
     if (count === 0) return {};
     const showing = open && !day;
@@ -69,27 +75,34 @@ export function usePillAlerts(on: boolean, pinned: boolean, up: boolean, scale =
         {count}
       </button>
     );
-    const card = cards.find((c) => c.id === hover.open) ?? cards[0];
+    const card = current;
+    const full = prRoom(screen, { x: MARGINS, y: 110 }, scale);
     const stacked = screen.width > 0 && screen.width < WIDE_PX;
     const room = Math.min(TALLEST, Math.max(240, (screen.height || TALLEST) - 130));
     const beside = maxSize(screen.width, MARGINS + (count > 1 && !stacked ? LIST_PX : 0), scale);
+    const roomy = (card.ref ? full.width : (beside ?? WORTH)) >= WORTH;
+    const big = wanted && roomy;
+    const alone = big && !!card.ref;
     return {
       chip,
       headline: headline && !open && (
         <>
+          {face && display.avatar === "left" && <AuthorFace who={face} size="sm" />}
           <span aria-hidden className={`size-2 shrink-0 rounded-full ${TONE[headline.tone].dot}`} />
           <span className="max-w-72 truncate font-semibold text-fg">{rowTitle(headline)}</span>
           <span className="tnum text-muted">{rowWhen(headline)}</span>
+          {face && display.avatar === "right" && <AuthorFace who={face} size="sm" />}
         </>
       ),
       panel: showing && (
         <section data-alerts="pill" aria-label={t("alert.strip")} {...hover.pointer} className={`flex gap-2 p-2 ${stacked ? "flex-col" : up ? "items-end" : "items-start"}`}>
-          {count > 1 && (
+          {count > 1 && !alone && (
             <div className="flex w-[300px] shrink-0 flex-col gap-0.5 overflow-y-auto" style={{ maxHeight: stacked ? room / 2 : room }}>
               {cards.map((c) => (
                 <AlertRow
                   key={c.id}
                   bare
+                  avatar={display.avatar}
                   card={c}
                   open={c.id === card.id}
                   left={display.autoClose ? (left[c.id] ?? 1) : undefined}
@@ -103,7 +116,7 @@ export function usePillAlerts(on: boolean, pinned: boolean, up: boolean, scale =
               </button>
             </div>
           )}
-          <AlertPane bare up={up} card={card} count={count} maxHeight={stacked ? room / 2 : room} maxWidth={beside} onHold={() => hover.pin(card.id)} onClose={closeCard} onHide={hide} {...alertOpeners} />
+          <AlertPane bare up={up} card={card} count={count} big={big} onBig={roomy ? enlarge : undefined} maxHeight={alone ? full.height : stacked ? room / 2 : room} maxWidth={alone ? full.width : beside} onHold={() => hover.pin(card.id)} onClose={closeCard} onHide={hide} {...alertOpeners} />
         </section>
       ),
     };

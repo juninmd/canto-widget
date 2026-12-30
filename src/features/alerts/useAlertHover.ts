@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { after } from "./dueTimers";
+import { overlayOpen } from "./enlarge";
 import { useCursor } from "./useCursor";
 
 /** A cursor only passing by opens nothing. */
@@ -77,7 +78,7 @@ export function useAlertHover(ids: string[], onInside: (inside: boolean) => void
   }, [gone, show]);
 
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && show(null);
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && !overlayOpen() && show(null);
     const onBlur = () => now.current?.how === "pinned" && show(null);
     window.addEventListener("keydown", onKey);
     window.addEventListener("blur", onBlur);
