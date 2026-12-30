@@ -275,3 +275,36 @@ fn background_sync_does_not_postpone_auto_lock_nor_rederive_unchanged_file() {
     );
     assert!(b.lock_if_idle(60_000), "vault must still auto-lock after background sync polls");
 }
+
+#[test]
+fn a_password_change_reexports_the_synced_folder_and_clears_the_old_error() {
+    let pasta = folder_dir("senha-nova");
+    let other = machine("senha-outra", "9999-senha-forte");
+    set_folder(&other, pasta.clone()).unwrap();
+    let st = machine("senha-nova", "1234-senha-forte");
+    with_task(&st, "t1");
+    // Point at the folder without pulling: the first poll fails with the other machine's password.
+    store::write_json_atomic(&path(&st.dir), &Prefs { pasta: Some(pasta.display().to_string()), ultimo_hash: None })
+        .unwrap();
+    assert!(poll_and_merge(&st).is_err());
+    assert!(st.sync.status().last_merge_error.is_some());
+
+    st.change_password("1234-senha-forte", "nova-senha-forte").unwrap();
+
+    let bytes = std::fs::read(pasta.join("canto.canto")).unwrap();
+    let blob: crate::store::SealedBlob = serde_json::from_slice(&bytes).unwrap();
+    let key = blob.derive_key("nova-senha-forte").unwrap();
+    blob.open(&key, crate::store::VAULT_AAD).expect("synced folder stayed sealed with the old password");
+    let status = st.sync.status();
+    assert!(status.last_export_error.is_none());
+    assert!(status.last_merge_error.is_none(), "{status:?}");
+    assert_eq!(status.consecutive_failures, 0);
+    assert_eq!(load(&st.dir).ultimo_hash.as_deref(), Some(hash(&bytes).as_str()));
+
+    let peer = machine("senha-nova-par", "nova-senha-forte");
+    set_folder(&peer, pasta).unwrap();
+    assert!(
+        peer.read(|d| d.tasks.iter().any(|t| t.id == "t1")).unwrap(),
+        "a second machine on the new password could not pull the folder"
+    );
+}

@@ -108,6 +108,7 @@ versões em [SemVer](https://semver.org/lang/pt-BR/).
 
 ### Corrigido
 
+- **Trocar a senha mestra não derruba mais o MCP nem a pasta sincronizada**: os tokens do servidor MCP (o compartilhado e os de cada agente) são regravados com a nova chave em vez de serem revogados, e a pasta sincronizada recebe na hora o `canto.canto` selado com a nova senha — a outra máquina consegue puxar e o aviso vermelho de sincronização some.
 - **Dados do cofre anterior ao trancar**: as abas deixam de reaproveitar o resumo do dia, os detalhes de PR e as pastas do Drive em memória depois de trancar; ao desbloquear outro cofre, nada da sessão anterior aparece nem nos contadores de pendências.
 - **Botões do aviso de reunião em janela estreita**: com letras um pouco mais largas, o botão do Calendar passava da borda. Nessa largura, **adiar** mostra só o ícone.
 - **Menu de modos no dock fora da margem**: ao abrir o menu de modos no modo dock, a mola da animação de entrada partia do centro e empurrava a borda esquerda para além da margem de 8 px (`7,59 px`). A animação agora nasce no canto superior esquerdo (`origin-top-left`), mantendo o menu firme dentro da janela.

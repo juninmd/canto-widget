@@ -259,3 +259,44 @@ fn a_password_change_keeps_the_vaults_kdf_params() {
     assert_eq!((blob.kdf.m_kib, blob.kdf.t, blob.kdf.p), (19 * 1024, 2, 1));
     cleanup(&st);
 }
+
+#[test]
+fn mcp_tokens_survive_a_master_password_change() {
+    let st = state("mcp");
+    let mcp = crate::mcp::McpState::load(&st.dir);
+    let token = mcp.ensure_token(&st).unwrap();
+    let agent = mcp.add_agent(&st, "Claude Code", true).unwrap();
+    let agent_token = mcp.agent_token(&st, &agent).unwrap();
+    let before = mcp.snapshot().1;
+
+    st.change_password("senha-velha-forte", "senha-nova-forte").unwrap();
+    st.lock();
+    st.unlock("senha-nova-forte").unwrap();
+
+    assert_eq!(mcp.ensure_token(&st).unwrap(), token, "the shared MCP token was revoked");
+    assert_eq!(mcp.agent_token(&st, &agent).unwrap(), agent_token, "the agent MCP token was revoked");
+    assert_eq!(mcp.snapshot().1, before, "the token hashes in mcp.json changed");
+    let sealed_token: String = st.sealed(&crate::mcp::token_path(&st.dir), crate::mcp::TOKEN_AAD).unwrap().unwrap();
+    let sealed_agents: std::collections::HashMap<String, String> =
+        st.sealed(&crate::mcp::agents_path(&st.dir), crate::mcp::AGENTS_AAD).unwrap().unwrap();
+    assert_eq!(sealed_token, token);
+    assert_eq!(sealed_agents.get(&agent).map(String::as_str), Some(agent_token.as_str()));
+    let reloaded = crate::mcp::McpState::load(&st.dir);
+    assert_eq!(reloaded.ensure_token(&st).unwrap(), token);
+    assert_eq!(reloaded.agent_token(&st, &agent).unwrap(), agent_token);
+    for path in [crate::mcp::token_path(&st.dir), crate::mcp::agents_path(&st.dir)] {
+        assert!(!staged(&path).exists(), "staged copy left behind for {}", path.display());
+    }
+    cleanup(&st);
+}
+
+#[test]
+fn unreadable_mcp_files_are_discarded_without_blocking_the_change() {
+    let st = state("mcp-ruim");
+    std::fs::write(crate::mcp::token_path(&st.dir), b"{\"lixo\":1}").unwrap();
+    std::fs::write(crate::mcp::agents_path(&st.dir), b"{\"lixo\":1}").unwrap();
+    st.change_password("senha-velha-forte", "senha-nova-forte").unwrap();
+    assert!(!crate::mcp::token_path(&st.dir).exists());
+    assert!(!crate::mcp::agents_path(&st.dir).exists());
+    cleanup(&st);
+}
