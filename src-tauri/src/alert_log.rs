@@ -47,6 +47,10 @@ impl AlertLog {
     pub fn list(&self) -> Vec<Resolved> {
         self.0.lock_safe().iter().cloned().collect()
     }
+
+    pub fn clear(&self) {
+        self.0.lock_safe().clear();
+    }
 }
 
 fn now_ms() -> i64 {
@@ -54,14 +58,21 @@ fn now_ms() -> i64 {
 }
 
 pub fn record(app: &tauri::AppHandle, item: AgendaItem, outcome: Outcome) {
+    if !app.try_state::<crate::vault::AppState>().is_some_and(|s| s.is_unlocked()) {
+        return;
+    }
     if let Some(log) = app.try_state::<AlertLog>() {
         log.push(item, outcome, now_ms());
     }
 }
 
 #[tauri::command]
-pub fn alert_log(log: tauri::State<'_, AlertLog>) -> Vec<Resolved> {
-    log.list()
+pub fn alert_log(app: tauri::AppHandle, log: tauri::State<'_, AlertLog>) -> Vec<Resolved> {
+    if app.try_state::<crate::vault::AppState>().is_some_and(|s| s.is_unlocked()) {
+        log.list()
+    } else {
+        Vec::new()
+    }
 }
 
 #[cfg(test)]

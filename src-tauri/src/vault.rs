@@ -139,7 +139,6 @@ impl AppState {
         self.lock();
         was_unlocked
     }
-
     pub fn vault_exists(&self) -> bool {
         store::vault_path(&self.dir).exists()
     }
@@ -229,6 +228,7 @@ impl AppState {
         self.reads_icons.clear();
         self.market_history.clear();
         self.traffic.clear();
+        *self.alert.lock_safe() = None;
         *self.next_meeting.lock_safe() = None;
         *self.badge_tasks.lock_safe() = 0;
         *self.badge_next_task.lock_safe() = None;

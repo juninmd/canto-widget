@@ -43,9 +43,9 @@ test("mini mode lists one row per pending alert and asks Rust for the dock size"
   await expect(dock.getByRole("button", { name: /^abrir / })).toHaveCount(3);
   await expect(page.getByRole("tablist")).toHaveCount(0);
   expect(await smallTargets(page)).toEqual([]);
-  await expect.poll(async () => (await calls(page)).filter((c) => c.cmd === "window_mini_resize").length).toBeGreaterThan(0);
-  const first = (await calls(page)).find((c) => c.cmd === "window_mini_resize");
-  expect(first?.args).toEqual({ width: 24, height: 196 });
+  await expect
+    .poll(async () => (await calls(page)).filter((c) => c.cmd === "window_mini_resize").at(-1)?.args)
+    .toEqual({ width: 24, height: 196 });
 });
 
 test("pointing at the dock widens it and pointing at a row shows the alert text", async ({ page }) => {

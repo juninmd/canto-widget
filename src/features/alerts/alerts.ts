@@ -122,6 +122,32 @@ export function resolvedToday(list: readonly ResolvedAlert[], now = new Date()):
   return list.filter((r) => r.at >= midnight);
 }
 
+/** Alerts from public or local sources keep their details even locked; the vault is not the source. */
+const PUBLIC_KINDS = [STATUS_PREFIX, MODEL_PREFIX, WEATHER_PREFIX, SYSTEM_PREFIX];
+/** Private kinds wait for the unlock; only calendar meetings ring slimmed. */
+const PRIVATE_KINDS = [TASK_PREFIX, PR_PREFIX, MENTION_PREFIX, DIGEST_PREFIX, INVITE_PREFIX, BIRTHDAY_PREFIX];
+
+/** True when the alert holds no private detail (organizer, description, guests, attachments…), so it may ring locked. */
+export function privateFree(e: AgendaItem): boolean {
+  if (PUBLIC_KINDS.some((p) => e.id.startsWith(p))) return true;
+  if (PRIVATE_KINDS.some((p) => e.id.startsWith(p))) return false;
+  return !(
+    e.organizer ||
+    e.organizer_email ||
+    e.creator ||
+    e.description ||
+    e.description_html ||
+    e.guests ||
+    e.attachments?.length ||
+    e.response ||
+    e.attendees?.length ||
+    e.tag ||
+    e.sender ||
+    e.calendar ||
+    e.people?.length
+  );
+}
+
 /** The name to show for whoever triggered an alert: the full name, else the login; empty when unknown. */
 export function senderName(e: AgendaItem): string {
   return e.sender?.name || e.sender?.login || "";

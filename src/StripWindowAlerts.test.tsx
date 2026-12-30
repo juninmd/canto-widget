@@ -13,6 +13,7 @@ mock.module("@tauri-apps/api/core", () => ({
     if (cmd === "strip_config_get") return Promise.resolve(cfg);
     if (cmd === "strip_snapshot") return Promise.resolve({ cpu: 23, memory: 60, weather: null, event: null, agenda: [], reviews: 0, notices: 0, tasks: 0, health: { down: 0, total: 0 } });
     if (cmd === "alert_payload") return Promise.resolve(pending);
+    if (cmd === "vault_status") return Promise.resolve({ exists: true, unlocked: true });
     return Promise.resolve(null);
   },
 }));

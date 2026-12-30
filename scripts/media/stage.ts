@@ -21,11 +21,13 @@ export type SceneOptions = MockOptions & {
   now?: Date;
   /** Registers more init scripts after the mock (like `seedVault`), before the first navigation. */
   before?: (page: Page) => Promise<void>;
+  /** Accepts a scene that renders only an empty container, like the alert window with nothing pending. */
+  allowEmpty?: boolean;
 };
 
 /** A page with the Tauri runtime mocked, the clock frozen at NOW and a skin picked. Nothing touches a vault. */
 export async function openScene(browser: Browser, opts: SceneOptions = {}): Promise<Page> {
-  const { path = "/", now = NOW, width = 420, height = 580, skin = "padrao", storage = {}, before, ...mock } = opts;
+  const { path = "/", now = NOW, width = 420, height = 580, skin = "padrao", storage = {}, before, allowEmpty = false, ...mock } = opts;
   const context = await browser.newContext({
     viewport: { width, height },
     deviceScaleFactor: 2,
@@ -46,7 +48,13 @@ export async function openScene(browser: Browser, opts: SceneOptions = {}): Prom
   await before?.(page);
   await page.goto(new URL(path, BASE).href);
   // The bundle loads the app on demand after `load`: a scene that clicks nothing would be shot before the first paint.
-  await page.waitForFunction(() => (document.getElementById("root")?.innerText ?? "").trim() !== "");
+  await page.waitForFunction(
+    (empty) => {
+      const root = document.getElementById("root");
+      return empty ? !!root?.childElementCount : (root?.innerText ?? "").trim() !== "";
+    },
+    allowEmpty,
+  );
   await page.clock.runFor(400);
   return page;
 }

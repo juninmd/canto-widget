@@ -1,5 +1,4 @@
-//! Meeting alerts driven from Rust. The webview's `setInterval` is suspended while the window is hidden
-//! (WKWebView on macOS, App Nap), so a widget parked in the tray never fired "reunião começando" there.
+//! Meeting alerts driven from Rust: hidden webviews suspend timers, so a parked widget still rings.
 use crate::resilient::LockExt;
 use std::collections::HashMap;
 use std::sync::Mutex;
@@ -45,9 +44,7 @@ impl Alerted {
         }
         map.insert(event.id.clone(), start_ms(event).unwrap_or(0)).is_none()
     }
-}
 
-impl Alerted {
     /// Silences an event that left the agenda (declined) before the next refresh drops it from the cache.
     pub fn mark(&self, id: &str) {
         self.0.lock_safe().entry(id.to_string()).or_insert(0);
@@ -112,14 +109,15 @@ pub fn watch(app: AppHandle) {
         let mut items: Vec<AgendaItem> = Vec::new();
         let mut fetched: Option<Instant> = None;
         loop {
-            let locked = !app.state::<AppState>().is_unlocked();
+            let mut locked = !app.state::<AppState>().is_unlocked();
             let refresh = if locked {
-                // Refetch as soon as the vault opens again.
                 fetched = None;
                 None
             } else if fetched.is_none_or(|t| t.elapsed() >= REFRESH) {
                 fetched = Some(Instant::now());
-                fetch(&app)
+                let fresh = fetch(&app);
+                locked = !app.state::<AppState>().is_unlocked();
+                fresh.filter(|_| !locked)
             } else {
                 None
             };

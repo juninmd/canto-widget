@@ -7,6 +7,8 @@ const resized: number[] = [];
 const emitted: { event: string; payload?: unknown }[] = [];
 let payload: unknown[] = [];
 let pending: unknown[] = [];
+let unlocked = true;
+let statusFails = false;
 /** When set, `alert_payload` answers with these promises in order, so a test controls when each read lands. */
 let reads: Promise<unknown>[] = [];
 /** Same idea for `alert_settle`: a test decides when the settle answer lands. */
@@ -18,6 +20,7 @@ mock.module("@tauri-apps/api/core", () => ({
     if (cmd === "alert_resize" && args?.height) resized.push(args.height);
     if (cmd === "alert_payload" && reads.length) return reads.shift();
     if (cmd === "alert_settle" && settles.length) return settles.shift();
+    if (cmd === "vault_status") return statusFails ? Promise.reject("sem status") : Promise.resolve({ exists: true, unlocked });
     return Promise.resolve(cmd === "alert_payload" ? payload : cmd === "alert_settle" ? pending : null);
   },
 }));
@@ -59,19 +62,83 @@ beforeEach(() => {
   pending = [];
   reads = [];
   settles = [];
+  unlocked = true;
+  statusFails = false;
 });
 afterEach(() => {
   cleanup();
   localStorage.clear();
 });
 
-test("reads the pending alerts without needing an unlocked vault", async () => {
+test("reads the pending alerts while the vault is unlocked", async () => {
   payload = [alert("task:t1")];
   render(<AlertWindow />);
   await settle();
   expect(screen.getByRole("alertdialog")).toBeTruthy();
-  expect(calls).toEqual(expect.arrayContaining(["alert_payload"]));
-  expect(calls.some((c) => c.startsWith("vault_"))).toBe(false);
+  expect(calls).toEqual(expect.arrayContaining(["alert_payload", "vault_status"]));
+});
+
+test("while locked, a stale meeting card with private details never reaches the screen", async () => {
+  unlocked = false;
+  payload = [
+    alert("evt-arch", {
+      title: "Revisão de arquitetura",
+      location: "Sala Orion",
+      meet: "https://meet.example.com/abc",
+      organizer: "Ana Exemplo",
+      description: "Pauta confidencial",
+      guests: 300,
+      attendees: [{ name: "Ana Exemplo", email: "ana@example.com", response: "accepted" }],
+      attachments: [{ title: "Notas", url: "https://example.com/notas", mime: "" }],
+    }),
+  ];
+  render(<AlertWindow />);
+  await settle();
+  expect(screen.queryByRole("alertdialog")).toBeNull();
+  expect(document.body.textContent).not.toContain("Pauta confidencial");
+  expect(document.body.textContent).not.toContain("Ana Exemplo");
+  expect(document.body.textContent).not.toContain("Sala Orion");
+});
+
+test("locking the vault clears an alert already on screen", async () => {
+  payload = [alert("evt-arch", { title: "Revisão de arquitetura", organizer: "Ana Exemplo", description: "Pauta confidencial" })];
+  render(<AlertWindow />);
+  await settle();
+  expect(screen.getByRole("alertdialog")).toBeTruthy();
+  unlocked = false;
+  await act(async () => listeners["canto://alert"]());
+  await settle();
+  expect(screen.queryByRole("alertdialog")).toBeNull();
+  expect(document.body.textContent).not.toContain("Pauta confidencial");
+});
+
+test("if the vault status cannot be read, private alerts stay hidden", async () => {
+  statusFails = true;
+  payload = [alert("evt-arch", { title: "Revisão de arquitetura", organizer: "Ana Exemplo", description: "Pauta confidencial" })];
+  render(<AlertWindow />);
+  await settle();
+  expect(screen.queryByRole("alertdialog")).toBeNull();
+  expect(document.body.textContent).not.toContain("Pauta confidencial");
+});
+
+test("while locked, a slim meeting still rings with its time and the Meet button", async () => {
+  unlocked = false;
+  payload = [
+    alert("evt-arch", {
+      title: "Revisão de arquitetura",
+      start: "2026-10-09T14:00:00-03:00",
+      end: "2026-10-09T15:00:00-03:00",
+      location: "Sala Orion",
+      meet: "https://meet.example.com/abc",
+      link: "https://calendar.example.com/event",
+    }),
+  ];
+  render(<AlertWindow />);
+  await settle();
+  const dialog = screen.getByRole("alertdialog");
+  expect(dialog.textContent).toContain("Revisão de arquitetura");
+  expect(screen.getByRole("button", { name: /entrar no Meet/i })).toBeTruthy();
+  expect(dialog.textContent).not.toContain("Pauta confidencial");
 });
 
 test("an overlay left with no card asks Rust to hide its invisible window", async () => {

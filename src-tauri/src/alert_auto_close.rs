@@ -1,7 +1,5 @@
-//! Auto-close of the alert pop-up, enforced by Rust: on macOS the alert window is an unfocused,
-//! non-activating WKWebView window, and its JavaScript timers are suspended by WebKit, so the
-//! `useAutoClose` timer in the page never fired there. Rust owns the deadlines and dismisses the cards
-//! through the same queue and log as a manual close; the page still draws the countdown bar.
+//! Auto-close of the alert pop-up, enforced by Rust: hidden webviews suspend JS timers, so Rust owns the
+//! deadlines and dismisses the cards through the same queue and log; the page still draws the countdown.
 use std::collections::HashMap;
 use std::sync::{Condvar, Mutex};
 use std::time::{Duration, Instant};
@@ -17,20 +15,17 @@ use crate::window;
 pub const MAX_SECONDS: u64 = 24 * 60 * 60;
 const MAX_CARDS: usize = 64;
 const MAX_ID: usize = 512;
-
 #[derive(Clone, Debug, PartialEq, Eq, Deserialize)]
 pub struct CardSpec {
     pub id: String,
     pub events: Vec<String>,
 }
-
 struct Card {
     id: String,
     events: Vec<String>,
     /// Active (unpaused) time since the state was created when the card first appeared.
     born: Duration,
 }
-
 struct Inner {
     origin: Instant,
     paused_total: Duration,
@@ -59,7 +54,6 @@ impl Default for Inner {
 pub fn timeout_ms(enabled: bool, seconds: u64) -> Option<u64> {
     (enabled && seconds > 0).then(|| seconds.saturating_mul(1000))
 }
-
 pub fn valid(seconds: u64, cards: &[CardSpec]) -> bool {
     let id_ok = |id: &str| !id.is_empty() && id.len() <= MAX_ID;
     seconds <= MAX_SECONDS
@@ -125,6 +119,12 @@ impl AutoCloseState {
                 Card { id: spec.id, events: spec.events, born }
             })
             .collect();
+        self.changed.notify_all();
+    }
+
+    /// Forgets every card on the lock transition so nothing can close or repaint over the locked app.
+    pub fn clear(&self) {
+        self.inner.lock_safe().cards.clear();
         self.changed.notify_all();
     }
 

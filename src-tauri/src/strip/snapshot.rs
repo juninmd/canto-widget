@@ -167,7 +167,8 @@ pub fn build(app: &AppHandle, cfg: &StripConfig) -> Snapshot {
     if on("health") {
         snap.health = health;
     }
-    if on("tasks") {
+    let unlocked = app.state::<crate::vault::AppState>().is_unlocked();
+    if on("tasks") && unlocked {
         let state = app.state::<crate::vault::AppState>();
         snap.tasks = *state.badge_tasks.lock_safe();
         snap.next_task = state.badge_next_task.lock_safe().clone();
@@ -175,7 +176,7 @@ pub fn build(app: &AppHandle, cfg: &StripConfig) -> Snapshot {
     if on("weather") {
         snap.weather = app.state::<crate::weather::state::WeatherState>().cached_now();
     }
-    if on("event") {
+    if on("event") && unlocked {
         let items = app.state::<crate::calendar::meeting_cache::Upcoming>().items();
         snap.event = next_event(&items, crate::model::now_ms());
         if cfg.mode == Mode::One {
@@ -187,7 +188,8 @@ pub fn build(app: &AppHandle, cfg: &StripConfig) -> Snapshot {
     }
     if on("notices") {
         let alerts = crate::window::alert_list(app).len() as u32;
-        snap.notices = alerts + app.state::<crate::mentions::state::MentionsUnread>().count();
+        snap.notices =
+            if unlocked { alerts + app.state::<crate::mentions::state::MentionsUnread>().count() } else { 0 };
     }
     snap
 }

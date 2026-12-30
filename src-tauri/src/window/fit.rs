@@ -3,9 +3,10 @@ use std::time::{Duration, Instant};
 
 use tauri::{LogicalSize, WebviewWindow};
 
+use super::alert_place::alert_monitor;
 use super::mode::NORMAL_MIN;
 use super::state::close_to;
-use super::{alert_monitor, MARGIN};
+use super::MARGIN;
 
 /// The events of a `place` arrive one by one, and halfway through the window is at a place nobody chose.
 const SETTLE: Duration = Duration::from_millis(600);
