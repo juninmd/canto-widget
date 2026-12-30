@@ -56,14 +56,18 @@ export type JumpNav = {
   setSettingsFocus: (focus: SectionId | null) => void;
   setTab: (tab: Tab) => void;
   setAlertsOpen: (open: boolean) => void;
+  setFocusId?: (id: string | null) => void;
 };
 
 /** Sends a global-search hit to its tab; the caller closes the search overlay. */
 export function navigateHit(nav: JumpNav, target: SearchTarget, query: string, hit?: SearchHit) {
-  if (target === "alerts") nav.setAlertsOpen(true);
-  else {
+  if (target === "alerts") {
+    nav.setFocusId?.(hit?.itemId ?? null);
+    nav.setAlertsOpen(true);
+  } else {
     const destination = target === "transcripts" ? "agenda" : target;
     if (destination === "agenda") saveView(target === "transcripts" ? "meetings" : "today");
+    nav.setFocusId?.(null);
     nav.setJump((prev) => nextJump(prev, target, query, hit));
     nav.setSettingsFocus(null);
     nav.setTab(destination);

@@ -73,7 +73,7 @@ export default function TabContent(p: TabContentProps) {
         />
       )}
       {tab === "gtasks" && <GoogleTasksTab today={today} onError={onError} />}
-      {tab === "routines" && <RoutinesTab today={today} version={p.tasksVersion} onError={onError} />}
+      {tab === "routines" && <RoutinesTab today={today} version={p.tasksVersion} onError={onError} initialItem={p.jump.target === "routines" ? p.jump.itemId : undefined} querySeq={p.jump.seq} />}
       {tab === "planner" && (
         <PlannerTab today={today} version={p.tasksVersion} agenda={agenda.items} onError={onError} initialItem={p.jump.itemId} jumpDay={p.jump.day} querySeq={p.jump.seq} />
       )}
@@ -122,10 +122,10 @@ export default function TabContent(p: TabContentProps) {
       {tab === "market" && <MarketTab />}
       {tab === "system" && <SystemTab />}
       {tab === "dev" && <DevTab />}
-      {tab === "gmail" && <GmailTab onNotice={onNotice} initialQuery={p.jump.query} querySeq={p.jump.seq} />}
-      {tab === "gdrive" && <GDriveTab onNotice={onNotice} initialQuery={p.jump.query} querySeq={p.jump.seq} />}
-      {tab === "contacts" && <ContactsTab onNotice={onNotice} initialQuery={p.jump.query} querySeq={p.jump.seq} />}
-      {tab === "reads" && <ReadsTab onError={onError} initialQuery={p.jump.query} querySeq={p.jump.seq} />}
+      {tab === "gmail" && <GmailTab onNotice={onNotice} initialQuery={p.jump.query} querySeq={p.jump.seq} initialItem={p.jump.target === "gmail" ? p.jump.itemId : undefined} />}
+      {tab === "gdrive" && <GDriveTab onNotice={onNotice} initialQuery={p.jump.query} querySeq={p.jump.seq} initialItem={p.jump.target === "gdrive" ? p.jump.itemId : undefined} />}
+      {tab === "contacts" && <ContactsTab onNotice={onNotice} initialQuery={p.jump.query} querySeq={p.jump.seq} initialItem={p.jump.target === "contacts" ? p.jump.itemId : undefined} />}
+      {tab === "reads" && <ReadsTab onError={onError} initialQuery={p.jump.query} querySeq={p.jump.seq} initialItem={p.jump.target === "reads" ? p.jump.itemId : undefined} />}
       {tab === "activity" && <ActivityTab today={today} onError={onError} />}
       {tab === "settings" && <SettingsTab onError={onError} {...p.settings} onShowShortcuts={p.onShowShortcuts} focus={p.settingsFocus} />}
     </Suspense>

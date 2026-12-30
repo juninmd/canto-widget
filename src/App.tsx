@@ -112,7 +112,9 @@ function Canto() {
   const attention = useTabAttention({ unlocked: status?.unlocked === true, privacy, today, alerts });
   // The bell in the header is the only way in: the alerts take the whole window instead of a column beside the tabs.
   const [alertsOpen, setAlertsOpen] = useState(false);
-  const jumpNav = { setJump, setSettingsFocus, setTab, setAlertsOpen };
+  // Set by a click on the dock: the normal window opens with that alert on top.
+  const [focusId, setFocusId] = useState<string | null>(null);
+  const jumpNav = { setJump, setSettingsFocus, setTab, setAlertsOpen, setFocusId };
   // The morning summary lives on Home: Rust rings it, and "ver o resumo agora" in Ajustes asks for it.
   useDayBriefEvents(status?.unlocked === true, () => changeTab("home"));
   // An auto-lock is Rust's, not a click on lock: the screen must not pop back up on the next unlock.
@@ -129,8 +131,6 @@ function Canto() {
       stopTabs();
     };
   }, [status?.unlocked]);
-  // Set by a click on the dock: the normal window opens with that alert on top.
-  const [focusId, setFocusId] = useState<string | null>(null);
   const focused = alerts.find((a) => a.id === focusId);
   useEffect(() => {
     if (mode !== "mini") return;
@@ -282,8 +282,8 @@ function Canto() {
         )}
         {alertsOpen && status?.unlocked && (
           <NotificationsPanel
-            alerts={alerts}
-            log={log}
+            alerts={alerts} log={log}
+            focusId={focusId}
             onGone={drop}
             onRefresh={refreshAlerts}
             onCompleted={() => setTasksVersion((v) => v + 1)}

@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, expect, mock, test } from "bun:test";
 import { act } from "react";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import type { ReadsView } from "../../lib/api";
 
 type Call = { cmd: string; args: Record<string, unknown> };
@@ -265,4 +265,28 @@ test("a refresh that was in flight before a mark cannot put the read article bac
   expect(screen.getByText("0 não lidos de 1")).toBeTruthy();
   await act(async () => pendingGet?.(TWO_FEEDS));
   expect(screen.getByText("0 não lidos de 1")).toBeTruthy();
+});
+
+test("initialItem drops the seen/source filters and search that hid the article, and highlights it", async () => {
+  view = {
+    feeds: [{ url: "https://blog.exemplo.test/feed", label: "Blog Exemplo", error: null }],
+    items: [article("a1", "Como o cache do Cargo funciona"), article("a2", "Notas sobre escrita curta", false)],
+    fetched_at: Date.now(),
+  };
+  const { rerender } = render(<ReadsTab onError={() => {}} />);
+  await act(async () => {});
+  fireEvent.click(screen.getByRole("button", { name: /^não lidos/ }));
+  expect(document.querySelector('[data-read="a2"]')).toBeNull();
+  rerender(<ReadsTab onError={() => {}} initialQuery="cargo" querySeq={3} initialItem="a2" />);
+  const card = await waitFor(() => {
+    const found = document.querySelector('[data-read="a2"]');
+    if (!found || found.getAttribute("data-highlighted") !== "true") throw new Error("leitura ainda não realçada");
+    return found;
+  });
+  expect(card.getAttribute("data-highlighted")).toBe("true");
+  expect((screen.getByLabelText("buscar leituras") as HTMLInputElement).value).toBe("");
+  expect(document.querySelector('[data-read="a1"]')?.getAttribute("data-highlighted")).toBeNull();
+  fireEvent.click(screen.getByRole("button", { name: "tabela" }));
+  const row = Array.from(document.querySelectorAll("tbody tr")).find((tr) => tr.textContent?.includes("Notas sobre escrita curta"));
+  expect(row?.className).toContain("bg-accent/10");
 });

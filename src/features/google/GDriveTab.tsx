@@ -16,8 +16,8 @@ import ViewSwitch from "../../components/ViewSwitch";
 import { useViewPref } from "../../lib/useViewPref";
 import { GDriveGrid, GDriveTable } from "./GDriveViews";
 import { useQuerySeed } from "../../lib/useQuerySeed";
-
-type Props = { onNotice: (message: string) => void; initialQuery?: string; querySeq?: number };
+import { useDriveJump } from "./useDriveJump";
+type Props = { onNotice: (message: string) => void; initialQuery?: string; querySeq?: number; initialItem?: string };
 
 const FILTERS: DriveFilter[] = ["all", "recent", "starred", "shared", "mine"];
 const KINDS: DriveKind[] = ["", "doc", "sheet", "slide", "pdf"];
@@ -31,7 +31,7 @@ type Crumb = { id: string; name: string };
 
 /** All of Drive, a page at a time: My Drive's folders to walk into, or recent, starred, shared or owned files by day,
  * of a kind, plus the storage in use and blank documents one click away. */
-export default function GDriveTab({ onNotice, initialQuery, querySeq }: Props) {
+export default function GDriveTab({ onNotice, initialQuery, querySeq, initialItem }: Props) {
   const [filter, setFilter] = useState<DriveFilter>("all");
   const [kind, setKind] = useState<DriveKind>("");
   const [search, setSearch] = useState(initialQuery ?? "");
@@ -40,18 +40,18 @@ export default function GDriveTab({ onNotice, initialQuery, querySeq }: Props) {
   const [layout, setLayout] = useViewPref("gdrive", VIEWS);
   const [quota, setQuota] = useState<DriveQuota | null>(null);
   const [failure, setFailure] = useState("");
+  const [focus, setFocus] = useState("");
   const folder = path.at(-1)?.id ?? "";
   const { files, stale, next, error: listError, loading, reload, more } = useDrivePages(filter, kind, search, folder);
+  const jumpReady = files !== null && !stale && search === (initialQuery ?? "") && filter === "all" && kind === "" && path.length === 0;
+  useDriveJump({ item: initialItem, seq: querySeq, ready: jumpReady, setFilter, setKind, setPath, setFocus });
   const error = failure || listError;
   const browsing = folder !== "" || filter === "all";
-  useEffect(() => {
-    api.gdriveQuota().then(setQuota, () => {});
-  }, []);
+  useEffect(() => { api.gdriveQuota().then(setQuota, () => {}); }, []);
   useRefreshEvent("gdrive", reload);
   const groups = useMemo(() => (browsing ? [] : groupByDay(files ?? [], new Date())), [files, browsing]);
   const gate = googleGate(error);
   if (gate) return <GoogleGate kind={gate} onConnected={reload} />;
-
   const open = (url: string) => void api.openLink(url).catch((e) => setFailure(errText(e)));
   const choose = (id: DriveFilter) => {
     setPath([]);
@@ -186,14 +186,14 @@ export default function GDriveTab({ onNotice, initialQuery, querySeq }: Props) {
           {t("gdrive.empty")}
         </p>
       ) : layout === "grid" ? (
-        <GDriveGrid key={`${folder}|${kind}|${search}|${filter}`} files={files} now={now} onActivate={activate} />
+        <GDriveGrid key={`${folder}|${kind}|${search}|${filter}`} files={files} now={now} onActivate={activate} highlight={focus} />
       ) : layout === "table" ? (
-        <GDriveTable key={`${folder}|${kind}|${search}|${filter}`} files={files} now={now} onActivate={activate} />
+        <GDriveTable key={`${folder}|${kind}|${search}|${filter}`} files={files} now={now} onActivate={activate} highlight={focus} />
       ) : browsing ? (
         <section key={`${folder}|${kind}|${search}`} aria-label={path.at(-1)?.name ?? t("gdrive.myDrive")} className="wx-glass shrink-0">
           <ul className="divide-y divide-edge">
             {files.map((file) => (
-              <GDriveRow key={file.id} file={file} index={index++} now={now} onOpen={open} onCopy={(f) => void copy(f)} onEnter={enter} />
+              <GDriveRow key={file.id} file={file} index={index++} now={now} onOpen={open} onCopy={(f) => void copy(f)} onEnter={enter} highlight={file.id === focus} />
             ))}
           </ul>
         </section>
@@ -203,7 +203,7 @@ export default function GDriveTab({ onNotice, initialQuery, querySeq }: Props) {
             <h3 className="px-3 pb-0.5 pt-2 text-[10px] font-semibold uppercase tracking-widest text-accent-text">{t(`gdrive.day.${group.day}`)}</h3>
             <ul className="divide-y divide-edge">
               {group.files.map((file) => (
-                <GDriveRow key={file.id} file={file} index={index++} now={now} onOpen={open} onCopy={(f) => void copy(f)} onEnter={enter} />
+                <GDriveRow key={file.id} file={file} index={index++} now={now} onOpen={open} onCopy={(f) => void copy(f)} onEnter={enter} highlight={file.id === focus} />
               ))}
             </ul>
           </section>

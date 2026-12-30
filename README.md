@@ -84,9 +84,11 @@ Tab bars count what is waiting on each tab (overdue reviews and failing CI, unre
 
 <img src="docs/prints/app/227-abas-pendencias.png" alt="Tab bar with pending counters on Agenda, Gmail, GitHub and GitLab and a dot on the more menu" width="420">
 
-Press `Ctrl+K` to jump anywhere: `Enter` opens the first result's exact item, and every row opens the right task details, note editor, transcript with the match highlighted, clipboard card, agenda event (and its Meet link), routine, alert, reading, e-mail, Drive file or contact. Tasks from any day, including ones deferred months ahead, show up in the Planner group. Local sources are capped at five and a failing one stays quiet.
+Press `Ctrl+K` to jump anywhere: `Enter` opens the first result's exact item, and every row opens the right task details, note editor, transcript with the match highlighted, clipboard card, agenda event (and its Meet link), routine, alert, reading, e-mail, Drive file or contact. The contact expands, the e-mail is selected, the routine opens, the reading and Drive file are highlighted and the alert card is focused. Tasks from any day, including ones deferred months ahead, show up in the Planner group. Local sources are capped at five and a failing one stays quiet.
 
 <img src="docs/prints/app/228-busca-global-fontes.png" alt="Global search with results from tasks, agenda, notes, routines, alerts and Gmail, each row opening its exact item" width="420">
+
+<img src="docs/prints/app/234-busca-item-exato.png" alt="Contact card expanded after opening the exact contact from Ctrl+K" width="420">
 
 Each note card's task or agenda link chip opens that exact item: task details (including completed tasks and tasks deferred to any day, which open in the Planner on their day with details expanded) or the agenda event card, instead of just switching tabs.
 

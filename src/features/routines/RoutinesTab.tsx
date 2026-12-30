@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { t } from "../../i18n";
 import type { Routine } from "../../lib/api";
+import { useJumpTarget } from "../../lib/useJumpTarget";
 import EmptyState from "../../components/EmptyState";
 import ErrorBanner from "../../components/ErrorBanner";
 import Skeleton from "../../components/Skeleton";
@@ -10,7 +11,7 @@ import StepIcon from "./StepIcon";
 import { WORKDAYS, formOf, newStep, type RoutineForm as Form } from "./routineModel";
 import { useRoutines } from "./useRoutines";
 
-type Props = { today: string; version?: number; onError: (message: string) => void };
+type Props = { today: string; version?: number; onError: (message: string) => void; initialItem?: string; querySeq?: number };
 
 const blank = (): Form => ({ title: "", time: "", days: WORKDAYS, monthDay: null, auto: true, steps: [] });
 
@@ -21,9 +22,17 @@ const examples = (): Form[] => [
 ];
 
 /** Groups of steps that repeat: pages, programs and webhooks run with one click or at their time. */
-export default function RoutinesTab({ today, version, onError }: Props) {
+export default function RoutinesTab({ today, version, onError, initialItem, querySeq }: Props) {
   const { routines, error, running, reload, run, save, check, pause, end } = useRoutines(today, version, onError);
   const [form, setForm] = useState<{ series: string | null; initial: Form } | null>(null);
+  const [openSeries, setOpenSeries] = useState<string | null>(null);
+  useJumpTarget(initialItem, querySeq, routines !== null, (id) => {
+    setOpenSeries(id);
+    requestAnimationFrame(() => {
+      const card = Array.from(document.querySelectorAll<HTMLElement>("[data-routine-id]")).find((el) => el.dataset.routineId === id);
+      card?.scrollIntoView?.({ block: "nearest" });
+    });
+  });
 
   if (form) {
     return (
@@ -52,19 +61,23 @@ export default function RoutinesTab({ today, version, onError }: Props) {
       {routines === null && !error && <Skeleton label={t("routines.loading")} rows={3} />}
       {routines && routines.length > 0 && (
         <ul aria-label={t("routines.tab")} className="flex flex-col gap-2.5">
-          {routines.map((r) => (
-            <RoutineCard
-              key={r.series}
-              routine={r}
-              running={running.has(r.series)}
-              startOpen={r.series === first}
-              onRun={(step) => void run(r.series, step)}
-              onCheck={(step, done) => r.today && void check(r.today.id, step, done)}
-              onEdit={() => setForm({ series: r.series, initial: formOf(r) })}
-              onPause={() => void pause(r.series, !r.paused)}
-              onEnd={() => void end(r.series)}
-            />
-          ))}
+          {routines.map((r) => {
+            const jumped = r.series === openSeries;
+            return (
+              <RoutineCard
+                key={jumped ? `${r.series}:${querySeq ?? 0}` : r.series}
+                routine={r}
+                running={running.has(r.series)}
+                startOpen={r.series === first || jumped}
+                highlight={jumped}
+                onRun={(step) => void run(r.series, step)}
+                onCheck={(step, done) => r.today && void check(r.today.id, step, done)}
+                onEdit={() => setForm({ series: r.series, initial: formOf(r) })}
+                onPause={() => void pause(r.series, !r.paused)}
+                onEnd={() => void end(r.series)}
+              />
+            );
+          })}
         </ul>
       )}
       {routines?.length === 0 && (

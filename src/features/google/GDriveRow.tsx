@@ -23,16 +23,17 @@ type Props = {
   onOpen: (url: string) => void;
   onCopy: (file: DriveFile) => void;
   onEnter: (file: DriveFile) => void;
+  highlight?: boolean;
 };
 
 /** One file or folder: the kind badge tilts on hover, a folder opens in place, and the parent and link are a click away. */
-export default function GDriveRow({ file, index, now, onOpen, onCopy, onEnter }: Props) {
+export default function GDriveRow({ file, index, now, onOpen, onCopy, onEnter, highlight = false }: Props) {
   const isFolder = file.kind === "folder";
   const nameId = useId();
   const when = shortWhen(new Date(file.modified), now);
   const who = file.editor ? t("gdrive.byOther", { name: file.editor, when }) : t("gdrive.byYou", { when });
   return (
-    <li data-drive-file={file.id} className="group canto-lift wx-rise flex items-center gap-2.5 p-2.5 hover:bg-hover" style={{ "--i": Math.min(index + 1, 12) } as CSSProperties}>
+    <li data-drive-file={file.id} data-highlighted={highlight || undefined} className={`group canto-lift wx-rise flex items-center gap-2.5 p-2.5 hover:bg-hover ${highlight ? "bg-accent/10 ring-1 ring-inset ring-accent/50" : ""}`} style={{ "--i": Math.min(index + 1, 12) } as CSSProperties}>
       <span
         aria-hidden="true"
         className="canto-stack canto-thumb grid size-8 shrink-0 place-items-center rounded-md text-[8px] font-bold tracking-wide"

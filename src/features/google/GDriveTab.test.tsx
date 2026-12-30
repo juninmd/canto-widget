@@ -171,3 +171,21 @@ test("the grid and the table show the same files, and a folder still opens in pl
   expect(await screen.findByText("Orçamento 2027")).toBeTruthy();
   expect(calls.at(-1)).toEqual(list("all", "", "", "f1"));
 });
+
+test("initialItem returns to all files at the root and highlights the exact file", async () => {
+  localStorage.clear();
+  const { rerender } = render(<GDriveTab onNotice={() => {}} />);
+  await screen.findByText("Roadmap Q4 2026");
+  fireEvent.click(screen.getByLabelText("entrar na pasta Projetos"));
+  await screen.findByText("Orçamento 2027");
+  rerender(<GDriveTab onNotice={() => {}} initialQuery="Kickoff" querySeq={4} initialItem="2" />);
+  await waitFor(() => expect(calls.at(-1)).toEqual(list("all", "", "Kickoff")));
+  const row = await waitFor(() => {
+    const found = document.querySelector('[data-drive-file="2"]');
+    if (!found || found.getAttribute("data-highlighted") !== "true") throw new Error("arquivo ainda não realçado");
+    return found;
+  });
+  expect(row.textContent).toContain("Kickoff Vértice");
+  expect((screen.getByLabelText("buscar no Drive") as HTMLInputElement).value).toBe("Kickoff");
+  expect(document.querySelector('[data-drive-file="1"]')?.getAttribute("data-highlighted")).toBeNull();
+});

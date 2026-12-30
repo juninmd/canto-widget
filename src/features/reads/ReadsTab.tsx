@@ -17,6 +17,7 @@ import { useViewPref } from "../../lib/useViewPref";
 import { fold, foldIncludes } from "../../lib/fold";
 import { LOCALE } from "../../i18n";
 import { useQuerySeed } from "../../lib/useQuerySeed";
+import { useReadJump } from "./useReadJump";
 
 const VIEWS = ["list", "table"] as const;
 type Seen = "unread" | "read";
@@ -56,7 +57,7 @@ const columns = (mark: (a: ReadArticle) => void, onError: (m: string) => void): 
 ];
 
 /** The RSS/Atom feeds the user added: what is unread, newest first, with thumbnails when the entry has one. */
-export default function ReadsTab({ onError, initialQuery, querySeq }: { onError: (message: string) => void; initialQuery?: string; querySeq?: number }) {
+export default function ReadsTab({ onError, initialQuery, querySeq, initialItem }: { onError: (message: string) => void; initialQuery?: string; querySeq?: number; initialItem?: string }) {
   const [view, setView] = useState<ReadsView | null>(null);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
@@ -64,6 +65,7 @@ export default function ReadsTab({ onError, initialQuery, querySeq }: { onError:
   useQuerySeed(initialQuery, querySeq, setQuery);
   const [seen, setSeen] = useState<Seen | null>(null);
   const [source, setSource] = useState<string | null>(null);
+  const [highlight, setHighlight] = useState("");
   const [layout, setLayout] = useViewPref("reads", VIEWS);
   // A mark bumps this too: a snapshot read before it must not undo the mark.
   const seq = useRef(0);
@@ -86,6 +88,7 @@ export default function ReadsTab({ onError, initialQuery, querySeq }: { onError:
     void load(false);
   }, [load]);
   useRefreshEvent("reads", () => void load(false));
+  useReadJump({ item: initialItem, seq: querySeq, items: view?.items, setQuery, setSeen, setSource, setHighlight });
 
   // A double click must not mark and unmark the same card: the second click waits for the first answer.
   const marking = useRef(new Set<string>());
@@ -139,11 +142,7 @@ export default function ReadsTab({ onError, initialQuery, querySeq }: { onError:
   return (
     <div className="flex h-full flex-col gap-2">
       <ReadsToolbar unread={unread} total={view.items.length} loading={loading} onRefresh={() => void load(true)} onMarkAll={() => void markAll()} />
-      {error && (
-        <p role="alert" className="text-xs text-danger">
-          {error}
-        </p>
-      )}
+      {error && <p role="alert" className="text-xs text-danger">{error}</p>}
       {view.feeds.length > 0 && (
         <FoldBlock tab="reads" id="feeds" title={t("fold.reads.feeds")} summary={String(view.feeds.length)}>
           <FeedList view={view} onChanged={setView} onError={onError} />
@@ -188,12 +187,12 @@ export default function ReadsTab({ onError, initialQuery, querySeq }: { onError:
         <p className="text-xs text-faint">{t("browse.noResults")}</p>
       ) : layout === "table" ? (
         <div className="min-h-0 flex-1 overflow-y-auto">
-          <DataTable label={t("reads.tab")} columns={tableColumns} rows={visible} rowKey={(a) => a.id} />
+          <DataTable label={t("reads.tab")} columns={tableColumns} rows={visible} rowKey={(a) => a.id} selectedKey={highlight} />
         </div>
       ) : (
         <ul className="flex min-h-0 flex-1 flex-col gap-1.5 overflow-y-auto pr-1">
           {visible.map((article, i) => (
-            <ReadCard key={article.id} article={article} index={i} onMark={mark} onError={onError} />
+            <ReadCard key={article.id} article={article} index={i} onMark={mark} onError={onError} highlight={article.id === highlight} />
           ))}
         </ul>
       )}

@@ -313,3 +313,22 @@ test("compact drops the snippet but keeps every action reachable", async () => {
   expect(screen.getAllByText("arquivar").length).toBe(2);
   expect(screen.getAllByText("lixeira").length).toBe(2);
 });
+
+test("initialItem returns to the inbox query and selects the exact message", async () => {
+  const { rerender } = render(<GmailTab onNotice={() => {}} />);
+  await screen.findByText("27");
+  fireEvent.click(screen.getByText("Com estrela"));
+  await waitFor(() => expect(calls).toContainEqual({ cmd: "gmail_summary", args: { view: "starred", search: "" } }));
+  rerender(<GmailTab onNotice={() => {}} initialQuery="fatura" querySeq={2} initialItem="m2" />);
+  await waitFor(() => expect(calls.some((c) => c.cmd === "gmail_summary" && c.args.view === "inbox" && c.args.search === "fatura")).toBe(true));
+  const row = await waitFor(() => {
+    const found = document.querySelector('[data-gmail-mail="m2"]');
+    if (!found || found.getAttribute("data-selected") !== "true") throw new Error("mensagem ainda não selecionada");
+    return found;
+  });
+  expect(row.getAttribute("data-selected")).toBe("true");
+  expect((screen.getByLabelText("buscar no Gmail") as HTMLInputElement).value).toBe("fatura");
+  expect(screen.getByLabelText("1 selecionado")).toBeTruthy();
+  expect(document.querySelector('[data-gmail-mail="m1"]')?.getAttribute("data-selected")).toBeNull();
+  expect(document.activeElement).toBe(row.querySelector("[data-gmail-focus]"));
+});

@@ -156,3 +156,26 @@ test("a list that fails to load says so and tries again", async () => {
   fireEvent.click(screen.getByRole("button", { name: /tentar/ }));
   await screen.findByText("Começar o dia");
 });
+
+test("initialItem expands the exact routine, highlights it, and a new seq reopens it after a collapse", async () => {
+  list = [
+    routine(),
+    routine({ series: "r2", title: "Encerrar o expediente", today: { id: "r2-hoje", title: "Encerrar o expediente", done: false, day: TODAY, created_at: 1, updated_at: 1, subtasks: [] } }),
+  ];
+  const { rerender } = render(<RoutinesTab today={TODAY} onError={() => {}} initialItem="r2" querySeq={4} />);
+  const second = await waitFor(() => {
+    const found = document.querySelector('[data-routine-id="r2"]');
+    if (!found || found.getAttribute("data-highlighted") !== "true") throw new Error("rotina ainda não aberta");
+    return found;
+  });
+  const toggle = () => document.querySelector('[data-routine-id="r2"] button[aria-expanded]');
+  expect(second.querySelector("button[aria-expanded]")?.getAttribute("aria-expanded")).toBe("true");
+  expect(document.querySelector('[data-routine-id="r1"]')?.getAttribute("data-highlighted")).toBeNull();
+  fireEvent.click(toggle()!);
+  expect(toggle()?.getAttribute("aria-expanded")).toBe("false");
+  rerender(<RoutinesTab today={TODAY} onError={() => {}} initialItem="r2" querySeq={5} />);
+  await waitFor(() => expect(toggle()?.getAttribute("aria-expanded")).toBe("true"));
+  rerender(<RoutinesTab today={TODAY} onError={() => {}} initialItem="r1" querySeq={6} />);
+  await waitFor(() => expect(document.querySelector('[data-routine-id="r1"]')?.getAttribute("data-highlighted")).toBe("true"));
+  expect(toggle()?.getAttribute("aria-expanded")).toBe("false");
+});

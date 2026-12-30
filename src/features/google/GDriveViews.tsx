@@ -6,7 +6,7 @@ import { formatBytes } from "./driveExtras";
 import { shortWhen } from "./google";
 import { KIND_COLOR } from "./GDriveRow";
 
-type Props = { files: DriveFile[]; now: Date; onActivate: (file: DriveFile) => void };
+type Props = { files: DriveFile[]; now: Date; onActivate: (file: DriveFile) => void; highlight?: string };
 
 const badge = (file: DriveFile) => (
   <span
@@ -19,16 +19,16 @@ const badge = (file: DriveFile) => (
 );
 
 /** Files as cards with a big kind badge: a folder enters in place, anything else opens in Drive. */
-export function GDriveGrid({ files, now, onActivate }: Props) {
+export function GDriveGrid({ files, now, onActivate, highlight = "" }: Props) {
   return (
     <ul className="grid grid-cols-[repeat(auto-fill,minmax(8.5rem,1fr))] gap-2">
       {files.map((file, i) => (
-        <li key={file.id} data-drive-file={file.id} className="wx-rise" style={{ "--i": Math.min(i, 12) } as CSSProperties}>
+        <li key={file.id} data-drive-file={file.id} data-highlighted={file.id === highlight || undefined} className="wx-rise" style={{ "--i": Math.min(i, 12) } as CSSProperties}>
           <button
             type="button"
             onClick={() => onActivate(file)}
             title={file.name}
-            className="canto-hit flex w-full flex-col gap-1.5 rounded-xl border border-edge bg-ink/60 p-2 text-left hover:bg-hover"
+            className={`canto-hit flex w-full flex-col gap-1.5 rounded-xl border bg-ink/60 p-2 text-left hover:bg-hover ${file.id === highlight ? "border-accent/60 bg-accent/10" : "border-edge"}`}
           >
             {badge(file)}
             <span className="truncate text-xs font-medium text-fg">
@@ -64,6 +64,6 @@ export function driveColumns(now: Date, onActivate: (file: DriveFile) => void): 
 }
 
 /** Files as a sortable table. */
-export function GDriveTable({ files, now, onActivate }: Props) {
-  return <DataTable label={t("gdrive.myDrive")} columns={driveColumns(now, onActivate)} rows={files} rowKey={(f) => f.id} />;
+export function GDriveTable({ files, now, onActivate, highlight }: Props) {
+  return <DataTable label={t("gdrive.myDrive")} columns={driveColumns(now, onActivate)} rows={files} rowKey={(f) => f.id} selectedKey={highlight} />;
 }

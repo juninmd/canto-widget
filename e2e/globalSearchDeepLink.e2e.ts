@@ -1,5 +1,9 @@
 import { expect, test, type Page } from "@playwright/test";
+import type { Routine } from "../src/lib/api";
+import { ROUTINES } from "../scripts/media/data-routines";
+import { GOOGLE, READS } from "../scripts/media/data-ops";
 import { calls, mockTauri } from "./mock";
+import { mockRoutines } from "./routinesFixture";
 
 const task = (id: string, title: string, extra: object = {}) => ({
   id,
@@ -50,8 +54,9 @@ const KNOWN = [
   "github", "gitlab", "status", "agents", "models", "activity", "weather", "map", "market", "system", "dev", "steam", "reads",
 ];
 
-async function open(page: Page, fixed: Record<string, unknown> = {}, notes: Note[] = []) {
+async function open(page: Page, fixed: Record<string, unknown> = {}, notes: Note[] = [], routines?: Routine[]) {
   await mockTauri(page, { hiddenTabs: [], knownTabs: KNOWN, notes, fixed: { ...EMPTY, ...fixed } });
+  if (routines) await mockRoutines(page, routines);
   await page.goto("/");
   await expect(page.getByRole("tab", { name: "Tarefas" })).toHaveAttribute("aria-selected", "true");
 }
@@ -155,15 +160,58 @@ test("widened local sources show five rows each and jump to their tab or panel",
   await dialog.getByRole("button", { name: "Contato teste 0", exact: true }).click();
   await expect(page.getByRole("tab", { name: "Contatos" })).toHaveAttribute("aria-selected", "true");
   await expect(page.getByRole("searchbox", { name: "buscar contato" })).toHaveValue("teste");
+  await expect(page.locator('[data-contact="k0"] button[aria-expanded]')).toHaveAttribute("aria-expanded", "true");
 
   const second = await searchFor(page, "teste");
   await second.getByRole("button", { name: "Mail teste", exact: true }).click();
   await expect(page.getByRole("tab", { name: "Gmail" })).toHaveAttribute("aria-selected", "true");
   await expect(page.getByRole("searchbox", { name: "buscar no Gmail" })).toHaveValue("teste");
+  await expect(page.locator('[data-gmail-mail="m1"]')).toHaveAttribute("data-selected", "true");
 
   const third = await searchFor(page, "teste");
   await third.getByRole("button", { name: "Aviso teste", exact: true }).click();
   await expect(page.getByRole("dialog", { name: "notificações" })).toBeVisible();
+  await expect(page.locator('[data-alert-id="a1"]')).toHaveAttribute("data-focused", "true");
+});
+
+test("exact item jumps cover routines, readings, Drive, contacts and alerts", async ({ page }) => {
+  await open(
+    page,
+    {
+      reads_get: READS.reads_get,
+      gdrive_list: GOOGLE.gdrive_list,
+      contacts_list: GOOGLE.contacts_list,
+      alert_payload: [event("a1", "Álvaro aviso")],
+    },
+    [],
+    ROUTINES,
+  );
+
+  const routines = await searchFor(page, "Encerrar");
+  await routines.getByRole("button", { name: "Encerrar o expediente", exact: true }).click();
+  await expect(page.getByRole("tab", { name: "Rotinas" })).toHaveAttribute("aria-selected", "true");
+  await expect(page.locator('[data-routine-id="r2"]')).toHaveAttribute("data-highlighted", "true");
+  await expect(page.locator('[data-routine-id="r2"] button[aria-expanded]')).toHaveAttribute("aria-expanded", "true");
+
+  const reads = await searchFor(page, "escrita");
+  await reads.getByRole("button", { name: "Notas sobre escrita técnica curta", exact: true }).click();
+  await expect(page.getByRole("tab", { name: "Leituras" })).toHaveAttribute("aria-selected", "true");
+  await expect(page.locator('[data-read="r2"]')).toHaveAttribute("data-highlighted", "true");
+
+  const drive = await searchFor(page, "Kickoff");
+  await drive.getByRole("button", { name: "Apresentação Kickoff Vértice", exact: true }).click();
+  await expect(page.getByRole("tab", { name: "Drive" })).toHaveAttribute("aria-selected", "true");
+  await expect(page.locator('[data-drive-file="d3"]')).toHaveAttribute("data-highlighted", "true");
+
+  const contacts = await searchFor(page, "Álvaro");
+  await contacts.getByRole("button", { name: "Álvaro Teixeira", exact: true }).click();
+  await expect(page.getByRole("tab", { name: "Contatos" })).toHaveAttribute("aria-selected", "true");
+  await expect(page.locator('[data-contact="c2"] button[aria-expanded]')).toHaveAttribute("aria-expanded", "true");
+
+  const alerts = await searchFor(page, "alvaro");
+  await alerts.getByRole("button", { name: "Álvaro aviso", exact: true }).click();
+  await expect(page.getByRole("dialog", { name: "notificações" })).toBeVisible();
+  await expect(page.locator('[data-alert-id="a1"]')).toHaveAttribute("data-focused", "true");
 });
 
 test("clicking a task from another day opens its details in the planner", async ({ page }) => {
