@@ -9,10 +9,12 @@ type Props = {
   unfiltered: boolean;
   onTag: (tag: string) => void;
   onAll: () => void;
+  privacy?: boolean;
 };
 
 /** A chip per tag with its count. A chip sets the very query typing `#tag` would; "Todas" clears it. */
-export default function NoteTagChips({ census, active, unfiltered, onTag, onAll }: Props) {
+export default function NoteTagChips({ census, active, unfiltered, onTag, onAll, privacy = false }: Props) {
+  const mask = privacy ? "blur-sm select-none" : "";
   const tags = active && !census.tags.some((x) => x.tag.toLowerCase() === active) ? [...census.tags, { tag: active, count: 0 }] : census.tags;
   if (tags.length === 0) return null;
   const chip = (on: boolean) =>
@@ -37,12 +39,12 @@ export default function NoteTagChips({ census, active, unfiltered, onTag, onAll 
           key={tag}
           type="button"
           aria-pressed={active === tag.toLowerCase()}
-          title={t("notes.filterByTag", { tag })}
-          aria-label={census.complete && n > 0 ? `#${tag}, ${t("notes.filterCount", { n })}` : undefined}
+          title={privacy ? undefined : t("notes.filterByTag", { tag })}
+          aria-label={!privacy && census.complete && n > 0 ? `#${tag}, ${t("notes.filterCount", { n })}` : undefined}
           onClick={() => onTag(tag)}
           className={chip(active === tag.toLowerCase())}
         >
-          #{tag}
+          <span className={mask}>#{tag}</span>
           {n > 0 && count(n)}
         </button>
       ))}

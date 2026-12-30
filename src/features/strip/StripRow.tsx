@@ -27,7 +27,7 @@ export default function StripRow({ cfg, snap, bird, open, content, drag, alerts,
   return (
     <>
       <div style={{ maxWidth: maxSize(screen.width, ROW_MARGIN, scale) }} className="flex w-max items-center">
-        <StripPill items={cfg.items} snap={snap} look={cfg} open={open} onToggle={onToggle} drag={drag} lead={alerts.headline ?? lead} />
+        <StripPill items={cfg.items} snap={snap} look={cfg} privacy={privacy} open={open} onToggle={onToggle} drag={drag} lead={alerts.headline ?? lead} />
         {!open && bird?.notice && <NoticeUndo notice={bird.notice} className="canto-hit ml-1 rounded-full bg-accent px-2.5 py-0.5 text-[11px] font-semibold text-on-accent" />}
         {alerts.chip}
       </div>

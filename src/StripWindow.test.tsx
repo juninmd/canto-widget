@@ -44,6 +44,20 @@ test("the pill shows only the switched-on items", async () => {
   expect(pill.textContent).not.toContain("60%");
 });
 
+test("privacy mode blurs the event title on the pill and on the card while keeping numbers and times", async () => {
+  await ready();
+  const pill = screen.getByRole("button", { name: "Mini-dashboard do Canto" });
+  expect(pill.querySelector(".blur-sm")?.textContent).toBe("Daily · ");
+  expect(pill.textContent).toContain("em 14 min");
+  expect(screen.getByText(/em 14 min/).className).not.toContain("blur-sm");
+  expect(screen.getByText("23%").className).not.toContain("blur");
+  fireEvent.click(pill);
+  const cards = await screen.findAllByText("Daily", { exact: true });
+  expect(cards.length).toBeGreaterThan(0);
+  expect(cards.every((el) => el.className.includes("blur-sm"))).toBe(true);
+  expect(screen.getByText("Entrar")).toBeTruthy();
+});
+
 test("a click pins the details open and shows Entrar for a Meet event", async () => {
   await ready();
   expect(screen.queryByText("Entrar")).toBeNull();

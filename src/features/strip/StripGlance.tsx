@@ -58,6 +58,7 @@ export default function StripGlance({ cfg, snap: read, bird, focus, open, conten
   useGrow(content, shell, inner, cfg.scale ?? 100);
   const screen = useScreenRoom();
   const privacy = useSharedPrivacy();
+  const mask = privacy ? "blur-sm select-none" : "";
   const { snap, copied, copy } = useCode(read);
   const now = useSeconds(open || focus !== null);
   const { view, index, total, next, reset } = usePillQueue(snap, focus, now, bird?.line?.key);
@@ -110,7 +111,7 @@ export default function StripGlance({ cfg, snap: read, bird, focus, open, conten
             ) : view.kind === "meeting" ? (
               <>
                 <span aria-hidden className={`h-2 w-2 shrink-0 rounded-full ${minutes <= 5 ? "bg-danger" : "bg-warn"}`} />
-                <span className="font-semibold text-fg">{shortTitle(view.event.title, 30)}</span>
+                <span className={`font-semibold text-fg ${mask}`}>{shortTitle(view.event.title, 30)}</span>
                 <span className="tnum text-muted">{inLabel(minutes)}</span>
               </>
             ) : view.kind === "agent" ? (
@@ -119,13 +120,13 @@ export default function StripGlance({ cfg, snap: read, bird, focus, open, conten
               <>
                 <FocusRing focus={view.focus} secs={focusSecs(view.focus, now)} />
                 <span className="tnum font-semibold text-fg">{timer(focusSecs(view.focus, now))}</span>
-                <span className="text-muted">{shortTitle(view.focus.title, 30)}</span>
+                <span className={`text-muted ${mask}`}>{shortTitle(view.focus.title, 30)}</span>
               </>
             ) : view.kind === "music" ? (
               <MusicTitle track={view.track} privacy={privacy} />
             ) : (
               <>
-                <PillItems items={calmItems(cfg.items, snap)} snap={snap} look={cfg} />
+                <PillItems items={calmItems(cfg.items, snap)} snap={snap} look={cfg} privacy={privacy} />
                 <AgentsCalm view={snap?.agents} />
               </>
             )}

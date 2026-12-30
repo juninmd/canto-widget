@@ -24,17 +24,20 @@ const STAT_LABEL: Record<BriefStatId, Parameters<typeof t>[0]> = {
 export default function DayBrief({
   day,
   agenda,
+  privacy = false,
   now = new Date(),
   onError,
   onChanged,
 }: {
   day: string;
   agenda: AgendaItem[];
+  privacy?: boolean;
   now?: Date;
   onError: (message: string) => void;
   onChanged: () => void;
 }) {
   const { data, ready, reload } = useBrief(day);
+  const mask = privacy ? "blur-sm select-none" : "";
   const [toggled, setToggled] = useState<Record<string, boolean>>({});
   const tasks = data.tasks.map((task) => (task.id in toggled ? { ...task, done: toggled[task.id] } : task));
   const open = tasks.filter((task) => !task.done);
@@ -113,11 +116,11 @@ export default function DayBrief({
 
         {hasAgenda && (
           <FoldBlock tab={TAB} id="agenda" title={t("brief.agenda")} summary={String(agendaN)} className="mb-3">
-            <BriefNowNext agenda={attended} now={now} onJoin={(url) => void api.openLink(url).catch((e) => onError(errText(e)))} />
+            <BriefNowNext agenda={attended} privacy={privacy} now={now} onJoin={(url) => void api.openLink(url).catch((e) => onError(errText(e)))} />
             {invites.map((e) => (
               <p key={e.id} className="mt-2 flex items-baseline gap-2 border-t border-edge pt-2 text-[12.5px]">
                 <span className="text-faint">{whenLabel(e)}</span>
-                <b className="min-w-0 flex-1 truncate font-medium">{e.title}</b>
+                <b className={`min-w-0 flex-1 truncate font-medium ${mask}`}>{e.title}</b>
                 <span className="text-[10.5px] font-bold uppercase tracking-wider text-warn">{t("brief.invite")}</span>
               </p>
             ))}
@@ -125,7 +128,7 @@ export default function DayBrief({
         )}
         {tasks.length > 0 && (
           <FoldBlock tab={TAB} id="tasks" title={t("brief.tasks")} summary={String(open.length)} className="mb-3">
-            <TaskList tasks={tasks} onToggle={(task) => void toggle(task)} />
+            <TaskList tasks={tasks} privacy={privacy} onToggle={(task) => void toggle(task)} />
           </FoldBlock>
         )}
         {data.weather?.forecast && (
@@ -135,12 +138,12 @@ export default function DayBrief({
         )}
         {(data.reviews.length > 0 || data.ciFailing.length > 0 || data.mine.length > 0 || data.mentions > 0) && (
           <FoldBlock tab={TAB} id="code" title={t("brief.code")} summary={String(codeN)} className="mb-3">
-            <CodeBlock reviews={data.reviews} mine={data.mine.length} mentions={data.mentions} failing={data.ciFailing} />
+            <CodeBlock reviews={data.reviews} mine={data.mine.length} mentions={data.mentions} failing={data.ciFailing} privacy={privacy} />
           </FoldBlock>
         )}
         {data.mail && unread > 0 && (
           <FoldBlock tab={TAB} id="mail" title={t("brief.mail")} summary={String(unread)} className="mb-3">
-            <MailBlock mail={data.mail} />
+            <MailBlock mail={data.mail} privacy={privacy} />
           </FoldBlock>
         )}
         {data.market.length > 0 && (

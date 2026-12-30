@@ -28,8 +28,8 @@ beforeEach(() => {
 });
 afterEach(cleanup);
 
-async function mount(agenda: unknown[] = [], onError: (m: string) => void = () => {}) {
-  render(<DayBrief day="2026-12-14" agenda={agenda as never} now={NOW} onError={onError} onChanged={() => {}} />);
+async function mount(agenda: unknown[] = [], onError: (m: string) => void = () => {}, privacy = false) {
+  render(<DayBrief day="2026-12-14" agenda={agenda as never} privacy={privacy} now={NOW} onError={onError} onChanged={() => {}} />);
   for (let i = 0; i < 4; i++) await act(async () => {});
 }
 
@@ -170,4 +170,28 @@ test("failing CI alone enables the code stat in danger tone and opens the Códig
   expect(header("code").getAttribute("aria-expanded")).toBe("true");
   expect(panel("code").hasAttribute("inert")).toBe(false);
   expect(within(panel("code")).getByText(/acme\/atlas#479/)).toBeTruthy();
+});
+
+test("privacy mode blurs private titles and places while keeping counts and times sharp", async () => {
+  replies.tasks_for_day = () => Promise.resolve([task("a", { hora: "10:30" })]);
+  replies.gmail_summary = () => Promise.resolve({ unread: 2, important: [{ id: "m1", from: "Marina Lopes", subject: "Contrato revisado", snippet: "", date: 0, link: "", unread: true, starred: true }] });
+  replies.github_lists = () => Promise.resolve({ review_requested: { items: [pr], total: 1, fetched_at: 0 } });
+  const invite = { ...meeting("inv", 15), all_day: true, response: "needsAction" };
+  await mount(
+    [
+      meeting("m1", 10, { location: "Sala Orion", meet: "https://meet.example/x" }),
+      invite,
+    ],
+    () => {},
+    true,
+  );
+  expect(screen.getByText("reunião m1").className).toContain("blur-sm");
+  expect(screen.getByText("Sala Orion").className).toContain("blur-sm");
+  expect(screen.getByText("reunião inv").className).toContain("blur-sm");
+  expect(screen.getByText("10:00 ·", { exact: false }).className).not.toContain("blur-sm");
+  expect(screen.getByText("tarefa a").className).toContain("blur-sm");
+  expect(screen.getByText("10:30").className).not.toContain("blur-sm");
+  expect(screen.getByText(/Contrato revisado/).closest(".blur-sm")).toBeTruthy();
+  expect(screen.getByText(/fix: backoff exponencial/).className).toContain("blur-sm");
+  expect(screen.getByRole("button", { name: "entrar na reunião" })).toBeTruthy();
 });

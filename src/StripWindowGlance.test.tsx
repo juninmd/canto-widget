@@ -62,6 +62,30 @@ test("a meeting about to start replaces everything and can be joined without ope
   expect(el.getAttribute("aria-expanded")).toBe("false");
 });
 
+test("privacy mode blurs the meeting title on the pill and keeps the countdown clear", async () => {
+  snapshot.agenda = [inMin(4.5, "Planejamento da sprint")];
+  const el = await pill();
+  expect(screen.getByText("Planejamento da sprint").className).toContain("blur-sm");
+  expect(screen.getByText("em 5 min").className).not.toContain("blur-sm");
+  await act(async () => heard.get("canto://privacy")?.({ payload: false }));
+  expect(screen.getByText("Planejamento da sprint").className).not.toContain("blur-sm");
+  expect(el.textContent).toContain("em 5 min");
+});
+
+test("privacy mode blurs the day meeting and task titles but keeps times and places separate", async () => {
+  const start = Date.now() + 4 * 3_600_000;
+  snapshot.agenda = [{ title: "Revisão de arquitetura", start_ms: start, place: "Sala Orion", meet: false }];
+  Object.assign(snapshot, { tasks: 3, next_task: { id: "t1", title: "Revisar o PR" } });
+  const el = await pill();
+  fireEvent.click(el);
+  const title = await screen.findByText("Revisão de arquitetura");
+  expect(title.className).toContain("blur-sm");
+  expect(screen.getByText("Sala Orion").className).toContain("blur-sm");
+  const time = new Date(start).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+  expect(screen.getAllByText(time).every((node) => !node.className.includes("blur-sm"))).toBe(true);
+  expect(screen.getByText("Revisar o PR").className).toContain("blur-sm");
+});
+
 test("the pill asks for the running task, shows it and lets it go when the vault locks", async () => {
   const el = await pill();
   expect(emitted.map((e) => e.event)).toContain("canto://focus-running-ask");
@@ -71,6 +95,14 @@ test("the pill asks for the running task, shows it and lets it go when the vault
   expect(el.textContent).toContain("Revisar o PR");
   await act(async () => say({ payload: null }));
   expect(el.textContent).not.toContain("Revisar o PR");
+});
+
+test("privacy mode blurs the focus task title on the pill but keeps the timer clear", async () => {
+  const el = await pill();
+  await act(async () => heard.get("canto://focus-running")!({ payload: { title: "Revisar o PR", estimateMin: 45, savedSecs: 1260, flushedAt: Date.now() } }));
+  expect(screen.getByText("Revisar o PR").className).toContain("blur-sm");
+  expect(screen.getByText("21:00").className).not.toContain("blur-sm");
+  expect(el.textContent).toContain("21:00");
 });
 
 test("a click grows it into the day; a line opens its tab and Escape shrinks it back", async () => {

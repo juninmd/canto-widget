@@ -11,11 +11,13 @@ type Props = {
   onSchedule: (task: Task, time: string) => void;
   onScheduleAll?: (planned: TrayPlan[]) => void;
   busy?: boolean;
+  privacy?: boolean;
 };
 
 /** Open tasks with no time: one tap books each into the first free slot. */
-export default function AgendaTray({ tasks, blocks, nowMin, onSchedule, onScheduleAll, busy = false }: Props) {
+export default function AgendaTray({ tasks, blocks, nowMin, onSchedule, onScheduleAll, busy = false, privacy = false }: Props) {
   if (tasks.length === 0) return null;
+  const mask = privacy ? "blur-sm select-none" : "";
   const planned = planTray(tasks, blocks, nowMin);
   const canScheduleAll = planned.length > 1 && planned.some((p) => p.time !== null);
   return (
@@ -42,10 +44,10 @@ export default function AgendaTray({ tasks, blocks, nowMin, onSchedule, onSchedu
               type="button"
               disabled={time === null}
               onClick={() => time !== null && onSchedule(task, time)}
-              title={time === null ? t("plan.noSlot") : t("plan.schedule", { title: task.title, time })}
+              title={time === null ? t("plan.noSlot") : privacy ? undefined : t("plan.schedule", { title: task.title, time })}
               className="canto-hit flex min-h-[24px] max-w-48 items-center rounded-md border border-line px-2 py-1 text-xs text-fg hover:border-accent disabled:opacity-50"
             >
-              <span className="truncate">{task.title}</span>
+              <span className={`truncate ${mask}`}>{task.title}</span>
               {task.estimate_min ? <span className="ml-1 shrink-0 text-muted">· {t("plan.taskMin", { min: task.estimate_min })}</span> : null}
               {time !== null ? (
                 <span className="ml-1 shrink-0 font-medium text-accent-text">· {time}</span>

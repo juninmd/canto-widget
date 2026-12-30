@@ -44,6 +44,7 @@ export default function StripDetails({ cfg, snap, bird, privacy = false, onOpen,
               lines={lines(item, view, now)}
               level={levelOf(item, snap)}
               wide={!one && WIDE.has(item)}
+              privacy={privacy}
               onOpen={() => onOpen(item)}
               action={
                 item === "tasks" && next ? (
@@ -51,7 +52,7 @@ export default function StripDetails({ cfg, snap, bird, privacy = false, onOpen,
                     type="button"
                     data-nav
                     disabled={completing}
-                    title={next.title}
+                    title={privacy ? undefined : next.title}
                     onClick={() => void complete()}
                     className="canto-hit shrink-0 self-center rounded-lg bg-accent px-3 py-1.5 text-xs font-semibold text-on-accent disabled:opacity-40"
                   >

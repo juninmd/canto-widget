@@ -37,13 +37,14 @@ type Props = {
 const SAID: ReadonlySet<StripItem> = new Set(["clock", "event", "tasks", "reviews"]);
 const ACTION = "canto-hit shrink-0 rounded-lg px-2.5 py-1 text-[11px] font-semibold disabled:opacity-40";
 
-function Row({ lead, title, sub, end, onOpen, action }: { lead: ReactNode; title: string; sub?: string; end?: ReactNode; onOpen: () => void; action?: ReactNode }) {
+function Row({ lead, title, sub, end, privacy = false, ownSub = false, onOpen, action }: { lead: ReactNode; title: string; sub?: string; end?: ReactNode; privacy?: boolean; ownSub?: boolean; onOpen: () => void; action?: ReactNode }) {
+  const mask = privacy ? "blur-sm select-none" : "";
   return (
     <li className="flex items-center gap-2 rounded-lg px-2 hover:bg-fg/5">
       <button type="button" data-nav onClick={onOpen} className="flex min-h-[30px] min-w-0 flex-1 items-center gap-2 text-left text-xs">
         <span className="tnum grid w-9 shrink-0 place-items-center text-muted">{lead}</span>
-        <span className="min-w-0 flex-1 truncate text-fg">{title}</span>
-        {sub && <span className="max-w-[90px] shrink-0 truncate text-[11px] text-muted">{sub}</span>}
+        <span className={`min-w-0 flex-1 truncate text-fg ${mask}`}>{title}</span>
+        {sub && <span className={`max-w-[90px] shrink-0 truncate text-[11px] text-muted ${ownSub ? mask : ""}`}>{sub}</span>}
         {end}
       </button>
       {action}
@@ -87,6 +88,7 @@ export default function StripDay({ items, snap, focus, bird, now, code, privacy,
           <Row
             lead={<FocusRing focus={focus} secs={focusSecs(focus, now)} />}
             title={focus.title}
+            privacy={privacy}
             end={<span className="tnum shrink-0 font-semibold text-fg">{timer(focusSecs(focus, now))}</span>}
             onOpen={() => onOpen("tasks")}
           />
@@ -97,6 +99,8 @@ export default function StripDay({ items, snap, focus, bird, now, code, privacy,
             lead={e.start_ms <= now ? t("strip.now") : clock(new Date(e.start_ms))}
             title={e.title}
             sub={e.place}
+            privacy={privacy}
+            ownSub
             onOpen={() => onOpen("event")}
             action={
               joinable(e, agenda) && (
@@ -112,6 +116,7 @@ export default function StripDay({ items, snap, focus, bird, now, code, privacy,
             lead={ICONS.tasks}
             title={task.title}
             sub={snap.tasks > 1 ? `+${snap.tasks - 1}` : undefined}
+            privacy={privacy}
             onOpen={() => onOpen("tasks")}
             action={
               <button type="button" data-nav disabled={completing} onClick={() => void complete()} className={`${ACTION} border border-line text-muted hover:text-fg`}>

@@ -172,7 +172,7 @@ export default function AgendaTab({
           {hasDay && (
             <>
               <FoldBlock tab="agenda" id="hero" title={t("fold.agenda.hero")}>
-                <AgendaHero items={items} now={at} relative={isToday} clashes={clashes} onDetails={setOpen} onOpen={openLink} />
+                <AgendaHero items={items} privacy={privacy} now={at} relative={isToday} clashes={clashes} onDetails={setOpen} onOpen={openLink} />
               </FoldBlock>
               <FoldBlock tab="agenda" id="ribbon" title={t("fold.agenda.ribbon")}>
                 <AgendaRibbon items={items} tasks={tasks} now={at} />
@@ -181,17 +181,17 @@ export default function AgendaTab({
                 <ul className="flex flex-wrap gap-1.5">
                   {allDay.map((e) => (
                     <li key={e.id} className="rounded-full bg-hover px-2.5 py-0.5 text-[11px] text-muted">
-                      {e.title} · {t("agenda.allDay")}
+                      <span className={privacy ? "blur-sm select-none" : ""}>{e.title}</span> · {t("agenda.allDay")}
                     </li>
                   ))}
                 </ul>
               )}
-              <AgendaRail items={items} tasks={tasks} now={at} live={isToday} clashes={clashes} open={open} onToggle={(id) => setOpen(open === id ? null : id)} onSchedule={schedule} onOpen={openLink} onRespond={respond} answering={answering} />
+              <AgendaRail items={items} tasks={tasks} now={at} privacy={privacy} live={isToday} clashes={clashes} open={open} onToggle={(id) => setOpen(open === id ? null : id)} onSchedule={schedule} onOpen={openLink} onRespond={respond} answering={answering} />
             </>
           )}
           {!hasDay && loading && !error && <Skeleton label={t("agenda.loading")} />}
           {!hasDay && !loading && (!error || disconnected) && <AgendaEmpty notConnected={disconnected} isToday={isToday} onOpenSettings={onOpenSettings} />}
-          <AgendaTray tasks={unscheduled(tasks)} blocks={dayBlocks(items, tasks, at)} nowMin={minuteOf(at)} onSchedule={schedule} onScheduleAll={scheduleAll} busy={schedulingAllBusy} />
+          <AgendaTray tasks={unscheduled(tasks)} blocks={dayBlocks(items, tasks, at)} nowMin={minuteOf(at)} privacy={privacy} onSchedule={schedule} onScheduleAll={scheduleAll} busy={schedulingAllBusy} />
         </div>
       )}
     </div>

@@ -14,11 +14,13 @@ import PeriodBrief from "./PeriodBrief";
 export default function HomeTab({
   today,
   agenda,
+  privacy = false,
   onError,
   onTasksChanged,
 }: {
   today: string;
   agenda: AgendaItem[];
+  privacy?: boolean;
   onError: (message: string) => void;
   onTasksChanged: () => void;
 }) {
@@ -48,9 +50,9 @@ export default function HomeTab({
       />
       <div className="min-h-0 flex-1 overflow-y-auto pr-1">
         {period === "day" ? (
-          <DayBrief day={today} agenda={agenda} onError={onError} onChanged={onTasksChanged} />
+          <DayBrief day={today} agenda={agenda} privacy={privacy} onError={onError} onChanged={onTasksChanged} />
         ) : (
-          <PeriodBrief key={period} period={period} today={today} onError={onError} />
+          <PeriodBrief key={period} period={period} today={today} privacy={privacy} onError={onError} />
         )}
       </div>
       <div className="flex shrink-0 items-center gap-3 border-t border-edge pt-3">

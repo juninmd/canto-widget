@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, expect, mock, test } from "bun:test";
 import { act } from "react";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 
 type Call = { cmd: string; args?: Record<string, unknown> };
 const calls: Call[] = [];
@@ -13,6 +13,7 @@ mock.module("@tauri-apps/api/core", () => ({
     if (cmd === "notes_search" && search) return search;
     if (cmd === "notes_search") return Promise.resolve({ total: notes.length, items: notes });
     if (cmd === "note_pin") return Promise.resolve(true);
+    if (cmd === "note_export_md") return Promise.resolve("C:\\fake\\wifi.md");
     if (cmd === "notes_import_keep") return Promise.resolve({ imported: 3, duplicates: 1, skipped: 2 });
     return Promise.resolve(null);
   },
@@ -130,6 +131,32 @@ test("privacy mode also blurs the tags and the link label", async () => {
   await mount(true);
   expect(screen.getByRole("button", { name: "#casa" }).className).toContain("blur-sm");
   expect(screen.getByText("pagar conta").closest("button")?.className).toContain("blur-sm");
+});
+
+test("privacy mode blurs the tag census, keeps its counts and hides tag names from tooltips and labels", async () => {
+  notes = [note];
+  await mount(true);
+  const group = screen.getByRole("group", { name: "filtrar por tag" });
+  const chip = within(group).getAllByRole("button").find((b) => b.textContent?.includes("#casa"))!;
+  expect(within(chip).getByText("#casa").className).toContain("blur-sm");
+  expect(chip.querySelector(".tabular-nums")?.className).not.toContain("blur-sm");
+  expect(chip.getAttribute("title")).toBeNull();
+  expect(chip.getAttribute("aria-label")).toBeNull();
+  const all = within(group).getByRole("button", { name: /^todas/ });
+  expect(all.className).not.toContain("blur-sm");
+});
+
+test("privacy mode suppresses announcements with the note title and export path", async () => {
+  notes = [note];
+  await mount(true);
+  await act(async () => {
+    fireEvent.click(screen.getByLabelText("fixar wifi no topo"));
+    fireEvent.click(screen.getByLabelText("exportar wifi como markdown"));
+    await Promise.resolve();
+  });
+  expect(document.body.textContent).not.toContain("fixada no topo");
+  expect(document.body.textContent).not.toContain("C:\\fake\\wifi.md");
+  expect(calls.some((c) => c.cmd === "note_export_md")).toBe(true);
 });
 
 test("the formatting bar moves focus with the arrow keys and carries no emoji", async () => {

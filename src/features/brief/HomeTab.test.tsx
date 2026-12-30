@@ -33,8 +33,8 @@ beforeEach(() => {
 });
 afterEach(cleanup);
 
-async function mount() {
-  render(<HomeTab today="2026-12-14" agenda={[]} onError={() => {}} onTasksChanged={() => {}} />);
+async function mount(privacy = false) {
+  render(<HomeTab today="2026-12-14" agenda={[]} privacy={privacy} onError={() => {}} onTasksChanged={() => {}} />);
   for (let i = 0; i < 4; i++) await act(async () => {});
 }
 const settle = async () => {
@@ -110,4 +110,16 @@ test("a copy the system refuses is reported, not swallowed", async () => {
   });
   await settle();
   expect(errors).toHaveLength(1);
+});
+
+test("privacy mode blurs the day and period titles while the counts stay sharp", async () => {
+  await mount(true);
+  expect(screen.getByText(/fechar o PR/).className).toContain("blur-sm");
+  expect(screen.getByRole("radio", { name: "semana" })).toBeTruthy();
+  await act(async () => {
+    fireEvent.click(screen.getByRole("radio", { name: "semana" }));
+  });
+  await settle();
+  expect(screen.getByText("fechar o PR").className).toContain("blur-sm");
+  expect(screen.getByText("1", { selector: "b" })).toBeTruthy();
 });
