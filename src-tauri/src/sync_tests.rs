@@ -32,7 +32,7 @@ fn folder_dir(name: &str) -> PathBuf {
 #[test]
 fn without_a_folder_nothing_happens() {
     let st = machine("sem-pasta", "1234-senha-forte");
-    export_now(&st.dir).unwrap();
+    export_now(&st).unwrap();
     assert_eq!(poll_and_merge(&st).unwrap(), None);
 }
 
@@ -262,7 +262,7 @@ fn background_sync_does_not_postpone_auto_lock_nor_rederive_unchanged_file() {
     assert!(b.idle_ms() >= 100_000, "background sync merge reset last_active and defeated auto-lock");
 
     // Case 2: another machine exports a different ciphertext with nothing new for b -> no touch, no repeat Argon2id.
-    export_now(&a.dir).unwrap();
+    export_now(&a).unwrap();
     b.backdate_active(120_000);
     let _ = poll_and_merge(&b).unwrap();
     assert!(b.idle_ms() >= 100_000, "no-op background sync poll reset last_active");
@@ -307,4 +307,149 @@ fn a_password_change_reexports_the_synced_folder_and_clears_the_old_error() {
         peer.read(|d| d.tasks.iter().any(|t| t.id == "t1")).unwrap(),
         "a second machine on the new password could not pull the folder"
     );
+}
+
+fn with_titled_task(st: &AppState, id: &str, title: &str) {
+    st.mutate(|d| {
+        d.tasks.push(Task {
+            id: id.into(),
+            title: title.into(),
+            day: "2026-09-14".into(),
+            updated_at: now_ms(),
+            ..Default::default()
+        })
+    })
+    .unwrap();
+}
+
+fn task_titles(st: &AppState) -> Vec<String> {
+    let mut titles = st.read(|d| d.tasks.iter().map(|t| t.title.clone()).collect::<Vec<_>>()).unwrap();
+    titles.sort();
+    titles
+}
+
+#[test]
+fn saving_on_a_merges_the_other_machines_vault_before_overwriting_the_folder() {
+    let pasta = folder_dir("mescla-antes");
+    let a = machine("mescla-antes-a", "1234-senha-forte");
+    set_folder(&a, pasta.clone()).unwrap();
+    let b = machine("mescla-antes-b", "1234-senha-forte");
+    set_folder(&b, pasta.clone()).unwrap();
+    with_titled_task(&b, "b1", "Revisar contrato");
+    assert!(
+        !a.read(|d| d.tasks.iter().any(|t| t.title == "Revisar contrato")).unwrap(),
+        "a must not have polled b's task yet"
+    );
+
+    with_titled_task(&a, "a1", "Enviar relatório");
+
+    assert_eq!(task_titles(&a), ["Enviar relatório", "Revisar contrato"]);
+    assert_eq!(poll_and_merge(&a).unwrap(), None, "the merged export must read as our own write");
+    let peer = machine("mescla-antes-peer", "1234-senha-forte");
+    set_folder(&peer, pasta).unwrap();
+    assert_eq!(task_titles(&peer), ["Enviar relatório", "Revisar contrato"]);
+}
+
+#[test]
+fn a_foreign_password_destination_refuses_export_and_keeps_the_remote_file() {
+    let pasta = folder_dir("recusa-estrangeiro");
+    let other = machine("recusa-outra", "9999-senha-forte");
+    set_folder(&other, pasta.clone()).unwrap();
+    with_titled_task(&other, "b1", "Revisar contrato");
+    let remote = std::fs::read(pasta.join("canto.canto")).unwrap();
+
+    let st = machine("recusa-minha", "1234-senha-forte");
+    store::write_json_atomic(&path(&st.dir), &Prefs { pasta: Some(pasta.display().to_string()), ultimo_hash: None })
+        .unwrap();
+    with_titled_task(&st, "a1", "Enviar relatório");
+
+    assert_eq!(std::fs::read(pasta.join("canto.canto")).unwrap(), remote, "the remote file was overwritten");
+    let status = st.sync.status();
+    assert!(status.last_merge_error.is_some(), "{status:?}");
+    assert!(status.consecutive_failures >= 1);
+    assert_eq!(task_titles(&st), ["Enviar relatório"], "the local task must still be saved");
+
+    let derived = st.derives.load(std::sync::atomic::Ordering::SeqCst);
+    with_titled_task(&st, "a2", "Outra tarefa");
+    assert_eq!(std::fs::read(pasta.join("canto.canto")).unwrap(), remote);
+    assert_eq!(st.derives.load(std::sync::atomic::Ordering::SeqCst), derived, "failed bytes derived again");
+    assert!(st.sync.status().consecutive_failures >= 2);
+}
+
+#[test]
+fn an_oversized_destination_is_refused_without_overwriting_or_reading_whole() {
+    let pasta = folder_dir("recusa-grande");
+    let st = machine("recusa-grande", "1234-senha-forte");
+    store::write_json_atomic(&path(&st.dir), &Prefs { pasta: Some(pasta.display().to_string()), ultimo_hash: None })
+        .unwrap();
+    let file = std::fs::File::create(pasta.join("canto.canto")).unwrap();
+    file.set_len(backup::MAX_BYTES + 1024 * 1024).unwrap();
+    drop(file);
+    with_titled_task(&st, "a1", "Enviar relatório");
+    assert_eq!(
+        std::fs::metadata(pasta.join("canto.canto")).unwrap().len(),
+        backup::MAX_BYTES + 1024 * 1024,
+        "the oversized remote file must stay untouched"
+    );
+    assert!(st.sync.status().last_merge_error.is_some());
+}
+
+#[test]
+fn a_corrupt_destination_is_refused_preserved_and_retried_when_it_changes() {
+    let pasta = folder_dir("recusa-corrompido");
+    let st = machine("recusa-corrompido", "1234-senha-forte");
+    store::write_json_atomic(&path(&st.dir), &Prefs { pasta: Some(pasta.display().to_string()), ultimo_hash: None })
+        .unwrap();
+    std::fs::write(pasta.join("canto.canto"), b"{not-a-vault").unwrap();
+    with_titled_task(&st, "a1", "Enviar relatório");
+    assert_eq!(
+        std::fs::read(pasta.join("canto.canto")).unwrap(),
+        b"{not-a-vault",
+        "a corrupt remote file must stay untouched"
+    );
+    assert!(st.sync.status().last_merge_error.is_some());
+    let derived = st.derives.load(std::sync::atomic::Ordering::SeqCst);
+    with_titled_task(&st, "a2", "Outra");
+    assert_eq!(std::fs::read(pasta.join("canto.canto")).unwrap(), b"{not-a-vault");
+    assert_eq!(st.derives.load(std::sync::atomic::Ordering::SeqCst), derived, "corrupt bytes derived again");
+
+    // Once the folder file changes to a readable vault, the next save merges and writes again.
+    let other = machine("recusa-corrompido-par", "1234-senha-forte");
+    with_titled_task(&other, "b1", "Revisar contrato");
+    let staged = std::env::temp_dir().join(format!("canto-corrupt-peers-{}.canto", std::process::id()));
+    backup::export(&other.dir, &staged).unwrap();
+    std::fs::copy(&staged, pasta.join("canto.canto")).unwrap();
+    let _ = std::fs::remove_file(&staged);
+    with_titled_task(&st, "a3", "Depois");
+    let titles = task_titles(&st);
+    assert!(titles.contains(&"Revisar contrato".to_string()), "{titles:?}");
+    assert!(titles.contains(&"Depois".to_string()), "{titles:?}");
+    let saved = machine("recusa-corrompido-leitor", "1234-senha-forte");
+    set_folder(&saved, pasta).unwrap();
+    assert!(saved.read(|d| d.tasks.iter().any(|t| t.title == "Revisar contrato")).unwrap());
+}
+
+#[test]
+fn a_password_change_replaces_a_refused_foreign_folder() {
+    let pasta = folder_dir("senha-recusa");
+    let other = machine("senha-recusa-outra", "9999-senha-forte");
+    set_folder(&other, pasta.clone()).unwrap();
+    with_titled_task(&other, "b1", "Revisar contrato");
+    let foreign = std::fs::read(pasta.join("canto.canto")).unwrap();
+
+    let st = machine("senha-recusa-minha", "1234-senha-forte");
+    store::write_json_atomic(&path(&st.dir), &Prefs { pasta: Some(pasta.display().to_string()), ultimo_hash: None })
+        .unwrap();
+    with_titled_task(&st, "a1", "Enviar relatório");
+    assert_eq!(std::fs::read(pasta.join("canto.canto")).unwrap(), foreign);
+    assert!(st.sync.status().last_merge_error.is_some());
+
+    st.change_password("1234-senha-forte", "nova-senha-forte").unwrap();
+    let status = st.sync.status();
+    assert!(status.last_export_error.is_none(), "{status:?}");
+    assert!(status.last_merge_error.is_none(), "{status:?}");
+    assert_eq!(status.consecutive_failures, 0);
+    let peer = machine("senha-recusa-par", "nova-senha-forte");
+    set_folder(&peer, pasta).unwrap();
+    assert!(peer.read(|d| d.tasks.iter().any(|t| t.title == "Enviar relatório")).unwrap());
 }

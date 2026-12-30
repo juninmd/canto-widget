@@ -58,7 +58,7 @@
   "src-tauri/src/steam/mod.rs": 221,
   "src-tauri/src/store.rs": 436,
   "src-tauri/src/strip/tests.rs": 212,
-  "src-tauri/src/sync.rs": 226,
+  "src-tauri/src/sync.rs": 207,
   "src-tauri/src/sysmon/mod.rs": 237,
   "src-tauri/src/sysmon/probe.rs": 286,
   "src-tauri/src/traffic/mod.rs": 219,
