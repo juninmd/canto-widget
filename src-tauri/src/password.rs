@@ -43,24 +43,7 @@ impl AppState {
         // Same cost as before: a vault upgraded to a dearer profile keeps it across password changes.
         let key = VaultKey::derive_with(new_password, &salt, session.key.kdf())?;
         let (mut batch, mut discard) = (Vec::new(), Vec::new());
-        for (path, aad, disposable) in [
-            (store::drive_path(&self.dir), DRIVE_AAD, false),
-            (store::github_path(&self.dir), GITHUB_AAD, false),
-            (store::gitlab_path(&self.dir), GITLAB_AAD, false),
-            (store::models_path(&self.dir), MODELS_AAD, false),
-            (store::steam_path(&self.dir), crate::store::STEAM_AAD, false),
-            (store::traffic_path(&self.dir), crate::traffic::AAD, false),
-            (store::steam_deals_path(&self.dir), crate::steam::alert::AAD, true),
-            (store::wallet_path(&self.dir), crate::market::wallet::AAD, false),
-            (crate::routine::actions::path(&self.dir), crate::routine::actions::AAD, false),
-            (store::clip_path(&self.dir), CLIP_AAD, true),
-            (store::activity_path(&self.dir), ACTIVITY_AAD, true),
-            (store::health_path(&self.dir), crate::health::AAD, false),
-            (crate::calendar::feeds::path(&self.dir), crate::calendar::feeds::AAD, false),
-            (crate::agents::path(&self.dir), crate::agents::AAD, false),
-            (store::mentions_path(&self.dir), crate::mentions::state::AAD, false),
-            (store::repos_path(&self.dir), crate::repos::persist::AAD, true),
-        ] {
+        for (path, aad, disposable) in peripherals(&self.dir) {
             match reencrypt(&path, aad, &session.key, &key, &salt) {
                 Ok(Some(r)) => batch.push(r),
                 Ok(None) => {}
@@ -93,6 +76,8 @@ impl AppState {
         session.password = Zeroizing::new(new_password.to_string());
         drop(guard);
         self.touch();
+        // The synced folder still holds the vault sealed with the old password until this export; a failure lands in the sync status.
+        let _ = crate::sync::export_tracked(self);
         Ok(PasswordChanged { biometric_disabled: biometric, pending })
     }
 }
@@ -105,29 +90,34 @@ pub struct PasswordChanged {
     pub pending: bool,
 }
 
+/// Every sealed file that carries the vault key (plus whether unreadable content may be discarded), shared by change and recovery so no file is forgotten in one of them.
+fn peripherals(dir: &Path) -> Vec<(PathBuf, &'static [u8], bool)> {
+    vec![
+        (store::drive_path(dir), DRIVE_AAD, false),
+        (store::github_path(dir), GITHUB_AAD, false),
+        (store::gitlab_path(dir), GITLAB_AAD, false),
+        (store::models_path(dir), MODELS_AAD, false),
+        (store::steam_path(dir), crate::store::STEAM_AAD, false),
+        (store::traffic_path(dir), crate::traffic::AAD, false),
+        (store::steam_deals_path(dir), crate::steam::alert::AAD, true),
+        (store::wallet_path(dir), crate::market::wallet::AAD, false),
+        (crate::routine::actions::path(dir), crate::routine::actions::AAD, false),
+        (store::clip_path(dir), CLIP_AAD, true),
+        (store::activity_path(dir), ACTIVITY_AAD, true),
+        (store::health_path(dir), crate::health::AAD, false),
+        (crate::calendar::feeds::path(dir), crate::calendar::feeds::AAD, false),
+        (crate::agents::path(dir), crate::agents::AAD, false),
+        (store::mentions_path(dir), crate::mentions::state::AAD, false),
+        (store::repos_path(dir), crate::repos::persist::AAD, true),
+        (crate::mcp::token_path(dir), crate::mcp::TOKEN_AAD, true),
+        (crate::mcp::agents_path(dir), crate::mcp::AGENTS_AAD, true),
+    ]
+}
+
 /// Settles staged copies left by a change: same salt as the vault means it was written, so swap; anything else is stale.
 pub(crate) fn finish_interrupted(dir: &Path, vault_salt: &[u8]) -> Result<()> {
-    let peripherals = [
-        store::drive_path(dir),
-        store::github_path(dir),
-        store::gitlab_path(dir),
-        store::models_path(dir),
-        store::steam_path(dir),
-        store::traffic_path(dir),
-        store::steam_deals_path(dir),
-        store::wallet_path(dir),
-        crate::routine::actions::path(dir),
-        store::clip_path(dir),
-        store::activity_path(dir),
-        store::health_path(dir),
-        crate::calendar::feeds::path(dir),
-        crate::agents::path(dir),
-        store::mentions_path(dir),
-        store::repos_path(dir),
-    ];
-    for path in
-        peripherals.into_iter().chain(backup_files(dir)).chain(note_images::files(dir)).chain(picture::files(dir))
-    {
+    let paths = peripherals(dir).into_iter().map(|(path, _, _)| path);
+    for path in paths.chain(backup_files(dir)).chain(note_images::files(dir)).chain(picture::files(dir)) {
         let next = staged(&path);
         match store::read_json::<SealedBlob>(&next) {
             Ok(None) => {}

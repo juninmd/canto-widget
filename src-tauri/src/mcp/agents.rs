@@ -6,7 +6,7 @@ use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 use tauri::{AppHandle, Manager, State};
 
-use super::{hash_token, new_token, McpState, View, AGENTS_AAD, AGENTS_FILE};
+use super::{agents_path, hash_token, new_token, McpState, View, AGENTS_AAD};
 use crate::error::{AppError, Result};
 use crate::model::now_ms;
 use crate::vault::AppState;
@@ -90,16 +90,58 @@ impl McpState {
     }
 
     fn agent_tokens(&self, state: &AppState) -> Result<HashMap<String, String>> {
-        match state.sealed::<HashMap<String, String>>(&self.dir.join(AGENTS_FILE), AGENTS_AAD) {
+        match state.sealed::<HashMap<String, String>>(&agents_path(&self.dir), AGENTS_AAD) {
             Ok(tokens) => Ok(tokens.unwrap_or_default()),
             Err(AppError::Locked) => Err(AppError::Locked),
-            // Sealed with a previous master password (like the shared token): treated as gone, and re-issued on demand.
+            // A master password change re-seals this file; one that still does not open belongs to another vault.
             Err(_) => Ok(HashMap::new()),
         }
     }
 
     fn save_agent_tokens(&self, state: &AppState, tokens: &HashMap<String, String>) -> Result<()> {
-        state.save_sealed(&self.dir.join(AGENTS_FILE), AGENTS_AAD, tokens)
+        state.save_sealed(&agents_path(&self.dir), AGENTS_AAD, tokens)
+    }
+
+    /// Adds an agent with its own token sealed with the vault key (the vault must be open).
+    pub(crate) fn add_agent(&self, state: &AppState, name: &str, read_only: bool) -> Result<String> {
+        let name = clean_name(name)?;
+        let _one = self.change.lock_safe();
+        let mut cfg = self.cfg.lock_safe().clone();
+        if cfg.agents.len() >= MAX_AGENTS {
+            return Err(AppError::Config(format!(
+                "{} {MAX_AGENTS} {}",
+                crate::lang::tr("no máximo", "at most"),
+                crate::lang::tr("agentes", "agents")
+            )));
+        }
+        let (id, token) = (new_id(), new_token());
+        let mut tokens = self.agent_tokens(state)?;
+        tokens.insert(id.clone(), token.clone());
+        self.save_agent_tokens(state, &tokens)?;
+        cfg.agents.push(AgentCfg { id: id.clone(), name, token_hash: hash_token(&token), read_only });
+        self.save(&cfg)?;
+        Ok(id)
+    }
+
+    /// The agent's token; when the sealed copy is gone (another vault), a new one revokes the old.
+    pub(crate) fn agent_token(&self, state: &AppState, id: &str) -> Result<String> {
+        let _one = self.change.lock_safe();
+        if !self.cfg.lock_safe().agents.iter().any(|a| a.id == id) {
+            return Err(AppError::NotFound);
+        }
+        let mut tokens = self.agent_tokens(state)?;
+        if let Some(token) = tokens.get(id) {
+            return Ok(token.clone());
+        }
+        let token = new_token();
+        tokens.insert(id.to_string(), token.clone());
+        self.save_agent_tokens(state, &tokens)?;
+        let mut cfg = self.cfg.lock_safe().clone();
+        if let Some(a) = cfg.agents.iter_mut().find(|a| a.id == id) {
+            a.token_hash = hash_token(&token);
+        }
+        self.save(&cfg)?;
+        Ok(token)
     }
 }
 
@@ -129,22 +171,7 @@ pub fn mcp_agent_add(
     name: String,
     read_only: bool,
 ) -> Result<View> {
-    let name = clean_name(&name)?;
-    let _one = mcp.change.lock_safe();
-    let mut cfg = mcp.cfg.lock_safe().clone();
-    if cfg.agents.len() >= MAX_AGENTS {
-        return Err(AppError::Config(format!(
-            "{} {MAX_AGENTS} {}",
-            crate::lang::tr("no máximo", "at most"),
-            crate::lang::tr("agentes", "agents")
-        )));
-    }
-    let (id, token) = (new_id(), new_token());
-    let mut tokens = mcp.agent_tokens(&state)?;
-    tokens.insert(id.clone(), token.clone());
-    mcp.save_agent_tokens(&state, &tokens)?;
-    cfg.agents.push(AgentCfg { id, name, token_hash: hash_token(&token), read_only });
-    mcp.save(&cfg)?;
+    mcp.add_agent(&state, &name, read_only)?;
     Ok(super::view(&mcp))
 }
 
@@ -190,24 +217,7 @@ pub async fn mcp_agent_remove(app: AppHandle, id: String) -> Result<View> {
 
 #[tauri::command(async)]
 pub fn mcp_agent_token(mcp: State<'_, McpState>, state: State<'_, AppState>, id: String) -> Result<String> {
-    let _one = mcp.change.lock_safe();
-    if !mcp.cfg.lock_safe().agents.iter().any(|a| a.id == id) {
-        return Err(AppError::NotFound);
-    }
-    let mut tokens = mcp.agent_tokens(&state)?;
-    if let Some(token) = tokens.get(&id) {
-        return Ok(token.clone());
-    }
-    // The sealed copy no longer opens (master password changed): issue a new token, which revokes the old one.
-    let token = new_token();
-    tokens.insert(id.clone(), token.clone());
-    mcp.save_agent_tokens(&state, &tokens)?;
-    let mut cfg = mcp.cfg.lock_safe().clone();
-    if let Some(a) = cfg.agents.iter_mut().find(|a| a.id == id) {
-        a.token_hash = hash_token(&token);
-    }
-    mcp.save(&cfg)?;
-    Ok(token)
+    mcp.agent_token(&state, &id)
 }
 
 #[tauri::command]
@@ -225,62 +235,5 @@ pub fn entry(cred: &Cred, tool: &str, outcome: &'static str, write: bool) -> Cal
 }
 
 #[cfg(test)]
-mod tests {
-    use super::*;
-    use serde_json::json;
-
-    fn cred(id: &str, secret: &str, read_only: bool) -> Cred {
-        Cred { id: id.into(), name: id.into(), token_hash: hash_token(secret), read_only }
-    }
-
-    #[test]
-    fn each_token_identifies_its_own_agent() {
-        let all = [cred("default", "a", false), cred("claude", "b", true)];
-        assert_eq!(identify(&all, &hash_token("b")).unwrap().id, "claude");
-        assert_eq!(identify(&all, &hash_token("a")).unwrap().id, "default");
-        assert!(identify(&all, &hash_token("c")).is_none());
-        let unset = Cred { token_hash: String::new(), ..cred("x", "x", false) };
-        assert!(identify(&[unset], "").is_none(), "a cred with no token never matches");
-    }
-
-    #[test]
-    fn a_read_only_holder_never_gets_writes_whatever_the_switches_say() {
-        let perms = crate::mcp::Perms {
-            tasks_write: true,
-            notes_write: true,
-            notify_write: true,
-            actions_write: true,
-            routines_run: true,
-            ..Default::default()
-        };
-        let ro = perms.for_cred(&cred("a", "x", true));
-        assert!(
-            !ro.tasks_write && !ro.notes_write && !ro.notify_write && !ro.actions_write && !ro.routines_run && ro.tasks
-        );
-        let rw = perms.for_cred(&cred("a", "x", false));
-        assert!(rw.tasks_write && rw.notes_write && rw.notify_write && rw.actions_write && rw.routines_run);
-    }
-
-    #[test]
-    fn outcomes_tell_ok_blocked_and_failed_apart() {
-        let ok = json!({"result":{"content":[{"type":"text","text":"{}"}],"isError":false}});
-        let off = json!({"result":{"content":[{"type":"text","text":"`create_task` is switched off in Canto (Settings)."}],"isError":true}});
-        let bad = json!({"result":{"content":[{"type":"text","text":"boom"}],"isError":true}});
-        let proto = json!({"error":{"code":-32602,"message":"unknown tool"}});
-        assert_eq!([&ok, &off, &bad, &proto].map(outcome_of), ["ok", "blocked", "error", "error"]);
-    }
-
-    #[test]
-    fn names_are_trimmed_squeezed_and_bounded() {
-        assert_eq!(clean_name("  Claude   Code ").unwrap(), "Claude Code");
-        assert!(clean_name("   ").is_err());
-        assert!(clean_name(&"x".repeat(41)).is_err());
-    }
-
-    #[test]
-    fn ids_are_short_and_distinct() {
-        let (a, b) = (new_id(), new_id());
-        assert_eq!(a.len(), 8);
-        assert_ne!(a, b);
-    }
-}
+#[path = "agents_tests.rs"]
+mod tests;

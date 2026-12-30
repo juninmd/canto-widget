@@ -29,10 +29,8 @@ use crate::store;
 use crate::vault::AppState;
 
 const FILE: &str = "mcp.json";
-const TOKEN_FILE: &str = "mcp_token.json";
-const TOKEN_AAD: &[u8] = b"canto-mcp-token-v1";
-const AGENTS_FILE: &str = "mcp_agents.json";
-const AGENTS_AAD: &[u8] = b"canto-mcp-agents-v1";
+mod paths;
+pub(crate) use paths::{agents_path, token_path, AGENTS_AAD, TOKEN_AAD};
 pub const DEFAULT_PORT: u16 = 47615;
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -147,21 +145,21 @@ impl McpState {
     }
 
     fn token(&self, state: &AppState) -> Result<Option<String>> {
-        state.sealed::<String>(&self.dir.join(TOKEN_FILE), TOKEN_AAD)
+        state.sealed::<String>(&token_path(&self.dir), TOKEN_AAD)
     }
 
-    fn fresh_token(&self, state: &AppState) -> Result<String> {
+    pub(crate) fn fresh_token(&self, state: &AppState) -> Result<String> {
         let token = new_token();
-        state.save_sealed(&self.dir.join(TOKEN_FILE), TOKEN_AAD, &token)?;
+        state.save_sealed(&token_path(&self.dir), TOKEN_AAD, &token)?;
         let mut cfg = self.cfg.lock_safe().clone();
         cfg.token_hash = hash_token(&token);
         self.save(&cfg)?;
         Ok(token)
     }
 
-    /// The token, made on first use. A sealed file that no longer opens (new vault) is replaced, which
-    /// also revokes whatever was configured in the agents before.
-    fn ensure_token(&self, state: &AppState) -> Result<String> {
+    /// The token, made on first use. A master password change re-seals this file; one that still does not
+    /// open belongs to another vault and is replaced, revoking what was configured for the agents before.
+    pub(crate) fn ensure_token(&self, state: &AppState) -> Result<String> {
         match self.token(state) {
             Ok(Some(t)) if hash_token(&t) == self.cfg.lock_safe().token_hash => Ok(t),
             Err(AppError::Locked) => Err(AppError::Locked),

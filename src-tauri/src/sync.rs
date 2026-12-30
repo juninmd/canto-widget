@@ -41,8 +41,7 @@ pub struct SyncStatus {
 #[derive(Default)]
 pub struct SyncTracker {
     status: Mutex<SyncStatus>,
-    /// Hash of a folder file that could not be opened (another master password, bad format):
-    /// not tried again until the file changes, so the Argon2id derivation isn't repeated for nothing.
+    /// Hash of a folder file that could not be opened (another master password, bad format), skipped until it changes.
     failed_hash: Mutex<Option<String>>,
     /// Hash of a remote folder file already merged or found unchanged: avoids re-running Argon2id every 5 min.
     seen_hash: Mutex<Option<String>>,
@@ -59,14 +58,15 @@ impl SyncTracker {
             None => {
                 if export {
                     s.last_export_ok_at = Some(now_ms());
-                    s.last_export_error = None;
+                    // The folder now holds the file just written: an earlier merge refusal was about bytes that are gone.
+                    (s.last_export_error, s.last_merge_error) = (None, None);
+                    *self.failed_hash.lock_safe() = None;
                 } else {
                     s.last_merge_ok_at = Some(now_ms());
                     s.last_merge_error = None;
                 }
-                if s.last_export_error.is_none() && s.last_merge_error.is_none() {
-                    s.consecutive_failures = 0;
-                }
+                s.consecutive_failures =
+                    if export || s.last_export_error.is_none() { 0 } else { s.consecutive_failures };
             }
             Some(e) => {
                 let text = e.text(crate::lang::current());
