@@ -6,7 +6,7 @@ import { CheckIcon, CrossIcon } from "../../components/Icons";
 import { t } from "../../i18n";
 
 const ROWS = 2;
-const CHIP = "inline-flex h-[26px] max-w-full items-center gap-1.5 rounded-full pl-[7px] pr-2.5 text-[12.5px] ring-1 ring-inset transition";
+const CHIP = "inline-flex h-[26px] max-w-full items-center gap-1.5 rounded-full pl-[7px] pr-2.5 text-[12.5px] ring-1 ring-inset transition-[background-color,color,transform] active:scale-[0.97]";
 const LOOK: Record<PrJob["state"], { chip: string; icon: string }> = {
   failure: { chip: "bg-danger/10 font-semibold text-fg ring-danger/35 hover:bg-danger/25", icon: "text-danger" },
   running: { chip: "bg-warn/10 text-fg ring-warn/35 hover:bg-warn/25", icon: "text-warn" },

@@ -106,7 +106,7 @@ export default function StripCanary({ cfg, set }: { cfg: StripConfig; set: (patc
                 </label>
               )}
               {job === "ci" && (
-                <ul className="grid grid-cols-4 gap-2 pt-1">
+                <ul className="grid grid-cols-2 gap-2 pt-1 min-[360px]:grid-cols-4">
                   {CI_MOODS.map((m) => (
                     <li key={m} className="flex flex-col items-center gap-1 text-center text-[11px] leading-tight text-muted">
                       <Canary mood={m} />
