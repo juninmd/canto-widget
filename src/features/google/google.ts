@@ -3,7 +3,7 @@ import { LOCALE } from "../../i18n";
 /** What the Google tabs need before they can show anything: a login, a new login with the new scopes, or nothing. */
 export function googleGate(error: string): "connect" | "reconnect" | null {
   if (/entre com o google|sign in to google/i.test(error)) return "connect";
-  if (/reconecte o google|reconnect google/i.test(error)) return "reconnect";
+  if (/reconecte o google|reconnect google|invalid_grant|invalid_token|deleted_client/i.test(error)) return "reconnect";
   return null;
 }
 
