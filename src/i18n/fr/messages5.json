@@ -119,6 +119,7 @@
   "agenda.conflict": "conflit",
   "agenda.conflictWith": "est en conflit avec : {titles}",
   "agenda.view.today": "Aujourd'hui",
+  "agenda.view.week": "Week",
   "agenda.hero.now": "maintenant",
   "agenda.hero.next": "suivant",
   "agenda.hero.done": "journée terminée",

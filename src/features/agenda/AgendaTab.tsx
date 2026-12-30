@@ -1,14 +1,14 @@
 import { useEffect, useMemo, useState } from "react";
 import { api, errText, todayLocal, type RsvpAnswer } from "../../lib/api";
 import { t } from "../../i18n";
-import AgendaDayBar from "./AgendaDayBar";
+import AgendaControlRow from "./AgendaControlRow";
+import AgendaConnectNotice from "./AgendaConnectNotice";
 import AgendaHero from "./AgendaHero";
 import AgendaRail from "./AgendaRail";
 import AgendaRibbon from "./AgendaRibbon";
 import AgendaTray from "./AgendaTray";
 import AgendaEmpty from "./AgendaEmpty";
-import AgendaToolbar from "./AgendaToolbar";
-import AgendaViewTabs from "./AgendaViewTabs";
+import AgendaWeek from "./AgendaWeek";
 import ErrorBanner from "../../components/ErrorBanner";
 import { conflicts, freeLabel, nextFree } from "./agendaFree";
 import { meetToJoin, minuteOf } from "./railEntries";
@@ -21,6 +21,8 @@ import { readView, saveView, type AgendaView } from "./agendaView";
 import { useEventJump } from "./useEventJump";
 import { clockFor, shiftDay } from "./agendaDay";
 import { useDayAgenda } from "./useDayAgenda";
+import { useWeekAgenda } from "./useWeekAgenda";
+import { mondayOf } from "../planner/plannerView";
 import { useDayTasks } from "../tasks/useDayTasks";
 import { useAgendaKeys } from "./useAgendaKeys";
 import { useRefreshEvent } from "../../lib/useRefreshEvent";
@@ -66,14 +68,18 @@ export default function AgendaTab({
 }) {
   // Following `today` (null) keeps the tab on the live day across midnight; picking a date pins it.
   const [picked, setPicked] = useState<string | null>(readPicked);
+  const [view, setView] = useState<AgendaView>(readView);
   const day = picked ?? today;
+  const weekStart = mondayOf(day);
   const isToday = day === today;
   const pickDay = (d: string) => {
     const next = d === today ? null : d;
     savePicked(next);
     setPicked(next);
   };
-  const { items, loading, error, fetchedAt, reload } = useDayAgenda(day, today, live);
+  const dayAgenda = useDayAgenda(day, today, live, view === "today");
+  const weekAgenda = useWeekAgenda(weekStart, view === "week");
+  const { items, loading, error, fetchedAt, reload } = view === "week" ? weekAgenda : dayAgenda;
   const [open, setOpen] = useState<string | null>(null);
   const [clock, setClock] = useState(now);
   useEffect(() => {
@@ -83,7 +89,6 @@ export default function AgendaTab({
   const at = clockFor(day, today, clock, items);
   const clashes = useMemo(() => conflicts(items), [items]);
   const allDay = items.filter((e) => e.all_day);
-  const [view, setView] = useState<AgendaView>(readView);
   useQuerySeed(initialQuery, querySeq, () => setView(readView()));
   useEventJump({ event: initialEvent, meet: initialMeet, seq: querySeq, show: (id) => { setView("today"); setPicked(null); setOpen(id); }, onError });
   const [reloadTasks, setReloadTasks] = useState(0);
@@ -99,7 +104,8 @@ export default function AgendaTab({
     saveView(v);
   };
   useAgendaKeys(view !== "meetings", (k) => {
-    if (k !== "join") return pickDay(k === "today" ? today : shiftDay(day, k === "prev" ? -1 : 1));
+    const step = view === "week" ? 7 : 1;
+    if (k !== "join") return pickDay(k === "today" ? today : shiftDay(day, k === "prev" ? -step : step));
     // Another day's clock is made up: only today's meeting in progress (or about to start) is joinable.
     const meet = isToday ? meetToJoin(items, now())?.meet : null;
     if (meet) void api.openLink(meet).catch((e) => onError(errText(e)));
@@ -130,24 +136,14 @@ export default function AgendaTab({
 
   return (
     <div className="flex h-full flex-col gap-2">
-      <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-        <AgendaViewTabs view={view} onPick={pick} />
-        {view !== "meetings" && (
-          <div className="ml-auto flex flex-wrap items-center justify-end gap-0.5">
-            <AgendaDayBar day={day} today={today} onPick={pickDay} />
-            <AgendaToolbar
-              loading={loading}
-              fetchedAt={fetchedAt}
-              onTestAlert={() => void api.alertOpen(testEvent()).catch((e) => onError(errText(e)))}
-              onRefresh={refresh}
-            />
-          </div>
-        )}
-      </div>
+      <AgendaControlRow
+        view={view} onPickView={pick} day={day} today={today} onPickDay={pickDay}
+        loading={loading} fetchedAt={fetchedAt} onRefresh={refresh} onTestAlert={() => void api.alertOpen(testEvent()).catch((e) => onError(errText(e)))}
+      />
 
       {view !== "meetings" && error && !gate && <ErrorBanner message={stale} onRetry={() => void reload()} busy={loading} />}
       {view !== "meetings" && gate === "reconnect" && <GoogleGate kind="reconnect" onConnected={refresh} />}
-      {view !== "meetings" && tasksError && <ErrorBanner message={t("agenda.tasksFailed", { error: tasksError })} onRetry={() => setReloadTasks((n) => n + 1)} />}
+      {view === "today" && tasksError && <ErrorBanner message={t("agenda.tasksFailed", { error: tasksError })} onRetry={() => setReloadTasks((n) => n + 1)} />}
 
       {view === "today" && isToday && items.length > 0 && (
         <p role="status" className="rounded-md bg-edge/60 px-2 py-1 text-[11px] font-medium text-muted">{freeLabel(nextFree(items, at), at)}</p>
@@ -157,18 +153,17 @@ export default function AgendaTab({
         <div key="meetings" className="min-h-0 flex-1 motion-safe:animate-aba">
           <TranscriptsTab privacy={privacy} initialQuery={initialQuery} querySeq={querySeq} initialItem={initialFile} onError={onError} />
         </div>
+      ) : view === "week" ? (
+        <div key={`week-${weekStart}`} className="flex-1 space-y-2 overflow-y-auto pr-1 motion-safe:animate-aba">
+          {disconnected && <AgendaConnectNotice onOpenSettings={onOpenSettings} />}
+          <AgendaWeek
+            weekStart={weekStart} today={today} selected={day} now={clock} items={items} loading={loading} privacy={privacy}
+            onPickDay={(d) => { pickDay(d); pick("today"); }} onOpenEvent={(id, d) => { pickDay(d); pick("today"); setOpen(id); }}
+          />
+        </div>
       ) : (
         <div key={`today-${day}`} className="flex-1 space-y-3 overflow-y-auto pr-1 motion-safe:animate-aba">
-          {hasDay && disconnected && (
-            <p className="flex flex-wrap items-center gap-x-2 text-[11px] text-muted">
-              {t("agenda.notConnected")}
-              {onOpenSettings && (
-                <button type="button" onClick={onOpenSettings} className="canto-hit font-semibold text-accent-text hover:underline">
-                  {t("agenda.openSettings")}
-                </button>
-              )}
-            </p>
-          )}
+          {hasDay && disconnected && <AgendaConnectNotice onOpenSettings={onOpenSettings} />}
           {hasDay && (
             <>
               <FoldBlock tab="agenda" id="hero" title={t("fold.agenda.hero")}>

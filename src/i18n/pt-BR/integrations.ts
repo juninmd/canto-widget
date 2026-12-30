@@ -87,6 +87,7 @@ export const integrations = {
   "agenda.conflict": "conflito",
   "agenda.conflictWith": "conflita com: {titles}",
   "agenda.view.today": "Hoje",
+  "agenda.view.week": "Semana",
   "agenda.hero.now": "agora",
   "agenda.hero.next": "próxima",
   "agenda.hero.done": "dia encerrado",

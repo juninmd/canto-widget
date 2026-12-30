@@ -1,10 +1,10 @@
 import { t } from "../../i18n";
 import type { AgendaView } from "./agendaView";
 
-const VIEWS: AgendaView[] = ["today", "meetings"];
-const LABEL = { today: "agenda.view.today", meetings: "plan.viewMeetings" } as const;
+const VIEWS: AgendaView[] = ["today", "week", "meetings"];
+const LABEL = { today: "agenda.view.today", week: "agenda.view.week", meetings: "plan.viewMeetings" } as const;
 
-/** The Hoje / Reuniões switch, the left end of the agenda's single control row. */
+/** The Hoje / Semana / Reuniões switch, the left end of the agenda's single control row. */
 export default function AgendaViewTabs({ view, onPick }: { view: AgendaView; onPick: (v: AgendaView) => void }) {
   return (
     <div role="group" aria-label={t("plan.viewLabel")} className="flex gap-0.5 rounded-xl border border-edge bg-ink/60 p-0.5 text-xs">

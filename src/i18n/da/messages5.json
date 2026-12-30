@@ -119,6 +119,7 @@
   "agenda.conflict": "konflikt",
   "agenda.conflictWith": "konflikter med: {titles}",
   "agenda.view.today": "I dag",
+  "agenda.view.week": "Week",
   "agenda.hero.now": "nu",
   "agenda.hero.next": "næste",
   "agenda.hero.done": "dagen forbi",

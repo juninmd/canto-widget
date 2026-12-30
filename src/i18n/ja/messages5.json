@@ -119,6 +119,7 @@
   "agenda.conflict": "紛争",
   "agenda.conflictWith": "次と競合します: {titles}",
   "agenda.view.today": "今日",
+  "agenda.view.week": "Week",
   "agenda.hero.now": "今",
   "agenda.hero.next": "次へ",
   "agenda.hero.done": "一日が終わりました",

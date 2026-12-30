@@ -119,6 +119,7 @@
   "agenda.conflict": "konflikti",
   "agenda.conflictWith": "on ristiriidassa seuraavan kanssa: {titles}",
   "agenda.view.today": "Tänään",
+  "agenda.view.week": "Week",
   "agenda.hero.now": "nyt",
   "agenda.hero.next": "seuraavaksi",
   "agenda.hero.done": "päivä ohi",
