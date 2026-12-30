@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import { useQuerySeed } from "../../lib/useQuerySeed";
+import { useClipJump } from "./useClipJump";
 import { api, errText, type ClipItem } from "../../lib/api";
 import { useUndo } from "../../lib/useUndo";
 import { useLatestRequest } from "../../lib/useLatestRequest";
@@ -25,13 +26,12 @@ import FoldBlock from "../../components/FoldBlock";
 import { useViewPref } from "../../lib/useViewPref";
 
 const VIEWS = ["list", "grid"] as const;
-
 // A clip copied elsewhere drops in from above, where it came from, and pushes the list down.
 const DROP_CLASS = "motion-safe:animate-cair motion-reduce:animate-fade";
 
-type Props = { privacy: boolean; initialQuery?: string; querySeq?: number; onError: (m: string) => void };
+type Props = { privacy: boolean; initialQuery?: string; querySeq?: number; initialItem?: string; onError: (m: string) => void };
 
-export default function ClipboardTab({ privacy, initialQuery, querySeq, onError }: Props) {
+export default function ClipboardTab({ privacy, initialQuery, querySeq, initialItem, onError }: Props) {
   const [query, setQuery] = useState(initialQuery ?? "");
   const [view, setView] = useViewPref("clipboard", VIEWS);
   useQuerySeed(initialQuery, querySeq, setQuery);
@@ -43,7 +43,6 @@ export default function ClipboardTab({ privacy, initialQuery, querySeq, onError 
   const visibleWindow = useWindowVisible();
   // The poll fails the same way every 2.5s; the person hears about a given failure once, until it recovers.
   const lastError = useRef("");
-
   const [loadedFor, setLoadedFor] = useState<string | null>(null);
   const { leaving, leave } = useExit();
   const { bump, isLatest } = useLatestRequest();
@@ -154,7 +153,7 @@ export default function ClipboardTab({ privacy, initialQuery, querySeq, onError 
     first.focus();
   }
   const searchBox = useRef<HTMLInputElement>(null);
-
+  useClipJump({ item: initialItem, seq: querySeq, ready: loadedFor === "", list, clearQuery: () => setQuery("") });
   const filtering = query || kindFilter !== "all";
 
   return (

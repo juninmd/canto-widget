@@ -1,7 +1,18 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import type { Note } from "../../lib/api";
 import type { Draft } from "./NoteEditor";
 
 export const EMPTY_DRAFT: Draft = { id: undefined, title: "", body: "", tags: "", link: null };
+export const draftOfNote = (n: Note): Draft => ({ id: n.id, title: n.title, body: n.body, tags: n.tags.join(", "), link: n.link ?? null });
+
+/** Opens the exact note a global-search row points to; a repeated jump to the same note opens it again. */
+export function useNoteJump(note: Note | undefined, seq: number | undefined, open: (d: Draft) => void) {
+  const latest = useRef(open);
+  latest.current = open;
+  useEffect(() => {
+    if (note) latest.current(draftOfNote(note));
+  }, [note, seq]);
+}
 
 export type NoteDraft = {
   draft: Draft;

@@ -16,10 +16,10 @@ import DataTable, { type Column } from "../../components/DataTable";
 import { useViewPref } from "../../lib/useViewPref";
 import { fold, foldIncludes } from "../../lib/fold";
 import { LOCALE } from "../../i18n";
+import { useQuerySeed } from "../../lib/useQuerySeed";
 
 const VIEWS = ["list", "table"] as const;
 type Seen = "unread" | "read";
-
 const columns = (mark: (a: ReadArticle) => void, onError: (m: string) => void): Column<ReadArticle>[] => [
   {
     key: "title",
@@ -56,15 +56,15 @@ const columns = (mark: (a: ReadArticle) => void, onError: (m: string) => void): 
 ];
 
 /** The RSS/Atom feeds the user added: what is unread, newest first, with thumbnails when the entry has one. */
-export default function ReadsTab({ onError }: { onError: (message: string) => void }) {
+export default function ReadsTab({ onError, initialQuery, querySeq }: { onError: (message: string) => void; initialQuery?: string; querySeq?: number }) {
   const [view, setView] = useState<ReadsView | null>(null);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
-  const [query, setQuery] = useState("");
+  const [query, setQuery] = useState(initialQuery ?? "");
+  useQuerySeed(initialQuery, querySeq, setQuery);
   const [seen, setSeen] = useState<Seen | null>(null);
   const [source, setSource] = useState<string | null>(null);
   const [layout, setLayout] = useViewPref("reads", VIEWS);
-
   // A mark bumps this too: a snapshot read before it must not undo the mark.
   const seq = useRef(0);
   const load = useCallback(async (force: boolean) => {

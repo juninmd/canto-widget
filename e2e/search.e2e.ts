@@ -12,8 +12,8 @@ test("the global search lists cached repositories and opens the forge tab", asyn
   await page.keyboard.press("ControlOrMeta+K");
   await page.getByRole("searchbox", { name: "busca global" }).fill("canto-demo");
   await expect(page.getByRole("button", { name: "repositórios →" })).toBeVisible();
+  // Repositories come from the local cache: no forge list request goes out for a search.
+  expect((await calls(page)).some((c) => c.cmd === "github_lists" || c.cmd === "gitlab_lists")).toBe(false);
   await page.getByRole("button", { name: "exemplo/canto-demo" }).first().click();
   await expect(page.getByRole("tab", { name: "GitHub" })).toHaveAttribute("aria-selected", "true");
-  // Nothing but local reads: no network-backed command was asked for.
-  expect((await calls(page)).some((c) => c.cmd === "contacts_list")).toBe(false);
 });

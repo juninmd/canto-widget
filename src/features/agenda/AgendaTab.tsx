@@ -18,6 +18,7 @@ import Skeleton from "../../components/Skeleton";
 import type { Agenda } from "./useAgenda";
 import TranscriptsTab from "../transcripts/TranscriptsTab";
 import { readView, saveView, type AgendaView } from "./agendaView";
+import { useEventJump } from "./useEventJump";
 import { clockFor, shiftDay } from "./agendaDay";
 import { useDayAgenda } from "./useDayAgenda";
 import { useDayTasks } from "../tasks/useDayTasks";
@@ -43,6 +44,9 @@ export default function AgendaTab({
   version = 0,
   initialQuery,
   querySeq,
+  initialEvent,
+  initialMeet,
+  initialFile,
 }: {
   agenda: Agenda;
   onError: (m: string) => void;
@@ -55,6 +59,9 @@ export default function AgendaTab({
   /** A global-search jump: the view it saved is applied and the transcripts search takes the query. */
   initialQuery?: string;
   querySeq?: number;
+  initialEvent?: string;
+  initialMeet?: string;
+  initialFile?: string;
 }) {
   // Following `today` (null) keeps the tab on the live day across midnight; picking a date pins it.
   const [picked, setPicked] = useState<string | null>(readPicked);
@@ -77,6 +84,7 @@ export default function AgendaTab({
   const allDay = items.filter((e) => e.all_day);
   const [view, setView] = useState<AgendaView>(readView);
   useQuerySeed(initialQuery, querySeq, () => setView(readView()));
+  useEventJump({ event: initialEvent, meet: initialMeet, seq: querySeq, show: (id) => { setView("today"); setPicked(null); setOpen(id); }, onError });
   const [reloadTasks, setReloadTasks] = useState(0);
   const { tasks, error: tasksError } = useDayTasks(day, view === "today", version, reloadTasks);
   const { schedule, scheduleAll, schedulingAllBusy } = useAgendaBooking({
@@ -147,7 +155,7 @@ export default function AgendaTab({
 
       {view === "meetings" ? (
         <div key="meetings" className="min-h-0 flex-1 motion-safe:animate-aba">
-          <TranscriptsTab privacy={privacy} initialQuery={initialQuery} querySeq={querySeq} onError={onError} />
+          <TranscriptsTab privacy={privacy} initialQuery={initialQuery} querySeq={querySeq} initialItem={initialFile} onError={onError} />
         </div>
       ) : (
         <div key={`today-${day}`} className="flex-1 space-y-3 overflow-y-auto pr-1 motion-safe:animate-aba">

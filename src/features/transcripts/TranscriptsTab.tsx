@@ -12,9 +12,9 @@ import TranscriptFolder from "./TranscriptFolder";
 import TranscriptViewer from "./TranscriptViewer";
 import { LOCALE, t } from "../../i18n";
 
-type Props = { privacy?: boolean; initialQuery?: string; querySeq?: number; onError: (m: string) => void };
+type Props = { privacy?: boolean; initialQuery?: string; querySeq?: number; initialItem?: string; onError: (m: string) => void };
 
-export default function TranscriptsTab({ privacy = false, initialQuery, querySeq, onError }: Props) {
+export default function TranscriptsTab({ privacy = false, initialQuery, querySeq, initialItem, onError }: Props) {
   const [dir, setDir] = useState("");
   const [editingDir, setEditingDir] = useState(false);
   const [query, setQuery] = useState(initialQuery ?? "");
@@ -75,13 +75,19 @@ export default function TranscriptsTab({ privacy = false, initialQuery, querySeq
     setReading(name);
     try {
       opened.current = name;
-      setOpen({ name, text: await api.transcriptRead(name) });
+      setOpen({ name, text: (await api.transcriptRead(name)) ?? "" });
     } catch (e) {
       onError(errText(e));
     } finally {
       setReading("");
     }
   }
+
+  useEffect(() => {
+    if (!initialItem) return;
+    void read(initialItem);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [initialItem, querySeq]);
 
   async function saveDir(next: string) {
     try {

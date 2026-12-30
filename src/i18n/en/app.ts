@@ -404,7 +404,7 @@ export const app: Record<keyof typeof source, string> = {
   "shortcuts.tabs": "switch tabs, in tab bar order (outside text fields)",
   "shortcuts.tabsTyping": "switch tabs, even while typing",
   "shortcuts.search": "search the current tab",
-  "shortcuts.globalSearch": "global search across today's tasks, notes and clipboard",
+  "shortcuts.globalSearch": "global search across tasks, agenda, notes, transcripts, clipboard, routines, reads, Gmail, Drive and contacts",
   "shortcuts.escape": "close the alerts, help, details, editing, global search or the palette",
   "shortcuts.help": "open or close this help",
   "shortcuts.new": "new task or new card",

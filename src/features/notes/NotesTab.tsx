@@ -16,7 +16,7 @@ import { useNotesView } from "./useNotesView";
 import { useAnnouncement } from "./useAnnouncement";
 import { DownloadIcon, PlusIcon } from "../../components/Icons";
 import SearchField from "../../components/SearchField";
-import { useNoteDraft, type NoteDraft } from "./useNoteDraft";
+import { draftOfNote, useNoteDraft, useNoteJump, type NoteDraft } from "./useNoteDraft";
 import { useNoteActions } from "./useNoteActions";
 import type { Draft } from "./NoteEditor";
 
@@ -24,7 +24,6 @@ import type { Draft } from "./NoteEditor";
 const NoteEditor = lazy(() => import("./NoteEditor"));
 
 const PAGE = 50;
-
 type Props = {
   today: string;
   agenda?: AgendaItem[];
@@ -32,7 +31,7 @@ type Props = {
   /** Seeds the search field once, e.g. arriving from the global search overlay. */
   initialQuery?: string;
   /** Changes on each new jump, so an already-open tab picks up `initialQuery` again. */
-  querySeq?: number;
+  querySeq?: number; initialNote?: Note;
   onOpenTasks: () => void;
   onOpenAgenda: () => void;
   onError: (m: string) => void;
@@ -40,7 +39,7 @@ type Props = {
   note?: NoteDraft;
 };
 
-export default function NotesTab({ today, agenda = [], privacy, initialQuery, querySeq, onOpenTasks, onOpenAgenda, onError, note }: Props) {
+export default function NotesTab({ today, agenda = [], privacy, initialQuery, querySeq, initialNote, onOpenTasks, onOpenAgenda, onError, note }: Props) {
   const [query, setQuery] = useState(initialQuery ?? "");
   useQuerySeed(initialQuery, querySeq, setQuery);
   const [notes, setNotes] = useState<Note[]>([]);
@@ -51,6 +50,7 @@ export default function NotesTab({ today, agenda = [], privacy, initialQuery, qu
   const [census, setCensus] = useState<TagCensus | null>(null);
   const own = useNoteDraft();
   const { draft, original, editing, setDraft, open, close } = note ?? own;
+  useNoteJump(initialNote, querySeq, open);
   const [tasks, setTasks] = useState<Task[]>([]);
 
   const [announcement, setAnnouncement] = useAnnouncement();
@@ -210,7 +210,7 @@ ${lim}`);
             privacy={privacy}
             compact={compact}
             className={`${isNew(n.id) ? ENTER_CLASS : ""} ${leaving.has(n.id) ? EXIT_CLASS : ""}`}
-            onOpen={() => open({ id: n.id, title: n.title, body: n.body, tags: n.tags.join(", "), link: n.link ?? null })}
+            onOpen={() => open(draftOfNote(n))}
             onPin={() => void actions.pin(n)}
             onDuplicate={() => void actions.duplicate(n)}
             onDelete={() => void leave(n.id, () => remove(n))}

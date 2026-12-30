@@ -1,3 +1,4 @@
+import { useEffect, useRef } from "react";
 import { t } from "../../i18n";
 import type { ExtendedRepeat, Priority, Repeat, Task, TaskContext } from "../../lib/api";
 import TaskDetails, { TaskMeta } from "./TaskDetails";
@@ -86,9 +87,14 @@ export default function TaskRow({
   onMove,
 }: Props) {
   const matchParts = matchQuery ? taskSearchMatches(task, matchQuery) : [];
+  const detailsRef = useRef<HTMLLIElement>(null);
+  useEffect(() => {
+    if (detailsOpen) detailsRef.current?.scrollIntoView?.({ block: "nearest" });
+  }, [detailsOpen]);
   return (
     <>
       <li
+        data-task-id={task.id}
         data-reorder-id={draggable ? task.id : undefined}
         onPointerEnter={draggable ? onDragHover : undefined}
         onPointerMove={draggable ? onDragHover : undefined}
@@ -167,7 +173,7 @@ export default function TaskRow({
         />
       </li>
       {detailsOpen && (
-        <li className="flex flex-col gap-1">
+        <li ref={detailsRef} className="flex flex-col gap-1">
           <TaskDetails
             task={task}
             onChange={onSchedule}

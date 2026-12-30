@@ -1,15 +1,16 @@
 import { t } from "../i18n";
 import { highlight } from "../lib/highlight";
+import type { SearchHit } from "./globalSearchHit";
 
 type GroupProps = { title: string; more?: number; onOpen: () => void; children: React.ReactNode };
 
-/** One source of results: the title opens its tab, every row does the same and is reachable with the arrows. */
+/** One source of results: the title opens its tab, every row opens its exact item and is reachable with the arrows. */
 export function Group({ title, more, onOpen, children }: GroupProps) {
   return (
     <section className="mb-3 last:mb-0">
       <button
         type="button"
-        data-row
+        data-row="group"
         onClick={onOpen}
         className="mb-1 text-[11px] font-semibold uppercase tracking-wider text-faint hover:text-accent-text"
       >
@@ -21,17 +22,35 @@ export function Group({ title, more, onOpen, children }: GroupProps) {
   );
 }
 
-export function Row({ text, query, mask, onOpen }: { text: string; query: string; mask: string; onOpen: () => void }) {
+export function Row({
+  text,
+  query,
+  mask,
+  hit,
+  first = false,
+  onOpen,
+}: {
+  text: string;
+  query: string;
+  mask: string;
+  hit: SearchHit;
+  /** Enter opens the first result: it keeps a subtle highlight so the keyboard path is visible. */
+  first?: boolean;
+  onOpen: (hit: SearchHit) => void;
+}) {
   return (
     <li>
       <button
         type="button"
-        data-row
-        onClick={onOpen}
+        data-row="result"
+        data-hit={hit.tab}
+        data-first-result={first ? "" : undefined}
+        onClick={() => onOpen(hit)}
         aria-label={text}
-        className={`block w-full truncate px-2.5 py-1.5 text-left text-xs text-fg hover:bg-hover focus-visible:bg-hover ${mask}`}
+        className={`flex w-full items-center gap-2 px-2.5 py-1.5 text-left text-xs text-fg hover:bg-hover focus-visible:bg-hover ${first ? "bg-accent/10" : ""} ${mask}`}
       >
-        {highlight(text, query)}
+        <span className="min-w-0 flex-1 truncate">{highlight(text, query)}</span>
+        <span aria-hidden="true" className="shrink-0 font-mono text-[10px] text-faint">↵</span>
       </button>
     </li>
   );

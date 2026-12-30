@@ -31,7 +31,7 @@ export default function AgendaCard({ event: e, conflicts = [], open, onToggle, o
   );
 
   return (
-    <div className={`rounded-xl border p-3 transition-colors ${now ? "border-accent bg-accent/10" : "border-edge bg-ink/60 hover:border-line hover:bg-ink"}`}>
+    <div data-event-id={e.id} className={`rounded-xl border p-3 transition-colors ${now ? "border-accent bg-accent/10" : "border-edge bg-ink/60 hover:border-line hover:bg-ink"}`}>
       <button
         type="button"
         onClick={onToggle}

@@ -47,6 +47,7 @@ export default function TaskDetails({
 
   return (
     <div
+      data-task-details={task.id}
       className="ml-6 flex flex-wrap items-center gap-2 rounded-lg border border-edge bg-ink/60 p-2 text-xs text-muted motion-safe:animate-aba"
       onKeyDown={(e) => e.key === "Escape" && onClose()}
     >

@@ -26,7 +26,7 @@ import SearchField from "../../components/SearchField";
 import ResultsMeta from "../../components/ResultsMeta";
 import { fold } from "../../lib/fold";
 import { taskSearchMatches } from "./taskSearchMatch";
-import { useQuerySeed } from "../../lib/useQuerySeed";
+import { useTaskJump } from "./useTaskJump";
 import { useCompact } from "../../lib/useCompact";
 import FoldBlock from "../../components/FoldBlock";
 
@@ -37,10 +37,10 @@ type Props = {
   /** Seeds the search field once, e.g. arriving from the global search overlay. */
   initialQuery?: string;
   /** Changes on each new jump, so an already-open tab picks up `initialQuery` again. */
-  querySeq?: number;
+  querySeq?: number; initialItem?: string;
 };
 
-export default function TasksTab({ today, version, agenda = [], googleTasks = true, onError, initialQuery, querySeq }: Props) {
+export default function TasksTab({ today, version, agenda = [], googleTasks = true, onError, initialQuery, querySeq, initialItem }: Props) {
   const [tasks, setTasks] = useState<Task[]>([]);
   const [compact, setCompact] = useCompact("tasks");
   const [editing, setEditing] = useState<{ id: string; title: string } | null>(null);
@@ -58,9 +58,9 @@ export default function TasksTab({ today, version, agenda = [], googleTasks = tr
   const [summary, setSummary] = useState(false);
   const [priorityFilter, setPriorityFilter] = useState<Priority | "">("");
   const [query, setQuery] = useState(initialQuery ?? "");
-  useQuerySeed(initialQuery, querySeq, setQuery);
   // Finished tasks fold away by default: they are history, and the count in the header says how many there are.
   const [doneOpen, setDoneOpen] = useState(false);
+  useTaskJump({ query: initialQuery, seq: querySeq, item: initialItem, ready: loadedFor === today, tasks, setQuery, setDetails, setDoneOpen });
 
   async function reload() {
     const id = bump();

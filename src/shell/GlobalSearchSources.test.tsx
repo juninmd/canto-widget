@@ -91,9 +91,9 @@ test("arrows walk from the search field through every result", async () => {
   const input = screen.getByRole("searchbox");
   input.focus();
   fireEvent.keyDown(input, { key: "ArrowDown" });
-  expect(document.activeElement).toBe(screen.getByRole("button", { name: "agenda de hoje →" }));
-  fireEvent.keyDown(document.activeElement!, { key: "ArrowDown" });
   expect(document.activeElement).toBe(screen.getByRole("button", { name: "Reunião A" }));
+  fireEvent.keyDown(document.activeElement!, { key: "ArrowDown" });
+  expect(document.activeElement).toBe(screen.getByRole("button", { name: "Reunião B" }));
   fireEvent.keyDown(document.activeElement!, { key: "ArrowUp" });
   fireEvent.keyDown(document.activeElement!, { key: "ArrowUp" });
   expect(document.activeElement).toBe(input);

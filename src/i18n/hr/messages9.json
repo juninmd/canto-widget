@@ -1949,7 +1949,7 @@
   "tasks.addPreview": "will create:",
   "plan.scheduleAll": "schedule all ({n})",
   "plan.scheduledAll": "{n} {n|task scheduled|tasks scheduled} in the first free slot",
-  "search.hintKeys": "↑↓ chooses, Enter opens the first result, Esc closes",
+  "search.hintKeys": "↑↓ picks a result, Enter opens, Esc closes",
   "tasks.match.subtask": "subtask:",
   "tasks.match.context": "context:",
   "alert.closeOne": "close: {title}",
@@ -2229,5 +2229,11 @@
   "alert.event.note": "create note",
   "alert.event.openNote": "open note",
   "alert.event.moreGuests": "show {n} more guests",
-  "alert.event.byAnswer": "filter by answer"
+  "alert.event.byAnswer": "filter by answer",
+  "search.groupRoutines": "routines",
+  "search.groupAlerts": "alerts",
+  "search.groupReads": "readings",
+  "search.groupGmail": "Gmail",
+  "search.groupDrive": "Drive",
+  "search.groupContacts": "contacts"
 }

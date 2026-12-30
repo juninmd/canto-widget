@@ -404,7 +404,7 @@ export const app: Record<keyof typeof source, string> = {
   "shortcuts.tabs": "cambiar de pestaña, en el orden de la barra",
   "shortcuts.tabsTyping": "cambiar de pestaña, incluso al escribir",
   "shortcuts.search": "buscar en la pestaña actual",
-  "shortcuts.globalSearch": "búsqueda global en las tareas, notas y portapapeles de hoy",
+  "shortcuts.globalSearch": "búsqueda global en tareas, agenda, notas, transcripciones, portapapeles, rutinas, lecturas, Gmail, Drive y contactos",
   "shortcuts.escape": "cerrar los avisos, la ayuda, los detalles, la edición, la búsqueda global o la paleta",
   "shortcuts.help": "abrir o cerrar esta ayuda",
   "shortcuts.new": "nueva tarea o nueva tarjeta",

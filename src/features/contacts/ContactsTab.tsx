@@ -21,9 +21,9 @@ import Skeleton from "../../components/Skeleton";
 import ViewSwitch from "../../components/ViewSwitch";
 import { useViewPref } from "../../lib/useViewPref";
 import { ContactGrid, ContactTable } from "./ContactViews";
+import { useQuerySeed } from "../../lib/useQuerySeed";
 
-type Props = { onNotice: (message: string) => void };
-
+type Props = { onNotice: (message: string) => void; initialQuery?: string; querySeq?: number };
 const VIEWS = ["list", "grid", "table"] as const;
 const FILTERS: ContactFilter[] = ["all", "starred", "email", "phone", "birthday"];
 const UPCOMING_DAYS = 30;
@@ -32,17 +32,17 @@ const APP = "https://contacts.google.com/";
 const NEW = "https://contacts.google.com/new";
 
 /** The Google address book: today's and the next birthdays, search as you type, filters with counts, an A to Z index and every detail Google keeps, with WhatsApp and Gmail one click away. */
-export default function ContactsTab({ onNotice }: Props) {
+export default function ContactsTab({ onNotice, initialQuery, querySeq }: Props) {
   const [view, setView] = useState<ContactsView | null>(null);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const [filter, setFilter] = useState<ContactFilter>("all");
-  const [search, setSearch] = useState("");
+  const [search, setSearch] = useState(initialQuery ?? "");
+  useQuerySeed(initialQuery, querySeq, setSearch);
   const [open, setOpen] = useState("");
   const [layout, setLayout] = useViewPref("contacts", VIEWS);
   const [flash, setFlash] = useState("");
   const { bump, isLatest } = useLatestRequest();
-
   // A refresh event can land while a manual reload is in flight: only the newest answer is applied.
   const load = useCallback(async () => {
     const id = bump();
