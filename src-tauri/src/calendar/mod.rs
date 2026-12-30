@@ -56,6 +56,9 @@ pub struct AgendaItem {
     /// Who triggered the alert (a mention on GitHub or GitLab); `None` when the forge did not say.
     #[serde(default)]
     pub sender: Option<Sender>,
+    /// Who opened the PR/MR the alert is about; here `avatar` is the forge's URL (`forge/alert.rs`).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub author: Option<Sender>,
     /// Name of the `.ics` calendar it came from; empty for the Google account.
     #[serde(default)]
     pub calendar: String,

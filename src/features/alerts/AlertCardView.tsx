@@ -40,7 +40,7 @@ const AlertCardView = forwardRef<HTMLButtonElement, Props>(function AlertCardVie
     />
   );
 
-  if (cards.length < 2) return detail;
+  if (cards.length < 2 || (big && card.ref)) return detail;
   const strip = <CardStrip cards={cards} selected={card.id} onSelect={onSelect} vertical={vertical} collapsed={collapsed} onToggle={toggle} />;
   return vertical ? (
     <div className="flex min-h-0 min-w-0 flex-1 gap-3 pr-0 [--read-l:0px]">

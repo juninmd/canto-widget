@@ -1,6 +1,9 @@
 import type { AlertCardData } from "./alertGroups";
 import { kindOf } from "./alerts";
 import { TONE } from "./AlertStrip";
+import type { AvatarSide } from "./alertPrefs";
+import AuthorFace from "./AuthorFace";
+import { usePrAuthor } from "./prAuthor";
 import { barStyle } from "./autoClose";
 import { rowTitle, rowWhen } from "./alertRows";
 import { KIND_ICON } from "./kindIcon";
@@ -38,6 +41,8 @@ type Props = {
   icon?: boolean;
   /** Inside the pill's list the row is plain and takes the width it is given. */
   bare?: boolean;
+  /** Where the face of who opened the pull request goes. */
+  avatar?: AvatarSide;
   /** Share of the auto-close time left; undefined when it is off. */
   left?: number;
   onToggle: (keyboard: boolean) => void;
@@ -46,12 +51,13 @@ type Props = {
 };
 
 /** One pending alert at rest: what it is and since when. The details open beside it, so the row never moves. */
-export default function AlertRow({ card, open, icon, bare, left, onToggle, onFocus, onClose }: Props) {
+export default function AlertRow({ card, open, icon, bare, avatar = "none", left, onToggle, onFocus, onClose }: Props) {
   const { head } = card;
   const kind = kindOf(head);
   const tone = TONE[card.tone];
   const title = rowTitle(card);
   const when = rowWhen(card);
+  const author = usePrAuthor(card, avatar !== "none");
   const frame = bare
     ? `h-11 rounded-lg ${open ? "bg-hover" : ""}`
     : `h-[46px] rounded-xl border bg-panel ${open ? tone.border : "border-edge"} ${icon ? "w-11" : "w-[420px] max-w-full"}`;
@@ -64,16 +70,18 @@ export default function AlertRow({ card, open, icon, bare, left, onToggle, onFoc
         aria-label={[title, when].filter(Boolean).join(", ")}
         onClick={(e) => onToggle(e.detail === 0)}
         onFocus={(e) => e.target.matches(":focus-visible") && onFocus()}
-        className={`flex h-full min-w-0 flex-1 items-center gap-2.5 text-left text-[13px] outline-offset-[-3px] ${icon ? "justify-center" : "pl-3 pr-2"}`}
+        className={`flex h-full min-w-0 flex-1 items-center gap-2.5 text-left text-[13px] outline-offset-[-3px] ${icon ? "justify-center" : author && avatar === "left" ? "pl-2 pr-2" : "pl-3 pr-2"}`}
       >
-        <span aria-hidden="true" className={`grid size-5 shrink-0 place-items-center [&_svg]:size-4 ${tone.text}`}>
+        {author && (icon || avatar === "left") && <AuthorFace who={author} ring={icon ? tone.ring : undefined} />}
+        {!(icon && author) && <span aria-hidden="true" className={`grid size-5 shrink-0 place-items-center [&_svg]:size-4 ${tone.text}`}>
           {kind === "weather" ? <WeatherIcon condition={weatherAlertCondition(head.id)} className="size-5" /> : KIND_ICON[kind]}
-        </span>
+        </span>}
         {!icon && (
           <>
             <b className="min-w-0 flex-1 truncate font-semibold">{title}</b>
             {!bare && kind === "meeting" && <Faces card={card} />}
             {when && <span className="tnum shrink-0 text-xs text-muted">{when}</span>}
+            {author && avatar === "right" && <AuthorFace who={author} />}
           </>
         )}
       </button>

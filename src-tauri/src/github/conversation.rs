@@ -1,9 +1,11 @@
 //! The conversation of one PR for the peek panel: its general comments and its inline review comments, oldest first.
 //! Two reads (`issues/{n}/comments`, `pulls/{n}/comments`); nothing is written and no avatar is downloaded.
+use reqwest::header::ACCEPT;
 use serde::{Deserialize, Serialize};
 
 use crate::error::Result;
 use crate::forge::pr_meta::emoji_of;
+use crate::forge::signed::{sign, FULL};
 use crate::github::detail::{check_target, clip};
 use crate::github::{client, network, response, API};
 
@@ -73,6 +75,8 @@ struct Raw {
     #[serde(default)]
     body: String,
     #[serde(default)]
+    body_html: String,
+    #[serde(default)]
     created_at: String,
     #[serde(default)]
     user: Option<RawUser>,
@@ -105,7 +109,7 @@ fn entry(r: Raw) -> Option<ConvEntry> {
         id: r.id,
         author,
         bot,
-        body: clip(&r.body, MAX_BODY),
+        body: sign(&clip(&r.body, MAX_BODY), &r.body_html),
         created_at: r.created_at,
         url: r.html_url,
         path: r.path.unwrap_or_default(),
@@ -152,6 +156,7 @@ pub fn fetch(token: &str, repo: &str, number: u64) -> Result<Vec<ConvEntry>> {
         fetch_pages(|n| {
             response(
                 http.get(format!("{API}/repos/{repo}/{path}/{number}/comments?per_page={PER_PAGE}&page={n}"))
+                    .header(ACCEPT, FULL)
                     .bearer_auth(token)
                     .send()
                     .map_err(network)?,

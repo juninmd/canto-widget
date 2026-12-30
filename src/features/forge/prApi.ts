@@ -1,4 +1,4 @@
-import { api, type ForgeItem, type PrAction, type PrConvEntry, type PrDetail, type PrFile, type PrLabel, type PrMeta, type PrReviewAction } from "../../lib/api";
+import { api, type ForgeItem, type PrAction, type PrCommit, type PrConvEntry, type PrDetail, type PrFile, type PrLabel, type PrMeta, type PrReviewAction } from "../../lib/api";
 import type { Forge } from "./forge";
 
 /** What the PR view needs from a forge: the same shape for GitHub PRs and GitLab MRs. */
@@ -12,6 +12,7 @@ export type PrBackend = {
   detail: () => Promise<PrDetail>;
   conversation: () => Promise<PrConvEntry[]>;
   files: () => Promise<PrFile[]>;
+  commits: () => Promise<PrCommit[]>;
   review: (action: PrReviewAction, body: string) => Promise<void>;
   reply: (thread: string, body: string) => Promise<void>;
   /** Only GitLab can resolve a thread from here. */
@@ -46,6 +47,7 @@ export function prBackend(forge: Forge, item: ForgeItem): PrBackend {
       detail: () => api.gitlabMrDetail(repo, number),
       conversation: () => api.gitlabMrConversation(repo, number),
       files: () => api.gitlabMrFiles(repo, number),
+      commits: () => api.gitlabMrCommits(repo, number),
       review: (action, body) => api.gitlabMrReview(repo, number, action === "approve" ? "approve" : "comment", body),
       reply: (thread, body) => api.gitlabMrReply(repo, number, thread, body),
       resolve: (thread, resolved) => api.gitlabMrResolve(repo, number, thread, resolved),
@@ -69,6 +71,7 @@ export function prBackend(forge: Forge, item: ForgeItem): PrBackend {
     detail: () => api.githubPrDetail(repo, number),
     conversation: () => api.githubPrConversation(repo, number),
     files: () => api.githubPrFiles(repo, number),
+    commits: () => api.githubPrCommits(repo, number),
     review: (action, body) => api.githubPrReview(repo, number, action, body),
     reply: (thread, body) => api.githubPrReply(repo, number, Number(thread), body),
     canRequestChanges: true,

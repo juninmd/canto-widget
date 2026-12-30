@@ -5,6 +5,7 @@ use std::collections::{HashMap, HashSet};
 use time::format_description::well_known::Rfc3339;
 
 use crate::calendar::{AgendaItem, Attachment};
+use crate::forge::alert::event;
 use crate::forge::{ChecksStatus, ForgeItem};
 use crate::github::failures::FailedJob;
 use crate::notification::PR_PREFIX;
@@ -80,17 +81,6 @@ pub fn remember(
     next
 }
 
-fn base(item: &ForgeItem, kind: &str, tag: &str) -> AgendaItem {
-    AgendaItem {
-        id: format!("{PR_PREFIX}{kind}:{}", item.reference),
-        title: item.title.clone(),
-        organizer: item.reference.clone(),
-        link: item.url.clone(),
-        tag: tag.into(),
-        ..Default::default()
-    }
-}
-
 /// "build · Run tests": the job and, when GitHub says so, the step that broke.
 fn job_label(j: &FailedJob) -> String {
     match &j.step {
@@ -109,14 +99,14 @@ pub fn ci_event(item: &ForgeItem, jobs: &[FailedJob], en: bool) -> AgendaItem {
     };
     let attachments =
         jobs.iter().map(|j| Attachment { title: job_label(j), url: j.url.clone(), mime: String::new() }).collect();
-    AgendaItem { description: text, attachments, ..base(item, "ci", "ci") }
+    AgendaItem { description: text, attachments, ..event(item, "ci", "ci") }
 }
 
 /// The red CI of this PR is fixed: the pop-up settles the older "CI falhou" instead of leaving it up.
 pub fn ci_pass_event(item: &ForgeItem, en: bool) -> AgendaItem {
     let text =
         if en { "All checks passed on this pull request." } else { "Todos os checks passaram neste pull request." };
-    AgendaItem { description: text.into(), ..base(item, "ci-pass", "ci-pass") }
+    AgendaItem { description: text.into(), ..event(item, "ci-pass", "ci-pass") }
 }
 
 /// Someone asked for the user's review: the same pop-up as every other PR event, so it joins the PR's card.
@@ -127,7 +117,7 @@ pub fn review_event(item: &ForgeItem, en: bool) -> AgendaItem {
         (false, true) => format!("{} asked for your review.", item.author),
         (false, false) => format!("{} pediu a sua revisão.", item.author),
     };
-    AgendaItem { start: item.created_at.clone(), description: text, ..base(item, "review", "review") }
+    AgendaItem { start: item.created_at.clone(), description: text, ..event(item, "review", "review") }
 }
 
 /// One alert per PR, or a single summary when many are stalled at once.
@@ -152,7 +142,7 @@ pub fn stalled_events(fresh: &[&ForgeItem], now: i64, en: bool) -> Vec<AgendaIte
         .map(|i| {
             let h = hours_since(&i.created_at, now).unwrap_or(0);
             let text = if en { format!("No review for {h} h.") } else { format!("Sem revisão há {h} h.") };
-            AgendaItem { start: i.created_at.clone(), description: text, ..base(i, "stalled", "stalled") }
+            AgendaItem { start: i.created_at.clone(), description: text, ..event(i, "stalled", "stalled") }
         })
         .collect()
 }

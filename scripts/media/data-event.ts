@@ -5,7 +5,7 @@ const guest = (name: string, response: Rsvp, extra: Partial<Guest> = {}): Guest 
 const base = { all_day: false, location: "", meet: "https://meet.example.com/abc-defg-hij", link: "https://calendar.google.com/calendar/event?eid=demo" };
 
 /** A drawn face: the real photos come from the directory of the company. */
-const face = (bg: string, skin: string, hair: string) =>
+export const face = (bg: string, skin: string, hair: string) =>
   `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><rect width="40" height="40" fill="${bg}"/><path d="M10 19c-1-9 4-13 10-13s11 4 10 13v7H10z" fill="${hair}"/><circle cx="20" cy="18" r="7" fill="${skin}"/><path d="M13 15c3 0 6-1 8-4 1 3 3 4 6 4 0-5-3-8-7-8s-7 3-7 8z" fill="${hair}"/><path d="M6 42c0-9 6-14 14-14s14 5 14 14z" fill="#fff"/></svg>`)}`;
 const PHOTOS = {
   "ana@example.com": face("#7dd3fc", "#f2c9a5", "#3b2415"),

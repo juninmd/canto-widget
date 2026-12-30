@@ -13,9 +13,12 @@ export const ARRIVES_OPEN = ["none", "meeting", "severe"] as const;
 export type ArrivesOpen = (typeof ARRIVES_OPEN)[number];
 /** Seconds an alert stays up before it closes itself; the settings offer exactly these. */
 export const AUTO_CLOSE_CHOICES = [5, 10, 15, 30, 60, 300] as const;
-export type AlertDisplay = { style: AlertStyle; arrive: ArrivesOpen; mode: AlertMode; layout: AlertLayout; autoClose: boolean; seconds: number };
+/** Where the face of who opened the pull request goes on its notification. */
+export const AVATAR_SIDES = ["none", "left", "right"] as const;
+export type AvatarSide = (typeof AVATAR_SIDES)[number];
+export type AlertDisplay = { style: AlertStyle; arrive: ArrivesOpen; mode: AlertMode; layout: AlertLayout; autoClose: boolean; seconds: number; avatar: AvatarSide };
 
-export const DEFAULT_DISPLAY: AlertDisplay = { style: "line", arrive: "meeting", mode: "card", layout: "h", autoClose: false, seconds: 15 };
+export const DEFAULT_DISPLAY: AlertDisplay = { style: "line", arrive: "meeting", mode: "card", layout: "h", autoClose: false, seconds: 15, avatar: "left" };
 
 /** Anything unknown in storage falls back to the default, so an older or hand-edited value never breaks the pop-up. */
 export function parseDisplay(raw: string | null): AlertDisplay {
@@ -28,6 +31,7 @@ export function parseDisplay(raw: string | null): AlertDisplay {
       layout: v.layout === "v" ? "v" : "h",
       autoClose: v.autoClose === true,
       seconds: (AUTO_CLOSE_CHOICES as readonly number[]).includes(v.seconds as number) ? (v.seconds as number) : DEFAULT_DISPLAY.seconds,
+      avatar: AVATAR_SIDES.find((k) => k === v.avatar) ?? DEFAULT_DISPLAY.avatar,
     };
   } catch {
     return DEFAULT_DISPLAY;
