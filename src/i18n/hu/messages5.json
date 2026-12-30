@@ -119,6 +119,7 @@
   "agenda.conflict": "konfliktus",
   "agenda.conflictWith": "ütközik a következővel: {titles}",
   "agenda.view.today": "Ma",
+  "agenda.view.week": "Week",
   "agenda.hero.now": "most",
   "agenda.hero.next": "következő",
   "agenda.hero.done": "nap vége",

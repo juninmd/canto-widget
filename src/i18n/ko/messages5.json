@@ -119,6 +119,7 @@
   "agenda.conflict": "갈등",
   "agenda.conflictWith": "다음과 충돌함: {titles}",
   "agenda.view.today": "오늘",
+  "agenda.view.week": "Week",
   "agenda.hero.now": "지금",
   "agenda.hero.next": "다음",
   "agenda.hero.done": "하루 종일",

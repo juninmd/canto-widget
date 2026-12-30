@@ -36,8 +36,13 @@ const event = (id: string, title: string, day: number, from: [number, number], t
 
 const MEET = "https://meet.example.com/abc-defg-hij";
 
-/** Friday 9 and Saturday 10 October 2026: a meeting in progress, a clash, a declined lunch and free gaps between. */
+/** Week of Monday 5 to Sunday 11 October 2026: meetings across the week, and Friday 9 with a clash and free gaps. */
 export const EVENTS: AgendaItem[] = [
+  event("mon-review", "Revisão semanal", 5, [9, 0], [9, 45], { meet: MEET }),
+  event("tue-product", "Reunião de produto", 6, [11, 0], [12, 0], { location: "Sala Atlas" }),
+  { ...event("wed-fair", "Feira de tecnologia", 7, [0, 0], [23, 59]), all_day: true, location: "Centro de convenções" },
+  event("wed-client", "Alinhamento com o cliente", 7, [15, 0], [16, 0], { meet: MEET }),
+  event("thu-workshop", "Workshop de arquitetura", 8, [10, 0], [11, 30], { location: "Auditório" }),
   { ...event("home", "Home office", 9, [0, 0], [23, 59]), all_day: true },
   event("daily", "Daily do time", 9, [9, 30], [9, 45], { meet: MEET }),
   event("plan", "Planejamento da sprint", 9, [10, 0], [10, 45], {
@@ -56,6 +61,7 @@ export const EVENTS: AgendaItem[] = [
   event("one", "1:1 com a liderança", 9, [17, 0], [17, 30], { meet: MEET }),
   event("tomorrow-a", "Treino de futsal", 10, [9, 0], [10, 0], { location: "Quadra do bairro" }),
   event("tomorrow-b", "Almoço em família", 10, [12, 30], [14, 0], { response: "tentative" }),
+  event("next-retro", "Retrospectiva do mês", 12, [9, 0], [10, 0]),
 ];
 
 /** Answers the agenda command by the range asked for, as Google does; the e2e mock returns one fixed list. */

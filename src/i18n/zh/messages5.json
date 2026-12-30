@@ -119,6 +119,7 @@
   "agenda.conflict": "冲突",
   "agenda.conflictWith": "与：{titles} 冲突",
   "agenda.view.today": "今天",
+  "agenda.view.week": "Week",
   "agenda.hero.now": "现在",
   "agenda.hero.next": "下一个",
   "agenda.hero.done": "一天结束",

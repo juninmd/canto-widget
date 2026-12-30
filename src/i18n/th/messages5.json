@@ -119,6 +119,7 @@
   "agenda.conflict": "ความขัดแย้ง",
   "agenda.conflictWith": "ขัดแย้งกับ: {titles}",
   "agenda.view.today": "วันนี้",
+  "agenda.view.week": "Week",
   "agenda.hero.now": "ตอนนี้",
   "agenda.hero.next": "ถัดไป",
   "agenda.hero.done": "หมดวันแล้ว",

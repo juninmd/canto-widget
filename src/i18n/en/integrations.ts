@@ -89,6 +89,7 @@ export const integrations: Record<keyof typeof source, string> = {
   "agenda.conflict": "conflict",
   "agenda.conflictWith": "conflicts with: {titles}",
   "agenda.view.today": "Today",
+  "agenda.view.week": "Week",
   "agenda.hero.now": "now",
   "agenda.hero.next": "next",
   "agenda.hero.done": "day over",

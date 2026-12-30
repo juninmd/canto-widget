@@ -70,7 +70,9 @@ Changing the master password keeps working when a file is briefly held by antivi
 - **Tasks**: type `Daily at 9:30am !high` and the reminder and priority are set, with a preview before you press Enter.
   Repetition, subtasks, defer, focus timer, and reminders that wait for an app or a Wi-Fi network.
 - **Agenda**: Google Calendar and any `.ics` calendar, with an alert one minute before and **Join Meet** in one click.
-  Shows free slots and conflicts, fits tasks into them, answers invites and searches transcripts.
+  Shows free slots and conflicts, fits tasks into them, answers invites and searches transcripts. The **Semana** view puts
+  the seven days side by side, with all-day chips, times, locations and Meet marks; click a day to open it in **Hoje** or
+  an event to open its details.
 - **GitHub**: reviews you owe, your PRs and issues, each with its CI state. Read the conversation, diff and pipeline, then
   approve, comment or merge without leaving the window.
 - **Notes**: a WYSIWYG editor over markdown, with `#tags`, checklists and images. Imports Google Keep.
@@ -91,6 +93,10 @@ Privacy mode (`Alt+P`) blurs private titles across Home, Agenda, Notes and the m
 When Google revokes the refresh token or a grant expires, Gmail, Agenda, Drive, Contacts and Google Tasks offer **Reconnect Google** instead of a raw `invalid_grant` error, with the recovery login in one click.
 
 <img src="docs/prints/app/237-google-reconectar.png" alt="Gmail showing the Reconnect Google card after the Google refresh token was revoked" width="420">
+
+The Agenda **Semana** view shows the seven days from Monday to Sunday with each meeting's time, title, place and Meet mark, the now line on today, and a click that opens the day or the event.
+
+<img src="docs/prints/app/238-agenda-semana.png" alt="Agenda Semana view: seven day columns from 5 to 11 October with meetings, all-day chips, the now line on Friday and Meet marks" width="420">
 
 Press `Ctrl+K` to jump anywhere: `Enter` opens the first result's exact item, and every row opens the right task details, note editor, transcript with the match highlighted, clipboard card, agenda event (and its Meet link), routine, alert, reading, e-mail, Drive file or contact. The contact expands, the e-mail is selected, the routine opens, the reading and Drive file are highlighted and the alert card is focused. Tasks from any day, including ones deferred months ahead, show up in the Planner group. Local sources are capped at five and a failing one stays quiet.
 

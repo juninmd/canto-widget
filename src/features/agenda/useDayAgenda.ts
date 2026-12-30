@@ -7,13 +7,13 @@ import { useCalendarsChanged } from "./useCalendarsChanged";
 import { useRefocus } from "./useRefocus";
 
 /** Today comes from App's shared poll (it also rings the meeting alerts); any other day is fetched on demand. */
-export function useDayAgenda(day: string, today: string, live: Agenda): Agenda {
+export function useDayAgenda(day: string, today: string, live: Agenda, active = true): Agenda {
   const [items, setItems] = useState<AgendaItem[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [fetchedAt, setFetchedAt] = useState<number | null>(null);
   const { bump, isLatest } = useLatestRequest();
-  const other = day !== today;
+  const other = active && day !== today;
 
   const load = useCallback(async () => {
     const id = bump();
