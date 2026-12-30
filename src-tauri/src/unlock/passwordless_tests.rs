@@ -196,6 +196,21 @@ fn creating_without_a_password_never_overwrites_the_shared_copy() {
     cleanup(&old);
 }
 
+#[test]
+fn a_stuck_staged_copy_does_not_lock_a_passwordless_vault() {
+    let st = with_password("stuck-next");
+    let stuck = crate::password::staged(&store::drive_path(&st.dir));
+    std::fs::create_dir_all(&stuck).unwrap();
+    let changed = remove_password(&st, PASSWORD).expect("the password was removed");
+    assert!(changed.pending, "the stuck copy must still be reported");
+    let next = restarted(&st);
+    open(&next).expect("a stuck leftover must not stop the vault from opening without a password");
+    assert!(active(&next));
+    assert_eq!(tasks(&next), 1);
+    std::fs::remove_dir_all(&stuck).unwrap();
+    cleanup(&st);
+}
+
 #[cfg(unix)]
 #[test]
 fn the_secret_is_readable_by_its_owner_only() {
