@@ -32,14 +32,14 @@ type Props = {
   initialQuery?: string;
   /** Changes on each new jump, so an already-open tab picks up `initialQuery` again. */
   querySeq?: number; initialNote?: Note;
-  onOpenTasks: () => void;
-  onOpenAgenda: () => void;
+  onOpenTasks: () => void; onOpenAgenda: () => void;
+  onOpenLinkItem?: (kind: "task" | "event", id: string) => void;
   onError: (m: string) => void;
   /** The draft being edited, owned by the caller so it outlives this tab; standalone uses its own. */
   note?: NoteDraft;
 };
 
-export default function NotesTab({ today, agenda = [], privacy, initialQuery, querySeq, initialNote, onOpenTasks, onOpenAgenda, onError, note }: Props) {
+export default function NotesTab({ today, agenda = [], privacy, initialQuery, querySeq, initialNote, onOpenTasks, onOpenAgenda, onOpenLinkItem, onError, note }: Props) {
   const [query, setQuery] = useState(initialQuery ?? "");
   useQuerySeed(initialQuery, querySeq, setQuery);
   const [notes, setNotes] = useState<Note[]>([]);
@@ -215,7 +215,7 @@ ${lim}`);
             onDuplicate={() => void actions.duplicate(n)}
             onDelete={() => void leave(n.id, () => remove(n))}
             onTag={(tag) => setQuery(`#${tag}`)}
-            onOpenLink={(kind) => (kind === "task" ? onOpenTasks() : onOpenAgenda())}
+            onOpenLink={(link) => (onOpenLinkItem && link.id ? onOpenLinkItem(link.kind, link.id) : link.kind === "task" ? onOpenTasks() : onOpenAgenda())}
             onExport={() => void actions.exportMd(n)}
           />
         )}

@@ -45,8 +45,7 @@ import { ToastProvider, useToast } from "./lib/toast";
 import { useWifiProfile } from "./features/profiles/useWifiProfile";
 import { useFocusSummary } from "./features/alerts/focusMode";
 import { LANGUAGE, t } from "./i18n";
-import { saveView } from "./features/agenda/agendaView";
-import { clearJump, NO_JUMP, nextJump } from "./shell/globalSearchHit";
+import { clearJump, navigateHit, NO_JUMP, openNoteLink } from "./shell/globalSearchHit";
 import { useDayBriefEvents } from "./features/brief/useDayBriefOpen";
 
 export default function App() {
@@ -113,6 +112,7 @@ function Canto() {
   const attention = useTabAttention({ unlocked: status?.unlocked === true, privacy, today, alerts });
   // The bell in the header is the only way in: the alerts take the whole window instead of a column beside the tabs.
   const [alertsOpen, setAlertsOpen] = useState(false);
+  const jumpNav = { setJump, setSettingsFocus, setTab, setAlertsOpen };
   // The morning summary lives on Home: Rust rings it, and "ver o resumo agora" in Ajustes asks for it.
   useDayBriefEvents(status?.unlocked === true, () => changeTab("home"));
   // An auto-lock is Rust's, not a click on lock: the screen must not pop back up on the next unlock.
@@ -275,14 +275,7 @@ function Canto() {
             onError={setError}
             onClose={() => setSearchOpen(false)}
             onNavigate={(target, q, hit) => {
-              if (target === "alerts") setAlertsOpen(true);
-              else {
-                const destination = target === "transcripts" ? "agenda" : target;
-                if (destination === "agenda") saveView(target === "transcripts" ? "meetings" : "today");
-                setJump((prev) => nextJump(prev, target, q, hit));
-                setSettingsFocus(null);
-                setTab(destination);
-              }
+              navigateHit(jumpNav, target, q, hit);
               setSearchOpen(false);
             }}
           />
@@ -382,6 +375,7 @@ function Canto() {
                 onNotice={(message) => notify({ message })}
                 onTasksChanged={bumpTasks}
                 onChangeTab={changeTab}
+                onOpenLinkItem={(kind, id) => openNoteLink(jumpNav, today, kind, id)}
                 onOpenSettingsAt={openSettingsAt}
                 onShowShortcuts={() => setHelpOpen(true)}
               />

@@ -1,4 +1,4 @@
-import type { Note } from "../../lib/api";
+import type { Note, NoteLink } from "../../lib/api";
 import { timeAgo } from "../../lib/time";
 import { highlight } from "../../lib/highlight";
 import { LOCALE, t } from "../../i18n";
@@ -17,7 +17,7 @@ type Props = {
   onDuplicate: () => void;
   onDelete: () => void;
   onTag: (tag: string) => void;
-  onOpenLink: (kind: "task" | "event") => void;
+  onOpenLink: (link: NoteLink) => void;
   onExport: () => void;
   /** Grid cell: half the width, so the preview is clamped and the actions float over the corner. */
   compact?: boolean;
@@ -74,7 +74,7 @@ export default function NoteCard({ note: n, className, query, privacy, onOpen, o
           {n.link && (
             <button
               type="button"
-              onClick={() => onOpenLink(n.link!.kind)}
+              onClick={() => onOpenLink(n.link!)}
               title={privacy ? undefined : n.link.kind === "task" ? t("notes.goToTasks") : t("notes.goToAgenda")}
               className={`canto-hit min-h-[24px] max-w-full truncate rounded-md bg-edge px-1.5 text-[11px] text-muted hover:bg-active hover:text-fg ${mask}`}
             >
