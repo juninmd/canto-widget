@@ -58,9 +58,9 @@ pub async fn unlock_failed_count(app: tauri::AppHandle) -> usize {
 }
 
 #[tauri::command]
-pub fn vault_lock(state: State<'_, AppState>) {
+pub fn vault_lock(app: tauri::AppHandle, state: State<'_, AppState>) {
     if !passwordless::active(&state) {
-        state.lock();
+        crate::alerts::lock::lock_vault(&app, &state);
     }
 }
 

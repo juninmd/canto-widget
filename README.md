@@ -180,6 +180,10 @@ and everyone invited, one or hundreds, narrowed by answer. An invite says what a
 
 <img src="docs/prints/app/220-aviso-reuniao.png" alt="Meeting alert: countdown, title, organizer with photo and place on top, then the agenda, attachments, notes of the last meeting and the guests as chips with their answers" width="720">
 
+Locking the vault takes every alert off the screen, empties the pending queue and today's history, clears the auto-close cards and removes the meeting title from the tray at once. A meeting that starts while locked still rings with just time, title, place and **Join Meet**, never its description, guests or attachments; other private alerts wait for the unlock, while public sources keep their full cards.
+
+<img src="docs/prints/app/232-aviso-trancado.png" alt="Slim meeting alert while the vault is locked: countdown, time, title and the Join Meet button, with no description, organizer or guests" width="420">
+
 <table>
 <tr>
 <td align="center"><img src="docs/prints/readme/alert-meeting.webp" alt="Meeting alert: organizer on top, agenda, guests with their answers, and the join Meet, snooze and note buttons" width="240"><br><sub>meeting, as a full card</sub></td>

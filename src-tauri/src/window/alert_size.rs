@@ -3,7 +3,8 @@ use std::sync::atomic::{AtomicBool, Ordering};
 
 use tauri::{LogicalSize, Manager, WebviewWindow};
 
-use super::{alert_monitor, anchor_bottom_right_sized, bottom_gap, ALERT_WINDOW, MARGIN};
+use super::alert_place::alert_monitor;
+use super::{anchor_bottom_right_sized, bottom_gap, ALERT_WINDOW, MARGIN};
 
 /// The card's width in `tauri.conf.json`; the discreet styles send their own.
 const ALERT_WIDTH: f64 = 520.0;

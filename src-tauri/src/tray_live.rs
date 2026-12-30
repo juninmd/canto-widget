@@ -51,20 +51,29 @@ pub fn join_next_meeting(app: &AppHandle) {
 }
 
 pub fn watch(app: AppHandle) {
-    crate::resilient::supervise("tray-live", move || loop {
-        tick(&app);
-        std::thread::sleep(TICK);
+    crate::resilient::supervise("tray-live", move || {
+        let mut seen = crate::resilient::wake_revision();
+        loop {
+            tick(&app);
+            seen = crate::resilient::wait_watchers(seen, Some(TICK));
+        }
     });
+}
+
+/// Empties the join item and badge as soon as the lock lands, instead of waiting for the next 90 s tick.
+pub fn clear_locked(app: &AppHandle) {
+    let Some(state) = app.try_state::<AppState>() else { return };
+    *state.next_meeting.lock_safe() = None;
+    update_menu(app, None);
+    #[cfg(desktop)]
+    crate::tray_agenda::refresh(app, true);
+    badge::apply(app, 0);
 }
 
 fn tick(app: &AppHandle) {
     let state = app.state::<AppState>();
     if !state.is_unlocked() {
-        *state.next_meeting.lock_safe() = None;
-        update_menu(app, None);
-        #[cfg(desktop)]
-        crate::tray_agenda::refresh(app, true);
-        badge::apply(app, 0);
+        clear_locked(app);
         return;
     }
 

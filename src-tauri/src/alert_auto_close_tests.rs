@@ -9,6 +9,17 @@ fn card_ids(cards: Vec<CardSpec>) -> Vec<String> {
 }
 
 #[test]
+fn clearing_forgets_every_card_that_was_on_screen() {
+    let state = AutoCloseState::default();
+    let t0 = Instant::now();
+    state.sync_at(t0, true, 5, false, vec![card("alert:a", &["a"]), card("alert:b", &["b"])]);
+    state.clear();
+    assert!(state.take_due(t0 + Duration::from_secs(10)).is_empty(), "a cleared card must never expire or log again");
+    state.sync_at(t0 + Duration::from_secs(10), true, 5, false, vec![card("alert:a", &["a"])]);
+    assert!(state.take_due(t0 + Duration::from_secs(11)).is_empty(), "a new card starts its own deadline");
+}
+
+#[test]
 fn seconds_become_milliseconds_and_zero_or_disabled_never_closes() {
     assert_eq!(timeout_ms(true, 5), Some(5_000));
     assert_eq!(timeout_ms(true, 300), Some(300_000));

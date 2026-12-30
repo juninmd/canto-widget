@@ -108,7 +108,7 @@ function Canto() {
   setModeRef.current = setMode;
   const pickMode = (next: Parameters<typeof setMode>[0]) => void setMode(next).catch((e) => setError(errText(e)));
   const toggleFullscreen = () => pickMode(mode === "max" ? "normal" : "max");
-  const { alerts, log, drop, refresh: refreshAlerts } = useAlertList(true);
+  const { alerts, log, drop, refresh: refreshAlerts } = useAlertList(status?.unlocked === true);
   const attention = useTabAttention({ unlocked: status?.unlocked === true, privacy, today, alerts });
   // The bell in the header is the only way in: the alerts take the whole window instead of a column beside the tabs.
   const [alertsOpen, setAlertsOpen] = useState(false);

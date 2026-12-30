@@ -15,126 +15,19 @@ pub mod sidebar;
 pub mod state;
 
 use crate::resilient::LockExt;
-use tauri::{Emitter, Manager, WebviewWindow};
+use tauri::{Emitter, Manager};
 
 use crate::calendar::AgendaItem;
-use state::Side;
 
 #[path = "alert_queue.rs"]
 mod alert_queue;
 
+pub use alert_place::{
+    anchor_bottom_right, anchor_bottom_right_sized, anchored_physical, anchored_position, anchored_position_sized,
+    bottom_gap,
+};
+
 const MARGIN: f64 = 16.0;
-
-pub fn anchor_bottom_right(win: &WebviewWindow) -> tauri::Result<()> {
-    anchor_bottom_right_sized(win, None)
-}
-
-/// `size` is the logical size the window is about to have: a `set_size` just before is applied asynchronously on
-/// macOS, so `outer_size` may still report the old (shorter) height and leave the taller pop-up under the Dock.
-pub fn anchor_bottom_right_sized(win: &WebviewWindow, size: Option<(f64, f64)>) -> tauri::Result<()> {
-    #[cfg(not(target_os = "macos"))]
-    {
-        let Some(monitor) = alert_monitor(win)? else { return Ok(()) };
-        let scale = monitor.scale_factor();
-        let size = fit::about_to_be(win, size, scale)?;
-        let area = monitor.work_area();
-        let (p, s) = (area.position, area.size);
-        let rect = (f64::from(p.x), f64::from(p.y), f64::from(s.width), f64::from(s.height));
-        let side = alert_place::prefs(win).0;
-        let (x, y) = anchored_physical(rect, scale, (size.width, size.height), side, alert_size::side_gap(win));
-        win.set_position(tauri::PhysicalPosition::new(x, y))?;
-        Ok(())
-    }
-    #[cfg(target_os = "macos")]
-    {
-        if let Some((x, y)) = anchored_position_sized(win, size)? {
-            win.set_position(tauri::LogicalPosition::new(x, y))?;
-        }
-        Ok(())
-    }
-}
-
-/// Physical top-left corner anchored to a bottom corner of a monitor's work area; one too big for it leaks at the
-/// bottom, never at the top, where the title bar and its buttons are.
-pub fn anchored_physical(
-    area: (f64, f64, f64, f64),
-    scale: f64,
-    logical_size: (f64, f64),
-    side: Side,
-    gap: f64,
-) -> (i32, i32) {
-    let x = alert_place::x_in(side, area.0, area.2, logical_size.0 * scale, gap * scale);
-    let y = area.1 + area.3 - (logical_size.1 + MARGIN) * scale;
-    (x.max(area.0).round() as i32, y.max(area.1).round() as i32)
-}
-
-/// Extra bottom room, in logical pixels, when the work area reserves nothing but the menu bar: that is a macOS Dock
-/// set to auto-hide, which pops over the corner the moment the pointer reaches the screen edge.
-const DOCK_AUTOHIDE_GAP: f64 = 80.0;
-
-/// Bottom gap under the pop-up: the margin, plus Dock room when the work area equals the screen below and beside it.
-pub fn bottom_gap(work: (f64, f64, f64, f64), full: (f64, f64, f64, f64), macos: bool) -> f64 {
-    let untouched = (work.0 - full.0).abs() < 1.0
-        && (work.2 - full.2).abs() < 1.0
-        && ((work.1 + work.3) - (full.1 + full.3)).abs() < 1.0;
-    if macos && untouched {
-        MARGIN + DOCK_AUTOHIDE_GAP
-    } else {
-        MARGIN
-    }
-}
-
-/// A hidden window still reports the monitor it last sat on, which may be unplugged or the wrong one; the pop-up
-/// goes where the user is looking: the monitor under the pointer, else the widget's, else the primary.
-fn alert_monitor(win: &WebviewWindow) -> tauri::Result<Option<tauri::Monitor>> {
-    // The widget itself comes back where it was.
-    if cfg!(not(target_os = "macos")) && win.label() != ALERT_WINDOW {
-        return Ok(win.current_monitor()?.or(win.primary_monitor()?));
-    }
-    if let Some(m) = alert_place::chosen_monitor(win)? {
-        return Ok(Some(m));
-    }
-    if win.is_visible().unwrap_or(false) {
-        if let Some(m) = win.current_monitor()? {
-            return Ok(Some(m));
-        }
-    }
-    let app = win.app_handle();
-    if let Ok(cursor) = app.cursor_position() {
-        if let Ok(Some(m)) = app.monitor_from_point(cursor.x, cursor.y) {
-            return Ok(Some(m));
-        }
-    }
-    let main = app.get_webview_window("main").and_then(|m| m.current_monitor().ok().flatten());
-    Ok(main.or(win.current_monitor()?).or(win.primary_monitor()?))
-}
-
-/// Where the window sits when anchored to the chosen monitor's corner, in logical pixels.
-pub fn anchored_position(win: &WebviewWindow) -> tauri::Result<Option<(f64, f64)>> {
-    anchored_position_sized(win, None)
-}
-
-pub fn anchored_position_sized(win: &WebviewWindow, size: Option<(f64, f64)>) -> tauri::Result<Option<(f64, f64)>> {
-    let Some(monitor) = alert_monitor(win)? else {
-        return Ok(None);
-    };
-    let scale = monitor.scale_factor();
-    let size = fit::about_to_be(win, size, scale)?;
-    let area = monitor.work_area();
-    let origin = area.position.to_logical::<f64>(scale);
-    let bounds = area.size.to_logical::<f64>(scale);
-    let (fp, fs) = (monitor.position().to_logical::<f64>(scale), monitor.size().to_logical::<f64>(scale));
-    let gap = bottom_gap(
-        (origin.x, origin.y, bounds.width, bounds.height),
-        (fp.x, fp.y, fs.width, fs.height),
-        cfg!(target_os = "macos"),
-    );
-
-    let x = alert_place::x_in(alert_place::prefs(win).0, origin.x, bounds.width, size.width, alert_size::side_gap(win));
-    let x = x.max(origin.x);
-    let y = (origin.y + bounds.height - size.height - gap).max(origin.y);
-    Ok(Some((x, y)))
-}
 
 /// A window the shell minimized (Win+D, "mostrar área de trabalho") still counts as visible to the OS, so it has to
 /// be brought back instead of hidden: with `skipTaskbar` there is no taskbar button to restore it from.
@@ -183,20 +76,24 @@ pub fn show(app: &tauri::AppHandle) -> tauri::Result<()> {
 }
 
 pub const ALERT_EVENT: &str = "canto://alert";
-
 pub const ALERT_WINDOW: &str = "alert";
 
 /// Rings in its own window (declared in `tauri.conf.json`, so no webview is created at runtime): the widget
 /// stays minimized or locked while the pop-up shows.
 pub fn open_alert(app: &tauri::AppHandle, event: AgendaItem) -> tauri::Result<()> {
+    let Some(event) = crate::alerts::lock::scrub(app, event) else { return Ok(()) };
     if crate::do_not_disturb::quiet(app) {
         crate::focus_mode::hold(app, &event.title);
         return Ok(());
     }
+    let Some(event) = crate::alerts::lock::scrub(app, event) else { return Ok(()) };
     crate::notification::send(app, &event);
     let Some(state) = app.try_state::<crate::vault::AppState>() else { return Ok(()) };
     {
         let mut current = state.alert.lock_safe();
+        let Some(event) = crate::alerts::lock::scrub_event(event, !state.is_unlocked()) else {
+            return Ok(());
+        };
         alert_queue::push(&mut current, &mut queue(app).0.lock_safe(), event);
     }
     // A full-screen app in front (a game) must keep the foreground: the pop-up rings when it leaves.
@@ -209,6 +106,10 @@ pub fn open_alert(app: &tauri::AppHandle, event: AgendaItem) -> tauri::Result<()
 /// Brings the pending alerts to the user: in mini mode the dock lists them (a pop-up would cover the edge strip
 /// the user chose to live with), otherwise the pop-up window shows.
 pub fn present_pending(app: &tauri::AppHandle) -> tauri::Result<()> {
+    if !crate::alerts::lock::presentable(app) {
+        hide_alert_window(app);
+        return Ok(());
+    }
     #[cfg(desktop)]
     if crate::window::mode::mini_active(app) {
         return app.emit(ALERT_EVENT, ());
@@ -227,7 +128,7 @@ pub fn present_pending(app: &tauri::AppHandle) -> tauri::Result<()> {
 pub fn alert_list(app: &tauri::AppHandle) -> Vec<AgendaItem> {
     let Some(state) = app.try_state::<crate::vault::AppState>() else { return Vec::new() };
     let current = state.alert.lock_safe();
-    alert_queue::all(&current, &queue(app).0.lock_safe())
+    crate::alerts::lock::readable(app, alert_queue::all(&current, &queue(app).0.lock_safe()))
 }
 
 /// The pill was turned on or off, or took the alerts over: whatever still waits moves to where it now belongs.
@@ -279,7 +180,7 @@ pub fn settle_alert(app: &tauri::AppHandle) -> Vec<AgendaItem> {
         return Vec::new();
     };
     let current = state.alert.lock_safe();
-    let list = alert_queue::all(&current, &queue(app).0.lock_safe());
+    let list = crate::alerts::lock::readable(app, alert_queue::all(&current, &queue(app).0.lock_safe()));
     if list.is_empty() {
         hide_alert_window(app);
     }

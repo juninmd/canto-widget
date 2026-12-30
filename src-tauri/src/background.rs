@@ -58,6 +58,7 @@ fn watch_idle(app: AppHandle) {
             }
             let limit_ms = minutes * 60_000;
             if state.lock_if_idle(limit_ms) {
+                crate::alerts::lock::wipe_on_lock(&app);
                 let _ = tauri::Emitter::emit(&app, AUTO_LOCK_EVENT, limit_ms / 60_000);
             }
         }
@@ -74,6 +75,7 @@ pub fn lock_from_tray(app: &AppHandle) {
     }
     // Payload 0 tells the UI the lock was manual, not idle.
     if state.lock_now() {
+        crate::alerts::lock::wipe_on_lock(app);
         let _ = tauri::Emitter::emit(app, AUTO_LOCK_EVENT, 0u32);
     }
 }

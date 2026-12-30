@@ -203,6 +203,17 @@ fn a_mutation_that_changes_nothing_does_not_reseal_the_vault() {
 }
 
 #[test]
+fn locking_drops_the_pending_alert_payload() {
+    let st = state("aviso-trancado");
+    st.create("senha-mestra").unwrap();
+    *st.alert.lock().unwrap() =
+        Some(crate::calendar::AgendaItem { id: "evt-arch".into(), title: "Revisão".into(), ..Default::default() });
+    st.lock();
+    assert!(st.alert.lock().unwrap().is_none(), "the alert payload must not survive the lock");
+    let _ = std::fs::remove_dir_all(&st.dir);
+}
+
+#[test]
 fn manual_lock_reports_the_transition_once() {
     let st = state("tranca-bandeja");
     st.create("senha-mestra").unwrap();

@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 import type { AgendaItem } from "../../lib/api";
-import { kindOf, outcomeLabel, prLabel, resolvedToday, sortAlerts, toneOf } from "./alerts";
+import { kindOf, outcomeLabel, prLabel, privateFree, resolvedToday, sortAlerts, toneOf } from "./alerts";
 
 const item = (id: string): AgendaItem => ({ id, title: id, start: "", end: "", all_day: false, location: "", meet: "", link: "" });
 
@@ -52,6 +52,33 @@ test("the morning summary is its own calm kind, ranked after a red CI and named 
   expect(outcomeLabel(digest, "done")).toBe("resumo visto");
   const ci: AgendaItem = { ...item("pr:ci:o/r#1"), tag: "ci" };
   expect(sortAlerts([digest, ci]).map((e) => e.id)).toEqual(["pr:ci:o/r#1", "digest:morning:2026-10-12"]);
+});
+
+test("a slim meeting is safe to ring over the lock screen and rich details are not", () => {
+  const slim: AgendaItem = { ...item("evt-arch"), title: "Revisão de arquitetura", location: "Sala Orion", meet: "https://meet.example.com/abc" };
+  expect(privateFree(slim)).toBe(true);
+  expect(privateFree({ ...slim, id: "status:aurora", description: "Armazenamento: leituras falhando em uma região", tag: "critical" })).toBe(true);
+  expect(privateFree({ ...slim, id: "weather:rain", description: "Leve um guarda-chuva", organizer: "20 mm" })).toBe(true);
+  for (const id of ["task:t1", "pr:ci:acme/atlas#1", "mention:m1", "digest:morning", "invite:evt-2", "birthday:today"]) {
+    expect(privateFree({ ...slim, id })).toBe(false);
+  }
+  for (const extra of [
+    { organizer: "Ana Exemplo" },
+    { organizer_email: "ana@example.com" },
+    { creator: "Ana Exemplo" },
+    { description: "Pauta confidencial" },
+    { description_html: "<b>Pauta</b>" },
+    { guests: 300 },
+    { attachments: [{ title: "Notas", url: "https://example.com", mime: "" }] },
+    { response: "accepted" as const },
+    { attendees: [{ name: "Ana", email: "ana@example.com", response: "accepted" as const, organizer: false, optional: false, me: false }] },
+    { tag: "ci" },
+    { sender: { name: "Ana", login: "ana", avatar: "" } },
+    { calendar: "Trabalho" },
+    { people: [{ name: "Ana", nickname: "", phones: [], photo: "", age: null }] },
+  ]) {
+    expect(privateFree({ ...slim, ...extra })).toBe(false);
+  }
 });
 
 test("weather alerts warn, and a severe one goes to the top in the danger tone", () => {

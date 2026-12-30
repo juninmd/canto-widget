@@ -5,6 +5,17 @@ fn item(id: &str) -> AgendaItem {
 }
 
 #[test]
+fn clearing_drops_the_whole_day_without_touching_the_rest() {
+    let log = AlertLog::default();
+    log.push(item("a"), Outcome::Done, 1);
+    log.push(item("b"), Outcome::Closed, 2);
+    log.clear();
+    assert!(log.list().is_empty(), "a locked vault keeps no alert history in memory");
+    log.push(item("c"), Outcome::Closed, 3);
+    assert_eq!(log.list().len(), 1);
+}
+
+#[test]
 fn newest_comes_first() {
     let log = AlertLog::default();
     log.push(item("a"), Outcome::Done, 1);
